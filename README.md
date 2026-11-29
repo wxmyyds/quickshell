@@ -11,6 +11,23 @@ Enable **向其他程序提供播放状态 (私货)** in Cirrus to expose lyrics
 Other MPRIS players may supply plain `xesam:asText`; Clavis never searches lyric files, caches or online services.
 Only the runtime discovery manifest is read from disk; lyric content comes through the socket.
 
+## Local patches
+
+### Sidebar host unmaps when closed
+
+Niri 26.04 can leave the last background-effect blur region stuck after a sidebar
+closes. Clavis sends `set_blur_region(nil)` and commits the surface, yet the
+blurred strip remains, and it survives a full-screen repaint such as toggling the
+overview. This was confirmed with a Wayland protocol trace plus screenshots: the
+last non-empty region (the right edge, full height) matched the residue, and the
+clearing request was followed by a commit on the same surface.
+
+`Modules/Sidebars/SidebarHostWindow.qml` works around this by keeping the
+full-screen host surface mapped for the whole open/closing animation and then
+unmapping it once both sidebars report `panelPresented = false`. With no surface
+left to blur, the strip no longer persists. This is a workaround for compositor
+behavior and should be removed once Niri clears the last blur region correctly.
+
 <table>
   <tr>
     <td width="25%"><a href="https://raw.githubusercontent.com/StatIndet/picture/main/clavis-shell/Screenshot%20from%202026-09-12%2015-20-21.png"><img src="https://raw.githubusercontent.com/StatIndet/picture/main/clavis-shell/Screenshot%20from%202026-09-12%2015-20-21.png" alt="Clavis Shell screenshot 1" width="100%" /></a></td>
