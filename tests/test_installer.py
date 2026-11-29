@@ -112,7 +112,7 @@ class InstallerContracts(unittest.TestCase):
             elif argv[0] == "makepkg":
                 for output in outputs:
                     output.write_bytes(b"package fixture")
-            elif argv[:2] == ["pacman", "-Qp"]:
+            elif argv[:2] == ["pacman", "-Qqp"] and len(argv) == 3:
                 stdout = Path(argv[-1]).name.split("-2026")[0]
             elif argv[:3] == ["sudo", "pacman", "-U"]:
                 name = Path(argv[-1]).name.split("-2026")[0]
@@ -487,9 +487,17 @@ import json,os,sys
 from pathlib import Path
 root=Path(os.environ['BOOTSTRAP_FIXTURE'])
 url=next(x for x in sys.argv if x.startswith('https://'))
-if os.environ.get('DOWNLOAD_FAIL')=='1':sys.exit(22)
-if url.endswith('/releases/latest'):print(json.dumps({'tag_name':'v2026.9.12'}))
-else:Path(sys.argv[sys.argv.index('--output')+1]).write_bytes((root/url.rsplit('/',1)[1]).read_bytes())
+api_url='https://api.github.com/repos/wxmyyds/quickshell/releases/latest'
+release_prefix='https://github.com/wxmyyds/quickshell/releases/download/v2026.9.12/'
+if os.environ.get('DOWNLOAD_FAIL')=='1':
+    sys.exit(22)
+if url==api_url:
+    print(json.dumps({'tag_name':'v2026.9.12'}))
+elif url.startswith(release_prefix):
+    output=Path(sys.argv[sys.argv.index('--output')+1])
+    output.write_bytes((root/url.rsplit('/',1)[1]).read_bytes())
+else:
+    sys.exit(22)
 """)
         curl.chmod(0o755)
         environment = {

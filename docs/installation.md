@@ -9,7 +9,7 @@ such as `libcava` and `qt6-m3shapes-git` still require access to AUR.
 ## One command
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/StatIndet/quickshell/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh | bash
 ```
 
 Run as the desktop user, not root. Bash, curl, coreutils and sudo are prerequisites.
@@ -32,7 +32,7 @@ The initial `pacman -Syu` keeps Arch synchronized; review its normal transaction
 To inspect the requested packages without installing:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/StatIndet/quickshell/main/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh | bash -s -- --dry-run
 ```
 
 Without Python, dry-run prints the bootstrap requirement and package requests without installing it.
@@ -58,7 +58,7 @@ All five prompts default to `[Y/n]`:
 For unattended use every choice must be explicit:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/StatIndet/quickshell/main/install.sh | bash -s -- \
+curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh | bash -s -- \
   --non-interactive \
   --keyboard-access=no --power-access=no \
   --enable-shell=no --enable-clipboard=no --start-now=no
