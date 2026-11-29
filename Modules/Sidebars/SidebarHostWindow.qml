@@ -100,7 +100,14 @@ PanelWindow {
 
     screen: retainedScreen || fallbackScreen
     onScreenChanged: WidgetState.sidebarScreenName = screen ? screen.name : ""
-    visible: retainedScreen !== null || fallbackScreen !== null
+    // Keep the host unmapped while fully closed. A permanently mapped, fully
+    // transparent surface can leave Niri's last blur region stuck after the
+    // close animation; unmapping lets the compositor drop the effect and
+    // repaint the area. The surface stays mapped for the whole open/closing
+    // animation, so reveal rendering and the closing frame are unaffected.
+    readonly property bool hostPresented: root.anySidebarOpen || dashboardSidebar.panelPresented
+                                          || quickSettingsSidebar.panelPresented
+    visible: (retainedScreen !== null || fallbackScreen !== null) && root.hostPresented
     color: "transparent"
 
     anchors {
