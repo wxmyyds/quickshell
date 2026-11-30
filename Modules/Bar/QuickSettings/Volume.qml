@@ -36,13 +36,12 @@ Item {
                     Layout.alignment: Qt.AlignCenter
 
                     value: Volume.sinkVolume
-                    progressColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? BarColors.error :
-                                                                                  BarColors.selected
-
-                    trackColor: BarColors.track
-                    handleColor: BarColors.foreground
-                    iconColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? BarColors.error :
-                                                                              BarColors.foreground
+                    progressColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? Appearance.colors.colError :
+                                                                                  Appearance.colors.colPrimary
+                    trackColor: Appearance.colors.colLayer2Hover
+                    handleColor: Appearance.colors.colOnSurface
+                    iconColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? Appearance.colors.colError :
+                                                                              Appearance.colors.colOnSurface
 
                     icon: {
                         if (Volume.isHeadphone)
@@ -61,7 +60,7 @@ Item {
                     text: Math.round(Volume.sinkVolume * 100) + "%"
                     font.family: Fonts.numeric
                     font.pixelSize: 12
-                    color: BarColors.foreground
+                    color: Appearance.colors.colOnSurface
                     Layout.alignment: Qt.AlignCenter
                 }
             }
