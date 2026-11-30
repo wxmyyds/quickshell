@@ -937,49 +937,6 @@
     </message>
 </context>
 <context>
-    <name>AwwwWallpaperService</name>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="117"/>
-        <source>awww or awww-daemon was not found; fell back to Quickshell</source>
-        <translation>awww or awww-daemon was not found; fell back to Quickshell</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="168"/>
-        <source>Failed to start the awww desktop backend</source>
-        <translation>Failed to start the awww desktop backend</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="208"/>
-        <source>Select an image wallpaper before switching to awww</source>
-        <translation>Select an image wallpaper before switching to awww</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="278"/>
-        <source>No desktop wallpaper is available for %1</source>
-        <translation>No desktop wallpaper is available for %1</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="382"/>
-        <source>awww-daemon exited unexpectedly with code %1</source>
-        <translation>awww-daemon exited unexpectedly with code %1</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="422"/>
-        <source>The clavis-desktop awww namespace did not become ready before timeout</source>
-        <translation>The clavis-desktop awww namespace did not become ready before timeout</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="455"/>
-        <source>awww could not apply the desktop wallpaper to %1; exit code %2</source>
-        <translation>awww could not apply the desktop wallpaper to %1; exit code %2</translation>
-    </message>
-    <message>
-        <location filename="../Services/AwwwWallpaperService.qml" line="474"/>
-        <source>Failed to stop the clavis-desktop awww namespace; exit code %1</source>
-        <translation>Failed to stop the clavis-desktop awww namespace; exit code %1</translation>
-    </message>
-</context>
-<context>
     <name>BackupSetupPage</name>
     <message>
         <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="53"/>
@@ -13053,21 +13010,6 @@ Scroll to adjust; click to open sound</translation>
         <translation>Desktop wallpaper manager</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="323"/>
-        <source>Select an image wallpaper before switching to awww</source>
-        <translation>Select an image wallpaper before switching to awww</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="326"/>
-        <source>The awww or awww-daemon command is missing</source>
-        <translation>The awww or awww-daemon command is missing</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="327"/>
-        <source>Detecting awww…</source>
-        <translation>Detecting awww…</translation>
-    </message>
-    <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2050"/>
         <source>Current wallpaper</source>
         <translation>Current wallpaper</translation>
@@ -13123,34 +13065,14 @@ Scroll to adjust; click to open sound</translation>
         <translation>Transition type</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="579"/>
-        <source>awww FPS</source>
-        <translation>awww FPS</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="603"/>
-        <source>awww transition FPS</source>
-        <translation>awww transition FPS</translation>
-    </message>
-    <message>
         <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="611"/>
         <source>The none transition does not use FPS.</source>
         <translation>The none transition does not use FPS.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="611"/>
-        <source>Independent FPS is available only with awww.</source>
-        <translation>Independent FPS is available only with awww.</translation>
-    </message>
-    <message>
         <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="628"/>
         <source>Transition step</source>
         <translation>Transition step</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="652"/>
-        <source>awww transition step</source>
-        <translation>awww transition step</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="675"/>

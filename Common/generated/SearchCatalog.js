@@ -1877,19 +1877,6 @@ var catalog = {
       "anchor": true,
       "context": "WallpaperPage",
       "icon": "wallpaper",
-      "id": "wallpaper.section.desktop-wallpaper-manager",
-      "path": [
-        "wallpaper"
-      ],
-      "route": "wallpaper",
-      "source": "WallpaperPage.qml",
-      "title": "Desktop wallpaper manager"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "WallpaperPage",
-      "icon": "wallpaper",
       "id": "wallpaper.section.current-wallpaper",
       "path": [
         "wallpaper"
@@ -2029,7 +2016,6 @@ function title(id) {
     case "theme.section.cursor-theme": return qsTranslate("ThemePage", "Cursor theme");
     case "theme.section.icon-theme": return qsTranslate("ThemePage", "Icon theme");
     case "theme.section.fonts": return qsTranslate("ThemePage", "Fonts");
-    case "wallpaper.section.desktop-wallpaper-manager": return qsTranslate("WallpaperPage", "Desktop wallpaper manager");
     case "wallpaper.section.current-wallpaper": return qsTranslate("WallpaperPage", "Current wallpaper");
     case "wallpaper.section.transition": return qsTranslate("WallpaperPage", "Transition");
     case "wallpaper.section.parallax-effects": return qsTranslate("WallpaperPage", "Parallax effects");

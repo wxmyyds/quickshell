@@ -126,17 +126,17 @@ Singleton {
                                                                                screenName) : "Fill"
             readonly property int fillMode: WallpaperService.qtFillMode(fillModeName)
             readonly property bool sourceIsColor: !WallpaperService.isImagePath(sourcePath)
-            readonly property bool externalBackend: AwwwWallpaperService.effectiveBackend === "awww"
-            readonly property bool panoramaSelected: fillModeName === "panorama" && !externalBackend
+            readonly property bool panoramaSelected: fillModeName === "panorama"
             readonly property bool hasHorizontalDriver: PersonalizationConfig.parallaxFollowTiledColumns
                                                         || PersonalizationConfig.parallaxFollowSidebars
             readonly property bool hasVerticalDriver: PersonalizationConfig.parallaxVerticalEnabled
                                                       && PersonalizationConfig.parallaxFollowWorkspaces
             readonly property bool parallaxRequested: hasHorizontalDriver || hasVerticalDriver
-            readonly property bool parallaxSupported: !externalBackend && WallpaperMath.supportsParallaxCanvas(
-                                                          !panoramaSelected && fillMode
-                                                          === Image.PreserveAspectCrop, sourcePath,
-                                                          sourceIsColor)
+            readonly property bool parallaxSupported: WallpaperMath.supportsParallaxCanvas(!panoramaSelected
+                                                                                           && fillMode
+                                                                                           === Image.PreserveAspectCrop,
+                                                                                           sourcePath,
+                                                                                           sourceIsColor)
             readonly property bool manualParallaxActive: parallaxRequested && parallaxSupported
             readonly property real preferredScale: panoramaSelected ? 1 : manualParallaxActive
                                                                       ? PersonalizationConfig.parallaxPreferredScale :
@@ -233,7 +233,7 @@ Singleton {
                                                   + fillModeName + "|" + Math.round(canvasWidth) + "x"
                                                   + Math.round(canvasHeight) + "|" + Math.round(
                                                       imagePixelWidth) + "x" + Math.round(imagePixelHeight)
-                                                  + "|" + (externalBackend ? "external" : "clavis")
+                                                  + "|clavis"
 
             Behavior on animatedOffsetX {
                 NumberAnimation {
