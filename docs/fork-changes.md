@@ -149,6 +149,34 @@ The settings window's traffic-light controls are removed:
 - `i18n/clavis_{en_US,zh_CN,zh_TW}.ts` drop the removed strings and add the
   `Lyrics` context (`Invalid player lyrics`).
 
+## Wallpaper: remove the awww desktop backend
+
+The optional awww desktop-wallpaper backend is removed so desktop and overview
+wallpapers are rendered only by Clavis' own Quickshell surfaces (single source,
+no fallback):
+
+- Deleted `Services/AwwwWallpaperService.qml` and
+  `Common/functions/AwwwCommand.js`.
+- `Services/PersonalizationConfig.qml` drops `desktopWallpaperBackend`, the six
+  `awwwTransition*` properties and their setters/normalizers, and the serialized
+  `wallpaper.desktopBackend`/`wallpaper.awww` fields; `needsWallpaperMigration`
+  no longer tests them. Old config keys are ignored on load.
+- `Services/WallpaperService.qml` drops `canUseAwww`,
+  `setDesktopWallpaperBackend`, and the awww change handlers;
+  `Common/functions/WallpaperSource.js`'s `supported()` loses its backend
+  argument.
+- `Modules/ControlCenter/WallpaperPage.qml` removes the backend selector, the
+  awww transition/FPS/step controls, and all `desktopUsesAwww` gating.
+- `Modules/Wallpaper/DesktopWallpaper.qml` always renders (no
+  `quickshellContentVisible` hide); `Services/WallpaperSceneService.qml`,
+  `Services/WallpaperPaletteSession.qml`, and `Services/SpotlightCatalog.qml`
+  drop their awww branches.
+- `tests/qml/tst_WallpaperMathAndAwwwCommand.qml` becomes
+  `tests/qml/tst_WallpaperMath.qml` (awww command tests removed; parallax math
+  kept).
+- `packaging/dependencies.json`, `docs/dependencies.md`, and
+  `docs/wallpaper-backends.md` drop the `awww` package and backend docs.
+
 ## Packaging and CI
 
 - `packaging/dependencies.json`, `packaging/arch/PKGBUILD.in`, and

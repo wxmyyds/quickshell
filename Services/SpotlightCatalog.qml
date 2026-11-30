@@ -68,10 +68,6 @@ Singleton {
         switch (entry.availability || "always") {
         case "always":
             return true;
-        case "awww":
-            return PersonalizationConfig.desktopWallpaperBackend === "awww";
-        case "clavis-wallpaper":
-            return PersonalizationConfig.desktopWallpaperBackend !== "awww";
         case "wallpaper-idle":
             return !WallpaperService.busy;
         case "keystone":

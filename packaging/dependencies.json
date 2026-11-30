@@ -537,11 +537,6 @@
           "defaultInstall": true
         },
         {
-          "package": "awww",
-          "purpose": "Optional wallpaper backend",
-          "defaultInstall": true
-        },
-        {
           "package": "rclone",
           "purpose": "Cloud upload and backup",
           "defaultInstall": true

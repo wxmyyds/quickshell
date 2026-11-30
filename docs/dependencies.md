@@ -125,7 +125,6 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `slurp` | Recording region selection | Yes |
 | `grim` | Screenshot capture | Yes |
 | `hyprpicker` | Color picker | Yes |
-| `awww` | Optional wallpaper backend | Yes |
 | `rclone` | Cloud upload and backup | Yes |
 | `brightnessctl` | Backlight control | Yes |
 | `ddcutil` | External display brightness | Yes |
