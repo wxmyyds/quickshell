@@ -2638,7 +2638,7 @@ Scroll to adjust</source>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1965"/>
         <source>Keystone</source>
-        <translation>拱心石</translation>
+        <translation>灵动岛</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1966"/>
@@ -5994,12 +5994,12 @@ Temperature: %4</source>
     <message>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="82"/>
         <source>Back to Keystone settings</source>
-        <translation>返回拱心石设置</translation>
+        <translation>返回灵动岛设置</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2022"/>
         <source>Keystone style</source>
-        <translation>拱心石样式</translation>
+        <translation>灵动岛样式</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="135"/>
@@ -6009,7 +6009,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="138"/>
         <source>Choose Keystone style</source>
-        <translation>选择拱心石样式</translation>
+        <translation>选择灵动岛样式</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="156"/>
@@ -8484,7 +8484,7 @@ Click to open network settings</source>
     <message>
         <location filename="../Common/NiriActionNames.js" line="190"/>
         <source>Control center: open Keystone</source>
-        <translation>设置中心：打开拱心石页</translation>
+        <translation>设置中心：打开灵动岛页</translation>
     </message>
     <message>
         <location filename="../Common/NiriActionNames.js" line="191"/>
@@ -8524,7 +8524,7 @@ Click to open network settings</source>
     <message>
         <location filename="../Common/NiriActionNames.js" line="198"/>
         <source>Control center: toggle Keystone</source>
-        <translation>设置中心：切换拱心石页</translation>
+        <translation>设置中心：切换灵动岛页</translation>
     </message>
     <message>
         <location filename="../Common/NiriActionNames.js" line="199"/>
@@ -9603,6 +9603,19 @@ Right-click to change shape; scroll to reorder</source>
         <source>Power menu</source>
         <translation>电源菜单</translation>
     </message>
+    <message>
+        <source>Performance mode</source>
+        <translation>性能模式</translation>
+    </message>
+    <message>
+        <source>Power saving mode</source>
+        <translation>省电模式</translation>
+    </message>
+    <message>
+        <source>Not supported</source>
+        <translation>不支持</translation>
+    </message>
+
 </context>
 <context>
     <name>QuickSliders</name>

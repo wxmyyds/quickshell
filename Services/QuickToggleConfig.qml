@@ -47,6 +47,14 @@ Singleton {
                     {
                         "type": "night",
                         "size": 2
+                    },
+                    {
+                        "type": "performance",
+                        "size": 1
+                    },
+                    {
+                        "type": "powersave",
+                        "size": 1
                     }
                 ];
     }
@@ -74,6 +82,16 @@ Singleton {
             normalized.push({
                                 "type": "night",
                                 "size": 2
+                            });
+        if (!seen.performance)
+            normalized.push({
+                                "type": "performance",
+                                "size": 1
+                            });
+        if (!seen.powersave)
+            normalized.push({
+                                "type": "powersave",
+                                "size": 1
                             });
         return normalized;
     }

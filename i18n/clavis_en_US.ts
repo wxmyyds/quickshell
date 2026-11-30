@@ -9608,6 +9608,19 @@ Right-click to change shape; scroll to reorder</translation>
         <source>Power menu</source>
         <translation>Power menu</translation>
     </message>
+    <message>
+        <source>Performance mode</source>
+        <translation>Performance mode</translation>
+    </message>
+    <message>
+        <source>Power saving mode</source>
+        <translation>Power saving mode</translation>
+    </message>
+    <message>
+        <source>Not supported</source>
+        <translation>Not supported</translation>
+    </message>
+
 </context>
 <context>
     <name>QuickSliders</name>

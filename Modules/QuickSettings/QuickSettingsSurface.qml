@@ -94,6 +94,10 @@ WidgetPanel {
             return qsTr("Appearance");
         case "dnd":
             return qsTr("Do not disturb");
+        case "performance":
+            return qsTr("Performance mode");
+        case "powersave":
+            return qsTr("Power saving mode");
         default:
             return type;
         }
@@ -127,6 +131,16 @@ WidgetPanel {
             return PersonalizationConfig.themeMode === "dark" ? qsTr("Dark") : qsTr("Light");
         case "dnd":
             return UiPreferences.dndEnabled ? qsTr("On") : qsTr("Off");
+        case "performance":
+            if (!PowerProfileService.available)
+                return qsTr("Unavailable");
+            if (!PowerProfileService.performanceAvailable)
+                return qsTr("Not supported");
+            return PowerProfileService.performanceActive ? qsTr("On") : qsTr("Off");
+        case "powersave":
+            return !PowerProfileService.available ? qsTr("Unavailable") :
+                                                    PowerProfileService.powerSaverActive ? qsTr("On") : qsTr(
+                                                                                               "Off");
         default:
             return "";
         }
@@ -151,6 +165,10 @@ WidgetPanel {
             return PersonalizationConfig.themeMode === "dark" ? "dark_mode" : "light_mode";
         case "dnd":
             return UiPreferences.dndEnabled ? "notifications_paused" : "notifications";
+        case "performance":
+            return "speed";
+        case "powersave":
+            return "energy_savings_leaf";
         default:
             return "toggle_off";
         }
@@ -174,6 +192,10 @@ WidgetPanel {
             return PersonalizationConfig.themeMode === "dark";
         case "dnd":
             return UiPreferences.dndEnabled;
+        case "performance":
+            return PowerProfileService.performanceActive;
+        case "powersave":
+            return PowerProfileService.powerSaverActive;
         default:
             return false;
         }
@@ -187,6 +209,10 @@ WidgetPanel {
             return NetworkService.available && NetworkService.wifiAvailable;
         case "bluetooth":
             return BluetoothService.available;
+        case "performance":
+            return PowerProfileService.available && PowerProfileService.performanceAvailable;
+        case "powersave":
+            return PowerProfileService.available;
         default:
             return true;
         }
@@ -217,6 +243,12 @@ WidgetPanel {
             break;
         case "dnd":
             UiPreferences.toggleDnd();
+            break;
+        case "performance":
+            PowerProfileService.togglePerformance();
+            break;
+        case "powersave":
+            PowerProfileService.togglePowerSaver();
             break;
         }
     }
