@@ -11,12 +11,18 @@ Item {
 
     readonly property bool isActive: root.visible && MediaManager.active
     property bool isPlaying: isActive && MediaManager.active && MediaManager.active.isPlaying
+    // A real playback session exists only when a player is either playing or
+    // has a loaded track. Without one, MediaManager.active still falls back to
+    // the first registered player, so its app icon must not be shown.
 
     property string artUrl: (isActive && MediaManager.active.trackArtUrl) ? MediaManager.active.trackArtUrl :
                                                                             ""
 
-    property string title: (isActive && MediaManager.active.trackTitle) ? MediaManager.active.trackTitle :
-                                                                          qsTr("No media")
+    readonly property string title: (isActive && MediaManager.active.trackTitle)
+                                    ? MediaManager.active.trackTitle : qsTr("No media")
+    readonly property bool hasSession: isActive && MediaManager.active !== null && (
+                                           MediaManager.active.isPlaying || String(
+                                               MediaManager.active.trackTitle || "").length > 0)
 
     property string artist: (isActive && MediaManager.active.trackArtist) ? MediaManager.active.trackArtist :
                                                                             qsTr("Unknown artist")
@@ -185,7 +191,8 @@ Item {
             Layout.preferredHeight: 54
 
             MediaSourceIcon {
-                fallbackIcon: "music_note_2"
+                fallbackIcon: "music_note"
+                visible: root.hasSession
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 width: 24

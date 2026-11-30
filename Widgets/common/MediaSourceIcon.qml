@@ -10,8 +10,21 @@ Item {
     readonly property var desktopEntry: {
         if (!player)
             return null;
-        return DesktopEntries.heuristicLookup(player.desktopEntry || "") || DesktopEntries.heuristicLookup(
-                    player.identity || "");
+        // Only look up real identifiers. heuristicLookup("") matches any entry
+        // whose StartupWMClass is empty, which surfaced a random app's icon.
+        const desktopId = String(player.desktopEntry || "");
+        if (desktopId.length > 0) {
+            const exact = DesktopEntries.byId(desktopId);
+            if (exact)
+                return exact;
+            const heuristic = DesktopEntries.heuristicLookup(desktopId);
+            if (heuristic)
+                return heuristic;
+        }
+        const identity = String(player.identity || "");
+        if (identity.length > 0)
+            return DesktopEntries.heuristicLookup(identity);
+        return null;
     }
     implicitWidth: 24
     implicitHeight: 24
