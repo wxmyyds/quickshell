@@ -15,7 +15,14 @@ WidgetPanel {
 
     property bool editMode: false
     readonly property bool capturesWheel: editMode
-    readonly property int toggleColumns: Math.max(1, Math.floor((togglePanel.width - togglePadding * 2
+    // Single source of truth for the toggle grid width: the sidebar width set
+    // by QuickSettingsSidebar, which is known synchronously. Reading our own
+    // `width` is wrong here because anchors.fill only applies on the first
+    // layout pass, so the surface starts at width 0; that collapsed size-2
+    // toggles to one cell and animated them back (short-then-wide flash).
+    property real panelWidth: 0
+    readonly property real contentWidth: panelWidth - Appearance.spacing.panelPadding * 2
+    readonly property int toggleColumns: Math.max(1, Math.floor((contentWidth - togglePadding * 2
                                                                  + toggleSpacing) / (baseCellHeight * 1.25
                                                                                      + toggleSpacing)))
     property real toggleSpacing: 6
@@ -328,7 +335,7 @@ WidgetPanel {
                 color: Appearance.colors.colLayer1
 
                 readonly property real baseCellWidth: {
-                    const availableWidth = width - root.togglePadding * 2 - root.toggleSpacing * (
+                    const availableWidth = root.contentWidth - root.togglePadding * 2 - root.toggleSpacing * (
                               root.toggleColumns - 1);
                     // Fill all available columns while preserving the rounded-square proportions.
                     return Math.max(root.baseCellHeight, Math.min(root.baseCellHeight * 1.25, availableWidth

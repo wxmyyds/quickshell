@@ -7,6 +7,7 @@ Item {
 
     property var screen: null
     property bool foreground: false
+    property real panelWidth: 0
     property string displayedView: ""
     readonly property string activeView: {
         switch (WidgetState.quickSettingsView) {
@@ -250,6 +251,7 @@ Item {
 
         SettingsContent {
             screen: root.screen
+            panelWidth: root.panelWidth
         }
     }
 }

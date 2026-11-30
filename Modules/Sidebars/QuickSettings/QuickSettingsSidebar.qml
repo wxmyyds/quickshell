@@ -122,6 +122,7 @@ Item {
             anchors.fill: parent
             screen: root.panelScreen
             foreground: root.contentOperational
+            panelWidth: root.sidebarWidth
         }
     }
 }
