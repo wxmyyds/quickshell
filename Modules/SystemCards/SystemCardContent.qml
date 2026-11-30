@@ -1,6 +1,6 @@
 import "../../Common/functions/SystemFormat.js" as Format
 import "./SystemCardCatalog.js" as CardCatalog
-import M3Shapes
+import Clavis.M3Shapes
 import QtQuick
 import QtQuick.Effects
 import qs.Common

@@ -4,7 +4,7 @@ The first release targets Arch-compatible x86_64 systems. The two active project
 are distributed as `clavis-shell` and `key-cli`. `clavis` is an unrelated AUR package.
 The one-command installer requires complete [GitHub Releases](releasing.md) for both
 projects. First-party packages do not require AUR registration. Third-party dependencies
-such as `libcava` and `qt6-m3shapes-git` still require access to AUR.
+such as `libcava` still require access to AUR. M3Shapes is bundled and built with Clavis.
 
 ## One command
 

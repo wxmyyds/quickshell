@@ -63,8 +63,17 @@ def main():
                 "Gamma",
                 "Media",
                 "DesktopCards",
+                "M3Shapes",
             ):
                 required.add("usr/lib/qt6/qml/Clavis/" + module + "/qmldir")
+            required.update(
+                {
+                    "usr/lib/qt6/qml/Clavis/M3Shapes/libClavisM3Shapes.so",
+                    "usr/lib/qt6/qml/Clavis/M3Shapes/libClavisM3Shapesplugin.so",
+                    "usr/lib/qt6/qml/Clavis/M3Shapes/ClavisM3Shapes.qmltypes",
+                    prefix + "licenses/M3Shapes-Apache-2.0.txt",
+                }
+            )
             for style in ("fill", "flat", "line", "monochrome"):
                 required.add(
                     prefix + "assets/icons/weather/meteocons/svg/" + style + "/not-available.svg"

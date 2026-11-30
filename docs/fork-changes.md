@@ -177,6 +177,20 @@ no fallback):
 - `packaging/dependencies.json`, `docs/dependencies.md`, and
   `docs/wallpaper-backends.md` drop the `awww` package and backend docs.
 
+## M3Shapes: build and ship a fixed source snapshot
+
+M3Shapes is bundled under `third-party/m3shapes/` at upstream commit
+`8a6fe8961749887d677700b6508e0c9249968b7e` (Apache-2.0). The geometry, morphing,
+renderer and shader sources are unchanged; Clavis supplies the CMake integration.
+The module is built and installed as `Clavis.M3Shapes`, and all consumers use that
+URI so the package can coexist with a system `M3Shapes` installation.
+
+`packaging/dependencies.json` drops the external `qt6-m3shapes-git` dependency
+and includes the bundled sources in release archives. Existing CI builds them
+through the top-level CMake entry; package checks require the new module files
+and license. `scripts/dev/check.sh` treats snapshot changes as native changes,
+and QML lint requires the generated `Clavis/M3Shapes` module.
+
 ## Packaging and CI
 
 - `packaging/dependencies.json`, `packaging/arch/PKGBUILD.in`, and

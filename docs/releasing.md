@@ -18,8 +18,9 @@ PR and build jobs keep read-only repository access and receive no publishing cre
 The workflows publish GitHub Releases and Arch packaging files. They do not upload packages
 to AUR or require this project's packages to be registered there. Package bases remain
 `key-cli` and `clavis-shell`; the optional access packages remain split outputs.
-Clavis's build still downloads external AUR build dependencies such as `libcava` and
-`qt6-m3shapes-git` anonymously, so availability of those sources can still affect its build.
+Clavis's build still downloads external AUR build dependencies such as `libcava`
+anonymously, so availability of those sources can still affect its build. M3Shapes
+is a fixed source snapshot included in Clavis's source archive and needs no external package.
 
 For the initial rollout publish key-cli, then Clavis. Clavis records minimum backend
 versions in its runtime dependencies. Publishing one project does not build, test or release a

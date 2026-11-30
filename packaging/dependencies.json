@@ -20,6 +20,7 @@
     "scripts",
     "tools",
     "tests",
+    "third-party",
     "packaging",
     "docs",
     "licenses",
@@ -233,12 +234,6 @@
       "defaultInstall": true
     },
     {
-      "package": "qt6-m3shapes-git",
-      "purpose": "External M3Shapes QML plugin",
-      "defaultInstall": true,
-      "aur": "qt6-m3shapes-git"
-    },
-    {
       "package": "ttf-material-symbols-variable",
       "purpose": "Material Symbols Rounded and Outlined",
       "defaultInstall": true
@@ -397,12 +392,6 @@
           "package": "libxkbcommon",
           "purpose": "Shortcut key names",
           "defaultInstall": true
-        },
-        {
-          "package": "qt6-m3shapes-git",
-          "purpose": "External M3Shapes QML plugin",
-          "defaultInstall": true,
-          "aur": "qt6-m3shapes-git"
         },
         {
           "package": "ttf-material-symbols-variable",

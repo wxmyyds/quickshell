@@ -56,8 +56,9 @@ Dock 文件区的 `Clavis.Files` 模块使用 Qt Concurrent 和 `gio-unix-2.0`�
 窗口预览模块需要 `wayland-protocols >= 1.41`；协议代码由构建时的 `wayland-scanner`
 生成。标准 niri 会话未提供单窗口捕获协议时，Dock 自动使用标题模式。
 
-M3Shapes 是另行安装的 QML 运行时依赖，Arch 包名为 `qt6-m3shapes-git`
-（AUR）。`lint-qml.sh` 使用 Qt 的系统 import 根解析它，不要求 `build/qml/M3Shapes`。
+M3Shapes 是 `third-party/m3shapes/` 中的固定源码，CMake 随 Clavis 构建
+`Clavis.M3Shapes`。`lint-qml.sh` 要求 `build/qml/Clavis/M3Shapes` 已生成，
+从 build import 根解析；CI 不再安装外部 M3Shapes 包。
 
 `base-devel` 提供编译器和 pkgconf 等构建工具；`clang` 提供 clang-format。
 Qt 6 的 qmlformat、qmllint、qmltestrunner 属于

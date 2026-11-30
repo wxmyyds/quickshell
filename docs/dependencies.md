@@ -61,7 +61,6 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `libcava` (AUR) | Cava shared library, not the cava executable | Yes |
 | `systemd-libs` | libudev device notifications | Yes |
 | `libxkbcommon` | Shortcut key names | Yes |
-| `qt6-m3shapes-git` (AUR) | External M3Shapes QML plugin | Yes |
 | `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
 | `bash` | Runtime shell scripts | Yes |
 | `python` | Niri configuration tools; vendored kdl parser | Yes |
@@ -96,7 +95,6 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `libcava` (AUR) | Cava shared library, not the cava executable | Yes |
 | `systemd-libs` | libudev device notifications | Yes |
 | `libxkbcommon` | Shortcut key names | Yes |
-| `qt6-m3shapes-git` (AUR) | External M3Shapes QML plugin | Yes |
 | `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
 | `bash` | Runtime shell scripts | Yes |
 | `python` | Niri configuration tools; vendored kdl parser | Yes |
@@ -149,7 +147,10 @@ compatible provider is retained. Shell font settings keep their existing fallbac
 Meteocons SVG 0.1.0 and Lottie 0.1.0 are fetched from fixed npm registry URLs with SHA-256
 verification during release-source preparation. No npm runtime or first-launch download is needed.
 The source archive contains SVG fill/flat/line/monochrome, Lottie fill, and the upstream MIT notice.
-M3Shapes remains an external QML module and is never built or vendored by Clavis.
+M3Shapes is bundled at upstream commit `8a6fe8961749887d677700b6508e0c9249968b7e`
+in `third-party/m3shapes/` under Apache-2.0. CMake builds and installs it as
+`Clavis.M3Shapes`; no external M3Shapes package or build-time download is needed.
+Its private URI and install directory can coexist with a system `M3Shapes` module.
 
 The Arch baseline is Quickshell 0.3.1 with networking, Bluetooth, PAM, PipeWire and UPower
 enabled. Clavis native gamma control requires Qt 6.8 or newer. `libcava` must supply the

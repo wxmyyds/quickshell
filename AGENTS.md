@@ -35,8 +35,9 @@ Clavis 保留自身 unit 和会话生命周期，详见开发文档。
 
 ## QML modules
 
-- `import M3Shapes` 使用系统安装的外部 QML 运行时模块（Arch：`qt6-m3shapes-git`），
-  不由 Clavis 编译或安装，不恢复 vendored 实现。
+- `import Clavis.M3Shapes` 使用 `third-party/m3shapes/` 固定源码，由顶层 CMake
+  构建并安装到 `Clavis/M3Shapes`；不依赖外部 `qt6-m3shapes-git`，不覆盖系统 `M3Shapes`。
+  更新时同步维护固定提交、源码清单与 Apache-2.0 许可。
 
 - `import qs.Common`、`import qs.Services`、`import qs.Modules.Foo` 是 Quickshell
   root-relative shell modules。纯 QML 目录不得新增手写 `qmldir`。

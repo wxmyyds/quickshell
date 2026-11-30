@@ -1,8 +1,8 @@
 import QtQuick
-import M3Shapes
+import Clavis.M3Shapes
 
 // Geometry adapted from end-4/dots-hyprland's ii Cookie Clock (GPL-3.0).
-// The external M3Shapes module owns every cookie contour, including the
+// The bundled Clavis.M3Shapes module owns every cookie contour, including the
 // arbitrary-side fallback.
 MaterialShape {
     id: root
@@ -40,7 +40,7 @@ MaterialShape {
     rotation: root.genericShape ? 30 : 0
     color: root.fillColor
 
-    // The installed M3Shapes module exposes Q_INVOKABLE factories on an
+    // The M3Shapes module exposes Q_INVOKABLE factories on an
     // instance rather than on the QML type object.
     MaterialShape {
         id: shapeFactory

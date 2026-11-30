@@ -10,7 +10,8 @@
 - `Clavis.Lyrics`：异步 Local/LRCLIB/NetEase provider、缓存、LRC 和 seek 映射；
 - `Clavis.Media`、`Clavis.Keyboard`、`Clavis.I18n`、`Clavis.Runtime`。
 
-`M3Shapes` 由系统包提供（Arch：`qt6-m3shapes-git`），是外部 QML 运行时依赖。
+`Clavis.M3Shapes` 由 `third-party/m3shapes/` 固定源码随 Clavis 构建和安装，
+不依赖外部 M3Shapes 包。
 
 ## key-cli
 

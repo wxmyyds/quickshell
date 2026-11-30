@@ -1,5 +1,5 @@
 import QtQuick
-import M3Shapes
+import Clavis.M3Shapes
 import qs.Common
 
 Item {
@@ -23,10 +23,10 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.month ? String(root.monthNumber).padStart(2, "0") : root.day
-        color: root.month ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnTertiaryContainer
+        color: root.month ? Appearance.colors.colOnSecondaryContainer :
+                            Appearance.colors.colOnTertiaryContainer
         font.family: Fonts.expressive
         font.pixelSize: 30
         font.weight: Font.Black
     }
-
 }

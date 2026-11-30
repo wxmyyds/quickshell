@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
-import M3Shapes
+import Clavis.M3Shapes
 import qs.Common
 import qs.Widgets.common
 

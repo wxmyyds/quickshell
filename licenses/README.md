@@ -73,20 +73,22 @@ scales with the media layout and uses Clavis's missing-art placeholder.
 
 The upstream GPL-3.0 license is preserved in
 [caelestia-shell-GPL-3.0.txt](caelestia-shell-GPL-3.0.txt). The shape is supplied
-by the external M3Shapes runtime; no upstream geometry implementation is copied.
+by the bundled M3Shapes module described below.
 
 ## M3Shapes and Cookie Clock
 
-[M3Shapes](https://github.com/soramanew/m3shapes) is an external QML runtime
-dependency, supplied on Arch by `qt6-m3shapes-git`. Clavis no longer distributes
-or builds its former vendored C++ geometry, morphing, renderer or plugin sources.
-`M3Shapes-Apache-2.0.txt` is retained as an upstream license reference; the installed
-module and its license are provided by the system package.
+[M3Shapes](https://github.com/soramanew/m3shapes) is bundled in
+`third-party/m3shapes/` at commit `8a6fe8961749887d677700b6508e0c9249968b7e`.
+The upstream `include/` and `src/` (geometry, morphing, QML renderer and shaders)
+are copied unchanged. Clavis supplies the CMake integration and registers the
+module under `Clavis.M3Shapes` to coexist with external `M3Shapes` installations.
+The upstream Apache-2.0 license is preserved in that directory and installed as
+`M3Shapes-Apache-2.0.txt` with Clavis's other third-party notices.
 
 The retained `Modules/SystemCards/CookieClock/` QML geometry and presentation
 adaptations from end-4/dots-hyprland remain covered by
-`end-4-dots-hyprland-GPL-3.0.txt` and their source notices. They consume the external
-M3Shapes API and are not the removed vendored M3Shapes C++ implementation.
+`end-4-dots-hyprland-GPL-3.0.txt` and their source notices. They consume the
+bundled `Clavis.M3Shapes` API.
 
 ## Meteocons
 

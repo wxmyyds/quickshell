@@ -1,5 +1,5 @@
 import QtQuick
-import M3Shapes
+import Clavis.M3Shapes
 import qs.Common
 
 Rectangle {

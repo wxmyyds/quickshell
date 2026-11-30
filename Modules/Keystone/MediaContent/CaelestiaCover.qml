@@ -6,7 +6,7 @@ import QtQuick
 import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import M3Shapes
+import Clavis.M3Shapes
 import qs.Common
 import qs.Services
 

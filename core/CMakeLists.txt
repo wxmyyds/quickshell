@@ -71,6 +71,8 @@ endif()
 # Base reusable logic
 add_subdirectory(src)
 add_subdirectory(plugin/desktopcards)
+add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/m3shapes"
+                 "${CMAKE_CURRENT_BINARY_DIR}/m3shapes")
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
@@ -90,7 +92,7 @@ add_subdirectory(plugin/files)
 add_subdirectory(plugin/gamma)
 add_subdirectory(plugin/windowpreview)
 
-foreach(module IN ITEMS DesktopCards Weather WeatherMap Niri Cava Media Keyboard
+foreach(module IN ITEMS DesktopCards M3Shapes Weather WeatherMap Niri Cava Media Keyboard
         Lyrics I18n Runtime Files Gamma WindowPreview)
     install(TARGETS Clavis${module} Clavis${module}plugin
         LIBRARY DESTINATION "${CLAVIS_QML_INSTALL_DIR}/Clavis/${module}")

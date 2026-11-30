@@ -1,6 +1,6 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
-import M3Shapes
+import Clavis.M3Shapes
 import qs.Common
 import qs.Components
 import qs.Services
