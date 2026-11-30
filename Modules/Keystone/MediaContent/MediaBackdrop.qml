@@ -12,19 +12,6 @@ Item {
     required property real bottomLeftRadius
     required property real bottomRightRadius
 
-    // This item belongs to the outer Keystone surface, not its padded content.
-    layer.enabled: true
-    layer.effect: OpacityMask {
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            topLeftRadius: root.topLeftRadius
-            topRightRadius: root.topRightRadius
-            bottomLeftRadius: root.bottomLeftRadius
-            bottomRightRadius: root.bottomRightRadius
-        }
-    }
-
     Image {
         id: coverArt
         anchors.left: parent.left
@@ -38,29 +25,66 @@ Item {
         visible: false
     }
 
-    Rectangle {
-        id: fadeMask
-        width: coverArt.width
-        height: coverArt.height
+    // Single mask that combines the panel's corner geometry with the horizontal
+    // fade. The corners use the same quadratic-curve path as KeystoneSurface's
+    // SurfaceShape so the artwork silhouette matches the island outline; a
+    // Rectangle radius would cut a deeper circular arc and expose the island's
+    // squarer corner underneath.
+    Canvas {
+        id: mask
+
+        // The corner geometry belongs to the whole panel, not to the cover art's
+        // narrower width. Cover art is left-aligned and fades out before its own
+        // right edge, so only the panel's true right edge may carry a rounded
+        // corner; placing it at coverArt.width would expose a curved seam where
+        // the fade still has some alpha.
+        anchors.fill: parent
         visible: false
         layer.enabled: true
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0
-                color: "white"
+        onPaint: {
+            const context = getContext("2d");
+            context.reset();
+            context.clearRect(0, 0, width, height);
+            const maxRadius = Math.min(width / 2, height / 2);
+            const tl = Math.min(root.topLeftRadius, maxRadius);
+            const tr = Math.min(root.topRightRadius, maxRadius);
+            const br = Math.min(root.bottomRightRadius, maxRadius);
+            const bl = Math.min(root.bottomLeftRadius, maxRadius);
+            context.beginPath();
+            context.moveTo(tl, 0);
+            context.lineTo(width - tr, 0);
+            context.quadraticCurveTo(width, 0, width, tr);
+            context.lineTo(width, height - br);
+            context.quadraticCurveTo(width, height, width - br, height);
+            context.lineTo(bl, height);
+            context.quadraticCurveTo(0, height, 0, height - bl);
+            context.lineTo(0, tl);
+            context.quadraticCurveTo(0, 0, tl, 0);
+            context.closePath();
+            const gradient = context.createLinearGradient(0, 0, coverArt.width, 0);
+            gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
+            gradient.addColorStop(0.45, "rgba(255, 255, 255, 1)");
+            gradient.addColorStop(0.72, "rgba(255, 255, 255, 0.35)");
+            gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+            context.fillStyle = gradient;
+            context.fill();
+        }
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+
+        Connections {
+            target: root
+            function onTopLeftRadiusChanged() {
+                mask.requestPaint();
             }
-            GradientStop {
-                position: 0.45
-                color: "white"
+            function onTopRightRadiusChanged() {
+                mask.requestPaint();
             }
-            GradientStop {
-                position: 0.72
-                color: Qt.rgba(1, 1, 1, 0.35)
+            function onBottomLeftRadiusChanged() {
+                mask.requestPaint();
             }
-            GradientStop {
-                position: 1
-                color: "transparent"
+            function onBottomRightRadiusChanged() {
+                mask.requestPaint();
             }
         }
     }
@@ -68,6 +92,6 @@ Item {
     OpacityMask {
         anchors.fill: coverArt
         source: coverArt
-        maskSource: fadeMask
+        maskSource: mask
     }
 }
