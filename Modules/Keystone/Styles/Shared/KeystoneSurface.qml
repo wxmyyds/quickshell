@@ -594,7 +594,7 @@ Variants {
                 sourceComponent: FullIslandFrame {
                     attached: !styleSurface.detached
                     compactLength: clockContent.restingLength
-                    expandedRadius: mediaWidget.visible ? 44 : 24
+                    expandedRadius: 24
                     screen: keystoneWindow.screen
                     edge: keystoneWindow.edge
                     expanded: !root.isCollapsedMode
@@ -832,7 +832,7 @@ Variants {
                                                                                                       144) : activeLayout.targetHeight
                 // The resting detached island has semicircular ends at every thickness.
                 property real targetR: styleSurface.detached && isCollapsedMode ? Math.min(targetW, targetH)
-                                                                                  / 2 : isMediaMode ? 44 :
+                                                                                  / 2 : isMediaMode ? 24 :
                                                                                                       styleSurface.detached
                                                                                                       ? Math.min(
                                                                                                             Math.min(targetW,

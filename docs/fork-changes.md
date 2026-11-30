@@ -98,6 +98,17 @@ that build-up made the panel look like it fills in from the top during the revea
 The height animation stays off until the content height stops changing, then turns
 on so later user-driven size changes remain smooth.
 
+## Keystone: uniform 24 px expanded corner radius
+
+`Modules/Keystone/Styles/Shared/KeystoneSurface.qml` uses 24 px for the expanded
+island instead of the upstream media-specific 44 px: `targetR`'s `isMediaMode`
+branch is 24, and `FullIslandFrame.expandedRadius` is a flat 24. Every expanded
+content (media, lyrics, hub, tools, notifications, volume) is a backgroundless
+`Item`, so its corners come from the island surface's `root.radius`; this makes
+all of them share the same 24 px radius. The collapsed detached pill keeps its
+semicircular ends at `min(w, h) / 2` (21 px at the default 42 px thickness) because
+24 px cannot fit across a 42 px height; the 24 px applies to the expanded state.
+
 ## UI: MultiEffect masks instead of Qt5Compat OpacityMask
 
 The following files replace `OpacityMask` (Qt5Compat `ShaderEffectSource`, which
