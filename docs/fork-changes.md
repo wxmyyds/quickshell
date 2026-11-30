@@ -68,6 +68,19 @@ for the whole open/closing animation and unmaps it once both sidebars report
 sidebar closes. This is a workaround to remove once Niri clears the last blur
 region correctly. Documented in `README.md` under "Local patches".
 
+## Sidebars: inward rounded corners and blur region shape
+
+`Widgets/common/EdgeRevealSurface.qml` drops the upstream 24 px inward gradient
+"seam shadow" and instead rounds only the inward edge of the sidebar (the surface
+spans the screen edge, so the inward top/bottom corners are the free ones). The
+radius is a single `cornerRadius` property (24 px) used by both the visible
+background `Rectangle` and the shape metadata exposed on `revealViewport`.
+`Widgets/common/CompositorBlurRegion.qml` now forwards `topLeftRadius`,
+`topRightRadius`, `bottomLeftRadius`, and `bottomRightRadius` from the source item
+to its `Region` (falling back to the previous single `radius`), so the compositor
+blur follows the rounded corners instead of covering the corner notches. Left and
+right sidebars mirror the same geometry via `onLeft`.
+
 ## Quick Settings: toggle grid sized from sidebar width
 
 `Modules/QuickSettings/QuickSettingsSurface.qml` derives `contentWidth`,
@@ -77,6 +90,13 @@ first binding evaluation; that collapsed size-2 toggles to one cell and let
 `QuickToggleButton`'s 500 ms `baseWidth` Behavior animate them wide (short-then-wide
 flash). `panelWidth` is threaded from `QuickSettingsSidebar.sidebarWidth` through
 `QuickSettings.qml` and `SettingsContent.qml`.
+
+The toggle panel's `Behavior on Layout.preferredHeight` is gated by a
+`heightSettled` flag with a 48 ms debounce. `toggleContent.implicitHeight` grows
+`0 -> final` across several frames as the `Repeater` instantiates rows; animating
+that build-up made the panel look like it fills in from the top during the reveal.
+The height animation stays off until the content height stops changing, then turns
+on so later user-driven size changes remain smooth.
 
 ## UI: MultiEffect masks instead of Qt5Compat OpacityMask
 
@@ -142,4 +162,6 @@ The settings window's traffic-light controls are removed:
   "Local patches" section describing the sidebar blur workaround.
 - `AGENTS.md` rewords the lyrics ownership (player-provided lyrics, Cirrus socket
   v1, display-only) and states that this fork's build/test/packaging/release run
-  through GitHub Actions rather than on the development machine.
+  through GitHub Actions rather than on the development machine. It also requires
+  reading this fork's docs and affected code plus the upstream change before
+  syncing or merging any upstream commit.

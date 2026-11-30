@@ -342,12 +342,35 @@ WidgetPanel {
                                                                   / root.toggleColumns));
                 }
 
+                // The Repeater instantiates rows across several layout passes, so
+                // toggleContent.implicitHeight grows 0 -> final over multiple
+                // frames. Animating that build-up made the panel look like it
+                // fills in from the top during the reveal. Keep the height
+                // animation off until the content height has stopped changing,
+                // then enable it so later user-driven size changes stay smooth.
+                property bool heightSettled: false
+
+                Timer {
+                    id: heightSettleTimer
+                    interval: 48
+                    repeat: false
+                    onTriggered: togglePanel.heightSettled = true
+                }
+
                 Behavior on Layout.preferredHeight {
-                    enabled: sidebarScroll.pullOffset === 0
+                    enabled: togglePanel.heightSettled && sidebarScroll.pullOffset === 0
                     NumberAnimation {
                         duration: Appearance.animation.expressiveDefaultSpatial.duration
                         easing.type: Appearance.animation.expressiveDefaultSpatial.type
                         easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
+                    }
+                }
+
+                Connections {
+                    target: toggleContent
+                    function onImplicitHeightChanged() {
+                        if (!togglePanel.heightSettled && toggleContent.implicitHeight > 0)
+                            heightSettleTimer.restart();
                     }
                 }
 

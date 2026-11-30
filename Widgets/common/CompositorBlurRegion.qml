@@ -273,9 +273,25 @@ Item {
 
             item: sourceItem && sourceItem.visible && sourceItem.opacity > 0 && sourceItem.width > 0
                   && sourceItem.height > 0 ? sourceItem : null
-            radius: sourceItem && sourceItem.radius !== undefined ? Math.max(0, Math.round(
-                                                                                 sourceItem.radius)) :
-                                                                    Math.max(0, Math.round(root.radius))
+            readonly property int fallbackRadius: sourceItem && sourceItem.radius !== undefined ? Math.max(0,
+                                                                                                          Math.round(
+                                                                                                              sourceItem.radius)) :
+                                                                                                    Math.max(0,
+                                                                                                             Math.round(
+                                                                                                                 root.radius))
+            radius: fallbackRadius
+            topLeftRadius: sourceItem && sourceItem.topLeftRadius !== undefined ? Math.max(0, Math.round(
+                                                                                                  sourceItem.topLeftRadius)) :
+                                                                                fallbackRadius
+            topRightRadius: sourceItem && sourceItem.topRightRadius !== undefined ? Math.max(0, Math.round(
+                                                                                                    sourceItem.topRightRadius)) :
+                                                                                  fallbackRadius
+            bottomLeftRadius: sourceItem && sourceItem.bottomLeftRadius !== undefined ? Math.max(0, Math.round(
+                                                                                                        sourceItem.bottomLeftRadius)) :
+                                                                                      fallbackRadius
+            bottomRightRadius: sourceItem && sourceItem.bottomRightRadius !== undefined ? Math.max(0, Math.round(
+                                                                                                          sourceItem.bottomRightRadius)) :
+                                                                                        fallbackRadius
             intersection: Intersection.Combine
         }
     }
