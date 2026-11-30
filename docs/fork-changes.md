@@ -1,0 +1,145 @@
+# Fork differences from upstream
+
+This fork of [StatIndet/quickshell](https://github.com/StatIndet/quickshell) is
+based on upstream commit `fc1d5fa` (2026-11-12). This file records only the
+differences from that upstream base; it does not describe features shared with
+upstream.
+
+## Lyrics: Cirrus observation sockets
+
+Upstream reads lyrics from local files and its own lyric provider. This fork
+removes that path and consumes only player-provided lyrics.
+
+- Native `Clavis.Lyrics` (`core/plugin/lyrics/src/lyrics.{h,cpp}`) is rewritten to
+  select the current MPRIS player and, for Cirrus, subscribe to the upstream
+  Cirrus observation v1 Unix socket.
+- New `core/plugin/lyrics/src/observationprotocol.{h,cpp}` implements endpoint
+  discovery, ownership/permission checks, `SO_PEERCRED` validation against the
+  MPRIS unique owner, snapshot/lyrics/cursor paging, and the send token bucket.
+  `core/plugin/lyrics/CMakeLists.txt` adds these sources and links `Qt6::DBus`.
+- Discovery reads only
+  `$XDG_RUNTIME_DIR/com.guang233.Cirrus/i-*/observation-v1.json`; lyric content
+  arrives over the socket. No lyric files, persistent cache, online search, Python
+  relay, or the old `org.cirrus.Lyrics1` interface are used.
+- Other MPRIS players expose only `xesam:asText`.
+- `Services/LyricsTrackService.qml` drops title/artist/album/identity plumbing and
+  instead forwards the player's D-Bus name, metadata, and unique id to the native
+  consumer; it re-syncs on metadata/dbusName/uniqueId changes.
+- `Modules/Keystone/LyricsContent/LyricsContent.qml` now reads `Lyrics.currentLine`
+  and `Lyrics.currentText` from the native timeline instead of computing the index
+  from playback position. `VerticalLyricsLayout.qml` keeps the lead-in blank
+  (never substitutes the first line) and both layouts render lyric text as
+  `Text.PlainText`.
+- The lyric area is display-only: no scroll, drag, wheel, click, or seek.
+- `core/tests/lyrics_test.cpp` is rewritten for the new protocol;
+  `core/tests/CMakeLists.txt` requires `Qt6::DBus`.
+- `docs/architecture/runtime-compatibility.md` documents the Cirrus socket
+  contract, paging, token bucket, track selection, and timeline rules.
+
+## Bar: wheel handling on brightness/microphone/volume
+
+`Modules/Bar/QuickSettings/{Brightness,Microphone,Volume}.qml` replace
+`WheelHandler` with a `MouseArea` (`acceptedButtons: Qt.NoButton`), because
+`RippleButton`'s `MouseArea` consumes wheel events before `WheelHandler` sees them
+on Qt 6.12. `Volume.qml` also sets `wheel.accepted = true`.
+
+## Brightness: DDC initialization fallback
+
+`Services/Brightness.qml` adds a one-shot 1200 ms `initFallbackTimer`. When
+`ddcutil` is missing the DDC probe never exits, so `onExited` never runs and
+`monitor.ready` stays false; the timer initializes monitor 0 directly in that
+case.
+
+## Idle: policy gate and monitor recycle
+
+`Services/IdleService.qml` adds a one-shot `policyLoaded` flag so idle monitors
+are not created with default values before the asynchronous policy loads, and a
+`scheduleRecycle()` path that toggles each stage's `IdleMonitor.enabled` to force
+a clean recreation when timeout/respect-inhibitors change. This works around
+upstream quickshell bug #938 (monitor losing its `isIdle` subscription when the
+notification is recreated at the same address).
+
+## Sidebars: unmap host surface when closed
+
+`Modules/Sidebars/SidebarHostWindow.qml` keeps the full-screen host surface mapped
+for the whole open/closing animation and unmaps it once both sidebars report
+`panelPresented = false` (`hostPresented` bound to `visible`). This avoids a Niri
+26.04 behavior where the last background-effect blur region stays stuck after a
+sidebar closes. This is a workaround to remove once Niri clears the last blur
+region correctly. Documented in `README.md` under "Local patches".
+
+## Quick Settings: toggle grid sized from sidebar width
+
+`Modules/QuickSettings/QuickSettingsSurface.qml` derives `contentWidth`,
+`toggleColumns`, and `baseCellWidth` from an explicit `panelWidth` property instead
+of its own `width`. The surface is anchored inside a Loader, so `width` is 0 on the
+first binding evaluation; that collapsed size-2 toggles to one cell and let
+`QuickToggleButton`'s 500 ms `baseWidth` Behavior animate them wide (short-then-wide
+flash). `panelWidth` is threaded from `QuickSettingsSidebar.sidebarWidth` through
+`QuickSettings.qml` and `SettingsContent.qml`.
+
+## UI: MultiEffect masks instead of Qt5Compat OpacityMask
+
+The following files replace `OpacityMask` (Qt5Compat `ShaderEffectSource`, which
+rasterizes at 1x and blurs small text under fractional scaling) with Qt6
+`MultiEffect` masks (`maskEnabled`, `maskSource`, `maskThresholdMin: 0.5`,
+`maskSpreadAtMin: 1`) plus a hidden `layer.enabled` mask `Rectangle`:
+
+- `Modules/Sidebars/Dashboard/notifications/NotificationItem.qml`
+- `Modules/Sidebars/Dashboard/notifications/NotificationList.qml` (mask removed;
+  uses parent `Rectangle` radius + `clip` instead)
+- `Modules/Keystone/DashboardContent/DashboardWeatherCard.qml`
+- `Modules/Keystone/WeatherContent/WeatherMapCard.qml`
+- `Modules/ControlCenter/LocationPicker.qml`
+- `Modules/ControlCenter/LocationPickerWindow.qml`
+- `Modules/SystemCards/SystemNetworkCard.qml`
+- `Modules/SystemCards/SystemStorageCard.qml`
+- `Modules/SystemCards/ExpressiveMetricTile.qml`
+- `Widgets/common/SearchSelectMenuField.qml`
+- `Modules/Lock/Cards/MediaCard.qml` (cover mask kept as `OpacityMask`; both imports
+  remain)
+
+Masks that only wrap images/graphics (not text) are unchanged.
+
+## Control Center: remove macOS-style window controls
+
+The settings window's traffic-light controls are removed:
+
+- Deleted `Modules/ControlCenter/SettingsWindowControls.qml`.
+- `Modules/ControlCenter/ControlCenterWindow.qml` drops the controls, the
+  `minimizeWindow()` Niri path, and the `Clavis.Niri` import; the search slot and
+  side margin no longer reserve space for them.
+- `Modules/ControlCenter/ThemePage.qml` removes the "Settings window" section and
+  its "Window controls" left/right choice.
+- `Services/PersonalizationConfig.qml` removes `settingsWindowControlsSide` and its
+  setter and serialization.
+- `Common/generated/SearchCatalog.js` drops the `theme.section.settings-window`
+  entry and its title case.
+- `i18n/clavis_{en_US,zh_CN,zh_TW}.ts` drop the removed strings and add the
+  `Lyrics` context (`Invalid player lyrics`).
+
+## Packaging and CI
+
+- `packaging/dependencies.json`, `packaging/arch/PKGBUILD.in`, and
+  `packaging/systemd/user/clavis-shell.service` point `repository`/`url`/
+  `Documentation` at `wxmyyds/quickshell`.
+- `install.sh` uses a single `repository='wxmyyds/quickshell'` variable for both the
+  GitHub API and release download URLs.
+- `scripts/install/arch.py` queries package names with `pacman -Qqp` instead of
+  `pacman -Qp --print-format %n` (the latter is rejected by pacman and blocked
+  `pacman -U`). `tests/test_installer.py` mirrors this and restricts its curl
+  fixture to this fork's exact URLs.
+- `docs/installation.md` points the one-command and dry-run snippets at this fork.
+- `.github/workflows/check.yml` adds `workflow_dispatch` and uploads the tested
+  Arch package (excluding `-debug`) as the `arch-package` artifact.
+  `scripts/ci/arch.sh` moves built packages into `.packaging/packages` instead of
+  deleting them, keeping `SHA256SUMS` free of local build outputs.
+  `docs/releasing.md` documents the artifact.
+
+## Documentation and process
+
+- `README.md` adds the maintained-fork note, the Cirrus lyrics setup, and the
+  "Local patches" section describing the sidebar blur workaround.
+- `AGENTS.md` rewords the lyrics ownership (player-provided lyrics, Cirrus socket
+  v1, display-only) and states that this fork's build/test/packaging/release run
+  through GitHub Actions rather than on the development machine.
