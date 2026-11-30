@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import M3Shapes
 import qs.Common
 import qs.Services
@@ -22,14 +21,10 @@ Rectangle {
         anchors.bottomMargin: 8
 
         clip: true
-        layer.enabled: true
-        layer.effect: OpacityMask {
-            maskSource: Rectangle {
-                width: listView.width
-                height: listView.height
-                radius: Appearance.rounding.normal
-            }
-        }
+        // Clip to the rounded card via the parent's radius instead of baking the
+        // whole list into an offscreen texture (layer.enabled + OpacityMask).
+        // The offscreen layer rasterizes small bold text at 1x and then scales
+        // it, which looks blurry at fractional output scales such as 1.5.
 
         popup: false
     }

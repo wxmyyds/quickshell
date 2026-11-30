@@ -1,5 +1,5 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import qs.Common
 import qs.Components
 import "../ControlCenter" as ControlCenter
@@ -252,13 +252,21 @@ Item {
         }
     }
 
-    layer.effect: OpacityMask {
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: networkCardMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: Appearance.rounding.extraLarge
-        }
+    Rectangle {
+        id: networkCardMask
+
+        width: root.width
+        height: root.height
+        radius: Appearance.rounding.extraLarge
+        visible: false
+        layer.enabled: true
     }
 
     component NetworkRate: Item {

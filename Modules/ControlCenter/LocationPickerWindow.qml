@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls.Material
 import QtQuick.Layouts
 import Quickshell
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import qs.Common
 import qs.Modules.Map
 import qs.Widgets.common
@@ -182,13 +182,21 @@ FloatingWindow {
             }
         }
 
-        layer.effect: OpacityMask {
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: mapFrameMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
-            maskSource: Rectangle {
-                width: mapFrame.width
-                height: mapFrame.height
-                radius: mapFrame.radius
-            }
+        Rectangle {
+            id: mapFrameMask
+
+            width: mapFrame.width
+            height: mapFrame.height
+            radius: mapFrame.radius
+            visible: false
+            layer.enabled: true
         }
     }
 }

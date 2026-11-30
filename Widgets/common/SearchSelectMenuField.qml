@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import qs.Common
 import qs.Components
 
@@ -519,12 +519,21 @@ FocusScope {
                 height: root.menuPadding * 2 + optionsPopup.effectiveListHeight * optionsPopup.revealProgress
                 visible: height > 0
                 layer.enabled: true
-                layer.effect: OpacityMask {
-                    maskSource: Rectangle {
-                        width: maskedSurface.width
-                        height: maskedSurface.height
-                        radius: Appearance.rounding.normal
-                    }
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: maskedSurfaceMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
+                }
+
+                Rectangle {
+                    id: maskedSurfaceMask
+
+                    width: maskedSurface.width
+                    height: maskedSurface.height
+                    radius: Appearance.rounding.normal
+                    visible: false
+                    layer.enabled: true
                 }
 
                 Rectangle {

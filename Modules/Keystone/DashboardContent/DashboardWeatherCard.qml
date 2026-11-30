@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import qs.Services
 import qs.Common
 import qs.Components
@@ -226,12 +226,20 @@ Rectangle {
         }
     }
 
-    layer.effect: OpacityMask {
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: weatherCardMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: root.radius
-        }
+    Rectangle {
+        id: weatherCardMask
+
+        width: root.width
+        height: root.height
+        radius: root.radius
+        visible: false
+        layer.enabled: true
     }
 }

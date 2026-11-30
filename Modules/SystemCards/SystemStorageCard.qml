@@ -1,6 +1,6 @@
 import "../../Common/functions/SystemFormat.js" as Format
 import "../ControlCenter" as ControlCenter
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import QtQuick
 import qs.Common
 import qs.Components
@@ -236,13 +236,21 @@ Item {
         }
     }
 
-    layer.effect: OpacityMask {
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: storageCardMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: Appearance.rounding.extraLarge
-        }
+    Rectangle {
+        id: storageCardMask
+
+        width: root.width
+        height: root.height
+        radius: Appearance.rounding.extraLarge
+        visible: false
+        layer.enabled: true
     }
 
     component DiskMetric: Item {

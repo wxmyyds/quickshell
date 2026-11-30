@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.Notifications
 import qs.Common
@@ -317,13 +317,21 @@ Item {
                         }
                     }
 
-                    layer.effect: OpacityMask {
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: actionsMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1
+                    }
 
-                        maskSource: Rectangle {
-                            width: actionsFlickable.width
-                            height: actionsFlickable.height
-                            radius: Appearance.rounding.small
-                        }
+                    Rectangle {
+                        id: actionsMask
+
+                        width: actionsFlickable.width
+                        height: actionsFlickable.height
+                        radius: Appearance.rounding.small
+                        visible: false
+                        layer.enabled: true
                     }
                 }
 

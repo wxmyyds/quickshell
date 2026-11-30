@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 import qs.Common
 import qs.Services
@@ -193,17 +194,25 @@ Rectangle {
         }
     }
 
-    layer.effect: OpacityMask {
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: mediaCardMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: root.radius
-            topLeftRadius: root.topLeftRadius
-            topRightRadius: root.topRightRadius
-            bottomLeftRadius: root.bottomLeftRadius
-            bottomRightRadius: root.bottomRightRadius
-        }
+    Rectangle {
+        id: mediaCardMask
+
+        width: root.width
+        height: root.height
+        radius: root.radius
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        visible: false
+        layer.enabled: true
     }
 
     component PlayerControl: Rectangle {

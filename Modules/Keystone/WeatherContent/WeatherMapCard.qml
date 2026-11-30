@@ -1,5 +1,5 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import Clavis.WeatherMap
 import qs.Common
 import qs.Modules.Map
@@ -225,12 +225,20 @@ Rectangle {
         onRetryRequested: WeatherPlugin.refresh()
     }
 
-    layer.effect: OpacityMask {
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: mapCardMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: root.radius
-        }
+    Rectangle {
+        id: mapCardMask
+
+        width: root.width
+        height: root.height
+        radius: root.radius
+        visible: false
+        layer.enabled: true
     }
 }

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import M3Shapes
 import qs.Common
 import qs.Components
@@ -44,12 +44,21 @@ Rectangle {
     color: root.containerColor
     clip: true
     layer.enabled: true
-    layer.effect: OpacityMask {
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: root.radius
-        }
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: metricTileMask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
+
+    Rectangle {
+        id: metricTileMask
+
+        width: root.width
+        height: root.height
+        radius: root.radius
+        visible: false
+        layer.enabled: true
     }
     Accessible.name: [root.label, root.valueText, root.detailText, root.supportingText,
         root.temperatureText].filter(function (value) {

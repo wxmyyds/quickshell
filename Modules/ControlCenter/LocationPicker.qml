@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import qs.Common
 import qs.Modules.Map
 import qs.Services
@@ -177,13 +177,21 @@ ColumnLayout {
             width: Math.min(implicitWidth, parent.width - 2 * Metrics.spacingM)
         }
 
-        layer.effect: OpacityMask {
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: mapFrameMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
-            maskSource: Rectangle {
-                width: mapFrame.width
-                height: mapFrame.height
-                radius: Appearance.rounding.large
-            }
+        Rectangle {
+            id: mapFrameMask
+
+            width: mapFrame.width
+            height: mapFrame.height
+            radius: Appearance.rounding.large
+            visible: false
+            layer.enabled: true
         }
     }
 
