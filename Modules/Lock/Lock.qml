@@ -24,6 +24,8 @@ Scope {
     signal unlocked
     signal secured
 
+    onUnlocked: IdleService.restoreDimmedBrightness()
+
     function syncSessionLock() {
         // Quickshell 0.3.1 can omit lockStateChanged after unlocking. Sample
         // the native state after our operations, not only its notifications.

@@ -7,7 +7,7 @@ Singleton {
 
     // User-configurable family defaults. Keep all family literals in this
     // singleton so components only depend on semantic roles.
-    readonly property string defaultUi: "LXGW WenKai GB Screen"
+    readonly property string defaultUi: "霞鹜文楷"
     readonly property string defaultMono: "JetBrainsMono Nerd Font"
     readonly property string defaultNumeric: root.defaultMono
     readonly property string bundledFamilyName: bundledFont.name || "Google Sans Flex"
@@ -55,8 +55,18 @@ Singleton {
         return genericFallback || "";
     }
 
-    function setConfiguredFamily(role, family) {
+    function normalizeKnownFamilyAlias(family) {
         const value = String(family || "").trim();
+        // Older defaults used this family name. Keep it when actually installed;
+        // otherwise resolve that saved default to the available WenKai family.
+        if (value === "LXGW WenKai GB Screen" && !root.familyAvailable(value) && root.familyAvailable(
+                    root.defaultUi))
+            return root.defaultUi;
+        return value;
+    }
+
+    function setConfiguredFamily(role, family) {
+        const value = root.normalizeKnownFamilyAlias(family);
         if (role === "ui")
             root.configuredUi = value;
         else if (role === "mono")
@@ -71,10 +81,10 @@ Singleton {
     }
 
     function setConfiguredFamilies(ui, mono, numeric, expressive) {
-        root.configuredUi = String(ui || "").trim();
-        root.configuredMono = String(mono || "").trim();
-        root.configuredNumeric = String(numeric || "").trim();
-        root.configuredExpressive = String(expressive || "").trim();
+        root.configuredUi = root.normalizeKnownFamilyAlias(ui);
+        root.configuredMono = root.normalizeKnownFamilyAlias(mono);
+        root.configuredNumeric = root.normalizeKnownFamilyAlias(numeric);
+        root.configuredExpressive = root.normalizeKnownFamilyAlias(expressive);
     }
 
     // Canvas accepts a CSS font-family string rather than a QML family

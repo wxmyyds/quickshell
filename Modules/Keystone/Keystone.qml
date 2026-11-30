@@ -25,7 +25,8 @@ Item {
 
     Loader {
         id: styleLoader
-        active: PersonalizationConfig.keystoneEnabled
+        // Wait for saved style and reservation dimensions before mapping.
+        active: PersonalizationConfig.loaded && PersonalizationConfig.keystoneEnabled
 
         sourceComponent: PersonalizationConfig.keystoneStyle === "pill" ? pillStyle : bangsStyle
     }

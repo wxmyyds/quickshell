@@ -4841,6 +4841,11 @@ Temperature: %4</translation>
         <translation>Limited by the space required by visible modules.</translation>
     </message>
     <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="141"/>
+        <source>Module corner radius</source>
+        <translation>Module corner radius</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="157"/>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="160"/>
         <source>Show device names</source>

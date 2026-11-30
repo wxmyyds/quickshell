@@ -271,12 +271,14 @@ Singleton {
             return;
 
         if (requested) {
-            const saved = {};
+            const saved = Object.assign({}, root._savedBrightness);
             for (const monitor of Brightness.monitors) {
-                if (!monitor || !monitor.screen)
+                if (!monitor || !monitor.screen || !monitor.ready)
                     continue;
-                saved[monitor.screenName] = Number(monitor.brightness);
-                Brightness.setBrightnessForScreen(monitor.screen, Math.max(0.05, Number(monitor.brightness)
+                const name = monitor.screenName;
+                if (saved[name] === undefined)
+                    saved[name] = Number(monitor.brightness);
+                Brightness.setBrightnessForScreen(monitor.screen, Math.max(0.05, saved[name]
                                                                            * root.dimFraction));
             }
             root._savedBrightness = saved;
@@ -284,13 +286,29 @@ Singleton {
             return;
         }
 
-        const previous = root._savedBrightness;
-        root._savedBrightness = {};
+        root.restoreDimmedBrightness();
+    }
+
+    function restoreDimmedBrightness() {
         root.dimmed = false;
+        const remaining = Object.assign({}, root._savedBrightness);
         for (const monitor of Brightness.monitors) {
-            if (!monitor || !monitor.screen || previous[monitor.screenName] === undefined)
+            if (!monitor || !monitor.screen || !monitor.ready || remaining[monitor.screenName] === undefined)
                 continue;
-            Brightness.setBrightnessForScreen(monitor.screen, Number(previous[monitor.screenName]));
+            Brightness.setBrightnessForScreen(monitor.screen, Number(remaining[monitor.screenName]), true);
+            delete remaining[monitor.screenName];
+        }
+        // Outputs may disappear while asleep. Keep their snapshots until the
+        // replacement monitor has finished reading its initial brightness.
+        root._savedBrightness = remaining;
+    }
+
+    Connections {
+        target: Brightness
+
+        function onMonitorReady(monitor) {
+            if (!root.dimmed)
+                root.restoreDimmedBrightness();
         }
     }
 

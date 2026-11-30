@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     signal brightnessChanged
+    signal monitorReady(var monitor)
 
     property var ddcMonitors: []
     property var pendingDdcMonitors: []
@@ -254,6 +255,7 @@ Singleton {
                     pendingSync = false;
                     scheduleSync();
                 }
+                root.monitorReady(monitor);
                 root.initializeMonitor(root.monitors.indexOf(monitor) + 1);
             }
 

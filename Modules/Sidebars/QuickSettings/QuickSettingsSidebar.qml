@@ -8,7 +8,9 @@ Item {
 
     property var panelScreen: null
     readonly property bool onLeft: PersonalizationConfig.quickSettingsSidebarSide === "left"
-    property real sidebarWidth: Math.min(Metrics.sidebarWidthComfortable, Math.max(0, width))
+    // The host receives its geometry after mapping. Keep the grid's initial
+    // width independent of that first layout pass.
+    readonly property real sidebarWidth: Metrics.sidebarWidthComfortable
     readonly property alias blurBackgroundItem: revealSurface.blurBackgroundItem
     readonly property bool requestedOpen: WidgetState.quickSettingsOpen
     property bool presentationAllowed: true

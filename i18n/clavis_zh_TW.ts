@@ -4839,6 +4839,11 @@ Temperature: %4</source>
         <translation>受可見模組所需空間限制。</translation>
     </message>
     <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="141"/>
+        <source>Module corner radius</source>
+        <translation>模組圓角</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="157"/>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="160"/>
         <source>Show device names</source>
