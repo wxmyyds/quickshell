@@ -166,6 +166,7 @@ class ReleaseContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "binary package"):
                 release.verify_assets(assets, "v2026.9.12", "fixture", root=root)
             wrong.rename(binary)
+            release.checksums(assets)
             binary.write_bytes(b"tampered")
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
                 release.verify_assets(assets, "v2026.9.12", "fixture", root=root)
