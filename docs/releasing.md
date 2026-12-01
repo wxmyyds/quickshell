@@ -47,8 +47,14 @@ Source archives use a whitelist of tracked roots, normalized ownership/modes and
 They exclude local profiles, caches and uncommitted files. `RELEASE.json` records the exact release
 commit and build timestamp. Clavis's complete source asset also includes checksum-pinned weather
 resources and their license; GitHub's automatic tag archive is not a substitute for that asset.
-Public assets are source, package metadata, checksums, optional installer, and the key-cli wheel.
-Pacman binaries are validated in CI but are not a supported binary installation channel.
+Clavis release assets include the tested precompiled
+`clavis-shell-<version>-<pkgrel>-x86_64.pkg.tar.zst`, source archive, package metadata,
+checksums and installer. Debug packages remain CI diagnostics. The binary is covered by
+`SHA256SUMS`; publishing rejects a missing or incorrectly versioned binary filename.
+`arch-cloud-pkgs` consumes this precompiled package from the latest formal release
+instead of rebuilding Clavis. The one-command installer continues to build from the
+verified release sources; publishing a binary does not change that installer path.
+The independent key-cli release also supplies its wheel.
 
 Builds/test logs are attached to Actions. QML advisory warning counts and retained logs remain
 visible; advisory output is not described as zero warnings. Hardware and graphical-session
@@ -100,4 +106,6 @@ Clavis can also render the standalone installer with `scripts/release.py install
 build dependencies inside that container and must not be used as a host setup script. Local
 checks continue to use the repository's documented development check entry point. The Check
 workflow uploads the packages built after those checks pass as the `arch-package` artifact,
-excluding the `-debug` split; they are disposable diagnostics rather than release assets.
+excluding the `-debug` split. Check artifacts are diagnostics tied to their commit;
+formal Release runs separately copy the tested non-debug binary into the release
+assets and regenerate `SHA256SUMS` before publishing.

@@ -321,6 +321,14 @@ def verify_assets(directory, tag, commit, root=ROOT):
         raise ValueError("Release tag and AUR metadata disagree")
     if fields.get("sha256sums") != records[source_name]:
         raise ValueError("AUR source checksum does not match the release archive")
+    if data["name"] == "clavis-shell":
+        binary = (
+            f"clavis-shell-{release_version}-{fields.get('pkgrel')}-"
+            f"{data['arch']}.pkg.tar.zst"
+        )
+        binaries = {name for name in records if ".pkg.tar." in name}
+        if binaries != {binary}:
+            raise ValueError("Release must contain exactly the versioned Clavis binary package")
     if data["name"] == "key-cli":
         with zipfile.ZipFile(directory / wheel_name) as wheel:
             metadata_names = [

@@ -101,8 +101,11 @@ specific features unavailable while ordinary metrics continue working.
 A failed step returns nonzero and identifies the stage. Successfully installed packages
 remain pacman-owned; fix the reported cause and rerun. There is no application rollback
 manager. For manual installation, build third-party dependencies as needed, then download and
-verify the GitHub Release build assets for `key-cli` and `clavis-shell` in that order.
-Run makepkg as an ordinary user and install the selected packages with pacman.
+verify the GitHub Release assets for `key-cli` and `clavis-shell` in that order.
+Clavis releases include a precompiled x86_64 `.pkg.tar.zst` covered by `SHA256SUMS`;
+install it with pacman once its runtime dependencies are available. Source archives
+and Arch metadata remain available for building with makepkg as an ordinary user.
+The one-command installer continues to use that source-build path.
 Installing only the base packages never grants the two optional access policies or enables
 user services. Rerun the one-command installer to discover new first-party releases; installed
 versions at least as new as the selected release are retained. Pacman handles removal, and

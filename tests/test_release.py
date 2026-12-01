@@ -117,6 +117,59 @@ class ReleaseContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.verify_assets(first.parent, "v2026.9.12", metadata["commit"], root=root)
 
+    def test_clavis_release_requires_the_matching_binary_package(self):
+        import io
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "packaging").mkdir()
+            config = {
+                "name": "clavis-shell",
+                "arch": "x86_64",
+                "versionFile": "VERSION",
+                "build": [],
+                "check": [],
+                "ci": [],
+                "packages": {},
+            }
+            (root / "packaging/dependencies.json").write_text(json.dumps(config))
+            assets = root / "assets"
+            assets.mkdir()
+            source = assets / "clavis-shell-2026.9.12.tar.gz"
+            with tarfile.open(source, "w:gz") as archive:
+                payloads = {
+                    "VERSION": b"2026.9.12\n",
+                    "RELEASE.json": json.dumps(
+                        {"version": "2026.9.12", "commit": "fixture", "workingTree": False}
+                    ).encode(),
+                }
+                for name, payload in payloads.items():
+                    entry = tarfile.TarInfo("clavis-shell-2026.9.12/" + name)
+                    entry.size = len(payload)
+                    archive.addfile(entry, io.BytesIO(payload))
+            (assets / "PKGBUILD").write_text("fixture")
+            (assets / "install-arch.sh").write_text("fixture")
+            (assets / ".SRCINFO").write_text(
+                "pkgbase = clavis-shell\npkgver = 2026.9.12\npkgrel = 1\n"
+                + f"sha256sums = {release.sha256(source)}\n"
+            )
+            release.checksums(assets)
+            with self.assertRaisesRegex(ValueError, "binary package"):
+                release.verify_assets(assets, "v2026.9.12", "fixture", root=root)
+            binary = assets / "clavis-shell-2026.9.12-1-x86_64.pkg.tar.zst"
+            binary.write_bytes(b"already validated by check-package.py in the Arch build job")
+            release.checksums(assets)
+            release.verify_assets(assets, "v2026.9.12", "fixture", root=root)
+            wrong = binary.with_name("clavis-shell-2026.9.12-2-x86_64.pkg.tar.zst")
+            binary.rename(wrong)
+            release.checksums(assets)
+            with self.assertRaisesRegex(ValueError, "binary package"):
+                release.verify_assets(assets, "v2026.9.12", "fixture", root=root)
+            wrong.rename(binary)
+            binary.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                release.verify_assets(assets, "v2026.9.12", "fixture", root=root)
+
     def test_resource_checksum_failure_does_not_publish_cache(self):
         from unittest.mock import patch
         import io

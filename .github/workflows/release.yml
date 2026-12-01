@@ -42,6 +42,8 @@ jobs:
           git tag "v$version"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Independent checks and package build
+        env:
+          CLAVIS_RELEASE_BINARIES: '1'
         run: scripts/ci/arch.sh
       - name: Export the tested release commit
         env:
@@ -55,6 +57,7 @@ jobs:
             .packaging/release.bundle
             .packaging/release/*.tar.gz
             .packaging/release/*.whl
+            .packaging/release/*.pkg.tar.zst
             .packaging/release/PKGBUILD
             .packaging/release/.SRCINFO
             .packaging/release/*.install

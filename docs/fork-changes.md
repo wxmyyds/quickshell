@@ -208,6 +208,11 @@ and QML lint requires the generated `Clavis/M3Shapes` module.
   `scripts/ci/arch.sh` moves built packages into `.packaging/packages` instead of
   deleting them, keeping `SHA256SUMS` free of local build outputs.
   `docs/releasing.md` documents the artifact.
+- Formal Release runs also include the tested non-debug `.pkg.tar.zst` in the
+  release artifact and `SHA256SUMS`. Publishing requires the binary filename to
+  match the date version, pkgrel and architecture. `arch-cloud-pkgs` can consume
+  the precompiled Clavis release; source assets and the source-build installer
+  remain available.
 
 ## Documentation and process
 

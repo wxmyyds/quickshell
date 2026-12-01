@@ -58,9 +58,13 @@ if [[ $name == key-cli ]]; then
 elif [[ $name == clavis-shell ]]; then
     runuser -u builder -- python3 scripts/release.py installer --output .packaging/release/install-arch.sh
 fi
-# Pacman binaries are CI diagnostics kept for installer debugging; releases distribute source,
-# metadata and wheels. Moving them out also keeps SHA256SUMS free of local build outputs.
+# Keep all pacman outputs for Check diagnostics. Formal releases also ship the
+# tested non-debug packages, covered by the same SHA256SUMS as the source assets.
 packages_dir=$root/.packaging/packages
 install -d "$packages_dir"
 find .packaging/release -maxdepth 1 -name '*.pkg.tar.*' -exec mv -t "$packages_dir" -- {} +
+if [[ ${CLAVIS_RELEASE_BINARIES:-0} == 1 ]]; then
+    find "$packages_dir" -maxdepth 1 -name '*.pkg.tar.zst' ! -name '*-debug-*.pkg.tar.zst' \
+        -exec cp -t .packaging/release -- {} +
+fi
 runuser -u builder -- python3 scripts/release.py checksums .packaging/release
