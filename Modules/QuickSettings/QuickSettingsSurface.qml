@@ -22,12 +22,12 @@ WidgetPanel {
     // toggles to one cell and animated them back (short-then-wide flash).
     property real panelWidth: 0
     readonly property real contentWidth: panelWidth - Appearance.spacing.panelPadding * 2
-    readonly property int toggleColumns: Math.max(1, Math.floor((contentWidth - togglePadding * 2
-                                                                 + toggleSpacing) / (baseCellHeight * 1.25
-                                                                                     + toggleSpacing)))
-    property real toggleSpacing: 6
+    readonly property int toggleColumns: 7
+    readonly property real toggleUnitWidth: Math.max(1, Math.floor((contentWidth - toggleSpacing * (toggleColumns
+                                                                                                    - 1)) / toggleColumns))
+    property real toggleSpacing: 4
     property real togglePadding: 6
-    property real baseCellHeight: 56
+    readonly property real baseCellHeight: toggleUnitWidth
     property real contentSpacing: Metrics.spacingL
     property real headerButtonSize: 40
     property real headerButtonSpacing: 5
@@ -151,7 +151,9 @@ WidgetPanel {
         case "night":
             return "nightlight";
         case "network":
-            return NetworkService.wifiEnabled ? "wifi" : "wifi_off";
+            if (!NetworkService.connected)
+                return "wifi_off";
+            return NetworkService.wiredConnected ? "settings_ethernet" : "network_wifi";
         case "bluetooth":
             return BluetoothService.connected ? "bluetooth_connected" : BluetoothService.enabled
                                                 ? "bluetooth" : "bluetooth_disabled";
@@ -312,6 +314,7 @@ WidgetPanel {
             cellSpacing: root.headerButtonSpacing
             padding: root.headerButtonPadding
             iconName: "restart_alt"
+            iconFill: 1
             tooltipText: qsTr("Restart Quickshell")
             onTriggered: Quickshell.reload(true)
         }
@@ -321,6 +324,7 @@ WidgetPanel {
             cellSpacing: root.headerButtonSpacing
             padding: root.headerButtonPadding
             iconName: "settings"
+            iconFill: 1
             tooltipText: qsTr("Settings")
             onTriggered: root.openControlCenter()
         }
@@ -330,6 +334,7 @@ WidgetPanel {
             cellSpacing: root.headerButtonSpacing
             padding: root.headerButtonPadding
             iconName: "power_settings_new"
+            iconFill: 1
             tooltipText: qsTr("Power menu")
             onTriggered: PowerMenuService.open(root.screen)
         }
@@ -357,22 +362,14 @@ WidgetPanel {
                 Layout.fillWidth: true
             }
 
-            Rectangle {
+            Item {
                 id: togglePanel
                 Layout.topMargin: sidebarScroll.gapFor(1, 1)
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: toggleContent.implicitHeight + root.togglePadding * 2
-                radius: Appearance.rounding.large
-                color: Appearance.colors.colLayer1
 
-                readonly property real baseCellWidth: {
-                    const availableWidth = root.contentWidth - root.togglePadding * 2 - root.toggleSpacing * (
-                              root.toggleColumns - 1);
-                    // Fill all available columns while preserving the rounded-square proportions.
-                    return Math.max(root.baseCellHeight, Math.min(root.baseCellHeight * 1.25, availableWidth
-                                                                  / root.toggleColumns));
-                }
+                readonly property real baseCellWidth: root.toggleUnitWidth
 
                 // The Repeater instantiates rows across several layout passes, so
                 // toggleContent.implicitHeight grows 0 -> final over multiple
@@ -413,7 +410,8 @@ WidgetPanel {
                         left: parent.left
                         right: parent.right
                         top: parent.top
-                        margins: root.togglePadding
+                        topMargin: root.togglePadding
+                        bottomMargin: root.togglePadding
                     }
                     spacing: root.toggleSpacing
 

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import qs.Common
 import qs.Components
 
@@ -13,6 +14,7 @@ Rectangle {
     property string subtitle: ""
     property string tooltipText: ""
     property bool toggled: false
+    property real iconFill: toggled ? 1 : 0
     property bool expanded: false
     property bool editMode: false
     property bool available: true
@@ -42,7 +44,18 @@ Rectangle {
     property real baseHeight: baseCellHeight
     property real clickedWidth: baseWidth + (isAtSide ? 10 : 20)
     property real clickedHeight: baseHeight
-    readonly property real restingRadius: toggled ? Appearance.rounding.large : baseHeight / 2
+    readonly property real devicePixelRatio: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+    readonly property real restingRadius: snapToDevicePixel(toggled ? Appearance.rounding.large : baseHeight
+                                                                      / 2)
+
+    // Snap radii to the physical device pixel grid. Otherwise a rounded value
+    // like 23px lands on a half device pixel at 1.5x (34.5), and GPU
+    // antialiasing renders the corners soft and uneven; the effect also shifts
+    // with the scale factor. Snapping keeps corners crisp and symmetric and
+    // consistent across scales.
+    function snapToDevicePixel(value) {
+        return Math.round(value * root.devicePixelRatio) / root.devicePixelRatio;
+    }
 
     signal triggered
     signal altTriggered
@@ -55,7 +68,7 @@ Rectangle {
 
     implicitWidth: down && bounce ? clickedWidth : baseWidth
     implicitHeight: down && bounce ? clickedHeight : baseHeight
-    radius: down ? Appearance.rounding.normal : restingRadius
+    radius: root.snapToDevicePixel(down ? Appearance.rounding.normal : restingRadius)
     opacity: available || editMode ? 1.0 : 0.45
     clip: true
     enabled: available || editMode
@@ -156,7 +169,7 @@ Rectangle {
                 id: iconBackground
 
                 anchors.fill: parent
-                radius: Math.max(0, root.radius - root.padding)
+                radius: root.snapToDevicePixel(Math.max(0, root.radius - root.padding))
                 color: root.expandedSplitStyle ? (root.toggled ? Appearance.colors.colPrimary :
                                                                  Appearance.colors.colLayer3) : "transparent"
 
@@ -179,7 +192,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: root.iconName
                     iconSize: root.expanded ? 22 : 24
-                    fill: root.toggled ? 1 : 0
+                    fill: root.iconFill
                     color: root.iconColor
 
                     Behavior on color {
@@ -226,15 +239,16 @@ Rectangle {
                 font.weight: 600
             }
 
-            Text {
+            ScrollingLabel {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 visible: text.length > 0
                 text: root.subtitle
-                elide: Text.ElideRight
                 color: root.textColor
                 font.family: Fonts.ui
                 font.pixelSize: 12
                 font.weight: 100
+                scrollMsPerPixel: 20
             }
         }
     }

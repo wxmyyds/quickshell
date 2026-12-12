@@ -4,7 +4,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-Rectangle {
+ColumnLayout {
     id: root
 
     readonly property real gammaCutoff: 0.3
@@ -16,24 +16,15 @@ Rectangle {
                                                                 Brightness.brightnessValue
     property real verticalPadding: detailed ? Metrics.spacingL : 4
     property real horizontalPadding: detailed ? Metrics.spacingL : 12
+    readonly property real sliderSpacing: (detailed ? Metrics.spacingS : 0) + pullExpansion
 
     Layout.fillWidth: true
-    implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
-    implicitHeight: contentItem.implicitHeight + verticalPadding * 2
-    radius: Appearance.rounding.normal
-    color: Appearance.colors.colLayer1
+    spacing: sliderSpacing
 
-    ColumnLayout {
-        id: contentItem
-
-        anchors {
-            fill: parent
-            leftMargin: root.horizontalPadding
-            rightMargin: root.horizontalPadding
-            topMargin: root.verticalPadding
-            bottomMargin: root.verticalPadding
-        }
-        spacing: (root.detailed ? Metrics.spacingS : 0) + root.pullExpansion
+    QuickSliderCard {
+        contentSpacing: root.sliderSpacing
+        verticalPadding: root.verticalPadding
+        horizontalPadding: root.horizontalPadding
 
         SliderHeading {
             visible: root.detailed
@@ -75,10 +66,15 @@ Rectangle {
                 }
             }
         }
+    }
+
+    QuickSliderCard {
+        contentSpacing: root.sliderSpacing
+        verticalPadding: root.verticalPadding
+        horizontalPadding: root.horizontalPadding
 
         SliderHeading {
             visible: root.detailed
-            Layout.topMargin: (root.detailed ? Metrics.spacingS : 0) + root.pullExpansion * 1.5
             title: qsTr("Sound")
             detail: Volume.sinkName
         }
@@ -91,10 +87,15 @@ Rectangle {
             percentText: Volume.sinkMuted ? qsTr("Muted") : Math.round(value * 100) + "%"
             onMoved: Volume.setSinkVolume(value)
         }
+    }
+
+    QuickSliderCard {
+        contentSpacing: root.sliderSpacing
+        verticalPadding: root.verticalPadding
+        horizontalPadding: root.horizontalPadding
 
         SliderHeading {
             visible: root.detailed
-            Layout.topMargin: (root.detailed ? Metrics.spacingS : 0) + root.pullExpansion * 1.5
             title: qsTr("Microphone")
             detail: Volume.sourceName
         }

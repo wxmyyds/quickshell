@@ -6,6 +6,7 @@ Item {
     property alias text: label.text
     property alias font: label.font
     property alias color: label.color
+    property real scrollMsPerPixel: 35
     readonly property real overflow: Math.max(0, label.implicitWidth - width)
 
     implicitWidth: label.implicitWidth
@@ -40,7 +41,7 @@ Item {
             target: label
             property: "x"
             to: -root.overflow
-            duration: Math.max(1800, root.overflow * 35)
+            duration: Math.max(1800, root.overflow * root.scrollMsPerPixel)
             easing.type: Easing.BezierSpline
             easing.bezierCurve: [0.25, 0.1, 0.25, 1, 1, 1]
         }
@@ -51,7 +52,7 @@ Item {
             target: label
             property: "x"
             to: 0
-            duration: Math.max(1800, root.overflow * 35)
+            duration: Math.max(1800, root.overflow * root.scrollMsPerPixel)
             easing.type: Easing.BezierSpline
             easing.bezierCurve: [0.25, 0.1, 0.25, 1, 1, 1]
         }
