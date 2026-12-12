@@ -82,6 +82,10 @@ Item {
                                                                                      "Unknown"))].join("\n");
     }
 
+    function batteryIcon() {
+        return Format.batteryIcon(root.percentage, PowerService.charging, root.valueAvailable);
+    }
+
     implicitWidth: root.vertical ? Math.max(28, batteryContent.implicitWidth) : batteryContent.implicitWidth
                                    + 8
     implicitHeight: root.vertical ? Math.max(Sizes.barControlCircleSize, batteryContent.implicitHeight) :
@@ -99,13 +103,7 @@ Item {
             Layout.preferredWidth: Sizes.barControlCircleSize
             Layout.preferredHeight: Sizes.barControlCircleSize
             Layout.alignment: Qt.AlignCenter
-            text: !root.valueAvailable ? "battery_android_question" : PowerService.charging
-                                         ? "battery_android_bolt" : root.percentage >= 95
-                                           ? "battery_android_full" : "battery_android_" + Math.max(0,
-                                                                                                    Math.min(6,
-                                                                                                             Math.floor(
-                                                                                                                 root.percentage
-                                                                                                                 * 7 / 100)))
+            text: root.batteryIcon()
             iconSize: Sizes.barIconSize
             fill: 1
             color: root.foregroundColor

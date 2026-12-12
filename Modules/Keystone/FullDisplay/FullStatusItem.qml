@@ -75,13 +75,8 @@ Item {
             return BluetoothService.connected ? "bluetooth_connected" : BluetoothService.enabled
                                                 ? "bluetooth" : "bluetooth_disabled";
         case "battery":
-            if (!batteryAvailable)
-                return "battery_android_question";
-            if (PowerService.charging)
-                return "battery_android_bolt";
-            const level = PowerService.percentage;
-            return level >= 0.95 ? "battery_android_full" : "battery_android_" + Math.max(0, Math.min(6, Math.floor(
-                                                                                                          level * 7)));
+            return Format.batteryIcon(PowerService.percentage * 100, PowerService.charging,
+                                      root.batteryAvailable);
         case "volume":
             return !Volume.outputAvailable || Volume.sinkMuted || Volume.sinkVolume <= 0 ? "volume_off" :
                                                                                            Volume.isHeadphone

@@ -4,6 +4,7 @@ import qs.Common
 import qs.Components
 import qs.Services
 import qs.Widgets.common
+import "../../Common/functions/SystemFormat.js" as Format
 
 Item {
     id: root
@@ -144,13 +145,8 @@ Item {
             visible: PowerService.present
             spacing: 4
             StatusIcon {
-                symbol: PowerService.charging ? "battery_android_bolt" : !isFinite(root.batteryPercent)
-                                                ? "battery_android_question" : root.batteryPercent >= 95
-                                                  ? "battery_android_full" : "battery_android_" + Math.max(0,
-                                                                                                           Math.min(6,
-                                                                                                                    Math.floor(
-                                                                                                                        root.batteryPercent
-                                                                                                                        / 15)))
+                symbol: Format.batteryIcon(root.batteryPercent, PowerService.charging, isFinite(
+                                               root.batteryPercent))
                 description: PowerService.full ? qsTr("Fully charged") : PowerService.charging ? qsTr(
                                                                                                      "Charging") :
                                                                                                  PowerService.powerConnected

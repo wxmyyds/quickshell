@@ -30,53 +30,7 @@ Item {
     readonly property real bodyRadius: Math.min(Appearance.rounding.extraLarge, batteryBody.width * 0.16)
 
     function batteryIconName() {
-        if (!root.present || !root.valueAvailable)
-            return "battery_unknown";
-
-        const percent = root.chargePercent;
-        if (root.charging) {
-            if (percent <= 15)
-                return "battery_charging_20";
-
-            if (percent <= 35)
-                return "battery_charging_30";
-
-            if (percent <= 55)
-                return "battery_charging_50";
-
-            if (percent <= 70)
-                return "battery_charging_60";
-
-            if (percent <= 85)
-                return "battery_charging_80";
-
-            if (percent <= 95)
-                return "battery_charging_90";
-
-            return "battery_charging_full";
-        }
-        if (percent <= 5)
-            return "battery_0_bar";
-
-        if (percent <= 15)
-            return "battery_1_bar";
-
-        if (percent <= 30)
-            return "battery_2_bar";
-
-        if (percent <= 45)
-            return "battery_3_bar";
-
-        if (percent <= 60)
-            return "battery_4_bar";
-
-        if (percent <= 75)
-            return "battery_5_bar";
-
-        if (percent <= 90)
-            return "battery_6_bar";
-
-        return "battery_full";
+        return Format.batteryIcon(root.chargePercent, root.charging, root.present && root.valueAvailable);
     }
 
     function timingText() {
