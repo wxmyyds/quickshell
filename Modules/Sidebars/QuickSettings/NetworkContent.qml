@@ -254,6 +254,7 @@ WidgetPanel {
                 spacing: Metrics.spacingL
                 SettingsSection {
                     flat: true
+                    Layout.fillWidth: true
                     Layout.topMargin: sidebarScroll.gapFor(0, 1)
                     visible: root.activeWired !== null
                     title: qsTr("Wired network")
@@ -295,6 +296,7 @@ WidgetPanel {
 
                 SettingsSection {
                     flat: true
+                    Layout.fillWidth: true
                     Layout.topMargin: sidebarScroll.gapFor(1, 1)
                     visible: NetworkService.activeWifi !== null
                     title: qsTr("Wireless network")
@@ -346,6 +348,7 @@ WidgetPanel {
 
                 SettingsSection {
                     flat: true
+                    Layout.fillWidth: true
                     Layout.topMargin: sidebarScroll.gapFor(4, 1)
                     title: qsTr("Select network")
                     visible: root.networkUsable

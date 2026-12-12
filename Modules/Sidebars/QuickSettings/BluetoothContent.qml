@@ -268,6 +268,7 @@ WidgetPanel {
 
                 SettingsSection {
                     flat: true
+                    Layout.fillWidth: true
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
                     visible: BluetoothService.enabled
                     title: qsTr("Available devices")
@@ -334,6 +335,7 @@ WidgetPanel {
 
                 SettingsSection {
                     flat: true
+                    Layout.fillWidth: true
                     Layout.topMargin: sidebarScroll.gapFor(4, 1)
                     title: qsTr("Adapters")
                     supportingText: BluetoothService.discovering ? qsTr("Searching for nearby devices") :
