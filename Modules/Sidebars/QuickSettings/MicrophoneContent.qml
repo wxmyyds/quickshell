@@ -64,14 +64,10 @@ WidgetPanel {
                     message: root.stateMessage
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(1, 1)
-
-                    Layout.fillWidth: true
                     visible: Volume.ready && Volume.inputAvailable
                     title: qsTr("Input")
-                    iconName: "mic"
 
                     VolumeSlider {
                         Layout.fillWidth: true
@@ -87,14 +83,10 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(2, 1)
-
-                    Layout.fillWidth: true
                     visible: Volume.ready && Volume.inputDevices.length > 0
                     title: qsTr("Input devices")
-                    iconName: "settings_voice"
                     contentSpacing: Metrics.spacingL
 
                     Repeater {

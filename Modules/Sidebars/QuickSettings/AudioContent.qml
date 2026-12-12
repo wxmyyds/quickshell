@@ -64,14 +64,10 @@ WidgetPanel {
                     message: root.stateMessage
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(1, 1)
-
-                    Layout.fillWidth: true
                     visible: Volume.ready && Volume.outputAvailable
                     title: qsTr("Output")
-                    iconName: "volume_up"
 
                     VolumeSlider {
                         Layout.fillWidth: true
@@ -87,14 +83,10 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(2, 1)
-
-                    Layout.fillWidth: true
                     visible: Volume.ready && Volume.outputDevices.length > 0
                     title: qsTr("Output devices")
-                    iconName: "speaker_group"
                     contentSpacing: Metrics.spacingL
 
                     Repeater {
@@ -140,14 +132,10 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
-
-                    Layout.fillWidth: true
                     visible: Volume.ready && Volume.outputAvailable
                     title: qsTr("Application volume")
-                    iconName: "apps"
                     contentSpacing: Metrics.spacingL
 
                     Repeater {

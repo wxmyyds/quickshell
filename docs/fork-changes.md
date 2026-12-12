@@ -98,6 +98,47 @@ that build-up made the panel look like it fills in from the top during the revea
 The height animation stays off until the content height stops changing, then turns
 on so later user-driven size changes remain smooth.
 
+## Quick Settings sidebar: section cards with external titles
+
+Upstream wraps every right-sidebar group in `SettingsSection`, which draws the
+title inside the card next to an icon badge. The Network, Bluetooth, Audio and
+Microphone pages now use a new `Widgets/common/SidebarSection.qml` instead:
+
+- The section title and optional supporting text sit **above** the card; the
+  card only holds the content. Section titles drop their `iconName` (no icon
+  before the label) and no longer take `pullExpansion`.
+- `SidebarSection` is a `ColumnLayout` exposing `title`, `supportingText`,
+  `contentSpacing`, `headerTrailing`, and a default `content` alias writing into
+  the inner `cardBody`; the card is a `colLayer1` `Rectangle` with
+  `Metrics.cornerL` radius and `Metrics.cardPadding` inner margins.
+- `Widgets/common/SidebarSection.qml` is a separate component rather than
+  `SettingsSection`'s `flat` mode so "outside title + content card" stays an
+  explicit semantic.
+- `NetworkContent.qml` additionally turns the connection summary into its own
+  card (the captive-portal button stays inside it) and moves the wired/
+  connection-detail/saved/available groups to `SidebarSection`.
+
+`IdleContent.qml` intentionally still uses `SettingsSection`.
+
+## Quick Settings: Bluetooth device detail page
+
+`Modules/Sidebars/QuickSettings/BluetoothContent.qml` adds an in-panel third
+level for a single device instead of a `more_vert` menu:
+
+- Root state `detailAddress` / `detailAdapterId` drive `detailOpen` and
+  `resolveDetailDevice()`; `openDevice()` / `closeDetail()` set them, the detail
+  closes if the device disappears (`onDetailDeviceChanged`) or after a
+  successful `forget` (`BluetoothService.operationSucceeded`).
+- The panel `title` shows the device name while open; `backAction` closes the
+  detail before returning to `settings`, and `headerTools` hide in the detail.
+- List and detail are two `ColumnLayout`s switched by `visible`. The detail
+  holds an error banner, a device status row with Connect/Disconnect, the
+  Trust/Wake switches (paired/bonded/trusted only), and a Forget row (not for
+  blocked devices).
+- Device rows are now `interactive` and open the detail; the trailing control is
+  a `chevron_right` `IconButton` for non-`available` categories. The per-row
+  trust/wake switches and the `more_vert` menu are removed.
+
 ## Keystone: uniform 24 px expanded corner radius
 
 `Modules/Keystone/Styles/Shared/KeystoneSurface.qml` uses 24 px for the expanded
@@ -190,6 +231,30 @@ and includes the bundled sources in release archives. Existing CI builds them
 through the top-level CMake entry; package checks require the new module files
 and license. `scripts/dev/check.sh` treats snapshot changes as native changes,
 and QML lint requires the generated `Clavis/M3Shapes` module.
+
+## Brand icons: Simple Icons font for shortcut keycaps
+
+The Super-key logo in `Modules/ControlCenter/ShortcutKeycap.qml` is no longer an
+SVG image with a `MultiEffect` colorization pass. It is rendered from the bundled
+Simple Icons 16.40.0 font (`assets/fonts/simple-icons/SimpleIcons.ttf`, CC0-1.0):
+
+- `Common/BrandSymbols.js` maps each `superKeyStyle` to a Simple Icons code point;
+  unknown styles fall back to the existing text label.
+- `Common/Fonts.qml` loads the font with a `FontLoader` and exposes
+  `Fonts.simpleIcons` / `Fonts.simpleIconsAvailable`; the logo only renders when
+  the font loaded, otherwise the text label is used.
+- The `windows` style is removed from `PersonalizationConfig.superKeyStyles`
+  because Simple Icons has no Windows brand icon; a saved `windows` value falls
+  back to `text`.
+- `scripts/check-package.py` requires the bundled brand font in `clavis-shell`,
+  and `docs/dependencies.md` records it as a build-time bundled resource.
+
+## Removed unused icon assets
+
+- `assets/icons/keyboard/` (arch/linux/ubuntu/debian/fedora/nixos/linuxmint/
+  gentoo/steam/apple/googlechrome/windows SVGs, their MIT/CC0 licenses, README).
+- `assets/icons/{lock,next,pause,play,previous}.svg` and the unreferenced
+  `Components/SvgIcon.qml` that pointed at them.
 
 ## Packaging and CI
 

@@ -21,6 +21,16 @@ WidgetPanel {
                                           && NetworkService.wifiEnabled
     readonly property var savedWifiProfiles: NetworkService.savedWifiProfiles
     readonly property var availableWifiNetworks: NetworkService.availableWifiNetworks
+    readonly property string connectionIcon: {
+        if (NetworkService.activeNetwork && NetworkService.activeNetwork.type === "wired")
+            return "lan";
+
+        if (!NetworkService.wifiConnected)
+            return "wifi_off";
+
+        return root.wifiSignalIcon(NetworkService.signalStrength, NetworkService.activeWifi
+                                   && NetworkService.activeWifi.isSecure);
+    }
     readonly property bool linearLoading: NetworkService.busy && !refreshLoading
     readonly property string stateMessage: {
         if (NetworkService.lastError.length > 0)
@@ -97,6 +107,23 @@ WidgetPanel {
             return qsTr("Connected; internet access could not be confirmed");
 
         return qsTr("No active connection");
+    }
+
+    function wifiSignalIcon(strength, secure) {
+        const value = Number(strength) || 0;
+        if (value >= 80)
+            return secure ? "wifi_lock" : "signal_wifi_4_bar";
+
+        if (value >= 60)
+            return secure ? "network_wifi_locked" : "network_wifi";
+
+        if (value >= 40)
+            return secure ? "network_wifi_3_bar_locked" : "network_wifi_3_bar";
+
+        if (value >= 20)
+            return secure ? "network_wifi_2_bar_locked" : "network_wifi_2_bar";
+
+        return secure ? "network_wifi_1_bar_locked" : "network_wifi_1_bar";
     }
 
     function savedProfileDetails(profile) {
@@ -221,50 +248,62 @@ WidgetPanel {
 
                 width: parent.width
                 spacing: Metrics.spacingL
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                Rectangle {
                     Layout.topMargin: sidebarScroll.gapFor(0, 1)
                     Layout.fillWidth: true
+                    implicitHeight: statusCard.implicitHeight + Metrics.cardPadding * 2
+                    radius: Metrics.cornerL
+                    color: Appearance.colors.colLayer1
 
-                    SettingsRow {
-                        Layout.fillWidth: true
-                        iconName: NetworkService.activeNetwork && NetworkService.activeNetwork.type
-                                  === "wired" ? "lan" : NetworkService.wifiConnected ? "wifi" : "wifi_off"
-                        title: NetworkService.activeNetwork ? NetworkService.activeConnection : qsTr(
-                                                                  "Not connected")
-                        supportingText: root.connectivityText()
-                        highlighted: NetworkService.connected
+                    ColumnLayout {
+                        id: statusCard
 
-                        trailing: RowLayout {
-                            spacing: Appearance.spacing.xSmall
+                        anchors {
+                            fill: parent
+                            margins: Metrics.cardPadding
+                        }
+                        spacing: Metrics.spacingXS
 
-                            Text {
-                                visible: NetworkService.wifiConnected
-                                text: NetworkService.signalStrength + "%"
-                                color: Appearance.colors.colOnLayer1
-                                font.family: Fonts.numeric
-                                font.pixelSize: 12
-                            }
+                        SettingsRow {
+                            Layout.fillWidth: true
+                            iconName: root.connectionIcon
+                            iconFill: 1
+                            title: NetworkService.activeNetwork ? NetworkService.activeConnection : qsTr(
+                                                                      "Not connected")
+                            supportingText: root.connectivityText()
+                            highlighted: NetworkService.connected
 
-                            MaterialSymbol {
-                                text: NetworkService.internetAvailable ? "language" :
-                                                                         NetworkService.captivePortal
-                                                                         ? "captive_portal" : "public_off"
-                                iconSize: 19
-                                color: NetworkService.internetAvailable ? Appearance.colors.colPrimary :
-                                                                          Appearance.colors.colOnLayer1
+                            trailing: RowLayout {
+                                spacing: Appearance.spacing.xSmall
+
+                                Text {
+                                    visible: NetworkService.wifiConnected
+                                    text: NetworkService.signalStrength + "%"
+                                    color: Appearance.colors.colOnLayer1
+                                    font.family: Fonts.numeric
+                                    font.pixelSize: 12
+                                }
+
+                                MaterialSymbol {
+                                    text: NetworkService.internetAvailable ? "language" :
+                                                                             NetworkService.captivePortal
+                                                                             ? "captive_portal" : "public_off"
+                                    iconSize: 19
+                                    color: NetworkService.internetAvailable ? Appearance.colors.colPrimary :
+                                                                              Appearance.colors.colOnLayer1
+                                }
                             }
                         }
-                    }
 
-                    ActionButton {
-                        Layout.fillWidth: true
-                        visible: NetworkService.captivePortal
-                        text: qsTr("Open network portal")
-                        filled: true
-                        onClicked: {
-                            WidgetState.closeAllPopups();
-                            NetworkService.openPublicWifiPortal();
+                        ActionButton {
+                            Layout.fillWidth: true
+                            visible: NetworkService.captivePortal
+                            text: qsTr("Open network portal")
+                            filled: true
+                            onClicked: {
+                                WidgetState.closeAllPopups();
+                                NetworkService.openPublicWifiPortal();
+                            }
                         }
                     }
                 }
@@ -276,14 +315,10 @@ WidgetPanel {
                     message: root.stateMessage
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(2, 1)
-
-                    Layout.fillWidth: true
                     visible: NetworkService.wiredDevices.length > 0
                     title: qsTr("Wired connections")
-                    iconName: "lan"
 
                     Repeater {
                         model: wiredPages.items
@@ -319,14 +354,10 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
-
-                    Layout.fillWidth: true
                     visible: NetworkService.activeWifi !== null
                     title: qsTr("Connection details")
-                    iconName: "wifi"
 
                     SettingsRow {
                         Layout.fillWidth: true
@@ -352,11 +383,8 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(4, 1)
-
-                    Layout.fillWidth: true
                     visible: root.networkUsable && root.savedWifiProfiles.length > 0
                     title: qsTr("Saved networks")
 
@@ -378,11 +406,8 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(5, 1)
-
-                    Layout.fillWidth: true
                     title: qsTr("Available networks")
                     visible: root.networkUsable
                     supportingText: qsTr("%n network(s)", "", NetworkService.availableWifiNetworks.length)
@@ -537,9 +562,8 @@ WidgetPanel {
 
         SettingsRow {
             anchors.fill: parent
-            iconName: profile.strength > 75 ? "signal_wifi_4_bar" : profile.strength > 50
-                                              ? "network_wifi_3_bar" : profile.strength > 25
-                                                ? "network_wifi_2_bar" : "signal_wifi_0_bar"
+            iconName: root.wifiSignalIcon(profile.strength, profile.isSecure)
+            iconFill: 1
             title: profile.name || profile.ssid
             supportingText: root.savedProfileDetails(profile)
             interactive: !NetworkService.busy
@@ -632,9 +656,8 @@ WidgetPanel {
 
         SettingsRow {
             height: 64
-            iconName: wifiNetwork.strength > 75 ? "signal_wifi_4_bar" : wifiNetwork.strength > 50
-                                                  ? "network_wifi_3_bar" : wifiNetwork.strength > 25
-                                                    ? "network_wifi_2_bar" : "signal_wifi_0_bar"
+            iconName: root.wifiSignalIcon(wifiNetwork.strength, networkSecure)
+            iconFill: 1
             title: wifiNetwork.ssid
             supportingText: networkActive ? qsTr("Connected · ") + wifiNetwork.strength + "%" : (networkKnown
                                                                                                  ? qsTr("Saved · ") :
@@ -654,13 +677,6 @@ WidgetPanel {
 
             trailing: RowLayout {
                 spacing: Appearance.spacing.xSmall
-
-                MaterialSymbol {
-                    visible: itemRoot.networkSecure && !itemRoot.networkActive
-                    text: "lock"
-                    iconSize: 18
-                    color: Appearance.colors.colOnLayer1
-                }
 
                 MaterialSymbol {
                     visible: itemRoot.targetBusy

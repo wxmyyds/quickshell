@@ -17,6 +17,10 @@ WidgetPanel {
     property bool initialLoading: false
     property bool refreshLoading: false
     property var pendingForgetDevice: null
+    property string detailAddress: ""
+    property string detailAdapterId: ""
+    readonly property bool detailOpen: root.detailAddress.length > 0
+    readonly property var detailDevice: root.resolveDetailDevice()
     readonly property bool linearLoading: BluetoothService.busy && !refreshLoading
     readonly property string stateMessage: {
         if (BluetoothService.lastError.length > 0)
@@ -98,10 +102,54 @@ WidgetPanel {
         return states.join(" · ");
     }
 
-    title: qsTr("Bluetooth")
+    function resolveDetailDevice() {
+        if (root.detailAddress.length === 0)
+            return null;
+
+        const found = BluetoothService.devices.find(candidate => {
+            return String(candidate.address || "") === root.detailAddress && (root.detailAdapterId.length
+                                                                              === 0 || String(
+                                                                                  candidate.adapterId || "")
+                                                                              === root.detailAdapterId);
+        });
+        return found || null;
+    }
+
+    function openDevice(device) {
+        if (!device)
+            return;
+
+        root.detailAddress = String(device.address || "");
+        root.detailAdapterId = String(device.adapterId || "");
+    }
+
+    function closeDetail() {
+        root.detailAddress = "";
+        root.detailAdapterId = "";
+    }
+
+    onDetailDeviceChanged: {
+        if (root.detailOpen && root.detailDevice === null)
+            root.closeDetail();
+    }
+
+    Connections {
+        function onOperationSucceeded(operation) {
+            if (operation === "forget" && root.detailOpen)
+                root.closeDetail();
+        }
+
+        target: BluetoothService
+    }
+
+    title: root.detailOpen && root.detailDevice ? root.detailDevice.name : qsTr("Bluetooth")
     icon: "bluetooth"
     showBackButton: true
     backAction: () => {
+        if (root.detailOpen) {
+            root.closeDetail();
+            return;
+        }
         return WidgetState.quickSettingsView = "settings";
     }
     onIsActiveChanged: updateDiscoveryLease()
@@ -153,6 +201,7 @@ WidgetPanel {
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        visible: !root.detailOpen
         spacing: Appearance.spacing.small
 
         ProgressBar {
@@ -217,11 +266,8 @@ WidgetPanel {
                     category: "paired"
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
-
-                    Layout.fillWidth: true
                     visible: BluetoothService.enabled
                     title: qsTr("Available devices")
 
@@ -285,11 +331,8 @@ WidgetPanel {
                     }
                 }
 
-                SettingsSection {
-                    pullExpansion: sidebarScroll.detailExpansion
+                SidebarSection {
                     Layout.topMargin: sidebarScroll.gapFor(4, 1)
-
-                    Layout.fillWidth: true
                     title: qsTr("Adapters")
                     supportingText: BluetoothService.discovering ? qsTr("Searching for nearby devices") :
                                                                    BluetoothService.enabled ? qsTr(
@@ -370,6 +413,121 @@ WidgetPanel {
         }
     }
 
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        visible: root.detailOpen
+        spacing: Metrics.spacingL
+
+        SidebarFlickable {
+            id: detailScroll
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: detailContent.implicitHeight + detailScroll.contentTopInset
+
+            ColumnLayout {
+                id: detailContent
+                y: detailScroll.contentTopInset
+                width: parent.width
+                spacing: Metrics.spacingL
+
+                InlineStatusBanner {
+                    Layout.topMargin: detailScroll.gapFor(0, 1)
+                    Layout.fillWidth: true
+                    visible: BluetoothService.lastError.length > 0
+                    tone: "error"
+                    message: BluetoothService.lastError
+                }
+
+                SidebarSection {
+                    Layout.topMargin: detailScroll.gapFor(1, 1)
+                    visible: root.detailDevice !== null
+
+                    SettingsRow {
+                        Layout.fillWidth: true
+                        iconName: root.detailDevice ? BluetoothDeviceIcon.iconName(root.detailDevice) :
+                                                      "bluetooth"
+                        title: root.detailDevice ? root.deviceSupportingText(root.detailDevice) : ""
+                        highlighted: root.detailDevice ? root.detailDevice.connected : false
+
+                        trailing: ActionButton {
+                            visible: root.detailDevice !== null && !root.detailDevice.blocked
+                            enabled: root.detailDevice !== null && !BluetoothService.busy
+                            text: root.detailDevice && root.detailDevice.connected ? qsTr("Disconnect") : qsTr(
+                                                                                         "Connect")
+                            onClicked: {
+                                if (!root.detailDevice)
+                                    return;
+
+                                if (root.detailDevice.connected)
+                                    BluetoothService.disconnectDevice(root.detailDevice);
+                                else
+                                    BluetoothService.connectDevice(root.detailDevice);
+                            }
+                        }
+                    }
+                }
+
+                SidebarSection {
+                    Layout.topMargin: detailScroll.gapFor(2, 1)
+                    visible: root.detailDevice !== null && (root.detailDevice.paired || root.detailDevice.bonded
+                                                            || root.detailDevice.trusted)
+
+                    SettingsRow {
+                        Layout.fillWidth: true
+                        iconName: "verified_user"
+                        title: qsTr("Trust device")
+                        trailing: StyledSwitch {
+                            checked: root.detailDevice ? !!root.detailDevice.trusted : false
+                            enabled: root.detailDevice !== null && !BluetoothService.busy
+                            Accessible.name: qsTr("Trust %1").arg(root.detailDevice ? root.detailDevice.name :
+                                                                                      "")
+                            onToggled: {
+                                if (root.detailDevice)
+                                    BluetoothService.setDeviceTrusted(root.detailDevice, checked);
+                            }
+                        }
+                    }
+
+                    SettingsRow {
+                        Layout.fillWidth: true
+                        iconName: "power_settings_new"
+                        title: qsTr("Wake computer")
+                        trailing: StyledSwitch {
+                            checked: root.detailDevice ? !!root.detailDevice.wakeAllowed : false
+                            enabled: root.detailDevice !== null && !BluetoothService.busy
+                            Accessible.name: qsTr("Allow %1 to wake the computer").arg(root.detailDevice
+                                                                                       ? root.detailDevice.name :
+                                                                                         "")
+                            onToggled: {
+                                if (root.detailDevice)
+                                    BluetoothService.setDeviceWakeAllowed(root.detailDevice, checked);
+                            }
+                        }
+                    }
+                }
+
+                SidebarSection {
+                    Layout.topMargin: detailScroll.gapFor(3, 1)
+                    visible: root.detailDevice !== null && !root.detailDevice.blocked
+
+                    SettingsActionRow {
+                        Layout.fillWidth: true
+                        enabled: root.detailDevice !== null && !BluetoothService.busy
+                        iconName: "delete"
+                        text: qsTr("Forget device")
+                        trailingIconName: ""
+                        onClicked: {
+                            root.pendingForgetDevice = root.detailDevice;
+                            forgetDialog.open();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     MaterialDialog {
         id: forgetDialog
 
@@ -411,6 +569,7 @@ WidgetPanel {
     }
 
     headerTools: RowLayout {
+        visible: !root.detailOpen
         spacing: Appearance.spacing.xSmall
 
         IconButton {
@@ -434,9 +593,8 @@ WidgetPanel {
         }
     }
 
-    component DeviceSection: SettingsSection {
+    component DeviceSection: SidebarSection {
         id: deviceSection
-        pullExpansion: sidebarScroll.detailExpansion
 
         property string sectionTitle: ""
         property var devicesModel: []
@@ -448,45 +606,14 @@ WidgetPanel {
         Repeater {
             model: devicePages.items
 
-            ColumnLayout {
-                id: deviceDetails
+            BluetoothDeviceRow {
                 required property var modelData
                 required property int index
                 Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
 
                 Layout.fillWidth: true
-                spacing: Metrics.spacingXS + sidebarScroll.detailExpansion
-
-                BluetoothDeviceRow {
-                    Layout.fillWidth: true
-                    deviceData: deviceDetails.modelData
-                    deviceCategory: deviceSection.category
-                }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    title: qsTr("Trust device")
-                    iconName: "verified_user"
-                    trailing: StyledSwitch {
-                        checked: deviceDetails.modelData.trusted
-                        enabled: !BluetoothService.busy
-                        Accessible.name: qsTr("Trust %1").arg(deviceDetails.modelData.name)
-                        onToggled: BluetoothService.setDeviceTrusted(deviceDetails.modelData, checked)
-                    }
-                }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    title: qsTr("Wake computer")
-                    iconName: "power_settings_new"
-                    trailing: StyledSwitch {
-                        checked: deviceDetails.modelData.wakeAllowed
-                        enabled: !BluetoothService.busy
-                        Accessible.name: qsTr("Allow %1 to wake the computer").arg(
-                                             deviceDetails.modelData.name)
-                        onToggled: BluetoothService.setDeviceWakeAllowed(deviceDetails.modelData, checked)
-                    }
-                }
+                deviceData: modelData
+                deviceCategory: deviceSection.category
             }
         }
         ListPagination {
@@ -506,6 +633,8 @@ WidgetPanel {
         supportingText: root.deviceSupportingText(deviceData)
         highlighted: deviceData.connected
         enabled: !deviceData.blocked
+        interactive: deviceRow.deviceCategory !== "available"
+        onClicked: root.openDevice(deviceRow.deviceData)
 
         trailing: RowLayout {
             spacing: Appearance.spacing.xSmall
@@ -538,31 +667,16 @@ WidgetPanel {
             }
 
             IconButton {
-                visible: deviceRow.deviceData.paired || deviceRow.deviceData.bonded
-                         || deviceRow.deviceData.trusted
+                visible: deviceRow.deviceCategory !== "available"
                 controlSize: 34
                 enabled: !BluetoothService.busy
-                iconName: "more_vert"
-                iconSize: 18
+                iconName: "chevron_right"
+                iconSize: 20
                 iconColor: Appearance.colors.colOnLayer2
                 accessibleName: qsTr("Bluetooth device action")
                 hoverStateLayerColor: Appearance.colors.colLayer3Hover
                 pressedStateLayerColor: Appearance.colors.colLayer3Active
-                onClicked: deviceMenu.open()
-
-                StyledMenu {
-                    id: deviceMenu
-
-                    StyledMenuItem {
-                        iconName: "delete"
-                        destructive: true
-                        text: qsTr("Forget device")
-                        onTriggered: {
-                            root.pendingForgetDevice = deviceRow.deviceData;
-                            forgetDialog.open();
-                        }
-                    }
-                }
+                onClicked: root.openDevice(deviceRow.deviceData)
             }
         }
     }

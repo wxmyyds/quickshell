@@ -31,6 +31,8 @@ Singleton {
     readonly property string systemClock: root.bundledFamilyName
     readonly property string materialSymbolsRounded: "Material Symbols Rounded"
     readonly property string materialSymbolsOutlined: "Material Symbols Outlined"
+    readonly property string simpleIcons: "Simple Icons"
+    readonly property bool simpleIconsAvailable: brandFont.status === FontLoader.Ready
 
     function familyAvailable(family) {
         const value = String(family || "").trim();
@@ -99,5 +101,11 @@ Singleton {
 
         source: Paths.fileUrl(Paths.fontsDir + "/google-sans-flex/" + "GoogleSansFlex-VariableFont_"
                               + "GRAD,ROND,opsz,slnt,wdth,wght.ttf")
+    }
+
+    FontLoader {
+        id: brandFont
+
+        source: Paths.fileUrl(Paths.fontsDir + "/simple-icons/SimpleIcons.ttf")
     }
 }

@@ -21,6 +21,35 @@ QML_IMPORT_PATH="$PWD/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}" key shell
 重新构建并重新加载 Shell。Shell/CLI 日志由各自工具负责，不在文档或脚本中使用
 `nohup`、`disown` 或丢弃到 `/dev/null`。
 
+### 开发配置软链
+
+上面主流程中的 `~/.config/quickshell/clavis` 软链只在开发期间存在：开始开发时
+创建，结束开发时删除，让 Shell 回退到 `/etc/xdg/quickshell/clavis` 的安装副本。
+
+```bash
+# 结束开发，恢复安装副本
+rm -f ~/.config/quickshell/clavis
+
+# 下次开始开发（与主流程同一条命令）
+ln -sfn ~/Projects/clavis ~/.config/quickshell/clavis
+```
+
+删除后需重启 Shell 才会切到安装副本；重启前先确认会话未锁定。
+
+注意：`assets/icons/weather/meteocons/` 由 release 流程在源码准备阶段解压，且被
+`.gitignore` 忽略，源码树里只有 `.gitkeep`。通过开发软链运行源码时，该软链使
+`Quickshell.shellDir` 指向源码树，而任一侧边栏/仪表盘天气图标从
+`assets/icons/weather/meteocons/` 读取，因此源码树缺资源时天气图标不显示（日志
+表现为 `MeteoIcon.qml ... Cannot open: .../meteocons/svg/...`）。需要源码开发时
+展示天气图标，先在源码树补资源：
+
+```bash
+python3 scripts/release.py bundle-resources --directory . --cache .packaging/resource-cache
+```
+
+该命令按 `packaging/dependencies.json` 的固定 URL 与 SHA-256 下载并解压。删除软链
+后不必保留这些被忽略的资源，但重新开发前需要重新生成。
+
 `clavis-shell.service` 在启动前设置 jemalloc 的内存策略：禁用分配器的透明大页、
 限制自动 arena 数量为 4，并将空闲脏页回收时间设为 3 秒。直接运行 `key shell` 或
 `qs -c clavis` 时也应像上面一样传入 `MALLOC_CONF`；此写法保留已显式设置的值

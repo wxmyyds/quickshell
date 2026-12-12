@@ -1,9 +1,9 @@
 import QtQuick
-import QtQuick.Effects
 import qs.Common
 import qs.Services
 import qs.Components
 import "../../Common/ShortcutKeySymbols.js" as KeySymbols
+import "../../Common/BrandSymbols.js" as BrandSymbols
 
 Rectangle {
     id: root
@@ -11,7 +11,9 @@ Rectangle {
     property string keyText: ""
     property string superStyle: PersonalizationConfig.superKeyStyle
     readonly property bool superKey: ["super", "win"].indexOf(keyText.toLowerCase()) !== -1
+    readonly property string brandGlyph: BrandSymbols.glyph(superStyle)
     readonly property bool logo: superKey && superStyle !== "text" && superStyle !== "command"
+                                 && root.brandGlyph.length > 0 && Fonts.simpleIconsAvailable
 
     readonly property string symbol: KeySymbols.forKey(keyText)
 
@@ -40,28 +42,20 @@ Rectangle {
             font.pixelSize: 16
             color: Appearance.colors.colOnSurface
         }
+        Text {
+            anchors.centerIn: parent
+            visible: root.logo
+            text: root.brandGlyph
+            font.family: Fonts.simpleIcons
+            font.pixelSize: 20
+            color: Appearance.colors.colOnSurface
+        }
         MaterialSymbol {
             anchors.centerIn: parent
             visible: root.symbol.length > 0
             text: root.symbol
             iconSize: 20
             color: Appearance.colors.colOnSurface
-        }
-        Image {
-            id: logoImage
-            anchors.centerIn: parent
-            width: 20
-            height: 20
-            visible: false
-            source: root.logo ? Qt.resolvedUrl("../../assets/icons/keyboard/" + root.superStyle + ".svg") : ""
-            sourceSize: Qt.size(20, 20)
-        }
-        MultiEffect {
-            anchors.fill: logoImage
-            source: logoImage
-            visible: root.logo
-            colorization: 1
-            colorizationColor: Appearance.colors.colOnSurface
         }
     }
 }

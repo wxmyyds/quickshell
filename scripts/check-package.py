@@ -90,6 +90,11 @@ def main():
                 for f in files
             ):
                 raise ValueError("Missing bundled expressive font")
+            if not any(
+                f.startswith(prefix + "assets/fonts/simple-icons/") and f.endswith(".ttf")
+                for f in files
+            ):
+                raise ValueError("Missing bundled brand icon font")
         elif name == "key-cli":
             required = {
                 "usr/bin/key",

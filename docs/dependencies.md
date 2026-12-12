@@ -144,6 +144,11 @@ Google Sans Flex and its license are tracked in `assets/fonts/google-sans-flex`.
 Symbols Rounded/Outlined are supplied by `ttf-material-symbols-variable`; an already installed
 compatible provider is retained. Shell font settings keep their existing fallback behavior.
 
+Simple Icons 16.40.0 and its CC0-1.0 license are tracked in `assets/fonts/simple-icons`. The
+font renders the brand marks (distribution logos, Apple, Chrome, Steam) in shortcut keycaps;
+the code points live in `Common/BrandSymbols.js`. It is a bundled build input, not a runtime
+package dependency.
+
 Meteocons SVG 0.1.0 and Lottie 0.1.0 are fetched from fixed npm registry URLs with SHA-256
 verification during release-source preparation. No npm runtime or first-launch download is needed.
 The source archive contains SVG fill/flat/line/monochrome, Lottie fill, and the upstream MIT notice.

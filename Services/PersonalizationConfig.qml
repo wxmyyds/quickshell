@@ -226,10 +226,6 @@ Singleton {
             "label": "Super"
         },
         {
-            "value": "windows",
-            "label": "Windows"
-        },
-        {
             "value": "arch",
             "label": "Arch"
         },
