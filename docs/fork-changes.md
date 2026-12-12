@@ -83,13 +83,23 @@ right sidebars mirror the same geometry via `onLeft`.
 
 ## Quick Settings: toggle grid sized from sidebar width
 
-`Modules/QuickSettings/QuickSettingsSurface.qml` derives `contentWidth`,
-`toggleColumns`, and `baseCellWidth` from an explicit `panelWidth` property instead
-of its own `width`. The surface is anchored inside a Loader, so `width` is 0 on the
-first binding evaluation; that collapsed size-2 toggles to one cell and let
-`QuickToggleButton`'s 500 ms `baseWidth` Behavior animate them wide (short-then-wide
-flash). `panelWidth` is threaded from `QuickSettingsSidebar.sidebarWidth` through
-`QuickSettings.qml` and `SettingsContent.qml`.
+`Modules/QuickSettings/QuickSettingsSurface.qml` derives `contentWidth` and
+`baseCellWidth` from an explicit `panelWidth` property instead of its own `width`.
+The surface is anchored inside a Loader, so `width` is 0 on the first binding
+evaluation; that collapsed size-2 toggles to one cell and let `QuickToggleButton`'s
+500 ms `baseWidth` Behavior animate them wide (short-then-wide flash). `panelWidth`
+is threaded from `QuickSettingsSidebar.sidebarWidth` through `QuickSettings.qml`
+and `SettingsContent.qml`.
+
+The grid uses a fixed `toggleColumns: 7`, `toggleSpacing: 4`, and a uniform
+`toggleUnitWidth` that divides `contentWidth` evenly
+(`floor((contentWidth - toggleSpacing * (toggleColumns - 1)) / toggleColumns)`;
+500 px / 7 columns yields 68 px units). `QuickToggleButton`'s `baseCellWidth` and
+`baseCellHeight` both use that unit, so single-cell toggles are 1:1 and size-2
+toggles are roughly 2:1 (`2 * unit + spacing`). Integer unit widths keep the row
+edges on whole device pixels. The toggle area is otherwise a transparent `Item`
+(no surrounding card), and its inner `Column` is pinned to `left/right/top/bottom`
+with `togglePadding` so the row widths equal `contentWidth` exactly.
 
 The toggle panel's `Behavior on Layout.preferredHeight` is gated by a
 `heightSettled` flag with a 48 ms debounce. `toggleContent.implicitHeight` grows
@@ -288,3 +298,55 @@ Simple Icons 16.40.0 font (`assets/fonts/simple-icons/SimpleIcons.ttf`, CC0-1.0)
   through GitHub Actions rather than on the development machine. It also requires
   reading this fork's docs and affected code plus the upstream change before
   syncing or merging any upstream commit.
+
+## Icons: uniform filled Rounded glyphs through MaterialSymbol
+
+All Material Symbols icons render filled by default and use the Rounded family.
+Bypassing `Components/MaterialSymbol.qml` with a bare `Text` plus
+`font.variableAxes` produced blank glyphs in the running GPU scene graph even
+though the font, ligatures, and variable axes were valid, so every icon now goes
+through that shared component:
+
+- `Components/MaterialSymbol.qml` defaults `fill` to `1`; `Widgets/common/`
+  `IconButton`, `SettingsRow`, `BarLabelButton`, `BarCircularButton`, and
+  `ButtonLabel` default `iconFill` to `1`.
+- The 26 bare `Text` Material Symbol icons in media covers, notifications, lock,
+  region selection, weather cards, and the media control bar / play-pause /
+  `ArcGauge` centre icons were converted to `MaterialSymbol` (`font.family` +
+  `font.pixelSize` + `font.variableAxes` -> `iconSize` + `fill`, adding
+  `import qs.Components`). No bare `Text` renderers remain.
+- Dual-state icons keep a state-driven fill: open/selected = filled, off/unselected
+  = outlined. `QuickToggleButton` exposes an `iconFill` (default
+  `toggled ? 1 : 0`) so pure action buttons (the Quick Settings `settings`,
+  `restart_alt`, `power_settings_new` header buttons) pass `iconFill: 1` while the
+  toggle grid and `edit` button stay state-driven. `QuickMaterialSlider` and the
+  status `fill: ... ? 1 : 0` expressions are otherwise unchanged.
+- Network glyphs use `settings_ethernet` for wired (replacing `lan`) in
+  `Common/functions/SystemFormat.js`, `NetworkPage.qml`, `NetworkContent.qml`, and
+  the Quick Settings `iconForType("network")` triple-state; the "limited
+  connection" `report` icon uses `colOnSurface` instead of the error color.
+
+## Quick Settings: per-slider cards
+
+`Modules/QuickSettings/QuickSliders.qml` is now a `ColumnLayout` that wraps each of
+brightness, sound, and microphone in its own card instead of one outer
+`Rectangle`. The card lives in the new `Modules/QuickSettings/QuickSliderCard.qml`
+(`colLayer1` `Rectangle`, `rounding.normal`, `contentSpacing`/`verticalPadding`/
+`horizontalPadding`, default `content` alias into an inner `ColumnLayout`); the
+removed shared card padding is provided per card so slider spacing matches the
+previous layout.
+
+## Quick Settings: scrolling toggle subtitles and pixel-snapped corners
+
+`Widgets/common/ScrollingLabel.qml` gains a `scrollMsPerPixel` (default `35`)
+feeding both marquee durations. The expanded toggle subtitle uses a
+`ScrollingLabel` (`scrollMsPerPixel: 20`) instead of an elided `Text`, so long
+connection names scroll.
+
+`Widgets/common/QuickToggleButton.qml` snaps its corner radius (resting, pressed,
+and the expanded `iconBackground`) to the device pixel grid via
+`Math.round(value * Screen.devicePixelRatio) / Screen.devicePixelRatio`. Without
+this, radii such as 23 px (selected squircle) and 17 px (pressed / icon
+background) land on a half device pixel at 1.5x, and GPU antialiasing renders the
+corners soft and uneven; snapping keeps the four corners symmetric, crisp, and
+consistent across scale factors.
