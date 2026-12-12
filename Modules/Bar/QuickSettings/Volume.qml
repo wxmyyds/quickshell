@@ -99,8 +99,7 @@ Item {
     PopupToolTip {
         id: tooltip
         extraVisibleCondition: mouseArea.pointerHovered
-        text: (Volume.sinkMuted ? qsTr("Volume: muted") : qsTr("Volume: ") + Math.round(Volume.sinkVolume
-                                                                                        * 100) + "%") + qsTr(
-                  "\nScroll to adjust; click to open sound")
+        text: Volume.sinkMuted ? qsTr("Volume: muted") : qsTr("Volume: ") + Math.round(Volume.sinkVolume
+                                                                                       * 100) + "%"
     }
 }

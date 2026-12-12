@@ -3,6 +3,7 @@ import qs.Services
 import qs.Common
 import qs.Components
 import qs.Widgets.common
+import "../../../Common/functions/SystemFormat.js" as Format
 
 BarLabelButton {
     id: root
@@ -11,30 +12,10 @@ BarLabelButton {
     readonly property bool active: WidgetState.quickSettingsOpen && WidgetState.quickSettingsView
                                    === "network"
     tooltipText: NetworkService.connected ? ((NetworkService.activeConnection || qsTr("Network connected"))
-                                             + qsTr("\nClick to open network settings")) : qsTr(
-                                                "Network disconnected\nClick to open network settings")
-    readonly property string networkIcon: {
-        if (NetworkService.activeConnectionType === "ETHERNET")
-            return "settings_ethernet";
-
-        if (!NetworkService.connected)
-            return "wifi_off";
-
-        const strength = Number(NetworkService.signalStrength || 0);
-        if (strength >= 80)
-            return "signal_wifi_4_bar";
-
-        if (strength >= 60)
-            return "network_wifi_3_bar";
-
-        if (strength >= 40)
-            return "network_wifi_2_bar";
-
-        if (strength >= 20)
-            return "network_wifi_1_bar";
-
-        return "signal_wifi_0_bar";
-    }
+                                             + qsTr("\nNetwork")) : qsTr("Network disconnected\nNetwork")
+    readonly property string networkIcon: Format.networkIcon(NetworkService.connected,
+                                                             NetworkService.wiredConnected,
+                                                             NetworkService.signalStrength)
 
     function toggleNetworkView() {
         if (root.screen && root.screen.name)
@@ -49,6 +30,7 @@ BarLabelButton {
     }
 
     iconName: root.networkIcon
+    iconFill: 1
     label: NetworkService.connected ? NetworkService.activeConnection : ""
     showLabel: PersonalizationConfig.barShowNames
     selected: root.active

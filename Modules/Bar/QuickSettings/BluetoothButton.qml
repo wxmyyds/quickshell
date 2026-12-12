@@ -16,9 +16,11 @@ BarLabelButton {
     enabled: BluetoothService.available
     label: BluetoothService.connectedName || ""
     showLabel: PersonalizationConfig.barShowNames
-    tooltipText: BluetoothService.connected ? (BluetoothService.connectedName || qsTr("Bluetooth connected")) :
-                                              BluetoothService.enabled ? qsTr("Bluetooth on") : qsTr(
-                                                                             "Bluetooth off")
+    tooltipText: (BluetoothService.connected ? (BluetoothService.connectedName || qsTr(
+                                                    "Bluetooth connected")) : BluetoothService.enabled ? qsTr(
+                                                                                                             "Bluetooth on") :
+                                                                                                         qsTr("Bluetooth off"))
+                 + qsTr("\nBluetooth")
     onClicked: {
         if (root.screen && root.screen.name)
             WidgetState.quickSettingsScreenName = root.screen.name;

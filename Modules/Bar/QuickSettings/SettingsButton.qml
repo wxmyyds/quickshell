@@ -11,11 +11,12 @@ BarCircularButton {
                                    === "settings"
 
     iconName: "settings"
+    iconFill: 1
     selected: root.active
     containerColor: "transparent"
     rippleColor: Appearance.colors.colOnSurface
     iconColor: Appearance.colors.colOnSurface
-    tooltipText: qsTr("Left click: Quick Settings\nRight click: Control Center")
+    tooltipText: qsTr("Quick settings\nSettings")
     onClicked: {
         if (root.screen && root.screen.name)
             WidgetState.quickSettingsScreenName = root.screen.name;

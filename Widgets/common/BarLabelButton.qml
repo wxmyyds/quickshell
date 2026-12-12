@@ -7,6 +7,7 @@ import qs.Components
 Item {
     id: root
     property string iconName: ""
+    property real iconFill: 0
     property string label: ""
     property string tooltipText: ""
     property bool showLabel: false
@@ -42,6 +43,7 @@ Item {
                     Layout.alignment: Qt.AlignCenter
                     text: root.iconName
                     iconSize: Sizes.barIconSize
+                    fill: root.iconFill
                     color: root.selected || pointer.visualFocus || pointer.pointerHovered
                            ? Appearance.colors.colPrimary : Appearance.colors.colOnSurface
                 }

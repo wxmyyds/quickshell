@@ -61,16 +61,8 @@ Item {
         case "media":
             return player ? (player.isPlaying ? "play_arrow" : "pause") : "music_note";
         case "network":
-            if (!NetworkService.connected)
-                return "wifi_off";
-            if (NetworkService.activeConnectionType === "ETHERNET")
-                return "settings_ethernet";
-            const strength = Number(NetworkService.signalStrength || 0);
-            return strength >= 80 ? "signal_wifi_4_bar" : strength >= 60 ? "network_wifi_3_bar" : strength
-                                                                           >= 40 ? "network_wifi_2_bar" :
-                                                                                   strength >= 20
-                                                                                   ? "network_wifi_1_bar" :
-                                                                                     "signal_wifi_0_bar";
+            return Format.networkIcon(NetworkService.connected, NetworkService.wiredConnected,
+                                      NetworkService.signalStrength);
         case "bluetooth":
             return BluetoothService.connected ? "bluetooth_connected" : BluetoothService.enabled
                                                 ? "bluetooth" : "bluetooth_disabled";

@@ -14,17 +14,9 @@ Item {
     readonly property bool spectrumActive: visible && player !== null && player.isPlaying
     readonly property string spectrumToken: "default-lock-" + String(root)
     readonly property real batteryPercent: Math.max(0, Math.min(100, PowerService.percentage * 100))
-    readonly property string networkIcon: {
-        if (!NetworkService.connected)
-            return "wifi_off";
-        if (NetworkService.ethernetConnected)
-            return "settings_ethernet";
-        const strength = Number(NetworkService.signalStrength || 0);
-        return strength >= 80 ? "signal_wifi_4_bar" : strength >= 60 ? "network_wifi_3_bar" : strength >= 40
-                                                                       ? "network_wifi_2_bar" : strength
-                                                                         >= 20 ? "network_wifi_1_bar" :
-                                                                                 "signal_wifi_0_bar";
-    }
+    readonly property string networkIcon: Format.networkIcon(NetworkService.connected,
+                                                             NetworkService.ethernetConnected,
+                                                             NetworkService.signalStrength)
 
     implicitWidth: statusRow.width
     implicitHeight: 40

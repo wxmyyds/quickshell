@@ -80,6 +80,6 @@ Item {
     PopupToolTip {
         id: tooltip
         extraVisibleCondition: mouseArea.pointerHovered
-        text: qsTr("Brightness: ") + Math.round(root.brightnessValue * 100) + qsTr("%\nScroll to adjust")
+        text: qsTr("Brightness: ") + Math.round(root.brightnessValue * 100) + "%"
     }
 }
