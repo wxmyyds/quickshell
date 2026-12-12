@@ -1400,6 +1400,13 @@
         <source>Bluetooth off</source>
         <translation>Bluetooth off</translation>
     </message>
+    <message>
+        <location filename="../Modules/Bar/QuickSettings/BluetoothButton.qml" line="21"/>
+        <source>
+Bluetooth</source>
+        <translation>
+Bluetooth</translation>
+    </message>
 </context>
 <context>
     <name>BluetoothContent</name>
@@ -1878,13 +1885,6 @@
         <location filename="../Modules/Bar/QuickSettings/Brightness.qml" line="78"/>
         <source>Brightness: </source>
         <translation>Brightness: </translation>
-    </message>
-    <message>
-        <location filename="../Modules/Bar/QuickSettings/Brightness.qml" line="78"/>
-        <source>%
-Scroll to adjust</source>
-        <translation>%
-Scroll to adjust</translation>
     </message>
 </context>
 <context>
@@ -6727,13 +6727,6 @@ Temperature: %4</translation>
         <source>Microphone: </source>
         <translation>Microphone: </translation>
     </message>
-    <message>
-        <location filename="../Modules/Bar/QuickSettings/Microphone.qml" line="89"/>
-        <source>
-Scroll to adjust; click to open microphone controls</source>
-        <translation>
-Scroll to adjust; click to open microphone controls</translation>
-    </message>
 </context>
 <context>
     <name>MicrophoneContent</name>
@@ -6798,16 +6791,16 @@ we’ll be right back.</translation>
     <message>
         <location filename="../Modules/Bar/QuickSettings/Network.qml" line="14"/>
         <source>
-Click to open network settings</source>
+Network</source>
         <translation>
-Click to open network settings</translation>
+Network</translation>
     </message>
     <message>
-        <location filename="../Modules/Bar/QuickSettings/Network.qml" line="14"/>
+        <location filename="../Modules/Bar/QuickSettings/Network.qml" line="15"/>
         <source>Network disconnected
-Click to open network settings</source>
+Network</source>
         <translation>Network disconnected
-Click to open network settings</translation>
+Network</translation>
     </message>
 </context>
 <context>
@@ -6851,31 +6844,6 @@ Click to open network settings</translation>
         <translation>Wi-Fi is off</translation>
     </message>
     <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="88"/>
-        <source>Network sign-in required</source>
-        <translation>Network sign-in required</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="91"/>
-        <source>Network connectivity is limited</source>
-        <translation>Network connectivity is limited</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="94"/>
-        <source>Internet is available</source>
-        <translation>Internet is available</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="97"/>
-        <source>Connected; internet access could not be confirmed</source>
-        <translation>Connected; internet access could not be confirmed</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="99"/>
-        <source>No active connection</source>
-        <translation>No active connection</translation>
-    </message>
-    <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="110"/>
         <source>Manual IPv4</source>
         <translation>Manual IPv4</translation>
@@ -6906,16 +6874,6 @@ Click to open network settings</translation>
         <translation>Not connected</translation>
     </message>
     <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="263"/>
-        <source>Open network portal</source>
-        <translation>Open network portal</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="285"/>
-        <source>Wired connections</source>
-        <translation>Wired connections</translation>
-    </message>
-    <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="300"/>
         <source>Network cable unplugged</source>
         <translation>Network cable unplugged</translation>
@@ -6926,44 +6884,14 @@ Click to open network settings</translation>
         <translation>%1 Mbps</translation>
     </message>
     <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="328"/>
-        <source>Connection details</source>
-        <translation>Connection details</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="333"/>
-        <source>Signal strength</source>
-        <translation>Signal strength</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="334"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="338"/>
-        <source>Security</source>
-        <translation>Security</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="339"/>
-        <source>Protected network</source>
-        <translation>Protected network</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="345"/>
-        <source>Network adapter</source>
-        <translation>Network adapter</translation>
-    </message>
-    <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="361"/>
         <source>Saved networks</source>
         <translation>Saved networks</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="386"/>
-        <source>Available networks</source>
-        <translation>Available networks</translation>
+        <source>Select network</source>
+        <translation>Select network</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="404"/>
@@ -7033,14 +6961,6 @@ Click to open network settings</translation>
         <source>Disconnect</source>
         <translation>Disconnect</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="388"/>
-        <source>%n network(s)</source>
-        <translation>
-            <numerusform>%n network</numerusform>
-            <numerusform>%n networks</numerusform>
-        </translation>
-    </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="746"/>
         <source>Network password</source>
@@ -7066,6 +6986,29 @@ Click to open network settings</translation>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="466"/>
         <source>This will delete the saved connection for “%1”.</source>
         <translation>This will delete the saved connection for “%1”.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="388"/>
+        <source>%n network(s)</source>
+        <translation>
+            <numerusform>%n network</numerusform>
+            <numerusform>%n networks</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="0"/>
+        <source>Connected</source>
+        <translation>Connected</translation>
+    </message>
+    <message>
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="0"/>
+        <source>Wired network</source>
+        <translation>Wired network</translation>
+    </message>
+    <message>
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="0"/>
+        <source>Wireless network</source>
+        <translation>Wireless network</translation>
     </message>
 </context>
 <context>
@@ -9862,11 +9805,11 @@ Right-click to change shape; scroll to reorder</translation>
 <context>
     <name>SettingsButton</name>
     <message>
-        <location filename="../Modules/Bar/QuickSettings/SettingsButton.qml" line="18"/>
-        <source>Left click: Quick Settings
-Right click: Control Center</source>
-        <translation>Left click: Quick Settings
-Right click: Control Center</translation>
+        <location filename="../Modules/Bar/QuickSettings/SettingsButton.qml" line="19"/>
+        <source>Quick settings
+Settings</source>
+        <translation>Quick settings
+Settings</translation>
     </message>
 </context>
 <context>
@@ -12825,13 +12768,6 @@ detected</translation>
         <location filename="../Modules/Bar/QuickSettings/Volume.qml" line="96"/>
         <source>Volume: </source>
         <translation>Volume: </translation>
-    </message>
-    <message>
-        <location filename="../Modules/Bar/QuickSettings/Volume.qml" line="97"/>
-        <source>
-Scroll to adjust; click to open sound</source>
-        <translation>
-Scroll to adjust; click to open sound</translation>
     </message>
     <message>
         <location filename="../Services/Volume.qml" line="103"/>

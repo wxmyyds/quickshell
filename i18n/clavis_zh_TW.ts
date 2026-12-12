@@ -1400,6 +1400,13 @@
         <source>Bluetooth off</source>
         <translation>藍牙已關閉</translation>
     </message>
+    <message>
+        <location filename="../Modules/Bar/QuickSettings/BluetoothButton.qml" line="21"/>
+        <source>
+Bluetooth</source>
+        <translation>
+藍牙</translation>
+    </message>
 </context>
 <context>
     <name>BluetoothContent</name>
@@ -1878,13 +1885,6 @@
         <location filename="../Modules/Bar/QuickSettings/Brightness.qml" line="78"/>
         <source>Brightness: </source>
         <translation>亮度: </translation>
-    </message>
-    <message>
-        <location filename="../Modules/Bar/QuickSettings/Brightness.qml" line="78"/>
-        <source>%
-Scroll to adjust</source>
-        <translation>%
-滾輪調節</translation>
     </message>
 </context>
 <context>
@@ -6723,13 +6723,6 @@ Temperature: %4</source>
         <source>Microphone: </source>
         <translation>麥克風: </translation>
     </message>
-    <message>
-        <location filename="../Modules/Bar/QuickSettings/Microphone.qml" line="89"/>
-        <source>
-Scroll to adjust; click to open microphone controls</source>
-        <translation>
-滾輪調節，點選開啟麥克風</translation>
-    </message>
 </context>
 <context>
     <name>MicrophoneContent</name>
@@ -6794,16 +6787,16 @@ we’ll be right back.</source>
     <message>
         <location filename="../Modules/Bar/QuickSettings/Network.qml" line="14"/>
         <source>
-Click to open network settings</source>
+Network</source>
         <translation>
-點選開啟網路設定</translation>
+網路</translation>
     </message>
     <message>
-        <location filename="../Modules/Bar/QuickSettings/Network.qml" line="14"/>
+        <location filename="../Modules/Bar/QuickSettings/Network.qml" line="15"/>
         <source>Network disconnected
-Click to open network settings</source>
+Network</source>
         <translation>網路未連線
-點選開啟網路設定</translation>
+網路</translation>
     </message>
 </context>
 <context>
@@ -6847,31 +6840,6 @@ Click to open network settings</source>
         <translation>Wi-Fi 已關閉</translation>
     </message>
     <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="88"/>
-        <source>Network sign-in required</source>
-        <translation>需要登入網路門戶</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="91"/>
-        <source>Network connectivity is limited</source>
-        <translation>網路連線受限</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="94"/>
-        <source>Internet is available</source>
-        <translation>網際網路可用</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="97"/>
-        <source>Connected; internet access could not be confirmed</source>
-        <translation>已連線，無法確認網際網路狀態</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="99"/>
-        <source>No active connection</source>
-        <translation>當前未連線</translation>
-    </message>
-    <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="110"/>
         <source>Manual IPv4</source>
         <translation>手動 IPv4</translation>
@@ -6902,16 +6870,6 @@ Click to open network settings</source>
         <translation>未連線</translation>
     </message>
     <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="263"/>
-        <source>Open network portal</source>
-        <translation>開啟網路門戶</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="285"/>
-        <source>Wired connections</source>
-        <translation>有線連線</translation>
-    </message>
-    <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="300"/>
         <source>Network cable unplugged</source>
         <translation>網路線未連接</translation>
@@ -6922,44 +6880,14 @@ Click to open network settings</source>
         <translation>%1 Mbps</translation>
     </message>
     <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="328"/>
-        <source>Connection details</source>
-        <translation>連線詳細資訊</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="333"/>
-        <source>Signal strength</source>
-        <translation>訊號強度</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="334"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="338"/>
-        <source>Security</source>
-        <translation>安全性</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="339"/>
-        <source>Protected network</source>
-        <translation>加密網路</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="345"/>
-        <source>Network adapter</source>
-        <translation>網路介面卡</translation>
-    </message>
-    <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="361"/>
         <source>Saved networks</source>
         <translation>已儲存網路</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="386"/>
-        <source>Available networks</source>
-        <translation>可選網路</translation>
+        <source>Select network</source>
+        <translation>選擇網路</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="404"/>
@@ -7029,13 +6957,6 @@ Click to open network settings</source>
         <source>Disconnect</source>
         <translation>斷開連線</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="388"/>
-        <source>%n network(s)</source>
-        <translation>
-            <numerusform>%n 個網路</numerusform>
-        </translation>
-    </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="746"/>
         <source>Network password</source>
@@ -7061,6 +6982,28 @@ Click to open network settings</source>
         <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="466"/>
         <source>This will delete the saved connection for “%1”.</source>
         <translation>這將刪除「%1」的已儲存連線。</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="388"/>
+        <source>%n network(s)</source>
+        <translation>
+            <numerusform>%n 個網路</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="0"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="0"/>
+        <source>Wired network</source>
+        <translation>有線網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/Sidebars/QuickSettings/NetworkContent.qml" line="0"/>
+        <source>Wireless network</source>
+        <translation>無線網路</translation>
     </message>
 </context>
 <context>
@@ -9857,11 +9800,11 @@ Right-click to change shape; scroll to reorder</source>
 <context>
     <name>SettingsButton</name>
     <message>
-        <location filename="../Modules/Bar/QuickSettings/SettingsButton.qml" line="18"/>
-        <source>Left click: Quick Settings
-Right click: Control Center</source>
-        <translation>左鍵：快捷設定
-右鍵：控制中心</translation>
+        <location filename="../Modules/Bar/QuickSettings/SettingsButton.qml" line="19"/>
+        <source>Quick settings
+Settings</source>
+        <translation>快捷設定
+設定</translation>
     </message>
 </context>
 <context>
@@ -12814,13 +12757,6 @@ detected</source>
         <location filename="../Modules/Bar/QuickSettings/Volume.qml" line="96"/>
         <source>Volume: </source>
         <translation>音量: </translation>
-    </message>
-    <message>
-        <location filename="../Modules/Bar/QuickSettings/Volume.qml" line="97"/>
-        <source>
-Scroll to adjust; click to open sound</source>
-        <translation>
-滾輪調節，點選開啟聲音</translation>
     </message>
     <message>
         <location filename="../Services/Volume.qml" line="103"/>

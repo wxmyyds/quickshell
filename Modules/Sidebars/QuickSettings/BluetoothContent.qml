@@ -266,7 +266,8 @@ WidgetPanel {
                     category: "paired"
                 }
 
-                SidebarSection {
+                SettingsSection {
+                    flat: true
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
                     visible: BluetoothService.enabled
                     title: qsTr("Available devices")
@@ -331,7 +332,8 @@ WidgetPanel {
                     }
                 }
 
-                SidebarSection {
+                SettingsSection {
+                    flat: true
                     Layout.topMargin: sidebarScroll.gapFor(4, 1)
                     title: qsTr("Adapters")
                     supportingText: BluetoothService.discovering ? qsTr("Searching for nearby devices") :
@@ -593,15 +595,26 @@ WidgetPanel {
         }
     }
 
-    component DeviceSection: SidebarSection {
+    component DeviceSection: ColumnLayout {
         id: deviceSection
 
         property string sectionTitle: ""
         property var devicesModel: []
         property string category: ""
 
-        title: sectionTitle
-        contentSpacing: Metrics.spacingL
+        Layout.fillWidth: true
+        spacing: Metrics.spacingS
+
+        Text {
+            Layout.fillWidth: true
+            visible: deviceSection.sectionTitle.length > 0
+            text: deviceSection.sectionTitle
+            color: Appearance.colors.colOnSurface
+            font.family: Typography.titleMedium.family
+            font.pixelSize: Typography.titleMedium.pixelSize
+            font.weight: Typography.titleMedium.weight
+            elide: Text.ElideRight
+        }
 
         Repeater {
             model: devicePages.items
