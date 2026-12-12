@@ -257,7 +257,7 @@ Item {
                 MaterialSymbol {
                     text: "schedule"
                     iconSize: 15
-                    fill: 0
+                    fill: 1
                     color: contents.foregroundColor
                 }
 

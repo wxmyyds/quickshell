@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Widgets.common
+import qs.Components
 
 RippleButton {
     id: root
@@ -38,10 +39,9 @@ RippleButton {
                 color: Appearance.colors.colOnLayer2
             }
 
-            Text {
+            MaterialSymbol {
                 text: "keyboard_arrow_down"
-                font.family: Fonts.materialSymbolsRounded
-                font.pixelSize: 18
+                iconSize: 18
                 rotation: root.expanded ? 180 : 0
                 color: Appearance.colors.colOnLayer2
 

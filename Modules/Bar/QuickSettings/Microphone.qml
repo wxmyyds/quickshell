@@ -42,6 +42,7 @@ Item {
                     handleColor: Appearance.colors.colOnSurface
                     iconColor: (Volume.sourceMuted || Volume.sourceVolume <= 0) ? Appearance.colors.colError :
                                                                                   Appearance.colors.colOnSurface
+                    iconFill: !Volume.sourceMuted && Volume.sourceVolume > 0 ? 1 : 0
                     icon: (Volume.sourceMuted || Volume.sourceVolume <= 0) ? "mic_off" : "mic"
                 }
 

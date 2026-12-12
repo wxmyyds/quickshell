@@ -55,12 +55,11 @@ Item {
         color: root.isUrgent ? Appearance.colors.colPrimaryContainer : Appearance.colors.colSecondaryContainer
     }
 
-    Text {
+    MaterialSymbol {
         anchors.centerIn: parent
         visible: root.showSymbol
         text: root.isUrgent ? "priority_high" : "notifications"
-        font.family: Fonts.materialSymbolsRounded
-        font.pixelSize: root.width * 0.55
+        iconSize: root.width * 0.55
         color: root.isUrgent ? Appearance.colors.colOnPrimaryContainer :
                                Appearance.colors.colOnSecondaryContainer
     }

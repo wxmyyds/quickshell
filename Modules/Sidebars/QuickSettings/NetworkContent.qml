@@ -162,7 +162,8 @@ WidgetPanel {
     }
 
     title: qsTr("Network")
-    icon: "wifi"
+    icon: NetworkService.wiredConnected ? "settings_ethernet" : NetworkService.connected ? "network_wifi" :
+                                                                                           "wifi_off"
     showBackButton: true
     backAction: () => {
         return WidgetState.quickSettingsView = "settings";
@@ -261,7 +262,7 @@ WidgetPanel {
 
                     SettingsRow {
                         Layout.fillWidth: true
-                        iconName: "lan"
+                        iconName: "settings_ethernet"
                         iconFill: 1
                         title: root.wiredTitle
                         supportingText: root.wiredSupportingText
@@ -275,7 +276,7 @@ WidgetPanel {
                                 text: "report"
                                 iconSize: 19
                                 fill: 1
-                                color: Appearance.colors.colError
+                                color: Appearance.colors.colOnSurface
                             }
 
                             MaterialSymbol {
@@ -310,7 +311,7 @@ WidgetPanel {
                             text: "report"
                             iconSize: 19
                             fill: 1
-                            color: Appearance.colors.colError
+                            color: Appearance.colors.colOnSurface
                         }
                     }
                 }

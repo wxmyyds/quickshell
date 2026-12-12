@@ -12,7 +12,7 @@ Item {
     property bool selected: false
     property real baseSize: Sizes.barControlCircleSize
     property real iconSize: 20
-    property real iconFill: 0
+    property real iconFill: 1
     property color containerColor: "transparent"
     property color rippleColor: Appearance.colors.colOnSurface
     property color iconColor: Appearance.colors.colOnSurface

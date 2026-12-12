@@ -18,7 +18,8 @@ MaterialSplitSlider {
     Text {
         id: percentLabel
 
-        readonly property bool nearEmpty: quickSlider.visualPosition * quickSlider.effectiveDraggingWidth <= implicitWidth + 20
+        readonly property bool nearEmpty: quickSlider.visualPosition * quickSlider.effectiveDraggingWidth
+                                          <= implicitWidth + 20
 
         anchors {
             verticalCenter: quickSlider.verticalCenter
@@ -63,7 +64,7 @@ MaterialSplitSlider {
         }
         text: quickSlider.materialSymbol
         iconSize: 20
-        fill: 0
+        fill: 1
         color: nearFull ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
 
         Behavior on color {
@@ -89,17 +90,20 @@ MaterialSplitSlider {
 
         visible: quickSlider.secondaryMaterialSymbol.length > 0
         property bool nearIcon: quickSlider.secondaryIconLocation - quickSlider.value <= 0.1
-            && quickSlider.secondaryIconLocation - quickSlider.value > (quickSlider.handleWidth + 8 - 14) / quickSlider.effectiveDraggingWidth
+                                && quickSlider.secondaryIconLocation - quickSlider.value > (
+                                    quickSlider.handleWidth + 8 - 14) / quickSlider.effectiveDraggingWidth
 
         anchors {
             verticalCenter: quickSlider.verticalCenter
             right: nearIcon ? quickSlider.handle.right : quickSlider.right
-            rightMargin: nearIcon ? 14 : (1 - quickSlider.secondaryIconLocation) * quickSlider.effectiveDraggingWidth + quickSlider.rightPadding + 8
+            rightMargin: nearIcon ? 14 : (1 - quickSlider.secondaryIconLocation)
+                                    * quickSlider.effectiveDraggingWidth + quickSlider.rightPadding + 8
         }
         text: quickSlider.secondaryMaterialSymbol
         iconSize: 20
-        fill: 0
-        color: quickSlider.value >= quickSlider.secondaryIconLocation - 0.1 ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+        fill: 1
+        color: quickSlider.value >= quickSlider.secondaryIconLocation - 0.1 ? Appearance.colors.colOnPrimary :
+                                                                              Appearance.colors.colOnSecondaryContainer
 
         Behavior on color {
             ColorAnimation {

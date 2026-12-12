@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import qs.Widgets.common
+import qs.Components
 
 Item {
     id: root
@@ -186,11 +187,10 @@ Item {
                     Accessible.name: qsTr("Close")
                     onClicked: root.manager.dismissPopup(delegateRoot.modelData.notificationId)
 
-                    contentItem: Text {
+                    contentItem: MaterialSymbol {
                         text: "close"
                         color: Appearance.colors.colOnSurfaceVariant
-                        font.family: Fonts.materialSymbolsRounded
-                        font.pixelSize: 20
+                        iconSize: 20
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }

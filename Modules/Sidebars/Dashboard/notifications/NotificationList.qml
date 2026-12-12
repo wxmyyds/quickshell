@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Clavis.M3Shapes
 import qs.Common
 import qs.Services
+import qs.Components
 
 Rectangle {
     id: root
@@ -59,11 +60,10 @@ Rectangle {
                 color: Appearance.colors.colSecondaryContainer
                 rotation: -30 * (1 - emptyState.opacity)
 
-                Text {
+                MaterialSymbol {
                     anchors.centerIn: parent
                     text: "notifications_active"
-                    font.family: Fonts.materialSymbolsRounded
-                    font.pixelSize: 42
+                    iconSize: 42
                     color: Appearance.colors.colOnSecondaryContainer
                 }
             }

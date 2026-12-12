@@ -11,11 +11,11 @@ Rectangle {
     property string supportingText: ""
     property bool interactive: false
     property bool highlighted: false
-    property real iconFill: highlighted ? 1 : 0
+    property real iconFill: 1
     property Component leading
     property alias trailing: trailingSlot.data
 
-    signal clicked()
+    signal clicked
 
     implicitHeight: Math.max(Metrics.controlHeightXL, rowLayout.implicitHeight + Metrics.spacingS * 2)
     radius: Metrics.cornerM
@@ -70,9 +70,9 @@ Rectangle {
                 text: root.iconName
                 iconSize: Metrics.iconM - Metrics.spacingXXS
                 fill: root.iconFill
-                color: root.highlighted ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnLayer2
+                color: root.highlighted ? Appearance.colors.colOnPrimaryContainer :
+                                          Appearance.colors.colOnLayer2
             }
-
         }
 
         ColumnLayout {
@@ -85,7 +85,8 @@ Rectangle {
                 text: root.title
                 color: Appearance.colors.colOnSurface
                 font.family: Fonts.ui
-                font.pixelSize: root.supportingText.length > 0 ? Typography.bodyMedium.pixelSize : Typography.bodyLarge.pixelSize
+                font.pixelSize: root.supportingText.length > 0 ? Typography.bodyMedium.pixelSize :
+                                                                 Typography.bodyLarge.pixelSize
                 font.weight: root.supportingText.length > 0 ? Typography.bodyMedium.weight : Font.Medium
                 elide: Text.ElideRight
             }
@@ -101,7 +102,6 @@ Rectangle {
                 elide: Text.ElideRight
                 maximumLineCount: 2
             }
-
         }
 
         RowLayout {
@@ -110,7 +110,6 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: Metrics.spacingXS
         }
-
     }
 
     MouseArea {
@@ -129,7 +128,5 @@ Rectangle {
             easing.type: Appearance.animation.expressiveFastEffects.type
             easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
         }
-
     }
-
 }

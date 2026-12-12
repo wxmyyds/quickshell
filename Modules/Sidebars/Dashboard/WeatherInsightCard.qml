@@ -1,6 +1,7 @@
 import QtQuick
 import Clavis.M3Shapes
 import qs.Common
+import qs.Components
 
 Rectangle {
     id: root
@@ -46,12 +47,11 @@ Rectangle {
         visible: root.icon.length > 0 || root.title.length > 0
         z: 2
 
-        Text {
+        MaterialSymbol {
             visible: root.icon.length > 0
             text: root.icon
             color: root.iconColor
-            font.family: Fonts.materialSymbolsOutlined
-            font.pixelSize: 18
+            iconSize: 18
             anchors.verticalCenter: parent.verticalCenter
         }
 

@@ -212,7 +212,7 @@ StyledFlickable {
                 declaration:
                     '{"id":"general.network.section.wired-connections","route":"general.network","title":"Wired connections","context":"NetworkPage","icon":"wifi","aliases":[]}'
             }
-            iconName: "lan"
+            iconName: "settings_ethernet"
 
             Repeater {
                 model: NetworkService.wiredProfiles

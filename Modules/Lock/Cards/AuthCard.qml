@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Clavis.M3Shapes
 import qs.Common
 import qs.Widgets.common
+import qs.Components
 
 FocusScope {
     id: root
@@ -92,14 +93,13 @@ FocusScope {
                         }
                     }
 
-                    Text {
+                    MaterialSymbol {
                         id: lockIcon
 
                         anchors.centerIn: parent
                         text: "lock"
                         color: Appearance.colors.colOnSurface
-                        font.family: Fonts.materialSymbolsRounded
-                        font.pixelSize: 24
+                        iconSize: 24
                         opacity: root.busy ? 0 : 1
 
                         Behavior on opacity {
@@ -429,15 +429,13 @@ FocusScope {
                     }
                 }
 
-                Text {
+                MaterialSymbol {
                     id: enterIcon
 
                     anchors.centerIn: parent
                     text: "arrow_forward"
                     color: root.hasText ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurface
-                    font.family: Fonts.materialSymbolsRounded
-                    font.pixelSize: 24
-                    font.weight: 500
+                    iconSize: 24
                 }
 
                 Behavior on Layout.preferredWidth {

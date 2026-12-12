@@ -1,6 +1,7 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import qs.Common
+import qs.Components
 
 Item {
     id: root
@@ -43,12 +44,11 @@ Item {
                     color: Appearance.colors.colLayer3
                     visible: rawImg.status !== Image.Ready
 
-                    Text {
+                    MaterialSymbol {
                         anchors.centerIn: parent
                         text: "music_note"
                         color: Appearance.colors.colOnLayer3
-                        font.family: Fonts.materialSymbolsOutlined
-                        font.pixelSize: parent.width * 0.47
+                        iconSize: parent.width * 0.47
                     }
                 }
 

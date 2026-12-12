@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.Common
 import qs.Widgets.common
+import qs.Components
 
 RippleButton {
     id: root
@@ -34,11 +35,10 @@ RippleButton {
             anchors.centerIn: parent
             spacing: 6
 
-            Text {
+            MaterialSymbol {
                 visible: root.iconName !== ""
                 text: root.iconName
-                font.family: Fonts.materialSymbolsRounded
-                font.pixelSize: 20
+                iconSize: 20
                 color: root.critical ? Appearance.colors.colOnSecondaryContainer :
                                        Appearance.colors.colOnLayer4
             }

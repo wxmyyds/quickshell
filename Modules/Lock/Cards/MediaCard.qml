@@ -5,6 +5,7 @@ import Qt5Compat.GraphicalEffects
 import qs.Common
 import qs.Services
 import qs.Widgets.common
+import qs.Components
 
 Rectangle {
     id: root
@@ -84,12 +85,11 @@ Rectangle {
         anchors.fill: parent
         visible: root.hasMedia && coverArt.status !== Image.Ready
 
-        Text {
+        MaterialSymbol {
             anchors.centerIn: parent
             text: "music_note"
             color: Appearance.colors.colOnSurfaceVariant
-            font.family: Fonts.materialSymbolsRounded
-            font.pixelSize: 48
+            iconSize: 48
             opacity: 0.2
         }
     }
@@ -252,7 +252,7 @@ Rectangle {
             }
         }
 
-        Text {
+        MaterialSymbol {
             id: controlIcon
 
             width: control.iconBoxSize
@@ -261,9 +261,7 @@ Rectangle {
             text: control.icon
             color: control.active ? Appearance.colors[`colOn${control.colour}`] : Appearance.colors[`colOn${control.colour
                                                                                                     }Container`]
-            font.family: Fonts.materialSymbolsRounded
-            font.pixelSize: 29
-            font.weight: 500
+            iconSize: 29
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

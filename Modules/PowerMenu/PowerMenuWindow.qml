@@ -180,7 +180,7 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     text: actionButton.modelData.icon
                                     iconSize: 54
-                                    fill: 0
+                                    fill: actionButton.selected ? 1 : 0
                                     color: actionButton.selected ? Appearance.colors.colOnPrimary :
                                                                    Appearance.colors.colOnLayer1
                                     scale: actionMouse.pressed ? 50 / 54 : (actionButton.selected ? 1 : 44

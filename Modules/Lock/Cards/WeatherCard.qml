@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Services
 import qs.Common
+import qs.Components
 
 Rectangle {
     id: root
@@ -119,11 +120,10 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 22
 
-            Text {
+            MaterialSymbol {
                 text: root.iconName
                 color: Appearance.colors.colSecondary
-                font.family: Fonts.materialSymbolsOutlined
-                font.pixelSize: root.width < 320 ? 72 : 92
+                iconSize: root.width < 320 ? 72 : 92
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -207,14 +207,12 @@ Rectangle {
                         elide: Text.ElideRight
                     }
 
-                    Text {
+                    MaterialSymbol {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredHeight: root.forecastIconSize + 8
                         text: parent.modelData.iconName || "cloud_alert"
                         color: Appearance.colors.colOnSurface
-                        font.family: Fonts.materialSymbolsOutlined
-                        font.pixelSize: root.forecastIconSize
-                        font.weight: 500
+                        iconSize: root.forecastIconSize
                         verticalAlignment: Text.AlignVCenter
                     }
 

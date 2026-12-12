@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Components
 
 Item {
     id: root
@@ -13,7 +14,7 @@ Item {
     required property color iconColor     // 中心图标颜色
 
     // === 可选属性 ===
-    property string iconFont: Fonts.materialSymbolsOutlined
+    property real iconFill: 0
     property real iconSize: 10
     property real arcRadius: 10
     property real lineWidth: 3
@@ -106,11 +107,11 @@ Item {
     }
 
     // 中心图标
-    Text {
+    MaterialSymbol {
         anchors.centerIn: parent
         text: root.icon
-        font.family: root.iconFont
-        font.pixelSize: root.iconSize
+        iconSize: root.iconSize
+        fill: root.iconFill
         color: root.iconColor
 
         Behavior on color {

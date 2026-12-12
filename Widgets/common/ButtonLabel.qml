@@ -12,7 +12,7 @@ Item {
     property real iconSize: 20
     property real spacing: Appearance.spacing.small
     property real maximumTextWidth: 1000000
-    property real iconFill: 0
+    property real iconFill: 1
     property color iconColor: Appearance.colors.colOnSurface
     property color primaryColor: Appearance.colors.colOnSurface
     property color supportingColor: Appearance.colors.colOnSurfaceVariant

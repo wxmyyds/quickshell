@@ -9,6 +9,7 @@ import Quickshell
 import Clavis.M3Shapes
 import qs.Common
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -125,12 +126,11 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 color: Appearance.colors.colLayer3
-                Text {
+                MaterialSymbol {
                     anchors.centerIn: parent
                     text: "music_note"
                     color: Appearance.colors.colOnLayer3
-                    font.family: Fonts.materialSymbolsOutlined
-                    font.pixelSize: root.coverSize * 0.47
+                    iconSize: root.coverSize * 0.47
                     visible: image.status !== Image.Ready
                 }
             }

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Components
 
 Item {
     id: root
@@ -18,7 +19,7 @@ Item {
     // === 尺寸属性 ===
     property real buttonSize: 54
     property real iconSize: 34
-    property string iconFontFamily: Fonts.materialSymbolsOutlined
+    property string iconFontFamily: Fonts.materialSymbolsRounded
     property string playIconName: "play_arrow"
     property string pauseIconName: "pause"
 
@@ -43,29 +44,35 @@ Item {
     property var iconInCurve: [0, 0, 0, 1, 1, 1]
 
     // === 信号 ===
-    signal clicked()
+    signal clicked
 
     implicitWidth: morphEnabled ? (buttonSize + morphExpandWidth + morphPressWidth) : buttonSize
     implicitHeight: buttonSize
     scale: playMa.pressed ? pressedScale : (playMa.containsMouse ? hoverScale : 1.0)
 
-    Behavior on scale { NumberAnimation { duration: root.scaleAnimationDuration } }
+    Behavior on scale {
+        NumberAnimation {
+            duration: root.scaleAnimationDuration
+        }
+    }
 
     Rectangle {
         id: btnRect
         anchors.centerIn: parent
 
         width: {
-            if (!root.morphEnabled) return root.buttonSize;
-            return root.buttonSize + (playMa.pressed ? root.morphPressWidth
-                : (root.isPlaying ? root.morphExpandWidth : 0));
+            if (!root.morphEnabled)
+                return root.buttonSize;
+            return root.buttonSize + (playMa.pressed ? root.morphPressWidth : (root.isPlaying
+                                                                               ? root.morphExpandWidth : 0));
         }
         height: root.buttonSize
 
         radius: {
-            if (!root.morphEnabled) return root.buttonSize / 2;
-            return playMa.pressed ? root.morphPressRadius
-                : (root.isPlaying ? root.morphPlayingRadius : root.buttonSize / 2);
+            if (!root.morphEnabled)
+                return root.buttonSize / 2;
+            return playMa.pressed ? root.morphPressRadius : (root.isPlaying ? root.morphPlayingRadius :
+                                                                              root.buttonSize / 2);
         }
 
         color: root.isPlaying ? root.playingBg : root.pausedBg
@@ -97,19 +104,23 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             color: root.isPlaying ? root.stateLayerPlaying : root.stateLayerPaused
-            opacity: playMa.pressed ? root.stateLayerPressedOpacity : (playMa.containsMouse ? root.stateLayerHoverOpacity : 0.0)
+            opacity: playMa.pressed ? root.stateLayerPressedOpacity : (playMa.containsMouse
+                                                                       ? root.stateLayerHoverOpacity : 0.0)
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: root.stateLayerAnimationDuration } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: root.stateLayerAnimationDuration
+                }
+            }
         }
 
         // 播放/暂停图标
-        Text {
+        MaterialSymbol {
             id: playIcon
             anchors.centerIn: parent
             text: root.isPlaying ? root.pauseIconName : root.playIconName
             color: root.isPlaying ? root.playingFg : root.pausedFg
-            font.family: root.iconFontFamily
-            font.pixelSize: root.iconSize
+            iconSize: root.iconSize
 
             Behavior on color {
                 ColorAnimation {
@@ -123,15 +134,22 @@ Item {
             Behavior on text {
                 SequentialAnimation {
                     NumberAnimation {
-                        target: playIcon; property: "scale"
-                        to: 0.0; duration: root.iconSwapHalfDuration
+                        target: playIcon
+                        property: "scale"
+                        to: 0.0
+                        duration: root.iconSwapHalfDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: root.iconOutCurve
                     }
-                    PropertyAction { target: playIcon; property: "text" }
+                    PropertyAction {
+                        target: playIcon
+                        property: "text"
+                    }
                     NumberAnimation {
-                        target: playIcon; property: "scale"
-                        to: 1.0; duration: root.iconSwapHalfDuration
+                        target: playIcon
+                        property: "scale"
+                        to: 1.0
+                        duration: root.iconSwapHalfDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: root.iconInCurve
                     }

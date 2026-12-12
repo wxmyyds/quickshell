@@ -48,14 +48,14 @@ function batteryIcon(percentage, charging, available) {
     return "battery_android_" + Math.max(1, Math.min(6, Math.ceil(clamped * 6 / 95)));
 }
 
-// Bar/status glyph for the active connection. Wired always reports a LAN icon;
-// Wi-Fi tracks signal strength in four bands and never encodes encryption, so
-// open and protected networks share the same unlocked glyphs.
+// Bar/status glyph for the active connection. Wired always reports the
+// settings_ethernet icon; Wi-Fi tracks signal strength in four bands and never
+// encodes encryption, so open and protected networks share the same glyphs.
 function networkIcon(connected, wired, strength) {
     if (!connected)
         return "wifi_off";
     if (wired)
-        return "lan";
+        return "settings_ethernet";
 
     const value = Number(strength) || 0;
     if (value >= 80)

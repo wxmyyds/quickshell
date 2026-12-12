@@ -62,7 +62,7 @@ Item {
                     Layout.alignment: Qt.AlignCenter
                     text: WeatherPlugin.currentIconName || "cloud"
                     iconSize: root.iconSize
-                    fill: 0
+                    fill: 1
                     color: Appearance.colors.colOnSurface
                 }
 

@@ -5,6 +5,7 @@ import qs.Services
 import qs.Widgets.common
 import qs.Widgets.weather
 import "WeatherChartMath.js" as WeatherChartMath
+import qs.Components
 
 Rectangle {
     id: root
@@ -197,11 +198,10 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 8
 
-                Text {
+                MaterialSymbol {
                     text: "calendar_month"
                     color: Appearance.colors.colOnSurfaceVariant
-                    font.family: Fonts.materialSymbolsOutlined
-                    font.pixelSize: 22
+                    iconSize: 22
                     Layout.alignment: Qt.AlignVCenter
                 }
 

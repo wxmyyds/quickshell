@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Components
 
 PanelWindow {
     id: root
@@ -173,10 +174,9 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: 7
 
-            Text {
+            MaterialSymbol {
                 text: "crop_free"
-                font.family: Fonts.materialSymbolsRounded
-                font.pixelSize: 17
+                iconSize: 17
                 color: Appearance.colors.colPrimary
             }
 
@@ -207,10 +207,9 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: 8
 
-            Text {
+            MaterialSymbol {
                 text: "drag_pan"
-                font.family: Fonts.materialSymbolsRounded
-                font.pixelSize: 18
+                iconSize: 18
                 color: Appearance.colors.colOnPrimaryContainer
             }
 

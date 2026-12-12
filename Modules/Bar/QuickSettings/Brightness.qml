@@ -42,6 +42,7 @@ Item {
                     trackColor: Appearance.colors.colLayer2Hover
                     handleColor: Appearance.colors.colOnSurface
                     iconColor: Appearance.colors.colOnSurface
+                    iconFill: root.brightnessValue > 0 ? 1 : 0
                     icon: "brightness_medium"
                 }
 

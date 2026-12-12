@@ -42,6 +42,7 @@ Item {
                     handleColor: Appearance.colors.colOnSurface
                     iconColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? Appearance.colors.colError :
                                                                               Appearance.colors.colOnSurface
+                    iconFill: !Volume.sinkMuted && Volume.sinkVolume > 0 ? 1 : 0
 
                     icon: {
                         if (Volume.isHeadphone)

@@ -52,7 +52,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: root.iconName
                     iconSize: Metrics.iconM
-                    fill: root.hasIconContainer ? 1 : 0
+                    fill: 1
                     color: root.hasIconContainer ? Appearance.colors.colOnSecondaryContainer :
                                                    Appearance.colors.colOnSurfaceVariant
                 }

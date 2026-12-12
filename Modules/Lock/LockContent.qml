@@ -4,6 +4,7 @@ import Qt5Compat.GraphicalEffects
 import qs.Common
 import qs.Services
 import "Cards"
+import qs.Components
 
 Item {
     id: root
@@ -164,13 +165,12 @@ Item {
                     maskSource: avatarMask
                 }
 
-                Text {
+                MaterialSymbol {
                     anchors.centerIn: parent
                     text: "person"
                     visible: avatarImg.status !== Image.Ready && fallbackAvatarImg.status !== Image.Ready
                     color: Appearance.colors.colOnSurfaceVariant
-                    font.family: Fonts.materialSymbolsRounded
-                    font.pixelSize: parent.width * 0.45
+                    iconSize: parent.width * 0.45
                 }
             }
 

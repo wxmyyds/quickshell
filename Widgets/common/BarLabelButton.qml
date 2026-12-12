@@ -7,7 +7,7 @@ import qs.Components
 Item {
     id: root
     property string iconName: ""
-    property real iconFill: 0
+    property real iconFill: 1
     property string label: ""
     property string tooltipText: ""
     property bool showLabel: false

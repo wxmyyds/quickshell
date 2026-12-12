@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -220,16 +221,14 @@ Item {
         color: BlurService.backgroundColor(Appearance.colors.colLayer0)
         layer.enabled: true
 
-        Text {
+        MaterialSymbol {
             id: lockIcon
 
             anchors.centerIn: parent
             text: "lock"
             rotation: 180
             color: Appearance.colors.colOnSurface
-            font.family: Fonts.materialSymbolsRounded
-            font.pixelSize: root.compactSize * 0.56
-            font.bold: true
+            iconSize: root.compactSize * 0.56
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

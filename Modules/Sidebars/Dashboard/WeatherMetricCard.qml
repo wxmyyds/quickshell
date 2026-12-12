@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
+import qs.Components
 
 Rectangle {
     id: root
@@ -26,12 +27,11 @@ Rectangle {
             radius: 21
             color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.15)
 
-            Text {
+            MaterialSymbol {
                 anchors.centerIn: parent
                 text: root.icon
                 color: root.accent
-                font.family: Fonts.materialSymbolsOutlined
-                font.pixelSize: 22
+                iconSize: 22
             }
         }
 

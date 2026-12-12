@@ -17,7 +17,7 @@ RippleButton {
     property bool showTooltip: effectiveTooltipText.length > 0
     property real controlSize: Metrics.controlHeightM
     property real iconSize: Metrics.iconM
-    property real iconFill: selected ? 1 : 0
+    property real iconFill: 1
     property real iconRotation: 0
     property color iconColor: root.variant === "filled" ? Appearance.colors.colOnPrimary : root.variant
                                                           === "tonal"

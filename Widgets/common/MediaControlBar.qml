@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
+import qs.Components
 
 RowLayout {
     id: root
@@ -23,7 +24,7 @@ RowLayout {
     property real disabledOpacity: 0.35
     property real iconSize: 26
     property real skipIconSize: 32
-    property string iconFontFamily: Fonts.materialSymbolsOutlined
+    property string iconFontFamily: Fonts.materialSymbolsRounded
     property string shuffleIconName: "shuffle"
     property string previousIconName: "skip_previous"
     property string nextIconName: "skip_next"
@@ -58,10 +59,10 @@ RowLayout {
     spacing: 40
 
     // --- 内部控制按钮组件 ---
-    component CtrlBtn: Text {
+    component CtrlBtn: MaterialSymbol {
         property bool active: false
-        font.family: root.iconFontFamily
-        font.pixelSize: root.iconSize
+        iconSize: root.iconSize
+        fill: active ? 1 : 0
         color: active ? root.activeColor : root.inactiveColor
         opacity: !enabled ? root.disabledOpacity : (active ? 1.0 : root.inactiveOpacity)
         scale: enabled ? (ma.pressed ? root.controlPressedScale : (ma.containsMouse ? root.controlHoverScale :
@@ -97,7 +98,8 @@ RowLayout {
     CtrlBtn {
         text: root.previousIconName
         enabled: root.previousEnabled
-        font.pixelSize: root.skipIconSize
+        fill: 1
+        iconSize: root.skipIconSize
         onTriggered: root.previousClicked()
     }
 
@@ -126,7 +128,8 @@ RowLayout {
     CtrlBtn {
         text: root.nextIconName
         enabled: root.nextEnabled
-        font.pixelSize: root.skipIconSize
+        fill: 1
+        iconSize: root.skipIconSize
         onTriggered: root.nextClicked()
     }
 

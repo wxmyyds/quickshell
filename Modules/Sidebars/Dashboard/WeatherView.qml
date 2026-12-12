@@ -5,6 +5,7 @@ import qs.Common
 import qs.Widgets.common
 import qs.Widgets.weather
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -452,11 +453,10 @@ Item {
                         Layout.fillWidth: true
                         spacing: 7
 
-                        Text {
+                        MaterialSymbol {
                             text: "location_on"
                             color: root.headerInkMuted
-                            font.family: Fonts.materialSymbolsOutlined
-                            font.pixelSize: 19
+                            iconSize: 19
                             Layout.preferredWidth: 20
                             Layout.alignment: Qt.AlignVCenter
                             horizontalAlignment: Text.AlignHCenter
@@ -507,12 +507,11 @@ Item {
                     Layout.fillWidth: true
                     spacing: 7
 
-                    Text {
+                    MaterialSymbol {
                         text: "schedule"
                         color: root.weatherSource.status === "stale" || root.weatherSource.status === "error"
                                ? root.headerErrorInk : root.headerInkMuted
-                        font.family: Fonts.materialSymbolsOutlined
-                        font.pixelSize: 19
+                        iconSize: 19
                         Layout.preferredWidth: 20
                         Layout.alignment: Qt.AlignVCenter
                         horizontalAlignment: Text.AlignHCenter
@@ -934,11 +933,10 @@ Item {
             anchors.topMargin: 16
             spacing: 8
 
-            Text {
+            MaterialSymbol {
                 text: card.icon
                 color: Appearance.colors.colOnSurface
-                font.family: Fonts.materialSymbolsOutlined
-                font.pixelSize: 20
+                iconSize: 20
                 anchors.verticalCenter: parent.verticalCenter
             }
 
