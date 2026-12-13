@@ -457,7 +457,7 @@ StyledFlickable {
                 id: searchAnchor0
                 target: searchSection0
                 declaration:
-                    '{"id":"theme.section.matugen-color-scheme","route":"theme","title":"matugen color scheme","context":"ThemePage","icon":"palette","aliases":[]}'
+                    '{"id":"theme.section.theme-color-scheme","route":"theme","title":"Theme color scheme","context":"ThemePage","icon":"palette","aliases":[]}'
             }
             iconName: "colors"
 
@@ -467,18 +467,18 @@ StyledFlickable {
 
                 StyledButtonGroup {
                     Layout.alignment: Qt.AlignLeft
-                    model: PersonalizationConfig.matugenSchemes.slice(0, 5)
-                    currentValue: PersonalizationConfig.matugenScheme
+                    model: PersonalizationConfig.themeSchemes.slice(0, 5)
+                    currentValue: PersonalizationConfig.themeScheme
                     horizontalPadding: 24
-                    onValueSelected: value => ThemeService.setMatugenScheme(value)
+                    onValueSelected: value => ThemeService.setThemeScheme(value)
                 }
 
                 StyledButtonGroup {
                     Layout.alignment: Qt.AlignLeft
-                    model: PersonalizationConfig.matugenSchemes.slice(5, 9)
-                    currentValue: PersonalizationConfig.matugenScheme
+                    model: PersonalizationConfig.themeSchemes.slice(5, 9)
+                    currentValue: PersonalizationConfig.themeScheme
                     horizontalPadding: 24
-                    onValueSelected: value => ThemeService.setMatugenScheme(value)
+                    onValueSelected: value => ThemeService.setThemeScheme(value)
                 }
             }
         }

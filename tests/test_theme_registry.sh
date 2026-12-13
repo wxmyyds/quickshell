@@ -35,31 +35,31 @@ reject() {
 
 manage list > "$test_root/list.json"
 jq -e '.errors == [] and ([.templates[] | select(.origin == "builtin")] | length > 1) and all(.templates[]; .valid)' "$test_root/list.json" >/dev/null
-assert test ! -e "$CLAVIS_CONFIG_HOME/matugen"
+assert test ! -e "$CLAVIS_CONFIG_HOME/themes"
 generate > "$test_root/generated.jsonl"
 assert colors_exist
 assert test -s "$HOME/.config/kitty/current-theme.conf"
 assert test -s "$HOME/signals"
-assert test ! -e "$CLAVIS_CONFIG_HOME/matugen"
+assert test ! -e "$CLAVIS_CONFIG_HOME/themes"
 
 printf 'background = {{colors.primary.default.hex}}\n' > "$test_root/ghostty.conf"
 hook='printf "hook ran\n" >> "$HOME/hook-ran"'
-manage validate ghostty "$test_root/ghostty.conf" '~/ghostty/Matugen' "$hook" > /dev/null
-assert test ! -e "$CLAVIS_CONFIG_HOME/matugen"
+manage validate ghostty "$test_root/ghostty.conf" '~/ghostty/Clavis' "$hook" > /dev/null
+assert test ! -e "$CLAVIS_CONFIG_HOME/themes"
 assert test ! -e "$HOME/hook-ran"
-manage add ghostty "$test_root/ghostty.conf" '~/ghostty/Matugen' "$hook" > /dev/null
-assert cmp "$test_root/ghostty.conf" "$CLAVIS_CONFIG_HOME/matugen/templates/ghostty.conf"
+manage add ghostty "$test_root/ghostty.conf" '~/ghostty/Clavis' "$hook" > /dev/null
+assert cmp "$test_root/ghostty.conf" "$CLAVIS_CONFIG_HOME/themes/templates/ghostty.conf"
 manage list | jq -e '.templates[] | select(.id == "ghostty") | .origin == "user" and .valid and .hasPostHook' >/dev/null
-assert test ! -e "$HOME/ghostty/Matugen"
+assert test ! -e "$HOME/ghostty/Clavis"
 generate > /dev/null
 assert test ! -e "$HOME/hook-ran"
-assert test ! -e "$HOME/ghostty/Matugen"
+assert test ! -e "$HOME/ghostty/Clavis"
 generate --templates ghostty > /dev/null
-assert test -s "$HOME/ghostty/Matugen"
+assert test -s "$HOME/ghostty/Clavis"
 assert test -s "$HOME/hook-ran"
-cp "$HOME/ghostty/Matugen" "$test_root/retained"
+cp "$HOME/ghostty/Clavis" "$test_root/retained"
 generate --templates '' --mode light --scheme scheme-expressive > /dev/null
-assert cmp "$HOME/ghostty/Matugen" "$test_root/retained"
+assert cmp "$HOME/ghostty/Clavis" "$test_root/retained"
 # One generation always writes both mode palettes from the same seed; the two
 # files differ (light/dark) and the script ignores --mode for the core pair.
 assert colors_exist
@@ -87,14 +87,14 @@ manage add editor.custom "$test_root/ghostty.conf" '$HOME/editor/theme' '' > /de
 generate --templates editor.custom > /dev/null
 assert test -s "$HOME/editor/theme"
 
-cat >> "$CLAVIS_CONFIG_HOME/matugen/config.toml" <<'TOML'
+cat >> "$CLAVIS_CONFIG_HOME/themes/config.toml" <<'TOML'
 [templates.missing]
 input_path = "templates/not-found"
 output_path = "~/missing/theme"
 TOML
 manage list | jq -e '.templates[] | select(.id == "missing") | .valid == false and (.error | length > 0)' >/dev/null
 # A fresh process sees a manually added registration immediately.
-cat >> "$CLAVIS_CONFIG_HOME/matugen/config.toml" <<'TOML'
+cat >> "$CLAVIS_CONFIG_HOME/themes/config.toml" <<'TOML'
 [templates.manual]
 input_path = "templates/ghostty.conf"
 output_path = "~/manual/theme"
@@ -113,21 +113,21 @@ assert colors_exist
 assert test -s "$HOME/editor/theme"
 
 # Unsupported syntax cannot silently become an active template.
-cp "$CLAVIS_CONFIG_HOME/matugen/config.toml" "$test_root/before"
-cat >> "$CLAVIS_CONFIG_HOME/matugen/config.toml" <<'TOML'
+cp "$CLAVIS_CONFIG_HOME/themes/config.toml" "$test_root/before"
+cat >> "$CLAVIS_CONFIG_HOME/themes/config.toml" <<'TOML'
 [templates.inline]
 foo = { input_path = "templates/ghostty.conf", output_path = "~/bad" }
 TOML
 manage list | jq -e '(.errors | length > 0) and any(.templates[]; .id == "inline" and .valid == false)' >/dev/null
-cp "$CLAVIS_CONFIG_HOME/matugen/config.toml" "$test_root/invalid"
+cp "$CLAVIS_CONFIG_HOME/themes/config.toml" "$test_root/invalid"
 reject add cannot-add "$test_root/ghostty.conf" '~/another' ''
-assert cmp "$CLAVIS_CONFIG_HOME/matugen/config.toml" "$test_root/invalid"
-cp "$test_root/before" "$CLAVIS_CONFIG_HOME/matugen/config.toml"
+assert cmp "$CLAVIS_CONFIG_HOME/themes/config.toml" "$test_root/invalid"
+cp "$test_root/before" "$CLAVIS_CONFIG_HOME/themes/config.toml"
 
 manage remove manual > /dev/null
 manage remove ghostty > /dev/null
-assert test ! -e "$CLAVIS_CONFIG_HOME/matugen/templates/ghostty.conf"
-assert cmp "$HOME/ghostty/Matugen" "$test_root/retained"
+assert test ! -e "$CLAVIS_CONFIG_HOME/themes/templates/ghostty.conf"
+assert cmp "$HOME/ghostty/Clavis" "$test_root/retained"
 manage list | jq -e 'all(.templates[]; .id != "ghostty" and .id != "manual")' >/dev/null
 reject remove kitty
 # An installed-style shell root locates its own package resources, independent
@@ -135,14 +135,14 @@ reject remove kitty
 installed="$test_root/package/etc/xdg/quickshell/clavis"
 mkdir -p "$installed/scripts"
 cp -R "$repo_root/scripts/lib" "$repo_root/scripts/theme" "$installed/scripts/"
-cp -R "$repo_root/matugen" "$installed/matugen"
-bash "$installed/scripts/theme/manage_theme_templates.sh" list | jq -e --arg prefix "$installed/matugen/" 'all(.templates[] | select(.origin == "builtin"); .inputPath | startswith($prefix))' >/dev/null
+cp -R "$repo_root/themes" "$installed/themes"
+bash "$installed/scripts/theme/manage_theme_templates.sh" list | jq -e --arg prefix "$installed/themes/" 'all(.templates[] | select(.origin == "builtin"); .inputPath | startswith($prefix))' >/dev/null
 bash "$installed/scripts/theme/generate_theme_colors.sh" --color '#aabbcc' --templates '' > /dev/null
 assert colors_exist
 
 # Arbitrary newly registered IDs scale without app-specific code paths.
 for number in $(seq 1 100); do
-    printf '\n[templates.application-%s]\ninput_path = "%s"\noutput_path = "~/application-%s/theme"\n' "$number" "$test_root/ghostty.conf" "$number" >> "$CLAVIS_CONFIG_HOME/matugen/config.toml"
+    printf '\n[templates.application-%s]\ninput_path = "%s"\noutput_path = "~/application-%s/theme"\n' "$number" "$test_root/ghostty.conf" "$number" >> "$CLAVIS_CONFIG_HOME/themes/config.toml"
 done
 manage list | jq -e '[.templates[] | select(.id | startswith("application-"))] | length == 100 and all(.[]; .valid)' >/dev/null
 generate --templates application-100 > /dev/null
@@ -151,7 +151,7 @@ bash "$generator" --image "$repo_root/assets/images/dino.png" --templates '' > /
 assert colors_exist
 
 # A registration with no input can still be removed without touching output.
-cat >> "$CLAVIS_CONFIG_HOME/matugen/config.toml" <<'TOML'
+cat >> "$CLAVIS_CONFIG_HOME/themes/config.toml" <<'TOML'
 [templates.no-input]
 output_path = "~/keep-this-output"
 TOML
@@ -159,4 +159,4 @@ printf 'keep' > "$HOME/keep-this-output"
 manage remove no-input > /dev/null
 assert test -s "$HOME/keep-this-output"
 
-printf 'Matugen registry integration passed\n'
+printf 'Theme registry integration passed\n'

@@ -37,28 +37,28 @@ Singleton {
     readonly property bool isNiriSession: NiriConfigService.supported
 
     function applyConfigToAppearance() {
-        Appearance.matugenScheme = PersonalizationConfig.matugenScheme;
-        Appearance.matugenMode = PersonalizationConfig.themeMode;
+        Appearance.themeScheme = PersonalizationConfig.themeScheme;
+        Appearance.themeMode = PersonalizationConfig.themeMode;
     }
 
-    function setMatugenScheme(value) {
-        PersonalizationConfig.setMatugenScheme(value);
+    function setThemeScheme(value) {
+        PersonalizationConfig.setThemeScheme(value);
         root.applyConfigToAppearance();
         root.regenerateFromCurrentWallpaper();
     }
 
-    function enabledMatugenTemplates() {
+    function enabledThemeTemplates() {
         const enabled = [];
-        for (const template of MatugenTemplateService.templates) {
-            if (template.valid && PersonalizationConfig.isMatugenTemplateEnabled(template.id)
+        for (const template of ThemeTemplateService.templates) {
+            if (template.valid && PersonalizationConfig.isThemeTemplateEnabled(template.id)
                     && enabled.indexOf(template.id) === -1)
                 enabled.push(template.id);
         }
         return enabled;
     }
 
-    function setMatugenTemplateEnabled(id, enabled) {
-        let changed = PersonalizationConfig.setMatugenTemplateEnabled(id, enabled);
+    function setThemeTemplateEnabled(id, enabled) {
+        let changed = PersonalizationConfig.setThemeTemplateEnabled(id, enabled);
         if (changed && enabled)
             root.regenerateFromCurrentWallpaper(id);
     }
@@ -199,13 +199,13 @@ Singleton {
         root.applyConfigToAppearance();
         root.lastSource = path;
         const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--image", path, "--scheme",
-                         PersonalizationConfig.matugenScheme, "--mode", PersonalizationConfig.themeMode,
-                         "--templates", root.enabledMatugenTemplates().join(",")];
+                         PersonalizationConfig.themeScheme, "--mode", PersonalizationConfig.themeMode,
+                         "--templates", root.enabledThemeTemplates().join(",")];
         root.startGeneration(command, templateId);
     }
 
     function startGeneration(command, templateId) {
-        if (generateColorsProcess.running || !MatugenTemplateService.ready || !PersonalizationConfig.ready) {
+        if (generateColorsProcess.running || !ThemeTemplateService.ready || !PersonalizationConfig.ready) {
             root.pendingGenerationTemplateId = templateId || "";
             root.pendingGeneration = command;
             return;
@@ -224,16 +224,16 @@ Singleton {
         if (!root.pendingGeneration)
             return;
         const command = root.pendingGeneration.slice();
-        command[command.indexOf("--templates") + 1] = root.enabledMatugenTemplates().join(",");
-        command[command.indexOf("--scheme") + 1] = PersonalizationConfig.matugenScheme;
+        command[command.indexOf("--templates") + 1] = root.enabledThemeTemplates().join(",");
+        command[command.indexOf("--scheme") + 1] = PersonalizationConfig.themeScheme;
         command[command.indexOf("--mode") + 1] = PersonalizationConfig.themeMode;
         root.startGeneration(command, root.pendingGenerationTemplateId);
     }
 
     Connections {
-        target: MatugenTemplateService
+        target: ThemeTemplateService
         function onReadyChanged() {
-            if (MatugenTemplateService.ready && root.pendingGeneration)
+            if (ThemeTemplateService.ready && root.pendingGeneration)
                 root.resumeGeneration();
         }
     }
@@ -254,8 +254,8 @@ Singleton {
         root.applyConfigToAppearance();
         root.lastSource = value;
         const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--color",
-                         sourceColor, "--scheme", PersonalizationConfig.matugenScheme, "--mode",
-                         PersonalizationConfig.themeMode, "--templates", root.enabledMatugenTemplates().join(
+                         sourceColor, "--scheme", PersonalizationConfig.themeScheme, "--mode",
+                         PersonalizationConfig.themeMode, "--templates", root.enabledThemeTemplates().join(
                              ",")];
         root.startGeneration(command, templateId);
     }
@@ -273,7 +273,7 @@ Singleton {
         root.applyConfigToAppearance();
         root.detectAvailableThemes();
         root.applyCursorSettings();
-        // UiPreferences reads the system scheme on startup. The Matugen mode
+        // UiPreferences reads the system scheme on startup. The theme mode
         // is generation configuration, not a request to change the system theme.
     }
 
@@ -321,7 +321,7 @@ Singleton {
     Connections {
         target: PersonalizationConfig
 
-        function onMatugenSchemeChanged() {
+        function onThemeSchemeChanged() {
             root.applyConfigToAppearance();
         }
 
@@ -413,7 +413,7 @@ Singleton {
                         root.generationError = status.error;
                     }
                 } catch (e) {
-                    console.warn("Invalid Matugen generation status:", data);
+                    console.warn("Invalid theme generation status:", data);
                 }
             }
         }
@@ -424,10 +424,10 @@ Singleton {
                 Appearance.reloadColors();
             if (exitCode !== 0 && exitCode !== 3)
                 root.generationError = root.generationError || generationStderr.text.trim() || qsTr(
-                            "Failed to generate Matugen colors");
+                            "Failed to generate theme colors");
             if (exitCode === 3 && !root.externalGenerationError)
                 root.externalGenerationError = generationStderr.text.trim() || qsTr(
-                            "Some Matugen templates failed to generate");
+                            "Some theme templates failed to generate");
             if (root.pendingGeneration)
                 Qt.callLater(root.resumeGeneration);
         }

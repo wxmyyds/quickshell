@@ -17,7 +17,6 @@ target_compile_definitions(mcu_color_tests PRIVATE
 )
 add_test(NAME mcu_color_tests COMMAND mcu_color_tests)
 
-
 qt_add_executable(icon_theme_controller_tests
     icon_theme_controller_test.cpp
 )
@@ -48,11 +47,11 @@ add_test(
 )
 
 add_test(
-    NAME matugen_registry_tests
+    NAME theme_registry_tests
     COMMAND ${BASH_EXECUTABLE}
-        ${CLAVIS_SOURCE_ROOT}/tests/test_matugen_registry.sh
+        ${CLAVIS_SOURCE_ROOT}/tests/test_theme_registry.sh
 )
-set_tests_properties(matugen_registry_tests PROPERTIES
+set_tests_properties(theme_registry_tests PROPERTIES
     SKIP_RETURN_CODE 77
     ENVIRONMENT "CLAVIS_MCU_BIN=$<TARGET_FILE:clavis-mcu>"
 )

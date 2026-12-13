@@ -254,7 +254,7 @@ StyledFlickable {
                 id: searchAnchor2
                 target: searchSection2
                 declaration:
-                    '{"id":"advanced.section.matugen-template-generation","route":"advanced","title":"Matugen template generation","context":"AdvancedPage","icon":"tune","aliases":[]}'
+                    '{"id":"advanced.section.theme-template-generation","route":"advanced","title":"Theme template generation","context":"AdvancedPage","icon":"tune","aliases":[]}'
             }
 
             Item {
@@ -279,12 +279,12 @@ StyledFlickable {
                     IconButton {
                         iconName: "refresh"
                         tooltipText: qsTr("Refresh templates")
-                        onClicked: MatugenTemplateService.refresh()
+                        onClicked: ThemeTemplateService.refresh()
                     }
                     ActionButton {
                         text: qsTr("Add")
                         iconName: "add"
-                        enabled: !MatugenTemplateService.busy && PersonalizationConfig.ready
+                        enabled: !ThemeTemplateService.busy && PersonalizationConfig.ready
                         onClicked: templateAddWindow.showWindow()
                     }
                 }
@@ -292,22 +292,22 @@ StyledFlickable {
 
             InlineStatusBanner {
                 Layout.fillWidth: true
-                visible: MatugenTemplateService.error !== ""
+                visible: ThemeTemplateService.error !== ""
                 tone: "error"
-                message: MatugenTemplateService.error
+                message: ThemeTemplateService.error
             }
             InlineStatusBanner {
                 Layout.fillWidth: true
-                visible: !templateAddWindow.visible && MatugenTemplateService.operationError !== ""
+                visible: !templateAddWindow.visible && ThemeTemplateService.operationError !== ""
                 tone: "error"
-                message: MatugenTemplateService.operationError
+                message: ThemeTemplateService.operationError
             }
             InlineStatusBanner {
                 Layout.fillWidth: true
                 visible: ThemeService.generationError !== "" || ThemeService.externalGenerationError !== ""
                 tone: "error"
-                message: ThemeService.generationError !== "" ? qsTr("Failed to generate Matugen colors") :
-                                                               qsTr("Some Matugen templates failed to generate")
+                message: ThemeService.generationError !== "" ? qsTr("Failed to generate theme colors") :
+                                                               qsTr("Some theme templates failed to generate")
                 StyledToolTip {
                     extraVisibleCondition: errorHover.hovered
                     text: ThemeService.generationError || ThemeService.externalGenerationError
@@ -318,7 +318,7 @@ StyledFlickable {
             }
 
             Repeater {
-                model: MatugenTemplateService.templates
+                model: ThemeTemplateService.templates
 
                 SettingsRow {
                     id: templateRow
@@ -380,25 +380,25 @@ StyledFlickable {
                                 tooltipText: qsTr("Open template location") + "\n"
                                              + templateRow.modelData.inputPath + "\n" + qsTr("Output: %1").arg(
                                                  templateRow.modelData.outputPath)
-                                onClicked: MatugenTemplateService.openLocation(templateRow.modelData)
+                                onClicked: ThemeTemplateService.openLocation(templateRow.modelData)
                             }
                             IconButton {
                                 visible: templateRow.modelData.origin === "user"
                                 iconName: "delete"
                                 tooltipText: qsTr("Delete template")
-                                enabled: !MatugenTemplateService.busy && !ThemeService.generating
+                                enabled: !ThemeTemplateService.busy && !ThemeService.generating
                                          && PersonalizationConfig.ready
                                 onClicked: root.requestTemplateDeletion(templateRow.modelData)
                             }
                             StyledSwitch {
                                 enabled: templateRow.modelData.valid && !ThemeService.generating &&
-                                         !MatugenTemplateService.busy && PersonalizationConfig.ready
+                                         !ThemeTemplateService.busy && PersonalizationConfig.ready
                                 checked: templateRow.modelData.valid
-                                         && PersonalizationConfig.isMatugenTemplateEnabled(
+                                         && PersonalizationConfig.isThemeTemplateEnabled(
                                              templateRow.modelData.id)
-                                Accessible.name: qsTr("Enable the %1 Matugen template").arg(
+                                Accessible.name: qsTr("Enable the %1 theme template").arg(
                                                      templateRow.modelData.title)
-                                onToggled: ThemeService.setMatugenTemplateEnabled(templateRow.modelData.id,
+                                onToggled: ThemeService.setThemeTemplateEnabled(templateRow.modelData.id,
                                                                                   checked)
                             }
                         }
@@ -413,7 +413,7 @@ StyledFlickable {
         }
     }
 
-    MatugenTemplateAddWindow {
+    ThemeTemplateAddWindow {
         id: templateAddWindow
         parentModal: root.parentModal
     }
@@ -437,11 +437,11 @@ StyledFlickable {
                 }
                 ActionButton {
                     text: qsTr("Delete")
-                    enabled: !MatugenTemplateService.busy && !ThemeService.generating
+                    enabled: !ThemeTemplateService.busy && !ThemeService.generating
                              && PersonalizationConfig.ready
                     onClicked: {
                         if (root.pendingDeleteTemplate)
-                            MatugenTemplateService.remove(root.pendingDeleteTemplate.id);
+                            ThemeTemplateService.remove(root.pendingDeleteTemplate.id);
                         templateDialog.close();
                     }
                 }

@@ -106,7 +106,7 @@ Singleton {
                                                                                            })]
     readonly property var baseTransitions: ["fade", "wipe", "disc", "stripes", "iris bloom", "pixelate",
         "portal"]
-    readonly property var matugenSchemes: [({
+    readonly property var themeSchemes: [({
                                                 "value": "scheme-tonal-spot",
                                                 "label": qsTr("Tonal spot")
                                             }), ({
@@ -205,8 +205,8 @@ Singleton {
     property bool parallaxFloatingWindowsEnabled: true
     property real parallaxPreferredScale: 1.1
     property int parallaxTiledColumnSpan: 6
-    property string matugenScheme: "scheme-tonal-spot"
-    property var matugenTemplates: ({})
+    property string themeScheme: "scheme-tonal-spot"
+    property var themeTemplates: ({})
     readonly property var lockScreenStyles: [
         {
             value: "default",
@@ -892,7 +892,7 @@ Singleton {
         return result;
     }
 
-    function normalizedMatugenTemplates(raw) {
+    function normalizedThemeTemplates(raw) {
         const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
         const result = Object.create(null);
         for (const id of Object.keys(source)) {
@@ -1295,37 +1295,37 @@ Singleton {
         setValue("parallaxTiledColumnSpan", normalizedBoundedInt(value, 6, 2, 12));
     }
 
-    function setMatugenScheme(value) {
-        setValue("matugenScheme", normalizedOption(root.matugenSchemes, value, "scheme-tonal-spot"));
+    function setThemeScheme(value) {
+        setValue("themeScheme", normalizedOption(root.themeSchemes, value, "scheme-tonal-spot"));
     }
 
-    function isMatugenTemplateEnabled(id) {
-        const template = MatugenTemplateService.templateById(id);
+    function isThemeTemplateEnabled(id) {
+        const template = ThemeTemplateService.templateById(id);
         if (!template || !template.valid)
             return false;
-        if (Object.prototype.hasOwnProperty.call(root.matugenTemplates, id))
-            return root.matugenTemplates[id] === true;
+        if (Object.prototype.hasOwnProperty.call(root.themeTemplates, id))
+            return root.themeTemplates[id] === true;
         return template.origin === "builtin";
     }
 
-    function setMatugenTemplateEnabled(id, enabled) {
-        const template = MatugenTemplateService.templateById(id);
+    function setThemeTemplateEnabled(id, enabled) {
+        const template = ThemeTemplateService.templateById(id);
         if (!root.ready || !template || !template.valid)
             return false;
         const nextEnabled = !!enabled;
-        if (root.isMatugenTemplateEnabled(id) === nextEnabled)
+        if (root.isThemeTemplateEnabled(id) === nextEnabled)
             return false;
-        const next = root.normalizedMatugenTemplates(root.matugenTemplates);
+        const next = root.normalizedThemeTemplates(root.themeTemplates);
         next[id] = nextEnabled;
-        root.matugenTemplates = next;
+        root.themeTemplates = next;
         root.save();
         return true;
     }
 
-    function discoverMatugenTemplates(templates) {
+    function discoverThemeTemplates(templates) {
         if (!root.ready)
             return;
-        const next = root.normalizedMatugenTemplates(root.matugenTemplates);
+        const next = root.normalizedThemeTemplates(root.themeTemplates);
         let changed = false;
         for (const template of templates) {
             if (!Object.prototype.hasOwnProperty.call(next, template.id)) {
@@ -1334,15 +1334,15 @@ Singleton {
             }
         }
         if (changed) {
-            root.matugenTemplates = next;
+            root.themeTemplates = next;
             root.save();
         }
     }
 
-    function removeMatugenTemplate(id) {
-        const next = root.normalizedMatugenTemplates(root.matugenTemplates);
+    function removeThemeTemplate(id) {
+        const next = root.normalizedThemeTemplates(root.themeTemplates);
         delete next[id];
-        root.matugenTemplates = next;
+        root.themeTemplates = next;
         root.save();
     }
 
@@ -1785,8 +1785,8 @@ Singleton {
                 }
             },
             "theme": {
-                "matugenScheme": root.matugenScheme,
-                "matugenTemplates": root.normalizedMatugenTemplates(root.matugenTemplates),
+                "themeScheme": root.themeScheme,
+                "themeTemplates": root.normalizedThemeTemplates(root.themeTemplates),
                 "mode": root.themeMode,
                 "superKeyStyle": root.superKeyStyle,
                 "lockScreenStyle": root.lockScreenStyle,
@@ -1925,8 +1925,8 @@ Singleton {
                                                                                               !parallax.floatingWindowsEnabled;
         root.parallaxPreferredScale = normalizedBoundedReal(parallax.preferredScale, 1.1, 1, 1.35);
         root.parallaxTiledColumnSpan = normalizedBoundedInt(parallax.tiledColumnSpan, 6, 2, 12);
-        root.matugenScheme = normalizedOption(root.matugenSchemes, theme.matugenScheme, "scheme-tonal-spot");
-        root.matugenTemplates = normalizedMatugenTemplates(theme.matugenTemplates);
+        root.themeScheme = normalizedOption(root.themeSchemes, theme.themeScheme, "scheme-tonal-spot");
+        root.themeTemplates = normalizedThemeTemplates(theme.themeTemplates);
         root.lockScreenStyle = normalizedOption(root.lockScreenStyles, theme.lockScreenStyle, "default");
         root.themeMode = theme.mode === "light" ? "light" : "dark";
         root.superKeyStyle = root.superKeyStyles.some(style => style.value === theme.superKeyStyle)
@@ -2039,7 +2039,7 @@ Singleton {
 
     function needsThemeMigration(parsed) {
         const theme = parsed && parsed.theme;
-        return !theme || typeof theme !== "object" || Array.isArray(theme) || theme.matugenTemplates
+        return !theme || typeof theme !== "object" || Array.isArray(theme) || theme.themeTemplates
                 === undefined || theme.fonts === undefined;
     }
 

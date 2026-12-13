@@ -81,14 +81,14 @@ Singleton {
         target: PersonalizationConfig
         function onSettingsLoaded() {
             if (root.ready)
-                PersonalizationConfig.discoverMatugenTemplates(root.templates);
+                PersonalizationConfig.discoverThemeTemplates(root.templates);
         }
     }
 
     Component.onCompleted: root.refresh()
 
     FileView {
-        path: Paths.userMatugenDir + "/config.toml"
+        path: Paths.userThemeDir + "/config.toml"
         watchChanges: true
         printErrors: false
         onFileChanged: refreshDebounce.restart()
@@ -127,7 +127,7 @@ Singleton {
                     root.templates = next;
                 root.error = result.errors.join("\n");
                 root.ready = true;
-                PersonalizationConfig.discoverMatugenTemplates(root.templates);
+                PersonalizationConfig.discoverThemeTemplates(root.templates);
             } catch (e) {
                 root.error = String(e);
             }
@@ -167,7 +167,7 @@ Singleton {
             } else if (ok && root.operation === "remove") {
                 root.templates = root.templates.filter(t => t.origin !== "user" || t.id !== root.operationId);
                 if (!root.containsId(root.operationId))
-                    PersonalizationConfig.removeMatugenTemplate(root.operationId);
+                    PersonalizationConfig.removeThemeTemplate(root.operationId);
                 root.removed(root.operationId);
             }
             root.refresh();

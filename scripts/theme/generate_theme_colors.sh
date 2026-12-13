@@ -2,9 +2,9 @@
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/lib/matugen-registry.sh
-source "$script_dir/../lib/matugen-registry.sh"
-matugen_registry_init
+# shellcheck source=scripts/lib/theme-registry.sh
+source "$script_dir/../lib/theme-registry.sh"
+theme_registry_init
 scheme="scheme-tonal-spot"
 image_path=""
 source_color=""
@@ -87,7 +87,7 @@ if ! mcu=$(find_mcu); then
     exit 1
 fi
 
-registry=$(matugen_registry_list)
+registry=$(theme_registry_list)
 core=$(jq -c '[.templates[] | select(.origin == "builtin" and .id == "quickshell")] | if length == 1 then .[0] else null end' <<< "$registry")
 if ! jq -e '. != null and .valid' <<< "$core" >/dev/null; then
     printf 'Missing or invalid internal quickshell template\n' >&2

@@ -22,7 +22,7 @@ FloatingWindow {
         outputField.text = "";
         hookField.text = "";
         root.advanced = false;
-        MatugenTemplateService.operationError = "";
+        ThemeTemplateService.operationError = "";
         root.visible = true;
     }
     function dismiss() {
@@ -41,7 +41,7 @@ FloatingWindow {
     onClosed: root.dismiss()
 
     Connections {
-        target: MatugenTemplateService
+        target: ThemeTemplateService
         function onAdded(templateId) {
             if (root.visible)
                 root.dismiss();
@@ -71,7 +71,7 @@ FloatingWindow {
 
             WizardHeader {
                 Layout.fillWidth: true
-                title: qsTr("Add Matugen template")
+                title: qsTr("Add theme template")
                 onCloseRequested: root.dismiss()
             }
             StyledFlickable {
@@ -85,7 +85,7 @@ FloatingWindow {
                     id: form
                     width: parent.width
                     spacing: Metrics.spacingM
-                    enabled: !MatugenTemplateService.busy
+                    enabled: !ThemeTemplateService.busy
 
                     SettingsActionRow {
                         Layout.fillWidth: true
@@ -122,7 +122,7 @@ FloatingWindow {
                         Layout.fillWidth: true
                         visible: root.advanced
                         text: qsTr(
-                                  "This command runs every time Matugen regenerates the theme. Only enable trusted templates.")
+                                  "This command runs every time the theme is regenerated. Only enable trusted templates.")
                         color: Appearance.colors.colOnSurfaceVariant
                         font.family: Fonts.ui
                         font.pixelSize: 12
@@ -130,9 +130,9 @@ FloatingWindow {
                     }
                     InlineStatusBanner {
                         Layout.fillWidth: true
-                        visible: MatugenTemplateService.operationError !== ""
+                        visible: ThemeTemplateService.operationError !== ""
                         tone: "error"
-                        message: MatugenTemplateService.operationError
+                        message: ThemeTemplateService.operationError
                     }
                 }
             }
@@ -146,7 +146,7 @@ FloatingWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: implicitWidth
                     height: implicitHeight
-                    busy: MatugenTemplateService.adding
+                    busy: ThemeTemplateService.adding
                 }
 
                 RowLayout {
@@ -157,15 +157,15 @@ FloatingWindow {
 
                     ActionButton {
                         text: qsTr("Cancel")
-                        enabled: !MatugenTemplateService.adding
+                        enabled: !ThemeTemplateService.adding
                         onClicked: root.dismiss()
                     }
                     ActionButton {
                         text: qsTr("Add")
                         filled: true
-                        enabled: !MatugenTemplateService.busy && root.sourcePath !== "" && idField.text !== ""
+                        enabled: !ThemeTemplateService.busy && root.sourcePath !== "" && idField.text !== ""
                                  && !idField.error && outputField.text.trim() !== ""
-                        onClicked: MatugenTemplateService.add(idField.text, root.sourcePath, outputField.text,
+                        onClicked: ThemeTemplateService.add(idField.text, root.sourcePath, outputField.text,
                                                               hookField.text)
                     }
                 }

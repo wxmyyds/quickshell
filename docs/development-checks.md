@@ -9,7 +9,7 @@
 | 所有改动 | `git diff --check HEAD` |
 | 改动 QML | Qt 6 qmlformat 比较、qmllint（必要时准备 native build 与真实 Quickshell VFS） |
 | 改动 first-party C++ | clang-format 检查 |
-| 改动 Shell | bash 语法与 ShellCheck；配置写入、Niri effects、Matugen 相关路径选已有集成测试 |
+| 改动 Shell | bash 语法与 ShellCheck；配置写入、Niri effects、主题模板相关路径选已有集成测试 |
 | 改动 Python | 内存编译检查，不写 `__pycache__` |
 | core、CMake、QML tests | configure/build、全部现有 CTest |
 

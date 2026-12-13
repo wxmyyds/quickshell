@@ -10,10 +10,10 @@ Singleton {
     readonly property string colorsDir: Paths.generatedHome + "/clavis"
     // Each appearance mode keeps its own palette file; switching reads the
     // matching file instead of regenerating and overwriting a shared one.
-    readonly property string modeColorsPath: colorsDir + "/colors-" + effectiveMatugenMode + ".json"
-    property string matugenScheme: "scheme-tonal-spot"
-    property string matugenMode: "dark"
-    readonly property string effectiveMatugenMode: matugenMode.toLowerCase() === "light" ? "light" : "dark"
+    readonly property string modeColorsPath: colorsDir + "/colors-" + effectiveThemeMode + ".json"
+    property string themeScheme: "scheme-tonal-spot"
+    property string themeMode: "dark"
+    readonly property string effectiveThemeMode: themeMode.toLowerCase() === "light" ? "light" : "dark"
     property string currentWallpaperPreview: ""
     property real backgroundTransparency: 0
     property real contentTransparency: 0.9
@@ -97,7 +97,7 @@ Singleton {
     }
 
     m3colors: QtObject {
-        property bool darkmode: root.effectiveMatugenMode === "dark"
+        property bool darkmode: root.effectiveThemeMode === "dark"
         property color m3background: "#0f1416"
         property color m3error: "#ffb4ab"
         property color m3errorContainer: "#93000a"
