@@ -28,15 +28,17 @@ Item {
 
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: 180
-            easing.type: Easing.OutCubic
+            duration: Appearance.animation.expressiveDefaultSpatial.duration
+            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
         }
     }
 
     Behavior on contentOffset {
         NumberAnimation {
-            duration: 180
-            easing.type: Easing.OutCubic
+            duration: Appearance.animation.expressiveDefaultSpatial.duration
+            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
         }
     }
 
@@ -50,6 +52,6 @@ Item {
 
         width: root.width
         y: root.contentOffset
-        spacing: Metrics.cornerXS
+        spacing: Appearance.rounding.seam
     }
 }

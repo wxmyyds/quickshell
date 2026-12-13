@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Common
 
 StyledFlickable {
     id: root
@@ -34,15 +35,17 @@ StyledFlickable {
         target: root
         property: "pullOffset"
         to: 0
-        duration: 220
-        easing.type: Easing.OutCubic
+        duration: Appearance.animation.expressiveDefaultSpatial.duration
+        easing.type: Appearance.animation.expressiveDefaultSpatial.type
+        easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
     }
     NumberAnimation {
         id: headerReturn
         target: root
         property: "refreshHeaderHeight"
-        duration: 280
-        easing.type: Easing.OutCubic
+        duration: Appearance.animation.expressiveDefaultSpatial.duration
+        easing.type: Appearance.animation.expressiveDefaultSpatial.type
+        easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
     }
     onRefreshHeaderTargetChanged: {
         headerReturn.stop();

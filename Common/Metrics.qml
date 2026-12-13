@@ -20,12 +20,6 @@ QtObject {
     readonly property real controlHeightL: 48
     readonly property real controlHeightXL: 56
     readonly property real touchTarget: 48
-    readonly property real cornerXS: 4
-    readonly property real cornerGroup: 16
-    readonly property real cornerS: 12
-    readonly property real cornerM: 17
-    readonly property real cornerL: 23
-    readonly property real cornerXL: 28
     readonly property real cardPadding: spacingL
     readonly property real pageMargin: spacingXL
     readonly property real popupMargin: spacingL
@@ -45,7 +39,7 @@ QtObject {
     readonly property real lockOuterPadding: 20
     readonly property real lockCardPadding: spacingXL
     readonly property real lockCardRadius: 33
-    readonly property real lockCardRadiusSmall: cornerL
+    readonly property real lockCardRadiusSmall: 23
     readonly property real lockAuthHeight: 64
     readonly property real lockTimeFontSize: 112
     readonly property real lockTimeSuffixFontSize: 75

@@ -274,6 +274,9 @@ Singleton {
         property int large: 23
         property int extraLarge: 28
         property int veryLarge: 30
+        // Grouped-list rows: outer group corner and the 4dp seam between segments.
+        property int group: 16
+        property int seam: 4
         property int full: 9999
     }
 
@@ -283,6 +286,16 @@ Singleton {
         property int medium: 16
         property int large: 24
         property int panelPadding: 20
+    }
+
+    elevation: QtObject {
+        readonly property real blur: 9
+        readonly property real spread: 1
+        readonly property vector2d lowOffset: Qt.vector2d(0, 1)
+        readonly property vector2d elevatedOffset: Qt.vector2d(0, 4)
+        readonly property real lowShadowBlur: 0.8
+        readonly property real elevatedShadowBlur: 0.85
+        readonly property real strongShadowBlur: 0.9
     }
 
     scrollBar: QtObject {

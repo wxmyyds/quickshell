@@ -7,9 +7,9 @@ RectangularShadow {
 
     anchors.fill: target
     radius: target.radius
-    blur: 0.9 * 10
-    offset: Qt.vector2d(0.0, 1.0)
-    spread: 1
+    blur: Appearance.elevation.blur
+    offset: Appearance.elevation.lowOffset
+    spread: Appearance.elevation.spread
     color: Appearance.colors.colShadow
     cached: true
 }

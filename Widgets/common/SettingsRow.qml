@@ -25,8 +25,8 @@ Rectangle {
     signal clicked
 
     readonly property bool materialSegmentedItem: true
-    readonly property real groupRadius: Metrics.cornerGroup
-    readonly property real innerRadius: Metrics.cornerXS
+    readonly property real groupRadius: Appearance.rounding.group
+    readonly property real innerRadius: Appearance.rounding.seam
     readonly property bool isGroupFirst: root.modelSegmented ? root.segmentIndex === 0 : root.segmentedIndex
                                                                <= 0
     readonly property bool isGroupLast: root.modelSegmented ? root.segmentIndex === root.segmentCount - 1 : (
@@ -83,22 +83,25 @@ Rectangle {
 
     Behavior on topLeftRadius {
         NumberAnimation {
-            duration: 180
-            easing.type: Easing.OutCubic
+            duration: Appearance.animation.expressiveDefaultSpatial.duration
+            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
         }
     }
 
     Behavior on bottomLeftRadius {
         NumberAnimation {
-            duration: 180
-            easing.type: Easing.OutCubic
+            duration: Appearance.animation.expressiveDefaultSpatial.duration
+            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
         }
     }
 
     Behavior on color {
         ColorAnimation {
-            duration: 180
-            easing.type: Easing.OutCubic
+            duration: Appearance.animation.expressiveFastEffects.duration
+            easing.type: Appearance.animation.expressiveFastEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
         }
     }
 
