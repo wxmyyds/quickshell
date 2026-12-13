@@ -87,7 +87,6 @@ WidgetPanel {
                     Layout.topMargin: sidebarScroll.gapFor(2, 1)
                     visible: Volume.ready && Volume.inputDevices.length > 0
                     title: qsTr("Input devices")
-                    contentSpacing: Metrics.spacingL
 
                     Repeater {
                         model: Volume.inputDevices
@@ -96,12 +95,12 @@ WidgetPanel {
                             id: device
                             required property var modelData
                             required property int index
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
 
                             Layout.fillWidth: true
-                            spacing: Metrics.spacingXS + sidebarScroll.detailExpansion
+                            spacing: Metrics.spacingXS
 
                             SettingsRow {
+                                iconContainer: false
                                 Layout.fillWidth: true
                                 title: Volume.nodeDisplayName(device.modelData)
                                 supportingText: Volume.nodeSupportingText(device.modelData)

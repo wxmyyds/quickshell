@@ -314,7 +314,8 @@ WidgetPanel {
                             required property var modelData
                             required property int index
                             Layout.fillWidth: true
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.18)
+                            segmentCount: availablePages.items.length
+                            segmentIndex: index
                             deviceData: modelData
                             deviceCategory: "available"
                         }
@@ -325,6 +326,7 @@ WidgetPanel {
                     }
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         visible: !root.initialLoading && !root.refreshLoading
                                  && BluetoothService.availableDevices.length === 0
@@ -343,36 +345,8 @@ WidgetPanel {
                                                                                                   "Device discovery is paused") :
                                                                                               qsTr("Turn on Bluetooth to start discovery")
 
-                    Repeater {
-                        model: adapterPages.items
-
-                        SettingsRow {
-                            required property var modelData
-                            required property int index
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
-
-                            Layout.fillWidth: true
-                            iconName: modelData.blocked ? "bluetooth_disabled" : "settings_bluetooth"
-                            title: modelData.name || modelData.id || qsTr("Bluetooth adapter")
-                            supportingText: modelData.blocked ? qsTr("Blocked by rfkill") : modelData.enabled
-                                                                ? modelData.state : qsTr("Off")
-                            highlighted: modelData.enabled
-
-                            trailing: StyledSwitch {
-                                scale: 0.72
-                                checked: modelData.enabled
-                                enabled: !modelData.blocked && !BluetoothService.busy
-                                Accessible.name: qsTr("Toggle adapter ") + (modelData.name || modelData.id)
-                                onToggled: BluetoothService.setAdapterEnabled(modelData, checked)
-                            }
-                        }
-                    }
-                    ListPagination {
-                        id: adapterPages
-                        model: BluetoothService.adapters
-                    }
-
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         visible: BluetoothService.available
                         iconName: "visibility"
@@ -390,6 +364,7 @@ WidgetPanel {
                     }
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         visible: BluetoothService.available
                         iconName: "handshake"
@@ -449,6 +424,7 @@ WidgetPanel {
                     visible: root.detailDevice !== null
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         iconName: root.detailDevice ? BluetoothDeviceIcon.iconName(root.detailDevice) :
                                                       "bluetooth"
@@ -479,6 +455,7 @@ WidgetPanel {
                                                             || root.detailDevice.trusted)
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         iconName: "verified_user"
                         title: qsTr("Trust device")
@@ -495,6 +472,7 @@ WidgetPanel {
                     }
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         iconName: "power_settings_new"
                         title: qsTr("Wake computer")
@@ -605,10 +583,11 @@ WidgetPanel {
         property string category: ""
 
         Layout.fillWidth: true
-        spacing: Metrics.spacingS
+        spacing: Metrics.cornerXS
 
         Text {
             Layout.fillWidth: true
+            Layout.bottomMargin: Metrics.spacingXS
             visible: deviceSection.sectionTitle.length > 0
             text: deviceSection.sectionTitle
             color: Appearance.colors.colOnSurface
@@ -624,9 +603,9 @@ WidgetPanel {
             BluetoothDeviceRow {
                 required property var modelData
                 required property int index
-                Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
-
                 Layout.fillWidth: true
+                segmentCount: devicePages.items.length
+                segmentIndex: index
                 deviceData: modelData
                 deviceCategory: deviceSection.category
             }
@@ -639,6 +618,7 @@ WidgetPanel {
 
     component BluetoothDeviceRow: SettingsRow {
         id: deviceRow
+        iconContainer: false
 
         required property var deviceData
         property string deviceCategory: ""

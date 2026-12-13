@@ -87,7 +87,6 @@ WidgetPanel {
                     Layout.topMargin: sidebarScroll.gapFor(2, 1)
                     visible: Volume.ready && Volume.outputDevices.length > 0
                     title: qsTr("Output devices")
-                    contentSpacing: Metrics.spacingL
 
                     Repeater {
                         model: Volume.outputDevices
@@ -96,12 +95,12 @@ WidgetPanel {
                             id: device
                             required property var modelData
                             required property int index
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
 
                             Layout.fillWidth: true
-                            spacing: Metrics.spacingXS + sidebarScroll.detailExpansion
+                            spacing: Metrics.spacingXS
 
                             SettingsRow {
+                                iconContainer: false
                                 Layout.fillWidth: true
                                 title: Volume.nodeDisplayName(device.modelData)
                                 supportingText: Volume.nodeSupportingText(device.modelData)
@@ -136,7 +135,6 @@ WidgetPanel {
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
                     visible: Volume.ready && Volume.outputAvailable
                     title: qsTr("Application volume")
-                    contentSpacing: Metrics.spacingL
 
                     Repeater {
                         model: Volume.playbackStreams
@@ -144,7 +142,6 @@ WidgetPanel {
                         VolumeSlider {
                             required property var modelData
                             required property int index
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
 
                             Layout.fillWidth: true
                             title: Volume.applicationDisplayName(modelData)
@@ -159,6 +156,7 @@ WidgetPanel {
                     }
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         visible: Volume.playbackStreams.length === 0
                         iconName: "music_off"

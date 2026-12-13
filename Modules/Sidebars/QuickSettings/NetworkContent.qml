@@ -111,23 +111,24 @@ WidgetPanel {
         NetworkService.requestScan();
     }
 
-    // Wi-Fi signal glyphs intentionally ignore encryption: open and protected
-    // networks render the same unlocked icons.
-    function wifiSignalIcon(strength) {
+    // Wi-Fi signal glyphs follow signal strength and append a lock for
+    // protected networks.
+    function wifiSignalIcon(strength, secure) {
         const value = Number(strength) || 0;
+        const locked = !!secure;
         if (value >= 80)
-            return "signal_wifi_4_bar";
+            return locked ? "wifi_lock" : "signal_wifi_4_bar";
 
         if (value >= 60)
-            return "network_wifi";
+            return locked ? "network_wifi_locked" : "network_wifi";
 
         if (value >= 40)
-            return "network_wifi_3_bar";
+            return locked ? "network_wifi_3_bar_locked" : "network_wifi_3_bar";
 
         if (value >= 20)
-            return "network_wifi_2_bar";
+            return locked ? "network_wifi_2_bar_locked" : "network_wifi_2_bar";
 
-        return "network_wifi_1_bar";
+        return locked ? "network_wifi_1_bar_locked" : "network_wifi_1_bar";
     }
 
     function savedProfileDetails(profile) {
@@ -261,12 +262,13 @@ WidgetPanel {
                     title: qsTr("Wired network")
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         iconName: "settings_ethernet"
                         iconFill: 1
                         title: root.wiredTitle
                         supportingText: root.wiredSupportingText
-                        highlighted: true
+                        accented: true
 
                         trailing: RowLayout {
                             spacing: Appearance.spacing.xSmall
@@ -304,6 +306,7 @@ WidgetPanel {
 
                     WifiNetworkItem {
                         Layout.fillWidth: true
+                        accented: true
                         wifiNetwork: NetworkService.activeWifi
 
                         trailingExtra: MaterialSymbol {
@@ -391,21 +394,19 @@ WidgetPanel {
                     }
 
                     Repeater {
-                        model: availablePages.items
+                        model: NetworkService.availableWifiNetworks
                         WifiNetworkItem {
                             required property var modelData
                             required property int index
                             Layout.fillWidth: true
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.18)
+                            segmentCount: NetworkService.availableWifiNetworks.length
+                            segmentIndex: index
                             wifiNetwork: modelData
                         }
                     }
-                    ListPagination {
-                        id: availablePages
-                        model: NetworkService.availableWifiNetworks
-                    }
 
                     SettingsRow {
+                        iconContainer: false
                         Layout.fillWidth: true
                         visible: !root.initialLoading && !root.refreshLoading
                                  && NetworkService.availableWifiNetworks.length === 0
@@ -503,8 +504,9 @@ WidgetPanel {
         color: "transparent"
 
         SettingsRow {
+            iconContainer: false
             anchors.fill: parent
-            iconName: root.wifiSignalIcon(profile.strength)
+            iconName: root.wifiSignalIcon(profile.strength, profile.isSecure)
             iconFill: 1
             title: profile.name || profile.ssid
             supportingText: root.savedProfileDetails(profile)
@@ -563,6 +565,9 @@ WidgetPanel {
 
         required property var wifiNetwork
         default property alias trailingExtra: trailingSlot.data
+        property bool accented: false
+        property int segmentIndex: -1
+        property int segmentCount: -1
         property bool showPassword: false
         readonly property bool networkActive: !!wifiNetwork && !!wifiNetwork.active
         readonly property bool networkSecure: !!wifiNetwork && !!wifiNetwork.isSecure
@@ -587,9 +592,9 @@ WidgetPanel {
 
         implicitHeight: 64 + promptHeight
         height: implicitHeight
-        radius: Appearance.rounding.normal
+        radius: 0
         clip: true
-        color: networkActive || networkAskingPassword ? Appearance.colors.colLayer2 : "transparent"
+        color: "transparent"
         onNetworkAskingPasswordChanged: {
             if (!networkAskingPassword) {
                 passwordField.text = "";
@@ -599,8 +604,12 @@ WidgetPanel {
         }
 
         SettingsRow {
+            iconContainer: false
             height: 64
-            iconName: root.wifiSignalIcon(itemRoot.networkStrength)
+            accented: itemRoot.accented
+            segmentIndex: itemRoot.segmentIndex
+            segmentCount: itemRoot.segmentCount
+            iconName: root.wifiSignalIcon(itemRoot.networkStrength, itemRoot.networkSecure)
             iconFill: 1
             title: wifiNetwork ? wifiNetwork.ssid : ""
             supportingText: networkActive ? qsTr("Connected · ") + itemRoot.networkStrength + "%" : (

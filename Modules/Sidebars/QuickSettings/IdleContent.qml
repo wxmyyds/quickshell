@@ -60,7 +60,6 @@ WidgetPanel {
 
         InlineStatusBanner {
         Layout.topMargin: sidebarScroll.gapFor(0, 1)
-
         Layout.fillWidth: true
         visible: IdleService.lastError.length > 0
         tone: "error"
@@ -70,10 +69,10 @@ WidgetPanel {
         SettingsSection {
         pullExpansion: sidebarScroll.detailExpansion
         Layout.topMargin: sidebarScroll.gapFor(1, 1)
-
         Layout.fillWidth: true
 
         SettingsRow {
+        iconContainer: false
         Layout.fillWidth: true
         iconName: "coffee"
         title: qsTr("Keep awake")
@@ -86,6 +85,7 @@ WidgetPanel {
     }
 
         SettingsRow {
+        iconContainer: false
         Layout.fillWidth: true
         iconName: "schedule"
         title: qsTr("Automatic idle")
@@ -98,138 +98,54 @@ WidgetPanel {
     }
     }
 
-        StageEditor {
+        IdleStageEditor {
         Layout.topMargin: sidebarScroll.gapFor(2, 1)
-
         Layout.fillWidth: true
+        pullExpansion: sidebarScroll.detailExpansion
         stageName: "dim"
         stageTitle: qsTr("Dim screen")
         stageIcon: "brightness_4"
         showDimFraction: true
-    }
-        StageEditor {
-        Layout.topMargin: sidebarScroll.gapFor(3, 1)
-
-        Layout.fillWidth: true
-        stageName: "lock"
-        stageTitle: qsTr("Lock session")
-        stageIcon: "lock"
-    }
-        StageEditor {
-        Layout.topMargin: sidebarScroll.gapFor(4, 1)
-
-        Layout.fillWidth: true
-        stageName: "displayOff"
-        stageTitle: qsTr("Turn off displays")
-        stageIcon: "display_settings"
-    }
-        StageEditor {
-        Layout.topMargin: sidebarScroll.gapFor(5, 1)
-
-        Layout.fillWidth: true
-        stageName: "suspend"
-        stageTitle: qsTr("Suspend system")
-        stageIcon: "mode_standby"
-    }
-    }
-    }
-
-        component StageEditor: SettingsSection {
-        id: stageEditor
-        pullExpansion: sidebarScroll.detailExpansion
-
-        required property string stageName
-        required property string stageTitle
-        required property string stageIcon
-        property bool showDimFraction: false
-        readonly property bool stageEnabled: !!IdleService[stageName + "Enabled"]
-        readonly property real stageTimeout: Number(IdleService[stageName + "Timeout"] || 0)
-        readonly property bool respectInhibitors: !!IdleService[stageName + "RespectInhibitors"]
-        readonly property bool stageActive: IdleService.stages.some(stage => stage.name === stageName
-        && stage.active)
-        contentSpacing: Metrics.spacingS
-
-        SettingsRow {
-        Layout.fillWidth: true
-        iconName: stageEditor.stageIcon
-        title: stageEditor.stageTitle
-        supportingText: stageEditor.stageActive ? qsTr("Triggered") : ""
-        trailing: StyledSwitch {
-        checked: stageEditor.stageEnabled
-        enabled: IdleService.policyReady
-        Accessible.name: stageEditor.stageTitle
-        onToggled: IdleService.configureStage(stageEditor.stageName, checked, stageEditor.stageTimeout,
-        stageEditor.respectInhibitors)
-    }
-    }
-
-        SettingsRow {
-        Layout.fillWidth: true
-        title: qsTr("Wait time")
-        trailing: SearchSelectMenuField {
-        Layout.preferredWidth: 180
-        options: panelRoot.timeoutOptions(stageEditor.stageTimeout)
-        value: String(stageEditor.stageTimeout)
-        textRole: "label"
-        valueRole: "seconds"
-        maxVisibleItems: 8
-        popupBoundsItem: panelRoot
-        closeOnAccept: true
-        enabled: IdleService.policyReady
-        Accessible.name: qsTr("%1 wait time").arg(stageEditor.stageTitle)
-        onAccepted: value => IdleService.configureStage(stageEditor.stageName, stageEditor.stageEnabled,
-        Number(value), stageEditor.respectInhibitors)
-    }
-    }
-
-        ColumnLayout {
-        Layout.fillWidth: true
-        visible: stageEditor.showDimFraction
-        spacing: Metrics.spacingS
-
-        Text {
-        text: qsTr("Dim percentage")
-        color: Appearance.colors.colOnLayer2
-        font.family: Typography.bodyMedium.family
-        font.pixelSize: Typography.bodyMedium.pixelSize
-    }
-
-        MaterialSplitSlider {
-        id: dimFractionSlider
-        Layout.fillWidth: true
-        enabled: IdleService.policyReady
-        configuration: MaterialSplitSlider.Configuration.M
-        from: 0.1
-        to: 0.8
-        stepSize: 0.05
-        stopIndicatorValues: []
-        showTooltipOnHover: true
-        usePercentTooltip: false
-        tooltipContent: Math.round(value * 100) + "%"
-        Accessible.name: qsTr("Screen dim percentage")
-        Binding {
-        target: dimFractionSlider
-        property: "value"
-        value: IdleService.dimFraction
-        when: !dimFractionSlider.pressed
-    }
-        onMoved: {
+        timeoutOptions: panelRoot.timeoutOptions(stageTimeout)
+        popupBounds: panelRoot
+        dimFraction: panelRoot.pendingDimFraction
+        onDimFractionMoved: value => {
         panelRoot.pendingDimFraction = value;
         dimFractionCommitTimer.restart();
     }
     }
+
+        IdleStageEditor {
+        Layout.topMargin: sidebarScroll.gapFor(3, 1)
+        Layout.fillWidth: true
+        pullExpansion: sidebarScroll.detailExpansion
+        stageName: "lock"
+        stageTitle: qsTr("Lock session")
+        stageIcon: "lock"
+        timeoutOptions: panelRoot.timeoutOptions(stageTimeout)
+        popupBounds: panelRoot
     }
 
-        SettingsRow {
+        IdleStageEditor {
+        Layout.topMargin: sidebarScroll.gapFor(4, 1)
         Layout.fillWidth: true
-        iconName: "coffee"
-        title: qsTr("Skip while keeping awake")
-        trailing: StyledSwitch {
-        checked: stageEditor.respectInhibitors
-        enabled: IdleService.policyReady
-        Accessible.name: qsTr("%1: respect keep-awake").arg(stageEditor.stageTitle)
-        onToggled: IdleService.configureStage(stageEditor.stageName, stageEditor.stageEnabled,
-        stageEditor.stageTimeout, checked)
+        pullExpansion: sidebarScroll.detailExpansion
+        stageName: "displayOff"
+        stageTitle: qsTr("Turn off displays")
+        stageIcon: "display_settings"
+        timeoutOptions: panelRoot.timeoutOptions(stageTimeout)
+        popupBounds: panelRoot
+    }
+
+        IdleStageEditor {
+        Layout.topMargin: sidebarScroll.gapFor(5, 1)
+        Layout.fillWidth: true
+        pullExpansion: sidebarScroll.detailExpansion
+        stageName: "suspend"
+        stageTitle: qsTr("Suspend system")
+        stageIcon: "mode_standby"
+        timeoutOptions: panelRoot.timeoutOptions(stageTimeout)
+        popupBounds: panelRoot
     }
     }
     }

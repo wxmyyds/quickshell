@@ -4,7 +4,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-ColumnLayout {
+SegmentedColumn {
     id: root
 
     readonly property real gammaCutoff: 0.3
@@ -14,23 +14,16 @@ ColumnLayout {
     readonly property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
     readonly property real brightnessValue: brightnessMonitor ? brightnessMonitor.brightness :
                                                                 Brightness.brightnessValue
-    property real verticalPadding: detailed ? Metrics.spacingL : 4
-    property real horizontalPadding: detailed ? Metrics.spacingL : 12
-    readonly property real sliderSpacing: (detailed ? Metrics.spacingS : 0) + pullExpansion
+    readonly property real sliderSpacing: Metrics.cornerXS + pullExpansion
 
     Layout.fillWidth: true
-    spacing: sliderSpacing
+    itemSpacing: sliderSpacing
 
-    QuickSliderCard {
-        contentSpacing: root.sliderSpacing
-        verticalPadding: root.verticalPadding
-        horizontalPadding: root.horizontalPadding
-
-        SliderHeading {
-            visible: root.detailed
-            title: qsTr("Brightness")
-            detail: root.screen ? root.screen.name : ""
-        }
+    SliderRow {
+        Layout.fillWidth: true
+        iconName: "light_mode"
+        title: root.detailed ? qsTr("Brightness") : ""
+        supportingText: root.detailed && root.screen ? root.screen.name : ""
 
         QuickMaterialSlider {
             Accessible.name: qsTr("Brightness")
@@ -68,16 +61,11 @@ ColumnLayout {
         }
     }
 
-    QuickSliderCard {
-        contentSpacing: root.sliderSpacing
-        verticalPadding: root.verticalPadding
-        horizontalPadding: root.horizontalPadding
-
-        SliderHeading {
-            visible: root.detailed
-            title: qsTr("Sound")
-            detail: Volume.sinkName
-        }
+    SliderRow {
+        Layout.fillWidth: true
+        iconName: Volume.sinkMuted ? "volume_off" : "volume_up"
+        title: root.detailed ? qsTr("Sound") : ""
+        supportingText: root.detailed ? Volume.sinkName : ""
 
         QuickMaterialSlider {
             Accessible.name: qsTr("Sound")
@@ -89,16 +77,11 @@ ColumnLayout {
         }
     }
 
-    QuickSliderCard {
-        contentSpacing: root.sliderSpacing
-        verticalPadding: root.verticalPadding
-        horizontalPadding: root.horizontalPadding
-
-        SliderHeading {
-            visible: root.detailed
-            title: qsTr("Microphone")
-            detail: Volume.sourceName
-        }
+    SliderRow {
+        Layout.fillWidth: true
+        iconName: Volume.sourceMuted ? "mic_off" : "mic"
+        title: root.detailed ? qsTr("Microphone") : ""
+        supportingText: root.detailed ? Volume.sourceName : ""
 
         QuickMaterialSlider {
             Accessible.name: qsTr("Microphone")
@@ -107,31 +90,6 @@ ColumnLayout {
             value: Volume.sourceVolume
             percentText: Volume.sourceMuted ? qsTr("Muted") : Math.round(value * 100) + "%"
             onMoved: Volume.setSourceVolume(value)
-        }
-    }
-
-    component SliderHeading: ColumnLayout {
-        id: heading
-        property string title: ""
-        property string detail: ""
-        Layout.fillWidth: true
-        spacing: Metrics.spacingXXS + root.pullExpansion * 0.5
-        Text {
-            Layout.fillWidth: true
-            text: heading.title
-            color: Appearance.colors.colOnSurface
-            font.family: Typography.titleSmall.family
-            font.pixelSize: Typography.titleSmall.pixelSize
-            font.weight: Typography.titleSmall.weight
-        }
-        Text {
-            Layout.fillWidth: true
-            text: heading.detail
-            visible: text.length > 0
-            elide: Text.ElideRight
-            color: Appearance.colors.colOnSurfaceVariant
-            font.family: Typography.bodySmall.family
-            font.pixelSize: Typography.bodySmall.pixelSize
         }
     }
 }
