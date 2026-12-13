@@ -453,8 +453,8 @@
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1990"/>
-        <source>Matugen template generation</source>
-        <translation>Matugen 模板生成</translation>
+        <source>Theme template generation</source>
+        <translation>主题模板生成</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="281"/>
@@ -468,13 +468,13 @@
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="309"/>
-        <source>Failed to generate Matugen colors</source>
-        <translation>Matugen 配色生成失败</translation>
+        <source>Failed to generate theme colors</source>
+        <translation>主题配色生成失败</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="310"/>
-        <source>Some Matugen templates failed to generate</source>
-        <translation>部分 Matugen 模板生成失败</translation>
+        <source>Some theme templates failed to generate</source>
+        <translation>部分 主题模板生成失败</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="330"/>
@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="399"/>
-        <source>Enable the %1 Matugen template</source>
-        <translation>启用 %1 Matugen 模板</translation>
+        <source>Enable the %1 theme template</source>
+        <translation>启用 %1 主题模板</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="425"/>
@@ -5423,8 +5423,8 @@ Temperature: %4</source>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="249"/>
-        <source>Default theme colors follow the Matugen theme</source>
-        <translation>默认主题色会随 Matugen 主题变化</translation>
+        <source>Default theme colors follow the theme</source>
+        <translation>默认主题色会随主题变化</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="254"/>
@@ -6530,79 +6530,79 @@ Temperature: %4</source>
     </message>
 </context>
 <context>
-    <name>MatugenTemplateAddWindow</name>
+    <name>ThemeTemplateAddWindow</name>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="74"/>
-        <source>Add Matugen template</source>
-        <translation>添加 Matugen 模板</translation>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="74"/>
+        <source>Add theme template</source>
+        <translation>添加主题模板</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="92"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="92"/>
         <source>Template file</source>
         <translation>模板文件</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="101"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="101"/>
         <source>Template ID</source>
         <translation>模板 ID</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="107"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="107"/>
         <source>Output path</source>
         <translation>输出路径</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="111"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="111"/>
         <source>Advanced options</source>
         <translation>高级选项</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="119"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="119"/>
         <source>Run command after generation</source>
         <translation>生成后执行命令</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="124"/>
-        <source>This command runs every time Matugen regenerates the theme. Only enable trusted templates.</source>
-        <translation>该命令会在每次 Matugen 重新生成主题后执行。仅启用可信模板。</translation>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="124"/>
+        <source>This command runs every time the theme is regenerated. Only enable trusted templates.</source>
+        <translation>该命令会在每次主题重新生成后执行。仅启用可信模板。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="159"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="159"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="164"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="164"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="181"/>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="185"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="181"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="185"/>
         <source>Choose template file</source>
         <translation>选择模板文件</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="184"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="184"/>
         <source>No files available</source>
         <translation>没有可选择的文件</translation>
     </message>
 </context>
 <context>
-    <name>MatugenTemplateService</name>
+    <name>ThemeTemplateService</name>
     <message>
-        <location filename="../Services/MatugenTemplateService.qml" line="121"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="121"/>
         <source>Unable to read template</source>
         <translation>无法读取模板</translation>
     </message>
     <message>
-        <location filename="../Services/MatugenTemplateService.qml" line="124"/>
-        <location filename="../Services/MatugenTemplateService.qml" line="156"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="124"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="156"/>
         <source>Invalid template data</source>
         <translation>无效的模板数据</translation>
     </message>
     <message>
-        <location filename="../Services/MatugenTemplateService.qml" line="158"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="158"/>
         <source>Template operation failed</source>
         <translation>模板操作失败</translation>
     </message>
@@ -12370,8 +12370,8 @@ detected</source>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2043"/>
-        <source>matugen color scheme</source>
-        <translation>matugen配色方案</translation>
+        <source>theme color scheme</source>
+        <translation>主题配色方案</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2045"/>
@@ -12517,13 +12517,13 @@ detected</source>
     </message>
     <message>
         <location filename="../Services/ThemeService.qml" line="379"/>
-        <source>Failed to generate Matugen colors</source>
-        <translation>Matugen 配色生成失败</translation>
+        <source>Failed to generate theme colors</source>
+        <translation>主题配色生成失败</translation>
     </message>
     <message>
         <location filename="../Services/ThemeService.qml" line="382"/>
-        <source>Some Matugen templates failed to generate</source>
-        <translation>部分 Matugen 模板生成失败</translation>
+        <source>Some theme templates failed to generate</source>
+        <translation>部分 主题模板生成失败</translation>
     </message>
 </context>
 <context>

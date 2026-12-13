@@ -97,21 +97,27 @@ if (( ${#python_files[@]} )); then
     step python-syntax python3 -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' "${python_files[@]}"
 fi
 # Existing black-box script tests need no CMake/native build.
-for test_name in niri_cursor_config manage_niri_effects matugen_registry; do
+for test_name in niri_cursor_config manage_niri_effects theme_registry; do
     run_test=false
     [[ ${scope} != all ]] || run_test=true
     for file in "${files[@]}"; do
         case "${test_name}:${file}" in
             niri_cursor_config:scripts/theme/write_niri_cursor_config.sh|niri_cursor_config:tests/test_niri_cursor_config.sh|\
             manage_niri_effects:scripts/system/manage-niri-effects.sh|manage_niri_effects:tests/test_manage_niri_effects.sh|\
-            matugen_registry:scripts/theme/*|matugen_registry:scripts/lib/matugen-registry.sh|matugen_registry:tests/test_matugen_registry.sh|\
+            theme_registry:scripts/theme/*|theme_registry:scripts/lib/theme-registry.sh|theme_registry:tests/test_theme_registry.sh|\
             *:scripts/lib/clavis-paths.sh|*:scripts/system/manage-niri-fragment.sh|*:tests/fixtures/*) run_test=true ;;
         esac
     done
     if ${run_test} && ! ${native}; then
-        if [[ ${test_name} == matugen_registry ]]; then
-            require matugen matugen
+        if [[ ${test_name} == theme_registry ]]; then
+            # The native engine is built by CMake; skip when it is absent rather
+            # than failing a check that only touched shell templates.
+            export CLAVIS_MCU_BIN=${CLAVIS_MCU_BIN:-${build_root}/bin/clavis-mcu}
             require jq jq
+            if [[ ! -x ${CLAVIS_MCU_BIN} ]]; then
+                printf 'check: %s skipped (clavis-mcu not built)\n' "${test_name}"
+                continue
+            fi
         fi
         step "${test_name}" bash "tests/test_${test_name}.sh"
     fi

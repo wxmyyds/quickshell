@@ -10,7 +10,7 @@ TextField {
 
     property bool error: false
     property string labelText: ""
-    property color containerColor: Appearance.colors.colLayer2
+    property color containerColor: Appearance.colors.colSurfaceContainerHigh
     property Component leadingContent
     property Component trailingContent
     property real leadingContentWidth: Metrics.iconM

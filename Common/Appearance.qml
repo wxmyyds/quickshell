@@ -7,10 +7,13 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property string colorsPath: Paths.generatedHome + "/clavis/colors.json"
-    property string matugenScheme: "scheme-tonal-spot"
-    property string matugenMode: "dark"
-    readonly property string effectiveMatugenMode: matugenMode.toLowerCase() === "light" ? "light" : "dark"
+    readonly property string colorsDir: Paths.generatedHome + "/clavis"
+    // Each appearance mode keeps its own palette file; switching reads the
+    // matching file instead of regenerating and overwriting a shared one.
+    readonly property string modeColorsPath: colorsDir + "/colors-" + effectiveThemeMode + ".json"
+    property string themeScheme: "scheme-tonal-spot"
+    property string themeMode: "dark"
+    readonly property string effectiveThemeMode: themeMode.toLowerCase() === "light" ? "light" : "dark"
     property string currentWallpaperPreview: ""
     property real backgroundTransparency: 0
     property real contentTransparency: 0.9
@@ -94,7 +97,7 @@ Singleton {
     }
 
     m3colors: QtObject {
-        property bool darkmode: root.effectiveMatugenMode === "dark"
+        property bool darkmode: root.effectiveThemeMode === "dark"
         property color m3background: "#0f1416"
         property color m3error: "#ffb4ab"
         property color m3errorContainer: "#93000a"
@@ -150,7 +153,10 @@ Singleton {
     colors: QtObject {
         property color colSubtext: root.m3colors.m3outline
 
-        property color colLayer0Base: root.mix(root.m3colors.m3background, root.m3colors.m3primary, 0.99)
+        // Page/window backdrop follows InstallerX's MD3E Scaffold: surfaceContainer
+        // (tinted, e.g. pink in light mode) behind rows that use surfaceBright
+        // (near-white in light mode). The 0.99 title was the old MD3 mix.
+        property color colLayer0Base: root.m3colors.m3surfaceContainer
         property color colLayer0: root.transparentize(colLayer0Base, root.backgroundTransparency)
         property color colOnLayer0: root.m3colors.m3onBackground
         property color colLayer0Hover: root.transparentize(root.mix(colLayer0, colOnLayer0, 0.9), root.contentTransparency)
@@ -172,10 +178,16 @@ Singleton {
         property color colOnLayer2: root.m3colors.m3onSurface
         property color colOnLayer2Disabled: root.mix(colOnLayer2, root.m3colors.m3background, 0.4)
 
-        property color colLayer3Base: root.m3colors.m3surfaceContainerHigh
-        property color colLayer3: root.solveOverlayColor(colLayer2Base, colLayer3Base, 1 - root.contentTransparency)
-        property color colLayer3Hover: root.solveOverlayColor(colLayer2Base, root.mix(colLayer3Base, colOnLayer3, 0.90), 1 - root.contentTransparency)
-        property color colLayer3Active: root.solveOverlayColor(colLayer2Base, root.mix(colLayer3Base, colOnLayer3, 0.80), 1 - root.contentTransparency)
+        // Row/list container role follows InstallerX's MD3E ListItem: unselected rows
+        // use surfaceBright (not surfaceContainerHigh). One tunable here so the row
+        // layer can be re-pointed without touching every SettingsRow/SliderRow.
+        property color colLayer3Base: root.m3colors.m3surfaceBright
+        // Rows/group containers are solid surfaceBright (InstallerX ListItem), not a
+        // 10%-opacity overlay on the backdrop; otherwise the tinted page shows through
+        // and light-mode rows read as pink instead of near-white.
+        property color colLayer3: colLayer3Base
+        property color colLayer3Hover: root.mix(colLayer3Base, colOnLayer3, 0.90)
+        property color colLayer3Active: root.mix(colLayer3Base, colOnLayer3, 0.80)
         property color colOnLayer3: root.m3colors.m3onSurface
 
         property color colLayer4Base: root.m3colors.m3surfaceContainerHighest
@@ -353,7 +365,7 @@ Singleton {
 
     FileView {
         id: colorFile
-        path: root.colorsPath
+        path: root.modeColorsPath
         watchChanges: true
 
         onLoaded: {

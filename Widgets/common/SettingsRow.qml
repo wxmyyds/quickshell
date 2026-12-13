@@ -104,7 +104,7 @@ Rectangle {
 
         return Appearance.colors.colLayer3;
     }
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : 0.38
 
     Behavior on topLeftRadius {
         NumberAnimation {

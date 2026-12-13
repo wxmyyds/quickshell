@@ -1,6 +1,22 @@
 find_package(Qt6 REQUIRED COMPONENTS Test DBus)
 find_program(BASH_EXECUTABLE bash REQUIRED)
 
+# Native color engine parity with the official material-color-utilities build.
+qt_add_executable(mcu_color_tests
+    mcu_color_test.cpp
+    ../mcutool/src/mcutool.cpp
+)
+target_include_directories(mcu_color_tests PRIVATE
+    ${CLAVIS_SOURCE_ROOT}/core/mcutool/src
+)
+target_link_libraries(mcu_color_tests PRIVATE
+    cirrus_mcu Qt6::Core Qt6::Gui Qt6::Test
+)
+target_compile_definitions(mcu_color_tests PRIVATE
+    CLAVIS_MCU_REFERENCE="${CLAVIS_SOURCE_ROOT}/tests/data/mcu_reference.json"
+)
+add_test(NAME mcu_color_tests COMMAND mcu_color_tests)
+
 qt_add_executable(icon_theme_controller_tests
     icon_theme_controller_test.cpp
 )
@@ -31,11 +47,14 @@ add_test(
 )
 
 add_test(
-    NAME matugen_registry_tests
+    NAME theme_registry_tests
     COMMAND ${BASH_EXECUTABLE}
-        ${CLAVIS_SOURCE_ROOT}/tests/test_matugen_registry.sh
+        ${CLAVIS_SOURCE_ROOT}/tests/test_theme_registry.sh
 )
-set_tests_properties(matugen_registry_tests PROPERTIES SKIP_RETURN_CODE 77)
+set_tests_properties(theme_registry_tests PROPERTIES
+    SKIP_RETURN_CODE 77
+    ENVIRONMENT "CLAVIS_MCU_BIN=$<TARGET_FILE:clavis-mcu>"
+)
 
 add_test(
     NAME qml_unit_tests

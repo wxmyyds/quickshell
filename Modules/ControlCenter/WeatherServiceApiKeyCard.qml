@@ -58,7 +58,7 @@ Rectangle {
 
     implicitHeight: serviceContent.implicitHeight + Metrics.spacingL * 2
     radius: Appearance.rounding.large
-    color: Appearance.colors.colSurfaceContainer
+    color: Appearance.colors.colSurfaceContainerHigh
 
     ColumnLayout {
         id: serviceContent

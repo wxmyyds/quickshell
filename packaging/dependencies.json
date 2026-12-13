@@ -16,7 +16,7 @@
     "shell.qml",
     "assets",
     "i18n",
-    "matugen",
+    "themes",
     "scripts",
     "tools",
     "tests",
@@ -122,12 +122,7 @@
     },
     {
       "package": "jq",
-      "purpose": "Matugen tests",
-      "defaultInstall": true
-    },
-    {
-      "package": "matugen",
-      "purpose": "Matugen tests",
+      "purpose": "Theme registry tests",
       "defaultInstall": true
     },
     {
@@ -260,7 +255,7 @@
     },
     {
       "package": "util-linux",
-      "purpose": "flock for Matugen registry",
+      "purpose": "flock for theme registry",
       "defaultInstall": true
     },
     {
@@ -270,12 +265,7 @@
     },
     {
       "package": "jq",
-      "purpose": "Matugen registry JSON",
-      "defaultInstall": true
-    },
-    {
-      "package": "matugen",
-      "purpose": "Material theme generation",
+      "purpose": "Theme registry JSON",
       "defaultInstall": true
     },
     {
@@ -420,7 +410,7 @@
         },
         {
           "package": "util-linux",
-          "purpose": "flock for Matugen registry",
+          "purpose": "flock for theme registry",
           "defaultInstall": true
         },
         {
@@ -430,12 +420,7 @@
         },
         {
           "package": "jq",
-          "purpose": "Matugen registry JSON",
-          "defaultInstall": true
-        },
-        {
-          "package": "matugen",
-          "purpose": "Material theme generation",
+          "purpose": "Theme registry JSON",
           "defaultInstall": true
         },
         {

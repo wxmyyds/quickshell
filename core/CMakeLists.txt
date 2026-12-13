@@ -70,6 +70,7 @@ endif()
 
 # Base reusable logic
 add_subdirectory(src)
+add_subdirectory(mcutool)
 add_subdirectory(plugin/desktopcards)
 add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/m3shapes"
                  "${CMAKE_CURRENT_BINARY_DIR}/m3shapes")
@@ -140,12 +141,12 @@ install(
     PATTERN "check-package.py" EXCLUDE
 )
 install(
-    DIRECTORY "${CLAVIS_SOURCE_ROOT}/matugen/templates/"
-    DESTINATION "${CLAVIS_CONFIG_INSTALL_DIR}/matugen/templates"
+    DIRECTORY "${CLAVIS_SOURCE_ROOT}/themes/templates/"
+    DESTINATION "${CLAVIS_CONFIG_INSTALL_DIR}/themes/templates"
 )
 install(
-    FILES "${CLAVIS_SOURCE_ROOT}/matugen/config.toml"
-    DESTINATION "${CLAVIS_CONFIG_INSTALL_DIR}/matugen"
+    FILES "${CLAVIS_SOURCE_ROOT}/themes/config.toml"
+    DESTINATION "${CLAVIS_CONFIG_INSTALL_DIR}/themes"
 )
 
 install(

@@ -85,6 +85,18 @@ module under `Clavis.M3Shapes` to coexist with external `M3Shapes` installations
 The upstream Apache-2.0 license is preserved in that directory and installed as
 `M3Shapes-Apache-2.0.txt` with Clavis's other third-party notices.
 
+## Material Color Utilities
+
+[Google material-color-utilities](https://github.com/material-foundation/material-color-utilities)
+is bundled in `third-party/material-color-utilities/` at commit
+`5b3618b16fdc3825e21d5679bafd144662088ea1`. It contains the upstream C++
+library (`cpp/`, minus upstream tests) and a C++ port of the official TypeScript
+2021/2025 dynamic-color specs (`cirrus/`). Clavis builds it into the
+`clavis-mcu` executable; the vendored directory keeps its own CMake integration.
+The upstream Apache-2.0 license (including the Google copyright notice) is
+preserved in that directory and installed as
+`MaterialColorUtilities-Apache-2.0.txt` with Clavis's other third-party notices.
+
 The retained `Modules/SystemCards/CookieClock/` QML geometry and presentation
 adaptations from end-4/dots-hyprland remain covered by
 `end-4-dots-hyprland-GPL-3.0.txt` and their source notices. They consume the

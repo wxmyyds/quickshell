@@ -9,7 +9,7 @@
 | 所有改动 | `git diff --check HEAD` |
 | 改动 QML | Qt 6 qmlformat 比较、qmllint（必要时准备 native build 与真实 Quickshell VFS） |
 | 改动 first-party C++ | clang-format 检查 |
-| 改动 Shell | bash 语法与 ShellCheck；配置写入、Niri effects、Matugen 相关路径选已有集成测试 |
+| 改动 Shell | bash 语法与 ShellCheck；配置写入、Niri effects、主题模板相关路径选已有集成测试 |
 | 改动 Python | 内存编译检查，不写 `__pycache__` |
 | core、CMake、QML tests | configure/build、全部现有 CTest |
 
@@ -45,8 +45,8 @@ sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative \
   qt6-shadertools qt6-tools qt6-wayland qtkeychain-qt6 libpipewire glib2 gvfs \
   clang shellcheck python git libxkbcommon systemd-libs wayland wayland-protocols
 # libcava 的 AUR 包提供所需共享库与 pkg-config 接口，另行构建安装。
-# Matugen 集成测试需要：
-sudo pacman -S --needed matugen jq
+# 主题模板集成测试需要 jq（引擎为本地构建的 clavis-mcu）：
+sudo pacman -S --needed jq
 # Niri 配置与显示预览集成测试需要 niri validate（不会启动 compositor）：
 sudo pacman -S --needed niri
 ```
@@ -98,8 +98,8 @@ pkg-config --modversion libcava # 或 cava
 
 `check.sh` 将输出写入临时 `clavis-check.*` 目录，失败只显示末尾 60 行和日志路径。
 正常成功清理日志；QML warning 保留日志。优先读失败阶段，不反复运行整个入口。
-CTest 摘要保留测试跳过信息；跳过不等于通过。单独选择 Matugen 集成测试时缺少
-matugen/jq 会直接报告依赖缺失；CTest 的既有 skip 策略不变。
+CTest 摘要保留测试跳过信息；跳过不等于通过。单独选择主题模板集成测试时缺少
+jq 或未构建 clavis-mcu 会直接报告依赖缺失；CTest 的既有 skip 策略不变。
 
 QML tooling 依赖 Quickshell 生成的 `.qmlls.ini` 及其 VFS；不能伪造 qmldir 或 import
 路径来“修好 lint”。如果 offscreen 启动未产生有效 VFS，脚本会报告日志与图形会话

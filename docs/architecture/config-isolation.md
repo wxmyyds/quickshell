@@ -12,8 +12,8 @@ Niri 主配置、输出、布局和用户自己的片段仍由用户管理；设
 | `clavis/binds.kdl` | 用户在快捷键页新增的绑定及完整覆盖 | General → 系统 → 快捷键 |
 
 没有内置 outputs/colors 片段注册或模板；历史文档的 colors.kdl 所有权说明已撤下。
-正常 Matugen、colors.json、输出查询、多屏定位和按屏幕壁纸保持各自职责。
-用户仍可注册自己的任意 Matugen 模板。历史用户文件及 include 不会自动清扫。
+正常原生配色引擎、按模式的 colors-light/colors-dark.json、输出查询、多屏定位和按屏幕壁纸
+保持各自职责。用户仍可注册自己的任意配色模板。历史用户文件及 include 不会自动清扫。
 
 安装只部署程序与只读资源。启动、页面加载、文件监听均不初始化片段。
 点击对应“设置”才创建缺失文件并在主配置末尾追加缺失的顶层 include；已有文件
@@ -52,16 +52,16 @@ Niri 主配置、输出、布局和用户自己的片段仍由用户管理；设
 会话由 niri-session 启动，Shell 与剪贴板 watcher 的 unit 跟随 niri.service。
 Fcitx5、nm-applet、blueman-applet 由 XDG Autostart 管理，Polkit 代理仍由用户配置启动。
 
-## Matugen 模板注册与启用状态
+## 主题模板注册与启用状态
 
-`<shell root>/matugen/config.toml` 和 `templates/` 是只读的内置资源，由包管理器
-安装；`$CLAVIS_CONFIG_HOME/matugen/config.toml`（默认
-`$XDG_CONFIG_HOME/clavis/matugen/config.toml`）只注册用户模板。不会在首次启动时复制
+`<shell root>/themes/config.toml` 和 `templates/` 是只读的内置资源，由包管理器
+安装；`$CLAVIS_CONFIG_HOME/themes/config.toml`（默认
+`$XDG_CONFIG_HOME/clavis/themes/config.toml`）只注册用户模板。不会在首次启动时复制
 内置资源，用户目录可以不存在。模板目录里的孤立文件不构成注册。
 
-`scripts/lib/matugen-registry.sh` 与 `scripts/theme/matugen_registry.jq` 共同读取两层
-registry，解析结果供 `manage_matugen_templates.sh list` 和生成脚本共享。
-`MatugenTemplateService` 提供动态模型、来源、解析后的绝对输入/输出路径、hook 和错误。
+`scripts/lib/theme-registry.sh` 与 `scripts/theme/theme_registry.jq` 共同读取两层
+registry，解析结果供 `manage_theme_templates.sh list` 和生成脚本共享。
+`ThemeTemplateService` 提供动态模型、来源、解析后的绝对输入/输出路径、hook 和错误。
 用户 ID 不得覆盖内置 ID，同层重复 ID 无效；`quickshell` 为隐藏、必需的内部模板。
 
 支持明确的 canonical TOML 子集：
@@ -69,7 +69,7 @@ registry，解析结果供 `manage_matugen_templates.sh list` 和生成脚本共
 ```toml
 [templates.ghostty]
 input_path = "templates/ghostty.conf"
-output_path = "~/.config/ghostty/themes/Matugen"
+output_path = "~/.config/ghostty/themes/Clavis"
 post_hook = "optional command"
 ```
 
@@ -84,15 +84,15 @@ ID 区分大小写，由字母、数字、下划线、连字符组成，可用�
 `$HOME/...`。路径不执行变量/命令替换，不使用 `eval`，剩余 `$`、反引号和控制字符
 会被拒绝。内置输出支持 `@CLAVIS_GENERATED_HOME@` 占位符。
 
-`config.json` 的 `theme.matugenTemplates` 是 ID → bool map，保留未知但合法 ID 的
+`config.json` 的 `theme.themeTemplates` 是 ID → bool map，保留未知但合法 ID 的
 已有状态。首次发现内置模板记录 `true`，用户模板记录 `false`；显式状态始终优先。
 无效模板不能启用，也不会被设置中心送入生成。配置文件监听加 5 秒轮询刷新负责发现
 首次创建的 registry、手工编辑以及输入文件的删除/恢复。
 
-添加窗口复用 FilePicker，接收任意普通 UTF-8 模板文件。点击添加后由管理器静态校验并调用 Matugen
-`--dry-run`（使用固定验证色，移除 hook），成功才写入注册。独立 `validate` CLI 保留，
-UI 不要求用户先点击验证。添加期间使用固定占位的 BrailleSpinner，失败保持窗口并显示错误。Matugen 的
-`--dry-run` 不渲染模板表达式，因此语法/渲染问题仍可能在实际生成时报告。
+添加窗口复用 FilePicker，接收任意普通 UTF-8 模板文件。点击添加后由管理器静态校验模板
+字段、输出路径与 ID，成功才写入注册。独立 `validate` CLI 保留，
+UI 不要求用户先点击验证。添加期间使用固定占位的 BrailleSpinner，失败保持窗口并显示错误。
+模板表达式的渲染在真正生成时才发生，因此语法/渲染问题仍可能在实际生成时报告。
 管理器复制源文件至用户 `templates/<ID>.<原扩展名>`，临时写入同目录 config 后
 rename 替换；Clavis 写入者通过 flock 串行化，提交前检查配置是否被外部编辑。
 失败不会发布半套 registry；不支持的配置语法需要用户先修复，symlink config 请手工管理。
@@ -111,14 +111,14 @@ rename 替换；Clavis 写入者通过 flock 串行化，提交前检查配置�
 开关直接控制整个模板，不存在独立 hook 权限或启用确认。
 验证和添加不执行 hook。用户启用模板即信任其内容，之后应谨慎修改模板和 hook。
 
-每次生成在 `$CLAVIS_RUNTIME_HOME/temporary/matugen.XXXXXX/config.toml` 中写入 runtime
+每次生成在 `/temporary/theme.XXXXXX/config.toml` 中写入 runtime
 配置，不改两层 registry。先单独生成内部配色，输出 JSONL `core-ready` 后立即通知
 `Appearance.reloadColors()`；再逐个生成有效且启用的外部模板，按 output_path 创建父目录。
 新增模板无需修改 service、UI 或生成脚本中的应用列表。无 `--templates` 参数的脚本
 调用只默认启用内置模板；`--templates ''` 仅生成内部配色。
 
 生成脚本 stdout 是 schemaVersion 1 的状态 JSONL（`core-ready`、`core-error`、
-`external-error`、`finished`）；Matugen 诊断通过 stderr/error 字段报告。退出 0 表示
+`external-error`、`finished`）；主题引擎诊断通过 stderr/error 字段报告。退出 0 表示
 成功，3 表示核心成功但外部失败，其他非零表示核心或调用失败。外部失败仍继续后续
 模板，设置中心显示错误并通过 tooltip 提供详细信息。挂起的 hook 会延迟后续外部
 模板，但不会延迟已经完成的核心配色重载；这里不提供命令沙箱或 hook 超时策略。

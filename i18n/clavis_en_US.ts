@@ -453,8 +453,8 @@
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1990"/>
-        <source>Matugen template generation</source>
-        <translation>Matugen template generation</translation>
+        <source>Theme template generation</source>
+        <translation>Theme template generation</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="281"/>
@@ -468,13 +468,13 @@
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="309"/>
-        <source>Failed to generate Matugen colors</source>
-        <translation>Failed to generate Matugen colors</translation>
+        <source>Failed to generate theme colors</source>
+        <translation>Failed to generate theme colors</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="310"/>
-        <source>Some Matugen templates failed to generate</source>
-        <translation>Some Matugen templates failed to generate</translation>
+        <source>Some theme templates failed to generate</source>
+        <translation>Some theme templates failed to generate</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="330"/>
@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="399"/>
-        <source>Enable the %1 Matugen template</source>
-        <translation>Enable the %1 Matugen template</translation>
+        <source>Enable the %1 theme template</source>
+        <translation>Enable the %1 theme template</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="425"/>
@@ -5425,8 +5425,8 @@ Temperature: %4</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="249"/>
-        <source>Default theme colors follow the Matugen theme</source>
-        <translation>Default theme colors follow the Matugen theme</translation>
+        <source>Default theme colors follow the theme</source>
+        <translation>Default theme colors follow the theme</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="254"/>
@@ -6534,79 +6534,79 @@ Temperature: %4</translation>
     </message>
 </context>
 <context>
-    <name>MatugenTemplateAddWindow</name>
+    <name>ThemeTemplateAddWindow</name>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="74"/>
-        <source>Add Matugen template</source>
-        <translation>Add Matugen template</translation>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="74"/>
+        <source>Add theme template</source>
+        <translation>Add theme template</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="92"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="92"/>
         <source>Template file</source>
         <translation>Template file</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="101"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="101"/>
         <source>Template ID</source>
         <translation>Template ID</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="107"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="107"/>
         <source>Output path</source>
         <translation>Output path</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="111"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="111"/>
         <source>Advanced options</source>
         <translation>Advanced options</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="119"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="119"/>
         <source>Run command after generation</source>
         <translation>Run command after generation</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="124"/>
-        <source>This command runs every time Matugen regenerates the theme. Only enable trusted templates.</source>
-        <translation>This command runs every time Matugen regenerates the theme. Only enable trusted templates.</translation>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="124"/>
+        <source>This command runs every time the theme is regenerated. Only enable trusted templates.</source>
+        <translation>This command runs every time the theme is regenerated. Only enable trusted templates.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="159"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="159"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="164"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="164"/>
         <source>Add</source>
         <translation>Add</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="181"/>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="185"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="181"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="185"/>
         <source>Choose template file</source>
         <translation>Choose template file</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/MatugenTemplateAddWindow.qml" line="184"/>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="184"/>
         <source>No files available</source>
         <translation>No files available</translation>
     </message>
 </context>
 <context>
-    <name>MatugenTemplateService</name>
+    <name>ThemeTemplateService</name>
     <message>
-        <location filename="../Services/MatugenTemplateService.qml" line="121"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="121"/>
         <source>Unable to read template</source>
         <translation>Unable to read template</translation>
     </message>
     <message>
-        <location filename="../Services/MatugenTemplateService.qml" line="124"/>
-        <location filename="../Services/MatugenTemplateService.qml" line="156"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="124"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="156"/>
         <source>Invalid template data</source>
         <translation>Invalid template data</translation>
     </message>
     <message>
-        <location filename="../Services/MatugenTemplateService.qml" line="158"/>
+        <location filename="../Services/ThemeTemplateService.qml" line="158"/>
         <source>Template operation failed</source>
         <translation>Template operation failed</translation>
     </message>
@@ -12379,8 +12379,8 @@ detected</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2043"/>
-        <source>matugen color scheme</source>
-        <translation>matugen color scheme</translation>
+        <source>theme color scheme</source>
+        <translation>theme color scheme</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2045"/>
@@ -12526,13 +12526,13 @@ detected</translation>
     </message>
     <message>
         <location filename="../Services/ThemeService.qml" line="379"/>
-        <source>Failed to generate Matugen colors</source>
-        <translation>Failed to generate Matugen colors</translation>
+        <source>Failed to generate theme colors</source>
+        <translation>Failed to generate theme colors</translation>
     </message>
     <message>
         <location filename="../Services/ThemeService.qml" line="382"/>
-        <source>Some Matugen templates failed to generate</source>
-        <translation>Some Matugen templates failed to generate</translation>
+        <source>Some theme templates failed to generate</source>
+        <translation>Some theme templates failed to generate</translation>
     </message>
 </context>
 <context>

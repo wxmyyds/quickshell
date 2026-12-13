@@ -245,7 +245,7 @@ StyledFlickable {
             SettingsRow {
                 Layout.fillWidth: true
                 title: qsTr("Color")
-                supportingText: qsTr("Default theme colors follow the Matugen theme")
+                supportingText: qsTr("Default theme colors follow the theme")
 
                 trailing: StyledButtonGroup {
                     model: [({

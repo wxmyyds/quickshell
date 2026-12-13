@@ -1055,13 +1055,13 @@ var catalog = {
       "anchor": true,
       "context": "AdvancedPage",
       "icon": "tune",
-      "id": "advanced.section.matugen-template-generation",
+      "id": "advanced.section.theme-template-generation",
       "path": [
         "advanced"
       ],
       "route": "advanced",
       "source": "AdvancedPage.qml",
-      "title": "Matugen template generation"
+      "title": "Theme template generation"
     },
     {
       "aliases": [],
@@ -1799,13 +1799,13 @@ var catalog = {
       "anchor": true,
       "context": "ThemePage",
       "icon": "palette",
-      "id": "theme.section.matugen-color-scheme",
+      "id": "theme.section.theme-color-scheme",
       "path": [
         "theme"
       ],
       "route": "theme",
       "source": "ThemePage.qml",
-      "title": "matugen color scheme"
+      "title": "Theme color scheme"
     },
     {
       "aliases": [],
@@ -1958,7 +1958,7 @@ function title(id) {
     case "account.section.personalization": return qsTranslate("AccountPage", "Personalization");
     case "advanced.section.map-and-weather-services": return qsTranslate("AdvancedPage", "Map and weather services");
     case "advanced.section.cloud-storage": return qsTranslate("AdvancedPage", "Cloud storage");
-    case "advanced.section.matugen-template-generation": return qsTranslate("AdvancedPage", "Matugen template generation");
+    case "advanced.section.theme-template-generation": return qsTranslate("AdvancedPage", "Theme template generation");
     case "general.autostart.section.add-application-to-autostart": return qsTranslate("AutostartPage", "Add application to autostart");
     case "general.autostart.section.user-autostart-applications": return qsTranslate("AutostartPage", "User autostart applications");
     case "general.bluetooth-pairing.section.nearby-devices": return qsTranslate("BluetoothPairingPage", "Nearby devices");
@@ -2010,7 +2010,7 @@ function title(id) {
     case "general.spotlight.section.applications": return qsTranslate("SpotlightPage", "Applications");
     case "general.spotlight.section.web-search": return qsTranslate("SpotlightPage", "Web search");
     case "general.spotlight.section.clipboard": return qsTranslate("SpotlightPage", "Clipboard");
-    case "theme.section.matugen-color-scheme": return qsTranslate("ThemePage", "matugen color scheme");
+    case "theme.section.theme-color-scheme": return qsTranslate("ThemePage", "Theme color scheme");
     case "theme.section.super-key-appearance": return qsTranslate("ThemePage", "Super key appearance");
     case "theme.section.lock-screen": return qsTranslate("ThemePage", "Lock screen");
     case "theme.section.cursor-theme": return qsTranslate("ThemePage", "Cursor theme");

@@ -105,6 +105,27 @@ centralised as `Appearance.menu`:
 
 - 全部颜色经由 `Appearance.colors` 的 M3 语义角色（`colOnSurface`、
   `colPrimaryContainer`、`colLayerN` 等）。禁止在 chrome 组件中写裸十六进制色。
+- **颜色角色与 InstallerX-Revived MD3E 对齐**（`ui/page/main/widget/setting/*`，
+  排除 `miuix/`）。角色映射：
+
+  | 元素 | 角色 |
+  | --- | --- |
+  | 页面/ backdrop 背景 | `surfaceContainer` → `colLayer0`（`colLayer0Base` 指向 `m3surfaceContainer`；浅色为粉） |
+  | 列表行/分组容器（未选中） | `surfaceBright` → `colLayer3`（`colLayer3Base` 指向 `m3surfaceBright`，实心非叠加） |
+  | 列表行/分组容器（选中） | `primaryContainer` / `onPrimaryContainer` → `colPrimaryContainer` |
+  | 行内图标（默认） | `onSurfaceVariant` → `colOnSurfaceVariant` |
+  | 卡片 | `primaryContainer`/`tertiaryContainer`（按等级）、`tertiary` 提示卡 |
+  | 菜单面 / 菜单选中 | `surfaceContainerLow` / `tertiaryContainer`+`onTertiaryContainer` |
+  | 禁用不透明度 | `0.38`（行、滑块） |
+
+  `Appearance.colors.colLayer3Base` 是行容器的唯一可调点；改回
+  `surfaceContainerHigh` 即恢复旧视觉，无需逐个组件改。
+- **配色生成（spec 2025）**：核心配色由内建原生引擎 `clavis-mcu` 生成，源码
+  为 `third-party/material-color-utilities/`（官方 C++ 库 + 从官方 TypeScript 移植
+  的 2021/2025 动态色规范）。图片解码后用量化+官方评分取种子，再以 **Spec 2025**
+  生成全部角色，结果与 InstallerX/Android 动态色一致。不再依赖 `matugen`、Python
+  或网络。生成脚本为 `scripts/theme/generate_theme_colors.sh`；种子与方案逻辑见
+  `core/mcutool/`。
 - **例外（固定叠加色）**：内容叠加在地图/壁纸/锁屏图像上的颜色、主题预览稿的
   模拟取色，需与图像保持稳定对比，不随主题变化。此类字面色应集中在该组件的
   `readonly property color` 中，不散落；新增前先确认确属该例外。
