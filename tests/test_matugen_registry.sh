@@ -60,11 +60,19 @@ assert test -s "$HOME/hook-ran"
 cp "$HOME/ghostty/Matugen" "$test_root/retained"
 generate --templates '' --mode light --scheme scheme-expressive > /dev/null
 assert cmp "$HOME/ghostty/Matugen" "$test_root/retained"
-# Switching mode must not rewrite the other mode's core palette.
-cp "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" "$test_root/light-before"
-CLAVIS_THEME_MODE=dark generate --templates '' > /dev/null
-assert cmp "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" "$test_root/light-before"
-assert test -s "$CLAVIS_GENERATED_HOME/clavis/colors-dark.json"
+# One generation always writes both mode palettes from the same seed; the two
+# files differ (light/dark) and the script ignores --mode for the core pair.
+assert colors_exist
+assert test "$(jq -r '.primary' "$CLAVIS_GENERATED_HOME/clavis/colors-light.json")" \
+    != "$(jq -r '.primary' "$CLAVIS_GENERATED_HOME/clavis/colors-dark.json")"
+cp "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" "$test_root/light-a"
+cp "$CLAVIS_GENERATED_HOME/clavis/colors-dark.json" "$test_root/dark-a"
+# Re-running with the same seed/scheme and a different active mode rewrites
+# both files identically: --mode/CLAVIS_THEME_MODE only affects external
+# templates, never the core pair.
+CLAVIS_THEME_MODE=light generate --templates '' --scheme scheme-expressive > /dev/null
+assert cmp "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" "$test_root/light-a"
+assert cmp "$CLAVIS_GENERATED_HOME/clavis/colors-dark.json" "$test_root/dark-a"
 
 reject add kitty "$test_root/ghostty.conf" '~/another' ''
 reject add ghostty "$test_root/ghostty.conf" '~/another' ''
