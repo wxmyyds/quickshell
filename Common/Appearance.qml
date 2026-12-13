@@ -20,6 +20,7 @@ Singleton {
     property QtObject colors
     property QtObject rounding
     property QtObject spacing
+    property QtObject elevation
     property QtObject scrollBar
     property QtObject interaction
 
