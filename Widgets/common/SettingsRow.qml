@@ -12,29 +12,95 @@ Rectangle {
     property bool interactive: false
     property bool highlighted: false
     property real iconFill: 1
+    property bool iconContainer: true
+    property bool accented: false
+    property int segmentedIndex: -1
+    property int segmentedCount: -1
+    property int segmentIndex: -1
+    property int segmentCount: -1
+    readonly property bool modelSegmented: root.segmentCount > 0 && root.segmentIndex >= 0
     property Component leading
     property alias trailing: trailingSlot.data
 
     signal clicked
 
+    readonly property bool materialSegmentedItem: true
+    readonly property real groupRadius: Metrics.cornerGroup
+    readonly property real innerRadius: Metrics.cornerXS
+    readonly property bool isGroupFirst: root.modelSegmented ? root.segmentIndex === 0 : root.segmentedIndex
+                                                               <= 0
+    readonly property bool isGroupLast: root.modelSegmented ? root.segmentIndex === root.segmentCount - 1 : (
+                                                                  root.segmentedCount <= 0
+                                                                  ? root.segmentedIndex <= 0 :
+                                                                    root.segmentedIndex
+                                                                    === root.segmentedCount - 1)
+    readonly property real restingTop: isGroupFirst ? groupRadius : innerRadius
+    readonly property real restingBottom: isGroupLast ? groupRadius : innerRadius
+    readonly property bool pressed: pointer.pressed && root.interactive
+
+    function refreshOwner() {
+        let p = root.parent;
+        while (p) {
+            if (typeof p.refreshSegments === "function") {
+                p.refreshSegments();
+                return;
+            }
+            p = p.parent;
+        }
+    }
+
+    onSegmentIndexChanged: if (root.modelSegmented)
+                               root.refreshOwner()
+
+    onVisibleChanged: root.refreshOwner()
+    Component.onCompleted: root.refreshOwner()
+
     implicitHeight: Math.max(Metrics.controlHeightXL, rowLayout.implicitHeight + Metrics.spacingS * 2)
-    radius: Metrics.cornerM
+    topLeftRadius: pressed ? groupRadius : restingTop
+    topRightRadius: topLeftRadius
+    bottomLeftRadius: pressed ? groupRadius : restingBottom
+    bottomRightRadius: bottomLeftRadius
     color: {
-        if (root.highlighted)
-            return Appearance.colors.colLayer3;
+        if (root.accented || root.highlighted) {
+            if (pointer.pressed && root.interactive)
+                return Appearance.colors.colPrimaryContainerActive;
 
-        if (!root.interactive)
-            return "transparent";
+            if (pointer.containsMouse && root.interactive)
+                return Appearance.colors.colPrimaryContainerHover;
 
-        if (pointer.pressed)
-            return Appearance.colors.colLayer2Active;
+            return Appearance.colors.colPrimaryContainer;
+        }
 
-        if (pointer.containsMouse)
-            return Appearance.colors.colLayer2Hover;
+        if (pointer.pressed && root.interactive)
+            return Appearance.colors.colLayer3Active;
 
-        return "transparent";
+        if (pointer.containsMouse && root.interactive)
+            return Appearance.colors.colLayer3Hover;
+
+        return Appearance.colors.colLayer3;
     }
     opacity: enabled ? 1 : 0.45
+
+    Behavior on topLeftRadius {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Behavior on bottomLeftRadius {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Behavior on color {
+        ColorAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
 
     RowLayout {
         id: rowLayout
@@ -58,20 +124,28 @@ Rectangle {
             sourceComponent: root.leading
         }
 
-        Rectangle {
+        Item {
+            id: iconSlot
+
             visible: root.leading === null && root.iconName.length > 0
-            Layout.preferredWidth: Metrics.controlHeightM
+            Layout.preferredWidth: visible ? Metrics.controlHeightM : 0
             Layout.preferredHeight: Metrics.controlHeightM
-            radius: Appearance.rounding.full
-            color: root.highlighted ? Appearance.colors.colPrimaryContainer : Appearance.colors.colLayer2
+
+            Rectangle {
+                anchors.fill: parent
+                visible: root.iconContainer
+                radius: Appearance.rounding.full
+                color: root.highlighted && !root.accented ? Appearance.colors.colPrimaryContainer :
+                                                            Appearance.colors.colLayer2
+            }
 
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: root.iconName
-                iconSize: Metrics.iconM - Metrics.spacingXXS
+                iconSize: root.iconContainer ? Metrics.iconM - Metrics.spacingXXS : Metrics.iconM
                 fill: root.iconFill
-                color: root.highlighted ? Appearance.colors.colOnPrimaryContainer :
-                                          Appearance.colors.colOnLayer2
+                color: root.highlighted && !root.accented ? Appearance.colors.colOnPrimaryContainer :
+                                                            Appearance.colors.colOnLayer2
             }
         }
 
@@ -83,7 +157,8 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: root.title
-                color: Appearance.colors.colOnSurface
+                color: root.highlighted || root.accented ? Appearance.colors.colOnPrimaryContainer :
+                                                           Appearance.colors.colOnSurface
                 font.family: Fonts.ui
                 font.pixelSize: root.supportingText.length > 0 ? Typography.bodyMedium.pixelSize :
                                                                  Typography.bodyLarge.pixelSize
@@ -95,7 +170,8 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: root.supportingText.length > 0
                 text: root.supportingText
-                color: Appearance.colors.colOnLayer1
+                color: root.highlighted || root.accented ? Appearance.colors.colOnPrimaryContainer :
+                                                           Appearance.colors.colOnLayer1
                 font.family: Fonts.ui
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
@@ -120,13 +196,5 @@ Rectangle {
         hoverEnabled: true
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: root.clicked()
-    }
-
-    Behavior on color {
-        ColorAnimation {
-            duration: Appearance.animation.expressiveFastEffects.duration
-            easing.type: Appearance.animation.expressiveFastEffects.type
-            easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
-        }
     }
 }

@@ -21,6 +21,7 @@ QtObject {
     readonly property real controlHeightXL: 56
     readonly property real touchTarget: 48
     readonly property real cornerXS: 4
+    readonly property real cornerGroup: 16
     readonly property real cornerS: 12
     readonly property real cornerM: 17
     readonly property real cornerL: 23

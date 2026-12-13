@@ -8,7 +8,7 @@ ColumnLayout {
 
     property string title: ""
     property string supportingText: ""
-    property real contentSpacing: Metrics.spacingXS
+    property real contentSpacing: Metrics.cornerXS
     property alias headerTrailing: headerTrailingSlot.data
     default property alias content: cardBody.data
 
@@ -50,20 +50,10 @@ ColumnLayout {
         wrapMode: Text.Wrap
     }
 
-    Rectangle {
+    SegmentedColumn {
+        id: cardBody
+
         Layout.fillWidth: true
-        implicitHeight: cardBody.implicitHeight + Metrics.cardPadding * 2
-        radius: Metrics.cornerL
-        color: Appearance.colors.colLayer1
-
-        ColumnLayout {
-            id: cardBody
-
-            anchors {
-                fill: parent
-                margins: Metrics.cardPadding
-            }
-            spacing: root.contentSpacing
-        }
+        itemSpacing: root.contentSpacing
     }
 }

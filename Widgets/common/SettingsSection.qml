@@ -10,7 +10,7 @@ Rectangle {
     property string iconName: ""
     property string supportingText: ""
     property real pullExpansion: 0
-    property real contentSpacing: Metrics.spacingXS
+    property real contentSpacing: Metrics.cornerXS
     // General subpages use the same semantic grouping without the overview
     // page's card containment. Keep the default so first-level pages retain
     // their existing visual language.
@@ -21,9 +21,9 @@ Rectangle {
     property alias headerTrailing: headerTrailingSlot.data
     default property alias content: body.data
 
-    implicitHeight: sectionLayout.implicitHeight + (flat ? 0 : Metrics.cardPadding * 2)
-    radius: flat ? 0 : Metrics.cornerL
-    color: flat ? "transparent" : Appearance.colors.colLayer1
+    implicitHeight: sectionLayout.implicitHeight
+    radius: 0
+    color: "transparent"
 
     ColumnLayout {
         id: sectionLayout
@@ -32,7 +32,7 @@ Rectangle {
 
         anchors {
             fill: parent
-            margins: root.flat ? 0 : Metrics.cardPadding
+            margins: 0
         }
 
         RowLayout {
@@ -62,7 +62,7 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: root.title.length > 0
                 text: root.title
-                color: root.flat ? Appearance.colors.colOnSurface : Appearance.colors.colOnLayer2
+                color: Appearance.colors.colOnSurface
                 font.family: Typography.titleMedium.family
                 font.pixelSize: Typography.titleMedium.pixelSize
                 font.weight: Typography.titleMedium.weight
@@ -82,23 +82,17 @@ Rectangle {
             Layout.fillWidth: true
             visible: root.supportingText.length > 0
             text: root.supportingText
-            color: root.flat ? Appearance.colors.colOnSurfaceVariant : Appearance.colors.colOnLayer1
+            color: Appearance.colors.colOnSurfaceVariant
             font.family: Fonts.ui
             font.pixelSize: 12
             wrapMode: Text.Wrap
         }
 
-        ColumnLayout {
+        SegmentedColumn {
             id: body
 
             Layout.fillWidth: true
-            spacing: root.contentSpacing + root.pullExpansion
+            itemSpacing: root.contentSpacing + root.pullExpansion
         }
-    }
-
-    Behavior on implicitHeight {
-        enabled: !root.flat && root.pullExpansion === 0
-
-        ElementMoveAnimation {}
     }
 }
