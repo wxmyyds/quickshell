@@ -29,7 +29,7 @@ Item {
     property color buttonHoverColor: Appearance.colors.colPrimaryHover
     property color buttonPressedColor: Appearance.colors.colPrimaryActive
     property color buttonTextColor: Appearance.colors.colOnPrimary
-    property color menuSurfaceColor: Appearance.m3colors.m3surfaceContainerHighest
+    property color menuSurfaceColor: Appearance.m3colors.m3surfaceContainer
     property real popupX: 0
     property real popupY: 0
     property real popupHeight: menuPreferredHeight
@@ -368,11 +368,45 @@ Item {
         onOpened: Qt.callLater(root.updatePopupGeometry)
         onVisibleChanged: root.updateWindowInputRegion(visible)
 
+        enter: Transition {
+            NumberAnimation {
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Appearance.animation.expressiveFastEffects.duration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+            }
+            NumberAnimation {
+                property: "scale"
+                from: 0.95
+                to: 1
+                duration: Appearance.animation.expressiveFastSpatial.duration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
+            }
+        }
+
+        exit: Transition {
+            NumberAnimation {
+                property: "opacity"
+                from: 1
+                to: 0
+                duration: Appearance.animation.expressiveFastEffects.duration
+                easing.type: Easing.InCubic
+            }
+            NumberAnimation {
+                property: "scale"
+                from: 1
+                to: 0.95
+                duration: Appearance.animation.expressiveFastSpatial.duration
+                easing.type: Easing.InCubic
+            }
+        }
+
         background: Rectangle {
-            radius: Appearance.rounding.small
+            radius: Appearance.rounding.extraSmall
             color: root.menuSurfaceColor
-            border.width: 1
-            border.color: Appearance.m3colors.m3outlineVariant
         }
 
         contentItem: StyledListView {

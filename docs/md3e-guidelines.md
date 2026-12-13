@@ -34,6 +34,26 @@
   `Appearance.elevation`（`blur`、`spread`、`lowOffset`/`elevatedOffset`、
   `low/elevated/strongShadowBlur`），不得在调用点硬编码新的阴影常数簇。
 
+## Menus (dropdowns)
+
+All dropdown menus follow the KernelSU Material 3 Expressive menu contract
+(`ExpressiveMenu` / `SegmentedList`, not the MIUIX set):
+
+- **Surface**: `Appearance.m3colors.m3surfaceContainer`, outer corner
+  `Appearance.rounding.extraSmall` (4dp), no outline border; depth from tonal
+  color only.
+- **Items**: 48dp row, 12dp horizontal padding, `Appearance.rounding.extraSmall`
+  corner; selected row uses `secondaryContainer` / `onSecondaryContainer` and a
+  trailing check (the trailing slot keeps the leading icon column aligned).
+- **Motion**: expand/collapse as opacity + a 0.95→1 scale, both on
+  `Appearance.animation.expressiveFastEffects` / `expressiveFastSpatial`.
+- Shared components: `Widgets/common/StyledMenu.qml` +
+  `StyledMenuItem.qml`; the custom combobox/list popups
+  (`SearchSelectMenuField`, `SortableMultiSelectField`, `SplitMenuButton`, tray
+  menu) mirror the same surface, corner and fill so menus read as one family.
+- **Exception**: the Dock bubble menus (`DockBubbleSurface`) keep their anchored
+  tail geometry; only their rows reuse the shared item styling.
+
 ## Color
 
 - 全部颜色经由 `Appearance.colors` 的 M3 语义角色（`colOnSurface`、

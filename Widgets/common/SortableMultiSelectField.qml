@@ -628,8 +628,8 @@ FocusScope {
             id: optionPoolCard
 
             clip: true
-            radius: Appearance.rounding.normal
-            color: Appearance.m3colors.m3surfaceContainerHigh
+            radius: Appearance.rounding.extraSmall
+            color: Appearance.m3colors.m3surfaceContainer
 
             Flickable {
                 id: optionPool
@@ -660,7 +660,7 @@ FocusScope {
 
                             width: Math.min(optionFlow.width, Math.max(88, optionLabel.implicitWidth + 52))
                             height: 30
-                            radius: Appearance.rounding.small
+                            radius: Appearance.rounding.extraSmall
                             color: optionTap.pressed ? Appearance.colors.colPrimaryContainerActive :
                                                        optionHover.hovered || highlighted
                                                        ? Appearance.colors.colPrimaryContainerHover :

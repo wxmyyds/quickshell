@@ -22,8 +22,11 @@ MenuItem {
     indicator: null
     arrow: null
 
+    // MD3E menu item: extraSmall (4dp) corner, selected row uses the
+    // secondaryContainer role; the trailing slot holds the check so the
+    // leading icon stays aligned across rows.
     background: Rectangle {
-        radius: Appearance.rounding.small
+        radius: Appearance.rounding.extraSmall
         color: root.checked ? Appearance.m3colors.m3secondaryContainer : "transparent"
         Rectangle {
             anchors.fill: parent
@@ -55,6 +58,7 @@ MenuItem {
             elide: Text.ElideRight
         }
         MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
             visible: root.checkable
             opacity: root.checked ? 1 : 0
             text: "check"

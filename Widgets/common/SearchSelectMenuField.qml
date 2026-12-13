@@ -531,14 +531,14 @@ FocusScope {
 
                     width: maskedSurface.width
                     height: maskedSurface.height
-                    radius: Appearance.rounding.normal
+                    radius: Appearance.rounding.extraSmall
                     visible: false
                     layer.enabled: true
                 }
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Appearance.rounding.normal
+                    radius: Appearance.rounding.extraSmall
                     color: root.menuSurfaceColor
                 }
 
@@ -582,10 +582,10 @@ FocusScope {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: Appearance.rounding.small
+                                radius: Appearance.rounding.extraSmall
                                 color: optionItem.selected && optionItem.itemEnabled
-                                       ? Appearance.colors.colPrimaryContainer : optionItem.highlighted
-                                         ? root.menuHoverColor : root.menuSurfaceColor
+                                       ? Appearance.m3colors.m3secondaryContainer : optionItem.highlighted
+                                         ? root.menuHoverColor : "transparent"
                                 opacity: optionItem.itemEnabled ? 1 : 0.5
 
                                 Behavior on color {
@@ -626,7 +626,7 @@ FocusScope {
                                         text: "check"
                                         iconSize: 19
                                         fill: 1
-                                        color: Appearance.colors.colOnPrimaryContainer
+                                        color: Appearance.m3colors.m3onSecondaryContainer
                                         visible: root.showCheckmark
                                         opacity: optionItem.selected && optionItem.itemEnabled ? 1 : 0
                                         scale: optionItem.selected && optionItem.itemEnabled ? 1 : 0.6
@@ -681,7 +681,7 @@ FocusScope {
                                     height: parent.height
                                     text: optionItem.itemText
                                     color: optionItem.selected && optionItem.itemEnabled
-                                           ? Appearance.colors.colOnPrimaryContainer :
+                                           ? Appearance.m3colors.m3onSecondaryContainer :
                                              Appearance.colors.colOnLayer3
                                     font.family: Fonts.ui
                                     font.pixelSize: 14

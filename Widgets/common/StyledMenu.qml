@@ -15,11 +15,11 @@ Menu {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
+    // MD3E menu surface: container role surfaceContainer, extraSmall (4dp)
+    // outer corner, no outline border (KernelSU ExpressiveMenu contract).
     background: Rectangle {
-        radius: Appearance.rounding.small
-        color: Appearance.m3colors.m3surfaceContainerHigh
-        border.width: 1
-        border.color: Appearance.m3colors.m3outlineVariant
+        radius: Appearance.rounding.extraSmall
+        color: Appearance.m3colors.m3surfaceContainer
     }
 
     enter: Transition {
@@ -28,7 +28,17 @@ Menu {
             from: 0
             to: 1
             duration: Appearance.animation.expressiveFastEffects.duration
-            easing.type: Easing.OutCubic
+            easing.type: Appearance.animation.expressiveFastEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+        }
+
+        NumberAnimation {
+            property: "scale"
+            from: 0.95
+            to: 1
+            duration: Appearance.animation.expressiveFastSpatial.duration
+            easing.type: Appearance.animation.expressiveFastSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
         }
     }
     exit: Transition {
@@ -37,6 +47,14 @@ Menu {
             from: 1
             to: 0
             duration: Appearance.animation.expressiveFastEffects.duration
+            easing.type: Easing.InCubic
+        }
+
+        NumberAnimation {
+            property: "scale"
+            from: 1
+            to: 0.95
+            duration: Appearance.animation.expressiveFastSpatial.duration
             easing.type: Easing.InCubic
         }
     }

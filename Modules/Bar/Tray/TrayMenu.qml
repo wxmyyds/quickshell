@@ -149,10 +149,8 @@ PopupWindow {
                 y: root.padding
                 implicitWidth: stackView.implicitWidth + popupPadding * 2
                 implicitHeight: stackView.implicitHeight + popupPadding * 2
-                color: BlurService.backgroundColor(Appearance.colors.colLayer0)
-                radius: 18
-                border.width: 1
-                border.color: Appearance.colors.colLayer0Border
+                color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainer)
+                radius: Appearance.rounding.extraSmall
                 clip: true
                 opacity: 0
                 Component.onCompleted: opacity = 1
@@ -255,7 +253,7 @@ PopupWindow {
             sourceComponent: RippleButton {
                 id: backButton
 
-                buttonRadius: popupBackground.radius - popupBackground.popupPadding
+                buttonRadius: Appearance.rounding.extraSmall
                 containerColor: "transparent"
                 stateLayerColor: Appearance.colors.colSecondaryContainer
                 pressedStateLayerColor: Appearance.colors.colSecondaryContainerActive
@@ -329,7 +327,7 @@ PopupWindow {
                 menuEntry: modelData
                 forceIconColumn: menuEntriesRepeater.iconColumnNeeded
                 forceSpecialInteractionColumn: menuEntriesRepeater.specialInteractionColumnNeeded
-                buttonRadius: popupBackground.radius - popupBackground.popupPadding
+                buttonRadius: Appearance.rounding.extraSmall
                 onDismiss: root.close()
                 onOpenSubmenu: handle => {
                     stackView.push(subMenuComponent, {
