@@ -21,6 +21,8 @@ Singleton {
     property QtObject rounding
     property QtObject spacing
     property QtObject elevation
+    property QtObject menu
+    property QtObject list
     property QtObject scrollBar
     property QtObject interaction
 
@@ -297,6 +299,46 @@ Singleton {
         readonly property real lowShadowBlur: 0.8
         readonly property real elevatedShadowBlur: 0.85
         readonly property real strongShadowBlur: 0.9
+    }
+
+    menu: QtObject {
+        readonly property color surfaceColor: root.m3colors.m3surfaceContainerLow
+        readonly property color selectedContainerColor: root.m3colors.m3tertiaryContainer
+        readonly property color selectedContentColor: root.m3colors.m3onTertiaryContainer
+        readonly property int outerRadius: root.rounding.group
+        readonly property int itemRadius: root.rounding.extraSmall
+        readonly property int selectedItemRadius: root.rounding.small
+        readonly property int groupVerticalPadding: 2
+        readonly property int itemOuterMargin: 4
+        readonly property int itemHorizontalPadding: 12
+        readonly property int itemMinHeight: 44
+        readonly property int iconSize: 20
+        readonly property int iconTextSpacing: 8
+        // MD3E menu motion is spring-based, not the 350/150ms bezier the generic
+        // expressive tokens map to. FastSpatial settles ~270ms (damping .6,
+        // stiffness 800), FastEffects ~110ms (damping 1, stiffness 3800).
+        readonly property int openScaleDuration: 220
+        readonly property int openAlphaDuration: 110
+        readonly property int closeScaleDuration: 160
+        readonly property int closeAlphaDuration: 90
+    }
+
+    list: QtObject {
+        readonly property int oneLineHeight: 56
+        readonly property int twoLineHeight: 72
+        readonly property int leadingSpace: 16
+        readonly property int trailingSpace: 16
+        readonly property int betweenSpace: 12
+        readonly property int leadingIconSize: 24
+        readonly property int trailingIconSize: 24
+        readonly property int topPadding: 10
+        readonly property int bottomPadding: 10
+        readonly property int groupRadius: root.rounding.group
+        readonly property int seamRadius: root.rounding.seam
+        readonly property int gap: 2
+        // Leading icon box. Its left edge is at leadingSpace (16), so an
+        // icon-less row's title starts at the same x as a row's icon glyph.
+        readonly property int leadingSlot: leadingIconSize
     }
 
     scrollBar: QtObject {

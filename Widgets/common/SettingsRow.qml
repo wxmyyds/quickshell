@@ -24,6 +24,29 @@ Rectangle {
 
     signal clicked
 
+    // Whole-row activation (KernelSU-style): a row that trails a select control
+    // opens that menu anchored at the click point; a row that trails a switch
+    // toggles it. Internal controls keep their own interaction, so pressing the
+    // switch or the value text never double-fires.
+    readonly property Item trailingSelect: {
+        for (let i = 0; i < trailingSlot.children.length; i += 1) {
+            const child = trailingSlot.children[i];
+            if (child && child.visible && typeof child.toggleMenuAt === "function")
+                return child;
+        }
+        return null;
+    }
+    readonly property Item trailingSwitch: {
+        for (let i = 0; i < trailingSlot.children.length; i += 1) {
+            const child = trailingSlot.children[i];
+            if (child && child.visible && child.isStyledSwitch === true)
+                return child;
+        }
+        return null;
+    }
+    readonly property bool rowActionable: root.interactive || root.trailingSelect !== null
+                                          || root.trailingSwitch !== null
+
     readonly property bool materialSegmentedItem: true
     readonly property real groupRadius: Appearance.rounding.group
     readonly property real innerRadius: Appearance.rounding.seam
@@ -36,7 +59,7 @@ Rectangle {
                                                                     === root.segmentedCount - 1)
     readonly property real restingTop: isGroupFirst ? groupRadius : innerRadius
     readonly property real restingBottom: isGroupLast ? groupRadius : innerRadius
-    readonly property bool pressed: pointer.pressed && root.interactive
+    readonly property bool pressed: pointer.pressed && root.rowActionable
 
     function refreshOwner() {
         let p = root.parent;
@@ -55,26 +78,28 @@ Rectangle {
     onVisibleChanged: root.refreshOwner()
     Component.onCompleted: root.refreshOwner()
 
-    implicitHeight: Math.max(Metrics.controlHeightXL, rowLayout.implicitHeight + Metrics.spacingS * 2)
+    implicitHeight: Math.max(root.supportingText.length > 0 ? Appearance.list.twoLineHeight : Appearance.list.oneLineHeight,
+                             rowLayout.implicitHeight + Appearance.list.topPadding
+                             + Appearance.list.bottomPadding)
     topLeftRadius: pressed ? groupRadius : restingTop
     topRightRadius: topLeftRadius
     bottomLeftRadius: pressed ? groupRadius : restingBottom
     bottomRightRadius: bottomLeftRadius
     color: {
         if (root.accented || root.highlighted) {
-            if (pointer.pressed && root.interactive)
+            if (pointer.pressed && root.rowActionable)
                 return Appearance.colors.colPrimaryContainerActive;
 
-            if (pointer.containsMouse && root.interactive)
+            if (pointer.containsMouse && root.rowActionable)
                 return Appearance.colors.colPrimaryContainerHover;
 
             return Appearance.colors.colPrimaryContainer;
         }
 
-        if (pointer.pressed && root.interactive)
+        if (pointer.pressed && root.rowActionable)
             return Appearance.colors.colLayer3Active;
 
-        if (pointer.containsMouse && root.interactive)
+        if (pointer.containsMouse && root.rowActionable)
             return Appearance.colors.colLayer3Hover;
 
         return Appearance.colors.colLayer3;
@@ -109,46 +134,46 @@ Rectangle {
         id: rowLayout
 
         z: 1
-        spacing: Metrics.spacingS
+        spacing: Appearance.list.betweenSpace
 
         anchors {
             fill: parent
-            leftMargin: Metrics.spacingS
-            rightMargin: Metrics.spacingS
-            topMargin: Metrics.spacingS
-            bottomMargin: Metrics.spacingS
+            leftMargin: Appearance.list.leadingSpace
+            rightMargin: Appearance.list.trailingSpace
+            topMargin: Appearance.list.topPadding
+            bottomMargin: Appearance.list.bottomPadding
         }
 
-        Loader {
-            visible: root.leading !== null
-            active: visible
-            Layout.preferredWidth: visible ? Metrics.controlHeightM : 0
-            Layout.preferredHeight: visible ? Metrics.controlHeightM : 0
-            sourceComponent: root.leading
-        }
-
+        // Leading slot only takes part when the row actually has an icon or a
+        // leading delegate. An icon-less row's title therefore starts at the
+        // icon edge (16dp), not at the text column of icon rows, and the 12dp
+        // between-space collapses with it.
         Item {
-            id: iconSlot
+            id: leadingSlot
 
-            visible: root.leading === null && root.iconName.length > 0
-            Layout.preferredWidth: visible ? Metrics.controlHeightM : 0
-            Layout.preferredHeight: Metrics.controlHeightM
+            readonly property bool hasLeading: root.leading !== null || root.iconName.length > 0
 
-            Rectangle {
+            visible: hasLeading
+            Layout.preferredWidth: Appearance.list.leadingSlot
+            Layout.preferredHeight: Appearance.list.leadingSlot
+            Layout.alignment: Qt.AlignVCenter
+
+            Loader {
                 anchors.fill: parent
-                visible: root.iconContainer
-                radius: Appearance.rounding.full
-                color: root.highlighted && !root.accented ? Appearance.colors.colPrimaryContainer :
-                                                            Appearance.colors.colLayer2
+                active: root.leading !== null
+                sourceComponent: root.leading
             }
 
+            // MD3E list items use a bare Material icon; the row itself carries
+            // the surface, so no circular container is drawn here.
             MaterialSymbol {
+                visible: root.leading === null && root.iconName.length > 0
                 anchors.centerIn: parent
                 text: root.iconName
-                iconSize: root.iconContainer ? Metrics.iconM - Metrics.spacingXXS : Metrics.iconM
+                iconSize: Appearance.list.leadingIconSize
                 fill: root.iconFill
                 color: root.highlighted && !root.accented ? Appearance.colors.colOnPrimaryContainer :
-                                                            Appearance.colors.colOnLayer2
+                                                            Appearance.colors.colOnSurfaceVariant
             }
         }
 
@@ -174,7 +199,7 @@ Rectangle {
                 visible: root.supportingText.length > 0
                 text: root.supportingText
                 color: root.highlighted || root.accented ? Appearance.colors.colOnPrimaryContainer :
-                                                           Appearance.colors.colOnLayer1
+                                                           Appearance.colors.colOnSurfaceVariant
                 font.family: Fonts.ui
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
@@ -187,7 +212,7 @@ Rectangle {
             id: trailingSlot
 
             Layout.alignment: Qt.AlignVCenter
-            spacing: Metrics.spacingXS
+            spacing: Appearance.list.betweenSpace
         }
     }
 
@@ -195,9 +220,18 @@ Rectangle {
         id: pointer
 
         anchors.fill: parent
-        enabled: root.enabled && root.interactive
+        enabled: root.enabled && root.rowActionable
         hoverEnabled: true
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.clicked()
+        onClicked: mouse => {
+            if (root.interactive) {
+                root.clicked();
+            } else if (root.trailingSelect !== null && root.trailingSelect.enabled) {
+                root.trailingSelect.forceActiveFocus();
+                root.trailingSelect.toggleMenuAt(root.trailingSelect.mapFromItem(root, mouse.x, mouse.y));
+            } else if (root.trailingSwitch !== null) {
+                root.trailingSwitch.activate();
+            }
+        }
     }
 }

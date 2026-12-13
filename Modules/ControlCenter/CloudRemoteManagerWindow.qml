@@ -138,7 +138,7 @@ FloatingWindow {
                         CloudProviderIcon {
                             remoteName: remoteRow.modelData.name
                             remoteType: remoteRow.modelData.type
-                            iconSize: Metrics.iconL
+                            iconSize: Metrics.iconM
                         }
                     }
 

@@ -10,6 +10,16 @@ Switch {
     property color activeColor: Appearance.colors.colPrimary
     property color inactiveColor: Appearance.colors.colSurfaceContainerHighest
 
+    // Marker + activation hook so a containing row can toggle this switch when
+    // the row (not the switch itself) is clicked.
+    readonly property bool isStyledSwitch: true
+
+    function activate() {
+        if (!root.enabled)
+            return;
+        root.toggled(!root.checked);
+    }
+
     implicitWidth: 52 * root.scale
     implicitHeight: 32 * root.scale
 

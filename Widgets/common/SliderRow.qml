@@ -12,6 +12,8 @@ Rectangle {
     property string title: ""
     property string supportingText: ""
     property real iconFill: 1
+    // Deprecated no-op: MD3E list items have no icon container; kept so existing
+    // callers that pass iconContainer: false keep binding.
     property bool iconContainer: false
     default property alias content: bodyContent.data
     property alias trailing: trailingSlot.data
@@ -52,7 +54,7 @@ Rectangle {
     onVisibleChanged: root.refreshOwner()
     Component.onCompleted: root.refreshOwner()
 
-    implicitHeight: contentColumn.implicitHeight + Metrics.spacingS * 2
+    implicitHeight: contentColumn.implicitHeight + Appearance.list.topPadding + Appearance.list.bottomPadding
     Layout.fillWidth: true
     topLeftRadius: restingTop
     topRightRadius: restingTop
@@ -82,10 +84,10 @@ Rectangle {
 
         anchors {
             fill: parent
-            leftMargin: Metrics.spacingS
-            rightMargin: Metrics.spacingS
-            topMargin: Metrics.spacingS
-            bottomMargin: Metrics.spacingS
+            leftMargin: Appearance.list.leadingSpace
+            rightMargin: Appearance.list.trailingSpace
+            topMargin: Appearance.list.topPadding
+            bottomMargin: Appearance.list.bottomPadding
         }
         spacing: Metrics.spacingXS
 
@@ -93,29 +95,26 @@ Rectangle {
             Layout.fillWidth: true
             visible: root.iconName.length > 0 || root.iconSource.length > 0 || root.title.length > 0
                      || trailingSlot.children.length > 0
-            spacing: Metrics.spacingS
+            spacing: Appearance.list.betweenSpace
 
             Item {
-                visible: root.iconName.length > 0 || root.iconSource.length > 0
-                Layout.preferredWidth: visible ? Metrics.controlHeightM : 0
-                Layout.preferredHeight: Metrics.controlHeightM
+                id: leadingIcon
 
-                Rectangle {
-                    anchors.fill: parent
-                    visible: root.iconContainer
-                    radius: Appearance.rounding.full
-                    color: Appearance.colors.colLayer2
-                }
+                readonly property bool hasLeading: root.iconName.length > 0 || root.iconSource.length > 0
+
+                visible: hasLeading
+                Layout.preferredWidth: Appearance.list.leadingSlot
+                Layout.preferredHeight: Appearance.list.leadingSlot
 
                 ThemeIcon {
                     id: sourceIcon
 
                     anchors.centerIn: parent
                     visible: root.iconSource.length > 0 && status === Image.Ready
-                    width: 24
-                    height: 24
+                    width: Appearance.list.leadingIconSize
+                    height: Appearance.list.leadingIconSize
                     iconSource: root.iconSource
-                    sourceSize: Qt.size(24, 24)
+                    sourceSize: Qt.size(Appearance.list.leadingIconSize, Appearance.list.leadingIconSize)
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                 }
@@ -124,9 +123,9 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: !sourceIcon.visible
                     text: root.displayedIconName
-                    iconSize: root.iconContainer ? Metrics.iconM - Metrics.spacingXXS : Metrics.iconM
+                    iconSize: Appearance.list.leadingIconSize
                     fill: root.iconFill
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colOnSurfaceVariant
                 }
             }
 
@@ -162,7 +161,7 @@ Rectangle {
                 id: trailingSlot
 
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Metrics.spacingXS
+                spacing: Appearance.list.betweenSpace
             }
         }
 

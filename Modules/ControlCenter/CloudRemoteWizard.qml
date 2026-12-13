@@ -356,7 +356,7 @@ FloatingWindow {
                             leading: Component {
                                 CloudProviderIcon {
                                     remoteType: String(providerRow.modelData.Name || "")
-                                    iconSize: Metrics.iconL
+                                    iconSize: Metrics.iconM
                                 }
                             }
                             trailing: MaterialSymbol {

@@ -5,7 +5,7 @@ import qs.Common
 ColumnLayout {
     id: root
 
-    property real itemSpacing: Appearance.rounding.seam
+    property real itemSpacing: Appearance.list.gap
 
     signal segmentsChanged
 
