@@ -20,9 +20,12 @@ bool seedFromColorString(const QString &hex, uint32_t *argb);
 // Generate the full Material 3 role set for one seed and light/dark mode.
 RoleMap generateRoles(uint32_t seed, const QString &scheme, bool dark, int spec, double contrast);
 
-// Render a matugen-style template. Supports {{colors.<role>.default.hex}} and
-// the optional "| auto_lightness: N" filter. Unknown roles are left untouched.
-QString renderTemplate(const QString &text, const RoleMap &roles);
+// Render a matugen-style template. Supports {{colors.<role>.default.hex}} (a
+// missing .default/.hex suffix is tolerated) and the optional
+// "| auto_lightness: N" filter. Returns false on malformed input: an
+// unterminated "{{", an unknown role, or an unsupported filter/format.
+// Matches matugen, which rejects templates it cannot resolve.
+bool renderTemplate(const QString &text, const RoleMap &roles, QString *output, QString *error);
 
 // matugen "auto_lightness": HSL lightness below 50% is raised by amount, above
 // is lowered by amount (percent of the 0..255 range), matching matugen.

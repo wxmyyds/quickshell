@@ -196,7 +196,11 @@ int main(int argc, char **argv)
             }
         }
         if (!opt.renderInput.isEmpty()) {
-            const QString rendered = clavis::mcu::renderTemplate(renderTemplateText, roles);
+            QString rendered;
+            if (!clavis::mcu::renderTemplate(renderTemplateText, roles, &rendered, &error)) {
+                std::fprintf(stderr, "%s\n", error.toUtf8().constData());
+                return 1;
+            }
             const QString outPath = opt.renderOutput.isEmpty()
                                         ? QString()
                                         : QString(opt.renderOutput).replace(QStringLiteral("{mode}"), mode);

@@ -77,6 +77,34 @@ class McuColorTest : public QObject {
         }
         QVERIFY(checked >= 49 * 12);
     }
+
+    void renderTemplateResolvesAndRejects()
+    {
+        clavis::mcu::RoleMap roles;
+        roles["primary"] = "#6750a4";
+        roles["tertiary"] = "#7d5260";
+
+        QString out;
+        QString error;
+        QVERIFY(clavis::mcu::renderTemplate(
+            QStringLiteral("a={{colors.primary.default.hex}} b={{ colors.tertiary.default.hex }}"), roles,
+            &out, &error));
+        QCOMPARE(out, QStringLiteral("a=#6750a4 b=#7d5260"));
+
+        out.clear();
+        QVERIFY(clavis::mcu::renderTemplate(QStringLiteral("{{colors.primary.default.hex}}"), roles, &out,
+                                            &error));
+        QCOMPARE(out, QStringLiteral("#6750a4"));
+
+        // Unterminated expression, unknown role and unsupported filter must fail.
+        QVERIFY(!clavis::mcu::renderTemplate(QStringLiteral("{{colors.primary.default.hex"), roles, &out,
+                                             &error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(
+            !clavis::mcu::renderTemplate(QStringLiteral("{{colors.nope.default.hex}}"), roles, &out, &error));
+        QVERIFY(!clavis::mcu::renderTemplate(QStringLiteral("{{colors.primary.default.hex | darken: 10}}"),
+                                             roles, &out, &error));
+    }
 };
 
 QTEST_MAIN(McuColorTest)

@@ -266,7 +266,8 @@ RoleMap generateRoles(uint32_t seed, const QString &scheme, bool dark, int spec,
     return roles;
 }
 
-QString renderTemplate(const QString &text, const std::map<std::string, std::string> &roles)
+bool renderTemplate(const QString &text, const std::map<std::string, std::string> &roles, QString *output,
+                    QString *error)
 {
     QString out;
     int i = 0;
@@ -279,43 +280,52 @@ QString renderTemplate(const QString &text, const std::map<std::string, std::str
         }
         const int close = text.indexOf(QStringLiteral("}}"), open + 2);
         if (close < 0) {
-            out += text.mid(i);
-            break;
+            if (error != nullptr)
+                *error =
+                    QStringLiteral("unterminated template expression: %1").arg(text.mid(open, 40).trimmed());
+            return false;
         }
         out += text.mid(i, open - i);
         const QString token = text.mid(open + 2, close - (open + 2)).trimmed();
-        if (token.startsWith(QStringLiteral("colors."))) {
-            QString rest = token.mid(QStringLiteral("colors.").size());
-            double filter_amount = 0.0;
-            bool has_filter = false;
-            const int pipe = rest.indexOf(QLatin1Char('|'));
-            if (pipe >= 0) {
-                const QString filter = rest.mid(pipe + 1).trimmed();
-                rest = rest.left(pipe).trimmed();
-                const int colon = filter.indexOf(QLatin1Char(':'));
-                const QString name = colon >= 0 ? filter.left(colon).trimmed() : filter;
-                if (name == QStringLiteral("auto_lightness")) {
-                    if (colon >= 0)
-                        filter_amount = filter.mid(colon + 1).trimmed().toDouble();
-                    has_filter = true;
-                }
-            }
-            // rest is "<role>.default.hex" (or "<role>.hex"); take the leading role.
-            const int dot = rest.indexOf(QLatin1Char('.'));
-            const QString role_name = dot >= 0 ? rest.left(dot) : rest;
-            const auto it = roles.find(role_name.toStdString());
-            if (it != roles.end()) {
-                out += has_filter ? QString::fromStdString(autoLightness(it->second, filter_amount))
-                                  : QString::fromStdString(it->second);
-            } else {
-                out += text.mid(open, close + 2 - open); // leave unknown token untouched
-            }
-        } else {
-            out += text.mid(open, close + 2 - open);
+        if (!token.startsWith(QStringLiteral("colors."))) {
+            if (error != nullptr)
+                *error = QStringLiteral("unsupported template expression: %1").arg(token);
+            return false;
         }
+        QString rest = token.mid(QStringLiteral("colors.").size());
+        double filter_amount = 0.0;
+        bool has_filter = false;
+        const int pipe = rest.indexOf(QLatin1Char('|'));
+        if (pipe >= 0) {
+            const QString filter = rest.mid(pipe + 1).trimmed();
+            rest = rest.left(pipe).trimmed();
+            const int colon = filter.indexOf(QLatin1Char(':'));
+            const QString name = colon >= 0 ? filter.left(colon).trimmed() : filter;
+            if (name != QStringLiteral("auto_lightness")) {
+                if (error != nullptr)
+                    *error = QStringLiteral("unsupported template filter: %1").arg(name);
+                return false;
+            }
+            if (colon >= 0)
+                filter_amount = filter.mid(colon + 1).trimmed().toDouble();
+            has_filter = true;
+        }
+        // rest is "<role>.default.hex" (or "<role>.hex"); take the leading role.
+        const int dot = rest.indexOf(QLatin1Char('.'));
+        const QString role_name = dot >= 0 ? rest.left(dot) : rest;
+        const auto it = roles.find(role_name.toStdString());
+        if (it == roles.end()) {
+            if (error != nullptr)
+                *error = QStringLiteral("unknown color role: %1").arg(role_name);
+            return false;
+        }
+        out += has_filter ? QString::fromStdString(autoLightness(it->second, filter_amount))
+                          : QString::fromStdString(it->second);
         i = close + 2;
     }
-    return out;
+    if (output != nullptr)
+        *output = out;
+    return true;
 }
 
 std::string autoLightness(const std::string &hex, double amount)
