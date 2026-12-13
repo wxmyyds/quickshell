@@ -69,7 +69,8 @@ Clavis 保留自身 unit 和会话生命周期，详见开发文档。
 
 仅在相关任务中阅读，不要求每轮读取所有文档：
 
-- 修改 UI 文案、设置页布局或交互：[UI 规范](docs/ui-guidelines.md)。复用既有组件，
+- 修改 UI 文案、设置页布局或交互：[UI 规范](docs/ui-guidelines.md) 与
+  [MD3E 设计规范](docs/md3e-guidelines.md)。复用既有组件，
   保留错误与认证信息；信息密度审查只覆盖本次改动。
 - 修改可翻译源文案、翻译目录或语言解析：[国际化规范](docs/internationalization.md)。
 - 修改检查工具链或遇到检查失败：[开发检查](docs/development-checks.md)的相关章节。

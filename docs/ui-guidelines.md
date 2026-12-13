@@ -14,14 +14,15 @@
   `DBus backend`、内部 UUID；只有明确的高级诊断页面可以展示这些信息。
 - 一个语义只保留一种主要表达。selected/highlighted shape、switch、icon、badge 或
   dynamic value 已完整表达状态时，不再追加一句文字重复解释。
-- 信息层级和状态优先通过项目现有的 Material Design / expressive shape、icon、badge、
+- 信息层级和状态优先通过项目的 MD3E（Material 3 Expressive）shape、icon、badge、
   state layer、tooltip、switch、slider 和 animation 表达，不得另造平行组件体系。
+  shape、颜色角色、动效与共享组件约定见 [MD3E 设计规范](md3e-guidelines.md)。
 - Tooltip 用于 icon-only action、次要解释，以及不值得长期占据 layout 的辅助信息；
   不要为了避免 tooltip 而把所有解释永久铺在页面上。
 - 面向全球用户使用简短、一致的名词或动词短语，避免完整说明句、实现术语和不必要的
   翻译负担。错误、破坏性操作警告、验证规则、认证或权限失败及歧义操作标签不得因精简
   文案而隐藏。
-- Material expressive UI 应先以视觉建立 hierarchy，copy 只辅助视觉无法可靠传达的
+- Material 3 Expressive UI 应先以视觉建立 hierarchy，copy 只辅助视觉无法可靠传达的
   内容，不得依靠大量 prose 创建页面结构。
 - 交付前，在本次代码审查中检查新增或修改的设置项：title/subtitle、icon/text、
   switch/status text、badge/description 是否重复，相邻 section 是否重复表达同一状态，

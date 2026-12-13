@@ -350,3 +350,24 @@ this, radii such as 23 px (selected squircle) and 17 px (pressed / icon
 background) land on a half device pixel at 1.5x, and GPU antialiasing renders the
 corners soft and uneven; snapping keeps the four corners symmetric, crisp, and
 consistent across scale factors.
+
+## Material 3 Expressive migration (first pass)
+
+The project now targets Material 3 Expressive. `docs/md3e-guidelines.md` is the
+single source for shape, elevation, color, motion and shared components; the
+older `docs/system-monitor-material3-audit.md` is kept as a historical M3
+snapshot only.
+
+- Grouped rows now take their radii from `Appearance.rounding.group` (16) and
+  `Appearance.rounding.seam` (4) instead of the duplicate `Metrics.corner*`
+  scale, which is removed. The grouped-row engine (`SegmentedColumn`),
+  `SettingsRow`, `SliderRow`, `SettingsSection`, `SidebarSection` and
+  `CollapseArea` all reference the single scale.
+- `SettingsRow`, `SliderRow`, `CollapseArea` and `SidebarFlickable` motion now
+  reads `Appearance.animation.expressive*` instead of literal `180/220/280` ms
+  `OutCubic` values.
+- `Appearance.elevation` centralizes the rectangular shadow constants used by
+  `StyledRectangularShadow`.
+- Replaced hardcoded `Metrics.cornerM/L` literals with `Appearance.rounding`
+  roles across Control Center, Launcher and Lock cards, and removed the now
+  unused `QuickSliderCard.qml`.

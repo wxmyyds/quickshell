@@ -1,5 +1,11 @@
 # System monitor Material 3 code audit
 
+> **Historical snapshot.** This audit was taken against the earlier Material 3
+> baseline and is kept for record only. The project now targets Material 3
+> Expressive; current shape, elevation, color and motion rules live in
+> [`md3e-guidelines.md`](md3e-guidelines.md). Do not treat the scores below as
+> the current standard.
+
 - **Target:** `Modules/Sidebars/Dashboard/DrawerView.qml` and
   `Modules/Sidebars/Dashboard/drawer/*.qml`
 - **Date:** 2026-07-23
