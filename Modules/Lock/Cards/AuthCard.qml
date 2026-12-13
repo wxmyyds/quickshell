@@ -410,7 +410,7 @@ FocusScope {
                                                                             ? Metrics.lockOuterPadding : 0)
                 implicitWidth: enterIcon.implicitWidth + Metrics.lockOuterPadding * 2
                 implicitHeight: enterIcon.implicitHeight + Metrics.spacingM * 2
-                radius: root.hasText || root.enterPressed ? Metrics.cornerL : Math.min(implicitWidth,
+                radius: root.hasText || root.enterPressed ? Appearance.rounding.large : Math.min(implicitWidth,
                                                                                        implicitHeight) / 2
                 color: root.hasText ? Appearance.colors.colPrimary : Appearance.colors.colLayer3
 

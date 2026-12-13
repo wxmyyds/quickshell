@@ -8,7 +8,7 @@ ColumnLayout {
 
     property string title: ""
     property string supportingText: ""
-    property real contentSpacing: Metrics.cornerXS
+    property real contentSpacing: Appearance.rounding.seam
     property alias headerTrailing: headerTrailingSlot.data
     default property alias content: cardBody.data
 

@@ -69,7 +69,7 @@ Rectangle {
         Layout.fillHeight: false
         implicitHeight: width
         color: Appearance.colors.colLayer3
-        radius: Metrics.cornerL
+        radius: Appearance.rounding.large
 
         Shape {
             id: circleShape

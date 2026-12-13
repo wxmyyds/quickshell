@@ -194,7 +194,7 @@ StyledFlickable {
 
         InlineStatusBanner {
             Layout.fillWidth: true
-            radius: Metrics.cornerM
+            radius: Appearance.rounding.normal
             visible: !NetworkService.available || NetworkService.lastError.length > 0
             tone: "error"
             message: NetworkService.lastError.length > 0 ? NetworkService.lastError : qsTr(
@@ -567,7 +567,7 @@ StyledFlickable {
 
             InlineStatusBanner {
                 Layout.fillWidth: true
-                radius: Metrics.cornerM
+                radius: Appearance.rounding.normal
                 visible: NetworkService.runtimeDetailsError.length > 0
                 tone: "error"
                 message: NetworkService.runtimeDetailsError

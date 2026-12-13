@@ -22,7 +22,7 @@ Item {
         id: surface
         anchors.fill: parent
         anchors.margins: root.horizontal ? 4 : 0
-        radius: Metrics.cornerM
+        radius: Appearance.rounding.normal
         color: root.selected ? root.style.selectedColor : mouse.containsMouse ? root.style.hoverColor :
                                                                                 "transparent"
 
@@ -37,7 +37,7 @@ Item {
                 maskSource: Rectangle {
                     width: artworkFrame.width
                     height: artworkFrame.height
-                    radius: Metrics.cornerM
+                    radius: Appearance.rounding.normal
                 }
             }
             Rectangle {

@@ -10,7 +10,7 @@ Rectangle {
     property string iconName: ""
     property string supportingText: ""
     property real pullExpansion: 0
-    property real contentSpacing: Metrics.cornerXS
+    property real contentSpacing: Appearance.rounding.seam
     // General subpages use the same semantic grouping without the overview
     // page's card containment. Keep the default so first-level pages retain
     // their existing visual language.

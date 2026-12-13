@@ -104,7 +104,7 @@ Item {
         parent: root.highlightHost
         width: root.target ? root.target.width : 0
         height: root.target ? root.target.height : 0
-        radius: Metrics.cornerM
+        radius: Appearance.rounding.normal
         color: Appearance.applyAlpha(Appearance.colors.colPrimary, 0.10)
         border.width: 1
         border.color: Appearance.applyAlpha(Appearance.colors.colPrimary, 0.38)

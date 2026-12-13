@@ -14,7 +14,7 @@ SegmentedColumn {
     readonly property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
     readonly property real brightnessValue: brightnessMonitor ? brightnessMonitor.brightness :
                                                                 Brightness.brightnessValue
-    readonly property real sliderSpacing: Metrics.cornerXS + pullExpansion
+    readonly property real sliderSpacing: Appearance.rounding.seam + pullExpansion
 
     Layout.fillWidth: true
     itemSpacing: sliderSpacing

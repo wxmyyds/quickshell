@@ -110,7 +110,7 @@ Item {
         y: root.barGeometry.y
         width: root.barGeometry.width + (root.expandedWidth - root.barGeometry.width) * root.expansion
         height: root.barGeometry.height + (root.expandedHeight - root.barGeometry.height) * root.expansion
-        radius: root.barGeometry.height / 2 + (Metrics.cornerL - root.barGeometry.height / 2) * root.expansion
+        radius: root.barGeometry.height / 2 + (Appearance.rounding.large - root.barGeometry.height / 2) * root.expansion
         color: Appearance.m3colors.m3surfaceContainerHigh
         clip: true
 
@@ -288,7 +288,7 @@ Item {
                     implicitHeight: 64
                     leftPadding: Metrics.spacingM
                     rightPadding: Metrics.spacingM
-                    buttonRadius: Metrics.cornerM
+                    buttonRadius: Appearance.rounding.normal
                     containerColor: results.currentIndex === index ? Appearance.colors.colSecondaryContainer :
                                                                      "transparent"
                     hoverStateLayerOpacity: Appearance.interaction.hoverStateLayerOpacity

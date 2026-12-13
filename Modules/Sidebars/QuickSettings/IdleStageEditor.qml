@@ -25,7 +25,7 @@ SettingsSection {
 
     signal dimFractionMoved(real value)
 
-    contentSpacing: Metrics.cornerXS
+    contentSpacing: Appearance.rounding.seam
 
     SettingsRow {
         iconContainer: false

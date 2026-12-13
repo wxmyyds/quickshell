@@ -253,7 +253,7 @@ FloatingWindow {
                     width: appList.width
                     height: Math.max(Metrics.controlHeightXL, appContent.implicitHeight + Metrics.spacingS
                                      * 2)
-                    radius: Metrics.cornerM
+                    radius: Appearance.rounding.normal
                     color: root.keyboardNavigationActive && index === root.selectedIndex
                            ? Appearance.colors.colPrimaryContainer : pointer.containsMouse
                              ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer1

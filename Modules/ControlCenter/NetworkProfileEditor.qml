@@ -237,7 +237,7 @@ StyledFlickable {
 
         InlineStatusBanner {
             Layout.fillWidth: true
-            radius: Metrics.cornerM
+            radius: Appearance.rounding.normal
             visible: root.errorMessage.length > 0
             tone: "error"
             message: root.errorMessage
@@ -245,7 +245,7 @@ StyledFlickable {
 
         InlineStatusBanner {
             Layout.fillWidth: true
-            radius: Metrics.cornerM
+            radius: Appearance.rounding.normal
             visible: root.successMessage.length > 0
             tone: "info"
             iconName: "check_circle"

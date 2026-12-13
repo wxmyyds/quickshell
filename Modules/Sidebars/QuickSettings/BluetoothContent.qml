@@ -583,7 +583,7 @@ WidgetPanel {
         property string category: ""
 
         Layout.fillWidth: true
-        spacing: Metrics.cornerXS
+        spacing: Appearance.rounding.seam
 
         Text {
             Layout.fillWidth: true

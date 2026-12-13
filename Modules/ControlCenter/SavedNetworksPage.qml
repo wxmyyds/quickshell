@@ -11,7 +11,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Metrics.cornerL
+        radius: Appearance.rounding.large
         color: Appearance.colors.colLayer1
     }
 
@@ -20,7 +20,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: Metrics.cardPadding
-        radius: Metrics.cornerM
+        radius: Appearance.rounding.normal
         visible: NetworkService.savedWifiProfiles.length === 0
         message: qsTr("No saved networks")
     }
