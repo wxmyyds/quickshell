@@ -29,6 +29,9 @@ StyledMenu {
                      + 12 + (edge === "bottom" ? tailSize : 0))
 
     cascade: true
+    // Scale expands from the bubble's tail side (the dock edge), matching the
+    // MD3E anchor-corner pivot; the outer corners stay put while growing.
+    transformOrigin: root.edge === "left" ? Item.Left : root.edge === "right" ? Item.Right : Item.Bottom
     background: DockBubbleSurface {
         edge: root.edge
         tailSize: root.tailSize

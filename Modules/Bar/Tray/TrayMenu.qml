@@ -149,8 +149,8 @@ PopupWindow {
                 y: root.padding
                 implicitWidth: stackView.implicitWidth + popupPadding * 2
                 implicitHeight: stackView.implicitHeight + popupPadding * 2
-                color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainer)
-                radius: Appearance.rounding.extraSmall
+                color: BlurService.backgroundColor(Appearance.menu.surfaceColor)
+                radius: Appearance.menu.outerRadius
                 clip: true
                 opacity: 0
                 Component.onCompleted: opacity = 1

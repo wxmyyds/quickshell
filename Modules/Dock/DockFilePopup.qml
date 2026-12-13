@@ -506,7 +506,7 @@ Item {
                             elide: Text.ElideRight
                         }
                         background: Rectangle {
-                            radius: 6
+                            radius: Appearance.menu.itemRadius
                             color: Appearance.applyAlpha(choiceItem.foreground, choiceItem.down
                                                          ? Appearance.interaction.pressedStateLayerOpacity :
                                                            choiceItem.highlighted || choiceItem.activeFocus

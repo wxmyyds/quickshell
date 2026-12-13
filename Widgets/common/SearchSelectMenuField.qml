@@ -20,21 +20,26 @@ FocusScope {
     property string tooltipRole: "tooltip"
     property bool closeOnAccept: false
     property bool showCheckmark: true
-    property bool showActiveIndicator: true
     property Component leadingDelegate
     property real leadingWidth: Metrics.iconM
     property real fieldHeight: 40
     property real itemHeight: 40
     property Item popupBoundsItem: null
+    // Selected value renders as highlighted text only: no arrow, no box, no
+    // underline. Right-aligned by default so the value sits where a trailing
+    // switch sits (KernelSU value/switch column); form fields that want a
+    // leading value pass Text.AlignLeft.
+    property int valueAlignment: Text.AlignRight
 
     property int highlightedIndex: -1
+    property point pendingAnchor: Qt.point(-1, -1)
+    property point openAnchor: Qt.point(-1, -1)
     readonly property string visualSelectedValue: hasPendingAccepted ? pendingAcceptedValue : value
     readonly property string currentText: labelFor(visualSelectedValue)
     readonly property string displayText: currentText !== "" ? currentText : placeholder
     readonly property bool showingPlaceholder: currentText === "" && placeholder !== ""
-    readonly property color menuSurfaceColor: Appearance.m3colors.m3surfaceContainerHigh
+    readonly property color menuSurfaceColor: Appearance.menu.surfaceColor
     readonly property color menuHoverColor: Appearance.m3colors.m3surfaceContainerHighest
-    readonly property real menuGap: 6
     readonly property real menuPadding: 6
     readonly property real listTargetHeight: Math.min(Math.max(1, maxVisibleItems) * itemHeight, Math.max(
                                                           itemHeight, options.length * itemHeight))
@@ -148,18 +153,29 @@ FocusScope {
         optionsPopup.height = Math.min(naturalHeight, availableHeight);
         optionsPopup.effectiveListHeight = Math.max(0, optionsPopup.height - menuPadding * 2);
 
-        const belowOrigin = fieldFrame.mapToItem(popupParentItem, 0, height + menuGap);
-        const aboveOrigin = fieldFrame.mapToItem(popupParentItem, 0, -optionsPopup.height - menuGap);
         const maxX = boundsRight - optionsPopup.width;
-        optionsPopup.x = Math.max(boundsLeft, Math.min(belowOrigin.x, maxX));
-
-        if (belowOrigin.y + optionsPopup.height <= boundsBottom)
-            optionsPopup.y = belowOrigin.y;
-        else if (aboveOrigin.y >= boundsTop)
-            optionsPopup.y = aboveOrigin.y;
-        else
-            optionsPopup.y = Math.max(boundsTop, Math.min(belowOrigin.y, boundsBottom - optionsPopup.height));
+        const anchorX = openAnchor.x >= 0 ? openAnchor.x : fieldFrame.mapToItem(popupParentItem, 0, 0).x;
+        const anchorY = openAnchor.y >= 0 ? openAnchor.y : fieldFrame.mapToItem(popupParentItem, 0, 0).y;
+        optionsPopup.x = Math.max(boundsLeft, Math.min(anchorX, maxX));
+        optionsPopup.y = Math.max(boundsTop, Math.min(anchorY, boundsBottom - optionsPopup.height));
+        optionsPopup.transformOrigin = root.transformOriginFor(optionsPopup.x, optionsPopup.y,
+                                                               optionsPopup.width, optionsPopup.height);
         return true;
+    }
+
+    // Map an anchor point to the popup's 9-way transform origin so the scale
+    // animation expands from the click point (androidx calculateTransformOrigin,
+    // quantised to the nearest corner/edge/centre).
+    function transformOriginFor(px, py, pw, ph) {
+        const ox = openAnchor.x >= 0 ? openAnchor.x : px + pw / 2;
+        const oy = openAnchor.y >= 0 ? openAnchor.y : py + ph / 2;
+        const column = ox < px + pw / 3 ? 0 : (ox > px + pw * 2 / 3 ? 2 : 1);
+        const row = oy < py + ph / 3 ? 0 : (oy > py + ph * 2 / 3 ? 2 : 1);
+        if (row === 0)
+            return [Item.TopLeft, Item.Top, Item.TopRight][column];
+        if (row === 2)
+            return [Item.BottomLeft, Item.Bottom, Item.BottomRight][column];
+        return [Item.Left, Item.Center, Item.Right][column];
     }
 
     function openMenu() {
@@ -168,11 +184,28 @@ FocusScope {
 
         hasPendingAccepted = false;
         highlightedIndex = selectedIndexInOptions();
+        if (pendingAnchor.x >= 0) {
+            openAnchor = pendingAnchor;
+            pendingAnchor = Qt.point(-1, -1);
+        } else {
+            openAnchor = fieldFrame.mapToItem(popupParentItem, fieldFrame.width / 2, fieldFrame.height / 2);
+        }
         if (updatePopupGeometry())
             expanded = true;
     }
 
+    // Open the menu anchored at a point given in this control's local space.
+    // SettingsRow forwards the whole-row click here so the popup expands from
+    // the exact spot the user pressed.
+    function toggleMenuAt(itemPoint) {
+        if (!popupParentItem)
+            return;
+        pendingAnchor = root.mapToItem(popupParentItem, itemPoint.x, itemPoint.y);
+        toggleMenu();
+    }
+
     function closeMenu() {
+        pendingAnchor = Qt.point(-1, -1);
         expanded = false;
     }
 
@@ -301,46 +334,45 @@ FocusScope {
         }
     }
 
-    Rectangle {
+    Item {
         id: fieldFrame
 
         anchors.fill: parent
-        radius: 0
-        color: root.expanded ? Appearance.colors.colLayer2Active : fieldMouse.pressed
-                               ? Appearance.colors.colLayer2Active : fieldMouse.containsMouse
-                                 ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
         clip: true
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Appearance.animation.expressiveFastEffects.duration
-                easing.type: Appearance.animation.expressiveFastEffects.type
-                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
-            }
-        }
 
         Text {
             id: displayLabel
 
             anchors.left: currentLeadingLoader.active ? currentLeadingLoader.right : parent.left
-            anchors.right: arrowIcon.left
-            anchors.leftMargin: currentLeadingLoader.active ? 10 : 14
-            anchors.rightMargin: 10
+            anchors.right: parent.right
+            anchors.leftMargin: currentLeadingLoader.active ? 10 : 0
+            anchors.rightMargin: 0
             anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: root.valueAlignment
             visible: true
             text: root.displayText
-            color: root.showingPlaceholder ? Appearance.colors.colSubtext : Appearance.colors.colOnLayer2
+            color: !root.enabled ? Appearance.colors.colOnSurfaceVariant : root.showingPlaceholder
+                                   ? Appearance.colors.colSubtext : Appearance.colors.colPrimary
             font.family: Fonts.ui
             font.pixelSize: 14
+            font.weight: root.showingPlaceholder ? Font.Normal : Font.Medium
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Appearance.animation.expressiveFastEffects.duration
+                    easing.type: Appearance.animation.expressiveFastEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+                }
+            }
         }
 
         Loader {
             id: currentLeadingLoader
 
             anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.leftMargin: 0
             anchors.verticalCenter: parent.verticalCenter
             width: active ? root.leadingWidth : 0
             height: active ? root.leadingWidth : 0
@@ -362,57 +394,15 @@ FocusScope {
             }
         }
 
-        MaterialSymbol {
-            id: arrowIcon
-
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            text: "expand_more"
-            iconSize: 20
-            color: Appearance.colors.colOnLayer2
-            rotation: root.expanded ? 180 : 0
-
-            Behavior on rotation {
-                NumberAnimation {
-                    duration: Appearance.animation.expressiveFastSpatial.duration
-                    easing.type: Appearance.animation.expressiveFastSpatial.type
-                    easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
-                }
-            }
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: !root.showActiveIndicator ? 0 : root.expanded ? 2 : 1
-            color: root.expanded ? Appearance.colors.colPrimary : Appearance.colors.colOutlineVariant
-            visible: root.showActiveIndicator
-
-            Behavior on height {
-                NumberAnimation {
-                    duration: Appearance.animation.expressiveFastEffects.duration
-                    easing.type: Appearance.animation.expressiveFastEffects.type
-                    easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
-                }
-            }
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Appearance.animation.expressiveFastEffects.duration
-                    easing.type: Appearance.animation.expressiveFastEffects.type
-                    easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
-                }
-            }
-        }
-
         MouseArea {
             id: fieldMouse
 
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            onPressed: mouse => {
+                root.pendingAnchor = root.mapToItem(root.popupParentItem, mouse.x, mouse.y);
+            }
             onClicked: {
                 root.forceActiveFocus();
                 root.toggleMenu();
@@ -430,7 +420,6 @@ FocusScope {
     Popup {
         id: optionsPopup
 
-        property real revealProgress: 0
         property real effectiveListHeight: root.listTargetHeight
 
         parent: root.popupParentItem
@@ -440,62 +429,54 @@ FocusScope {
         focus: true
         clip: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        onAboutToShow: {
-            revealProgress = 0;
-            root.updatePopupGeometry();
-            Qt.callLater(() => revealProgress = 1);
-        }
+        onAboutToShow: root.updatePopupGeometry()
         onOpened: Qt.callLater(() => {
             root.updatePopupGeometry();
             popupContent.forceActiveFocus();
         })
-        onAboutToHide: revealProgress = 0
         onClosed: {
             if (root.expanded)
                 root.expanded = false;
             root.hasPendingAccepted = false;
         }
 
+        // MD3E DropdownMenu expansion: the whole surface scales 0.8 -> 1 with
+        // FastSpatial while alpha goes 0 -> 1 with FastEffects, pivoting on the
+        // anchor corner (androidx calculateTransformOrigin). No height unfold,
+        // no slide.
         enter: Transition {
+            NumberAnimation {
+                property: "scale"
+                from: 0.8
+                to: 1
+                duration: Appearance.menu.openScaleDuration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
+            }
             NumberAnimation {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Appearance.animation.standardDecel.duration
-                easing.type: Appearance.animation.standardDecel.type
-                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
-            }
-            NumberAnimation {
-                property: "y"
-                from: optionsPopup.y - 4
-                duration: Appearance.animation.standardDecel.duration
-                easing.type: Appearance.animation.standardDecel.type
-                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
+                duration: Appearance.menu.openAlphaDuration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
             }
         }
 
         exit: Transition {
             NumberAnimation {
+                property: "scale"
+                to: 0.8
+                duration: Appearance.menu.closeScaleDuration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
+            }
+            NumberAnimation {
                 property: "opacity"
                 to: 0
-                duration: Appearance.animation.expressiveFastEffects.duration
+                duration: Appearance.menu.closeAlphaDuration
                 easing.type: Appearance.animation.expressiveFastEffects.type
                 easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
-            }
-            NumberAnimation {
-                property: "y"
-                to: optionsPopup.y - 4
-                duration: Appearance.animation.expressiveFastEffects.duration
-                easing.type: Appearance.animation.expressiveFastEffects.type
-                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
-            }
-        }
-
-        Behavior on revealProgress {
-            NumberAnimation {
-                duration: Appearance.animation.standardDecel.duration
-                easing.type: Appearance.animation.standardDecel.type
-                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
             }
         }
 
@@ -516,8 +497,8 @@ FocusScope {
                 id: maskedSurface
 
                 width: parent.width
-                height: root.menuPadding * 2 + optionsPopup.effectiveListHeight * optionsPopup.revealProgress
-                visible: height > 0
+                height: root.menuPadding * 2 + optionsPopup.effectiveListHeight
+                visible: true
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -531,14 +512,14 @@ FocusScope {
 
                     width: maskedSurface.width
                     height: maskedSurface.height
-                    radius: Appearance.rounding.extraSmall
+                    radius: Appearance.menu.outerRadius
                     visible: false
                     layer.enabled: true
                 }
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Appearance.rounding.extraSmall
+                    radius: Appearance.menu.outerRadius
                     color: root.menuSurfaceColor
                 }
 
@@ -548,7 +529,7 @@ FocusScope {
                     x: root.menuPadding
                     y: root.menuPadding
                     width: parent.width - root.menuPadding * 2
-                    height: optionsPopup.effectiveListHeight * optionsPopup.revealProgress
+                    height: optionsPopup.effectiveListHeight
                     clip: true
 
                     StyledListView {
@@ -582,9 +563,10 @@ FocusScope {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: Appearance.rounding.extraSmall
+                                radius: optionItem.selected && optionItem.itemEnabled
+                                        ? Appearance.menu.selectedItemRadius : Appearance.menu.itemRadius
                                 color: optionItem.selected && optionItem.itemEnabled
-                                       ? Appearance.m3colors.m3secondaryContainer : optionItem.highlighted
+                                       ? Appearance.menu.selectedContainerColor : optionItem.highlighted
                                          ? root.menuHoverColor : "transparent"
                                 opacity: optionItem.itemEnabled ? 1 : 0.5
 
@@ -626,7 +608,7 @@ FocusScope {
                                         text: "check"
                                         iconSize: 19
                                         fill: 1
-                                        color: Appearance.m3colors.m3onSecondaryContainer
+                                        color: Appearance.menu.selectedContentColor
                                         visible: root.showCheckmark
                                         opacity: optionItem.selected && optionItem.itemEnabled ? 1 : 0
                                         scale: optionItem.selected && optionItem.itemEnabled ? 1 : 0.6
@@ -681,7 +663,7 @@ FocusScope {
                                     height: parent.height
                                     text: optionItem.itemText
                                     color: optionItem.selected && optionItem.itemEnabled
-                                           ? Appearance.m3colors.m3onSecondaryContainer :
+                                           ? Appearance.menu.selectedContentColor :
                                              Appearance.colors.colOnLayer3
                                     font.family: Fonts.ui
                                     font.pixelSize: 14

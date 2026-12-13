@@ -29,14 +29,19 @@ Item {
     property color buttonHoverColor: Appearance.colors.colPrimaryHover
     property color buttonPressedColor: Appearance.colors.colPrimaryActive
     property color buttonTextColor: Appearance.colors.colOnPrimary
-    property color menuSurfaceColor: Appearance.m3colors.m3surfaceContainer
+    property color menuSurfaceColor: Appearance.menu.surfaceColor
     property real popupX: 0
     property real popupY: 0
     property real popupHeight: menuPreferredHeight
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
     property var registeredPopupWindow: null
-    readonly property real menuPreferredWidth: Math.min(menuMaximumWidth, Math.max(menuMinimumWidth, menuLabelMetrics.advanceWidth + 64))
-    readonly property real menuPreferredHeight: Math.max(menuPadding * 2, model.length * 48 + menuPadding * 2)
+    readonly property real menuPreferredWidth: Math.min(menuMaximumWidth, Math.max(menuMinimumWidth,
+                                                                                   menuLabelMetrics.advanceWidth
+                                                                                   + 64))
+    readonly property real menuPreferredHeight: Math.max(Appearance.menu.itemMinHeight
+                                                         + Appearance.menu.itemOuterMargin * 2, model.length
+                                                         * Appearance.menu.itemMinHeight
+                                                         + Appearance.menu.itemOuterMargin * 2)
 
     signal valueSelected(string value)
 
@@ -44,7 +49,6 @@ Item {
         for (let i = 0; i < model.length; i += 1) {
             if (model[i].value === value)
                 return model[i].label;
-
         }
         return value;
     }
@@ -55,7 +59,6 @@ Item {
             const label = model[i].label || model[i].value || "";
             if (String(label).length > longest.length)
                 longest = String(label);
-
         }
         return longest;
     }
@@ -111,28 +114,28 @@ Item {
         }
     }
 
-    implicitWidth: Math.min(maximumWidth, Math.max(minimumWidth, labelMetrics.advanceWidth + leadingLeftPadding + leadingRightPadding + (leadingIcon !== "" ? 24 : 0) + gap + trailingWidth))
+    implicitWidth: Math.min(maximumWidth, Math.max(minimumWidth, labelMetrics.advanceWidth
+                                                   + leadingLeftPadding + leadingRightPadding + (leadingIcon
+                                                                                                 !== "" ? 24 :
+                                                                                                          0) + gap
+                                                   + trailingWidth))
     implicitHeight: buttonHeight
     Component.onDestruction: root.updateWindowInputRegion(false)
     onXChanged: {
         if (optionsPopup.visible)
             root.updatePopupGeometry();
-
     }
     onYChanged: {
         if (optionsPopup.visible)
             root.updatePopupGeometry();
-
     }
     onWidthChanged: {
         if (optionsPopup.visible)
             root.updatePopupGeometry();
-
     }
     onHeightChanged: {
         if (optionsPopup.visible)
             root.updatePopupGeometry();
-
     }
 
     TextMetrics {
@@ -157,13 +160,11 @@ Item {
         function onWidthChanged() {
             if (optionsPopup.visible)
                 root.updatePopupGeometry();
-
         }
 
         function onHeightChanged() {
             if (optionsPopup.visible)
                 root.updatePopupGeometry();
-
         }
 
         function onVisibleChanged() {
@@ -185,8 +186,10 @@ Item {
 
             property bool pressed: leadingMouse.pressed
             property bool hovered: leadingMouse.containsMouse
-            property real innerRadius: (pressed || hovered || optionsPopup.visible) ? Appearance.rounding.small : Appearance.rounding.extraSmall
-            property color fillColor: pressed ? root.buttonPressedColor : hovered ? root.buttonHoverColor : root.buttonColor
+            property real innerRadius: (pressed || hovered || optionsPopup.visible)
+                                       ? Appearance.rounding.small : Appearance.rounding.extraSmall
+            property color fillColor: pressed ? root.buttonPressedColor : hovered ? root.buttonHoverColor :
+                                                                                    root.buttonColor
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -205,7 +208,6 @@ Item {
                         easing.type: Appearance.animation.elementMoveFast.type
                         easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
                     }
-
                 }
 
                 Behavior on bottomRightRadius {
@@ -214,7 +216,6 @@ Item {
                         easing.type: Appearance.animation.elementMoveFast.type
                         easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
                     }
-
                 }
 
                 Behavior on color {
@@ -223,9 +224,7 @@ Item {
                         easing.type: Appearance.animation.expressiveEffects.type
                         easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                     }
-
                 }
-
             }
 
             RowLayout {
@@ -255,7 +254,6 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
-
             }
 
             MouseArea {
@@ -266,7 +264,6 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.toggleMenu()
             }
-
         }
 
         Item {
@@ -274,8 +271,11 @@ Item {
 
             property bool pressed: trailingMouse.pressed
             property bool hovered: trailingMouse.containsMouse
-            property real innerRadius: optionsPopup.visible ? (root.buttonHeight / 2) : (pressed || hovered ? Appearance.rounding.small : Appearance.rounding.extraSmall)
-            property color fillColor: pressed ? root.buttonPressedColor : hovered ? root.buttonHoverColor : root.buttonColor
+            property real innerRadius: optionsPopup.visible ? (root.buttonHeight / 2) : (pressed || hovered
+                                                                                         ? Appearance.rounding.small :
+                                                                                           Appearance.rounding.extraSmall)
+            property color fillColor: pressed ? root.buttonPressedColor : hovered ? root.buttonHoverColor :
+                                                                                    root.buttonColor
 
             Layout.preferredWidth: root.trailingWidth
             Layout.fillHeight: true
@@ -294,7 +294,6 @@ Item {
                         easing.type: Appearance.animation.elementMoveFast.type
                         easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
                     }
-
                 }
 
                 Behavior on bottomLeftRadius {
@@ -303,7 +302,6 @@ Item {
                         easing.type: Appearance.animation.elementMoveFast.type
                         easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
                     }
-
                 }
 
                 Behavior on color {
@@ -312,9 +310,7 @@ Item {
                         easing.type: Appearance.animation.expressiveEffects.type
                         easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                     }
-
                 }
-
             }
 
             MaterialSymbol {
@@ -332,9 +328,7 @@ Item {
                         easing.type: Appearance.animation.expressiveEffects.type
                         easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                     }
-
                 }
-
             }
 
             MouseArea {
@@ -345,9 +339,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.toggleMenu()
             }
-
         }
-
     }
 
     Popup {
@@ -358,7 +350,10 @@ Item {
         y: root.popupY
         width: root.menuPreferredWidth
         height: root.popupHeight
-        padding: root.menuPadding
+        // Popup's right edge is pinned to the button's right edge and it opens
+        // below, so the scale expands from the button's bottom-right corner.
+        transformOrigin: Item.TopRight
+        padding: Appearance.menu.itemOuterMargin
         modal: true
         dim: false
         focus: true
@@ -373,15 +368,15 @@ Item {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Appearance.animation.expressiveFastEffects.duration
+                duration: Appearance.menu.openAlphaDuration
                 easing.type: Appearance.animation.expressiveFastEffects.type
                 easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
             }
             NumberAnimation {
                 property: "scale"
-                from: 0.95
+                from: 0.8
                 to: 1
-                duration: Appearance.animation.expressiveFastSpatial.duration
+                duration: Appearance.menu.openScaleDuration
                 easing.type: Appearance.animation.expressiveFastSpatial.type
                 easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
@@ -392,20 +387,22 @@ Item {
                 property: "opacity"
                 from: 1
                 to: 0
-                duration: Appearance.animation.expressiveFastEffects.duration
-                easing.type: Easing.InCubic
+                duration: Appearance.menu.closeAlphaDuration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
             }
             NumberAnimation {
                 property: "scale"
                 from: 1
-                to: 0.95
-                duration: Appearance.animation.expressiveFastSpatial.duration
-                easing.type: Easing.InCubic
+                to: 0.8
+                duration: Appearance.menu.closeScaleDuration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
         }
 
         background: Rectangle {
-            radius: Appearance.rounding.extraSmall
+            radius: Appearance.menu.outerRadius
             color: root.menuSurfaceColor
         }
 
@@ -428,41 +425,46 @@ Item {
                 property bool selected: root.currentValue === modelData.value
                 property bool pressed: optionMouse.pressed
                 property bool hovered: optionMouse.containsMouse
-                property color itemColor: selected ? Appearance.m3colors.m3secondaryContainer : pressed ? Appearance.mix(root.menuSurfaceColor, Appearance.m3colors.m3onSurface, 0.82) : hovered ? Appearance.mix(root.menuSurfaceColor, Appearance.m3colors.m3onSurface, 0.92) : root.menuSurfaceColor
+                property color itemColor: selected ? Appearance.menu.selectedContainerColor : pressed
+                                                     ? Appearance.mix(root.menuSurfaceColor,
+                                                                      Appearance.m3colors.m3onSurface, 0.82) :
+                                                       hovered ? Appearance.mix(root.menuSurfaceColor,
+                                                                                Appearance.m3colors.m3onSurface,
+                                                                                0.92) : root.menuSurfaceColor
 
                 width: ListView.view.width
-                height: 48
+                height: Appearance.menu.itemMinHeight
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Appearance.rounding.extraSmall
+                    radius: option.selected ? Appearance.menu.selectedItemRadius : Appearance.menu.itemRadius
                     color: option.itemColor
 
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
-                        spacing: 12
+                        spacing: Appearance.menu.iconTextSpacing
 
                         MaterialSymbol {
-                            Layout.preferredWidth: 24
-                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: Appearance.menu.iconSize
+                            Layout.preferredHeight: Appearance.menu.iconSize
                             text: option.selected ? "check" : ""
                             iconSize: 20
-                            color: Appearance.m3colors.m3onSecondaryContainer
+                            color: Appearance.menu.selectedContentColor
                         }
 
                         Text {
                             Layout.fillWidth: true
                             text: option.modelData.label
-                            color: option.selected ? Appearance.m3colors.m3onSecondaryContainer : Appearance.m3colors.m3onSurface
+                            color: option.selected ? Appearance.menu.selectedContentColor :
+                                                     Appearance.m3colors.m3onSurface
                             font.family: Fonts.ui
                             font.pixelSize: 14
                             font.weight: option.selected ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
-
                     }
 
                     Behavior on color {
@@ -471,9 +473,7 @@ Item {
                             easing.type: Appearance.animation.expressiveEffects.type
                             easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                         }
-
                     }
-
                 }
 
                 MouseArea {
@@ -487,11 +487,7 @@ Item {
                         optionsPopup.close();
                     }
                 }
-
             }
-
         }
-
     }
-
 }

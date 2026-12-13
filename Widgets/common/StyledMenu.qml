@@ -7,7 +7,15 @@ Menu {
 
     popupType: Popup.Item
     width: 240
-    padding: 8
+    // MD3E contract (androidx MenuDefaults / SegmentedMenuTokens): the popup
+    // itself is chromeless; one DropdownMenuGroup is the visible surface —
+    // surfaceContainerLow, 16dp outer corner, 2dp vertical group padding, and
+    // no outline border.
+    padding: Appearance.menu.groupVerticalPadding
+    leftPadding: Appearance.menu.itemOuterMargin
+    rightPadding: Appearance.menu.itemOuterMargin
+    topPadding: Appearance.menu.groupVerticalPadding
+    bottomPadding: Appearance.menu.groupVerticalPadding
     margins: 8
     overlap: 0
     modal: false
@@ -15,28 +23,29 @@ Menu {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    // MD3E menu surface: container role surfaceContainer, extraSmall (4dp)
-    // outer corner, no outline border (KernelSU ExpressiveMenu contract).
     background: Rectangle {
-        radius: Appearance.rounding.extraSmall
-        color: Appearance.m3colors.m3surfaceContainer
+        radius: Appearance.menu.outerRadius
+        color: Appearance.menu.surfaceColor
     }
 
+    // MD3E DropdownMenuPopup motion: FastSpatial scale (0.8 -> 1) with
+    // FastEffects alpha (0 -> 1). Spring-derived menu timings live on
+    // Appearance.menu so every popup opens and closes at the same speed.
     enter: Transition {
         NumberAnimation {
             property: "opacity"
             from: 0
             to: 1
-            duration: Appearance.animation.expressiveFastEffects.duration
+            duration: Appearance.menu.openAlphaDuration
             easing.type: Appearance.animation.expressiveFastEffects.type
             easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
         }
 
         NumberAnimation {
             property: "scale"
-            from: 0.95
+            from: 0.8
             to: 1
-            duration: Appearance.animation.expressiveFastSpatial.duration
+            duration: Appearance.menu.openScaleDuration
             easing.type: Appearance.animation.expressiveFastSpatial.type
             easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
         }
@@ -46,16 +55,18 @@ Menu {
             property: "opacity"
             from: 1
             to: 0
-            duration: Appearance.animation.expressiveFastEffects.duration
-            easing.type: Easing.InCubic
+            duration: Appearance.menu.closeAlphaDuration
+            easing.type: Appearance.animation.expressiveFastEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
         }
 
         NumberAnimation {
             property: "scale"
             from: 1
-            to: 0.95
-            duration: Appearance.animation.expressiveFastSpatial.duration
-            easing.type: Easing.InCubic
+            to: 0.8
+            duration: Appearance.menu.closeScaleDuration
+            easing.type: Appearance.animation.expressiveFastSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
         }
     }
 }
