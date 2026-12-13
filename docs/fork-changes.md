@@ -371,3 +371,43 @@ snapshot only.
 - Replaced hardcoded `Metrics.cornerM/L` literals with `Appearance.rounding`
   roles across Control Center, Launcher and Lock cards, and removed the now
   unused `QuickSliderCard.qml`.
+
+## Material 3 Expressive: list rows and dropdown menus
+
+This pass rebuilds the shared list rows and every dropdown menu on the
+androidx Material 3 Expressive `ListItem` / `DropdownMenuPopup` contracts,
+centralised as `Appearance.list` and `Appearance.menu`. KernelSU's
+`ExpressiveMenu` / `SegmentedList` is the visual reference (not the MIUIX set).
+
+- `Appearance.list` holds the list-item geometry: `oneLineHeight` 56,
+  `twoLineHeight` 72 (touch-sizing `ListItem`), `leadingSpace`/
+  `trailingSpace` 16, `betweenSpace` 12, `top/bottomPadding` 10,
+  `leadingIconSize` 24 and `leadingSlot` = the icon box.
+- `SettingsRow` and `SliderRow` drop the circular icon container and reserve a
+  leading slot only when the row has an icon, so an icon-less row's title starts
+  at the icon edge (16dp) rather than at the icon rows' text column. Titles use
+  `bodyLarge`/Medium (single line) or `bodyMedium` (with `supportingText`);
+  supporting text is 12sp.
+- A trailing `SearchSelectMenuField` renders its value as plain highlighted text
+  only — no arrow, no box, no underline — right-aligned so it lines up with a
+  trailing switch. `SettingsRow` activates the whole row: a click anywhere opens
+  the trailing dropdown anchored at the click point, or toggles a trailing
+  `StyledSwitch` (new `isStyledSwitch` marker + `activate()`); internal controls
+  keep their own hit areas, so pressing the switch or value never double-fires.
+- `SearchSelectMenuField` opens its popup from the actual click position
+  (`toggleMenuAt`) and clamps to the bounds, and its motion matches the
+  `DropdownMenuPopup` token: whole-surface scale 0.8 -> 1 with the anchor corner
+  as the transform origin (`calculateTransformOrigin`), opacity 0 -> 1. Duration
+  is spring-derived (`Appearance.menu.open*/close*Duration`, 220/110ms open,
+  160/90ms close), because the generic 350/150ms bezier token feels too slow.
+- `Appearance.menu` also centralises the surface (`surfaceColor` =
+  `surfaceContainerLow`), selected `tertiaryContainer`/`onTertiaryContainer`
+  roles, 16dp group corner, 44dp item min height, item/selected radii and inset;
+  `StyledMenu`, `StyledMenuItem`, `SplitMenuButton`, `TrayMenu`,
+  `DockFilePopup`, `DockFolderMenu` and `SortableMultiSelectField` read these
+  instead of literal radii/colors. Menu popups pivot their scale from the anchor
+  side (button bottom-right for `SplitMenuButton`, tail side for the dock bubble).
+- `CloudProviderIcon` leading delegates (`CloudRemoteManagerWindow`,
+  `CloudRemoteWizard`) shrink from `iconL` to `iconM` to fit the 24dp slot.
+- `docs/md3e-guidelines.md` gains the list-row geometry and dropdown-value
+  sections and the updated menu motion timing.

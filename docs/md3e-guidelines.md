@@ -26,6 +26,27 @@
 - 展开/收起的内容子行用 `Widgets/common/CollapseArea.qml` 包裹；
   收起时 `segmentsVisible=false` 促使分组扫描在此断组。
 
+### 行内值选择（dropdown value）
+
+- 行尾下拉的值文本默认 `Text.AlignRight`，右缘与行内开关右缘对齐（同一
+  `trailingSpace`）；需要左对齐的场景可显式传 `Text.AlignLeft`。
+- 打开弹窗时值行本身不参与：值文本只是纯色（`colPrimary`）高亮，无箭头/方框/下划线。
+
+### 行几何（MD3E ListItem）
+
+行尺寸取自 androidx `ListItemDefaults` / `ListTokens`（触摸尺寸分支）与 KernelSU
+`SegmentedList` 的无容器图标行，集中为 `Appearance.list`：
+
+- 最小高度：单行 `oneLineHeight=56`，带 `supportingText` 双行 `twoLineHeight=72`。
+- 内边距：左右 `leadingSpace/trailingSpace=16`，上下 `top/bottomPadding=10`，
+  行内元素间距 `betweenSpace=12`。
+- **前导图标槽** `leadingSlot=leadingIconSize`（24）：图标左缘在 `leadingSpace`（16），
+  无图标的行不占槽，其标题从同一 x（16）开始，与有图标行的图标字形左缘对齐；
+  图标为裸 `MaterialSymbol`（`leadingIconSize=24`，`colOnSurfaceVariant`），
+  **不绘制圆形容器**（行自身承担表面）。`leading` 委托取 `Metrics.iconM`（24），
+  居中落在同一槽内。
+- 分组缝 `gap=2`（段间距），外角 `groupRadius=16`、内角 `seamRadius=4`。
+
 ## Elevation
 
 - 层级优先通过 tonal surface 角色表达（`colLayer1..4` 来自
@@ -37,16 +58,42 @@
 ## Menus (dropdowns)
 
 All dropdown menus follow the KernelSU Material 3 Expressive menu contract
-(`ExpressiveMenu` / `SegmentedList`, not the MIUIX set):
+(`ExpressiveMenu` / `SegmentedList`, not the MIUIX set). Values are taken from
+androidx `MenuDefaults`, `StandardMenuTokens` and `SegmentedMenuTokens` and are
+centralised as `Appearance.menu`:
 
-- **Surface**: `Appearance.m3colors.m3surfaceContainer`, outer corner
-  `Appearance.rounding.extraSmall` (4dp), no outline border; depth from tonal
-  color only.
-- **Items**: 48dp row, 12dp horizontal padding, `Appearance.rounding.extraSmall`
-  corner; selected row uses `secondaryContainer` / `onSecondaryContainer` and a
-  trailing check (the trailing slot keeps the leading icon column aligned).
-- **Motion**: expand/collapse as opacity + a 0.95→1 scale, both on
-  `Appearance.animation.expressiveFastEffects` / `expressiveFastSpatial`.
+- **Container**: the popup itself is chromeless; a single menu group is the
+  visible surface — `m3surfaceContainerLow`, outer corner
+  `Appearance.rounding.group` (16dp), group vertical padding 2dp, no outline
+  border. Depth comes from the tonal `surfaceContainerLow` layer only.
+- **Items**: min height 44dp, 12dp horizontal content padding, inset 4dp from
+  the group edge (the `Menu` horizontal padding). Unselected rows use the
+  `extraSmall` (4dp) corner; selected rows morph to the 12dp selected corner and
+  fill `tertiaryContainer` / `onTertiaryContainer` (not `secondaryContainer`).
+  The selected row shows a leading check; an unselected row shows its leading
+  icon in the same slot so text stays aligned.
+- **Motion**: `DropdownMenuPopup` enters with opacity 0→1
+  (`expressiveFastEffects`, 110ms) and scale 0.8→1 (`expressiveFastSpatial`,
+  220ms), pivoting on the anchor corner via `calculateTransformOrigin`; exit is
+  the reverse (scale 160ms, alpha 90ms). No height unfold and no slide. Timing
+  is spring-derived (`Appearance.menu.open*Duration` / `close*Duration`) rather
+  than the generic 350/150ms bezier tokens, which feel too slow.
+- **Presence vs. inline value**: a standalone `SearchSelectMenuField` renders
+  as plain text — the current value only (highlighted `colPrimary`), with no
+  dropdown arrow, no box and no underline; empty shows the placeholder in
+  `colSubtext`. Inline in a `SettingsRow` it is right-aligned as the row's
+  trailing value; a full-width form field passes `valueAlignment:
+  Text.AlignLeft` so the value reads as a field marker.
+- **Whole-row activation**: in a `SettingsRow`, clicking anywhere in the row
+  (outside a child control) opens the trailing select or toggles the trailing
+  `StyledSwitch`. Child controls keep their own interaction; the row click and
+  the switch/value never double-fire (the row `MouseArea` sits beneath them).
+  Rows that set `interactive: true` keep routing the whole-row click to their
+  `clicked` handler (navigation rows); with none of these the row is passive.
+- **Anchored popup**: the menu opens with its top-left at the exact pointer
+  press position (bottom-right if that would exceed the bounds), matching
+  KernelSU's press-anchored `OffsetAnchoredExpressiveMenu`, rather than a
+  fixed below/above placement.
 - Shared components: `Widgets/common/StyledMenu.qml` +
   `StyledMenuItem.qml`; the custom combobox/list popups
   (`SearchSelectMenuField`, `SortableMultiSelectField`, `SplitMenuButton`, tray
