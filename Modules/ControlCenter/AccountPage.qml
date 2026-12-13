@@ -340,7 +340,7 @@ Item {
                                     width: pairedDeviceColumn.width
                                     height: 56
                                     radius: Appearance.rounding.normal
-                                    color: Appearance.colors.colSurfaceContainer
+                                    color: Appearance.colors.colLayer3
 
                                     RowLayout {
                                         anchors.fill: parent
@@ -721,7 +721,7 @@ Item {
                             Layout.preferredHeight: root.wallpaperPreviewHeight
                             visible: root.wallpaperChoices.length === 0
                             radius: Appearance.rounding.small
-                            color: Appearance.colors.colSurfaceContainer
+                            color: Appearance.colors.colSurfaceContainerHigh
 
                             MaterialSymbol {
                                 anchors.centerIn: parent

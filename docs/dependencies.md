@@ -31,8 +31,7 @@ tests independently of other Clavis repositories. CI installs only build, check 
 | --- | --- | --- |
 | `niri` | Configuration validation and display preview contract tests | Yes |
 | `python` | Script contract tests | Yes |
-| `jq` | Matugen tests | Yes |
-| `matugen` | Matugen tests | Yes |
+| `jq` | Theme template registry tests | Yes |
 | `git` | Isolated source archive contract fixtures | Yes |
 
 ## CI quality tools
@@ -66,10 +65,9 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `python` | Niri configuration tools; vendored kdl parser | Yes |
 | `coreutils` | File operations and timeout | Yes |
 | `findutils` | Wallpaper discovery | Yes |
-| `util-linux` | flock for Matugen registry | Yes |
+| `util-linux` | flock for the theme template registry | Yes |
 | `which` | External program discovery | Yes |
-| `jq` | Matugen registry JSON | Yes |
-| `matugen` | Material theme generation | Yes |
+| `jq` | Theme template registry JSON | Yes |
 | `xdg-utils` | Application defaults and opening URLs | Yes |
 | `glib2` | GSettings and gio | Yes |
 | `libnotify` | Desktop notifications | Yes |
@@ -100,10 +98,9 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `python` | Niri configuration tools; vendored kdl parser | Yes |
 | `coreutils` | File operations and timeout | Yes |
 | `findutils` | Wallpaper discovery | Yes |
-| `util-linux` | flock for Matugen registry | Yes |
+| `util-linux` | flock for the theme template registry | Yes |
 | `which` | External program discovery | Yes |
-| `jq` | Matugen registry JSON | Yes |
-| `matugen` | Material theme generation | Yes |
+| `jq` | Theme template registry JSON | Yes |
 | `xdg-utils` | Application defaults and opening URLs | Yes |
 | `glib2` | GSettings and gio | Yes |
 | `libnotify` | Desktop notifications | Yes |
@@ -156,6 +153,12 @@ M3Shapes is bundled at upstream commit `8a6fe8961749887d677700b6508e0c9249968b7e
 in `third-party/m3shapes/` under Apache-2.0. CMake builds and installs it as
 `Clavis.M3Shapes`; no external M3Shapes package or build-time download is needed.
 Its private URI and install directory can coexist with a system `M3Shapes` module.
+
+Material color generation is bundled in `third-party/material-color-utilities/`:
+the upstream C++ library plus the TypeScript-to-C++ 2021/2025 dynamic-color specs
+(Apache-2.0, upstream commit `5b3618b16fdc3825e21d5679bafd144662088ea1`). CMake
+builds it into the `clavis-mcu` engine, so theme generation needs no `matugen`, no
+Python, and no network access at runtime.
 
 The Arch baseline is Quickshell 0.3.1 with networking, Bluetooth, PAM, PipeWire and UPower
 enabled. Clavis native gamma control requires Qt 6.8 or newer. `libcava` must supply the

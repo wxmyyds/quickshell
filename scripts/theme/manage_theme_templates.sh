@@ -104,14 +104,8 @@ jq -e '.sections | length == 1 and all(.[]; .valid)' <<< "$parsed" >/dev/null ||
 entry=$(jq -c '.sections[0]' <<< "$parsed")
 output=$(jq -r '.outputPath' <<< "$entry")
 [[ ! -d "$output" ]] || fail 'Output path points to a directory'
-# Matugen dry-run checks its config without executing hooks or writing outputs.
-# It does not guarantee template expressions will render; generation isolates failures.
-command -v matugen >/dev/null || fail 'Matugen is not installed'
-{
-    printf '[config]\nversion_check = false\n\n'
-    jq '.postHook = ""' <<< "$entry" | matugen_render_entry
-} > "$work_dir/config.toml"
-matugen color hex '#6750a4' --dry-run --config "$work_dir/config.toml" > "$work_dir/validation.log" 2>&1 || fail "Matugen validation failed: $(tail -c 2000 "$work_dir/validation.log")"
+# Rendering itself is isolated per generation; a bad template expression there
+# fails only that template (external-error) without touching the core palette.
 if [[ "$command_name" == validate ]]; then success; exit; fi
 
 filename=$(basename -- "$source_path")

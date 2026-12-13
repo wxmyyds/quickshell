@@ -27,7 +27,7 @@ Rectangle {
     implicitWidth: 180
     implicitHeight: Metrics.controlHeightL
     radius: Appearance.rounding.full
-    color: Appearance.colors.colLayer2
+    color: Appearance.colors.colSurfaceContainerHigh
 
     StepButton {
         anchors.left: parent.left

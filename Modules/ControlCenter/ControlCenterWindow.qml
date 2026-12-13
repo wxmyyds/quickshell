@@ -149,7 +149,7 @@ FloatingWindow {
     implicitWidth: 1100
     implicitHeight: 750
     minimumSize: Qt.size(760, 520)
-    color: Appearance.m3colors.m3background
+    color: Appearance.m3colors.m3surfaceContainer
     Material.theme: PersonalizationConfig.themeMode === "light" ? Material.Light : Material.Dark
     Material.accent: Appearance.colors.colPrimary
     onVisibleChanged: {
@@ -326,7 +326,7 @@ FloatingWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: Math.max(0, Appearance.rounding.large - root.contentPadding)
-                    color: root.currentPage === 0 ? "transparent" : Appearance.m3colors.m3surfaceContainerLow
+                    color: "transparent"
                     clip: true
 
                     InlineStatusBanner {

@@ -12,8 +12,8 @@ Niri 主配置、输出、布局和用户自己的片段仍由用户管理；设
 | `clavis/binds.kdl` | 用户在快捷键页新增的绑定及完整覆盖 | General → 系统 → 快捷键 |
 
 没有内置 outputs/colors 片段注册或模板；历史文档的 colors.kdl 所有权说明已撤下。
-正常 Matugen、colors.json、输出查询、多屏定位和按屏幕壁纸保持各自职责。
-用户仍可注册自己的任意 Matugen 模板。历史用户文件及 include 不会自动清扫。
+正常原生配色引擎、按模式的 colors-light/colors-dark.json、输出查询、多屏定位和按屏幕壁纸
+保持各自职责。用户仍可注册自己的任意配色模板。历史用户文件及 include 不会自动清扫。
 
 安装只部署程序与只读资源。启动、页面加载、文件监听均不初始化片段。
 点击对应“设置”才创建缺失文件并在主配置末尾追加缺失的顶层 include；已有文件
@@ -60,7 +60,7 @@ Fcitx5、nm-applet、blueman-applet 由 XDG Autostart 管理，Polkit 代理仍�
 内置资源，用户目录可以不存在。模板目录里的孤立文件不构成注册。
 
 `scripts/lib/matugen-registry.sh` 与 `scripts/theme/matugen_registry.jq` 共同读取两层
-registry，解析结果供 `manage_matugen_templates.sh list` 和生成脚本共享。
+registry，解析结果供 `manage_theme_templates.sh list` 和生成脚本共享。
 `MatugenTemplateService` 提供动态模型、来源、解析后的绝对输入/输出路径、hook 和错误。
 用户 ID 不得覆盖内置 ID，同层重复 ID 无效；`quickshell` 为隐藏、必需的内部模板。
 

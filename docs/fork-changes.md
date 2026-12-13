@@ -411,3 +411,37 @@ centralised as `Appearance.list` and `Appearance.menu`. KernelSU's
   `CloudRemoteWizard`) shrink from `iconL` to `iconM` to fit the 24dp slot.
 - `docs/md3e-guidelines.md` gains the list-row geometry and dropdown-value
   sections and the updated menu motion timing.
+
+## Material 3 Expressive: color roles and spec-2025 generation
+
+Colour parity with InstallerX-Revived's MD3E set was measured end to end and is
+now reproduced from source.
+
+- **Role alignment** (`Appearance.colors`, `ControlCenterWindow`, `SettingsRow`,
+  `SliderRow`): the page/window backdrop is `surfaceContainer` (`colLayer0Base`
+  now points at `m3surfaceContainer`, so light mode is the tinted pink surface,
+  and the Control Center window/body both show it). Unselected list
+  rows/group containers are **solid** `surfaceBright` (`colLayer3Base` ->
+  `m3surfaceBright`, `colLayer3` no longer a 10% overlay on the backdrop), so
+  light-mode rows read near-white against the pink page. Disabled rows/sliders
+  use `0.38` opacity, not `0.45`, matching the `ListItem` disabled spec. Card,
+  selected (`primaryContainer`/`onPrimaryContainer`), text and icon roles
+  already matched InstallerX. Dark and light are both generated; there is no
+  separate hand-tuned light palette.
+- **Why the generator changed**: the same image, run through matugen 4.2, is
+  byte-identical to material-color-utilities `SPEC_2021` (18/18 roles) but does
+  not match InstallerX, which defaults to `SPEC_2025`; no matugen scheme
+  reproduces 2025 (best 1/18). The native engine reproduces the official
+  2021/2025 result directly.
+- **Native color engine**: `third-party/material-color-utilities/` bundles the
+  upstream C++ library plus a C++ port of the official TypeScript 2021/2025
+  dynamic-color specs (upstream `5b3618b1`, Apache-2.0). CMake builds it into
+  the `clavis-mcu` executable. Image decode (`QImageReader`) -> Celebi quantize
+  -> official MCU `Score` for the seed -> `cirrus::DynamicScheme` roles. The
+  `mcu_color_tests` unit test compares every role against the official
+  JavaScript build across seeds/specs/modes (one-channel rounding allowed).
+- **Generation wiring**: `scripts/theme/generate_theme_colors.sh` runs
+  `clavis-mcu` once per generation to write `colors-light.json` and
+  `colors-dark.json` from a single seed, then renders external templates
+  (btop/cava/kitty/yazi, user templates) through the same engine. `matugen`,
+  `python-materialyoucolor` and the previous Python generator are removed.

@@ -126,11 +126,6 @@
       "defaultInstall": true
     },
     {
-      "package": "matugen",
-      "purpose": "Matugen tests",
-      "defaultInstall": true
-    },
-    {
       "package": "git",
       "purpose": "Isolated source archive contract fixtures",
       "defaultInstall": true
@@ -271,11 +266,6 @@
     {
       "package": "jq",
       "purpose": "Matugen registry JSON",
-      "defaultInstall": true
-    },
-    {
-      "package": "matugen",
-      "purpose": "Material theme generation",
       "defaultInstall": true
     },
     {
@@ -431,11 +421,6 @@
         {
           "package": "jq",
           "purpose": "Matugen registry JSON",
-          "defaultInstall": true
-        },
-        {
-          "package": "matugen",
-          "purpose": "Material theme generation",
           "defaultInstall": true
         },
         {

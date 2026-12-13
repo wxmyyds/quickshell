@@ -12,7 +12,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Appearance.rounding.large
-        color: Appearance.colors.colLayer1
+        color: Appearance.colors.colSurfaceContainerHigh
     }
 
     InlineStatusBanner {

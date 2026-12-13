@@ -110,8 +110,14 @@ for test_name in niri_cursor_config manage_niri_effects matugen_registry; do
     done
     if ${run_test} && ! ${native}; then
         if [[ ${test_name} == matugen_registry ]]; then
-            require matugen matugen
+            # The native engine is built by CMake; skip when it is absent rather
+            # than failing a check that only touched shell templates.
+            export CLAVIS_MCU_BIN=${CLAVIS_MCU_BIN:-${build_root}/bin/clavis-mcu}
             require jq jq
+            if [[ ! -x ${CLAVIS_MCU_BIN} ]]; then
+                printf 'check: %s skipped (clavis-mcu not built)\n' "${test_name}"
+                continue
+            fi
         fi
         step "${test_name}" bash "tests/test_${test_name}.sh"
     fi

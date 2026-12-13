@@ -54,7 +54,7 @@ Rectangle {
     readonly property real offsetY: (height - bounds.height * canvasScale) / 2 - bounds.top * canvasScale
     implicitHeight: Math.max(200, Math.min(300, width * 0.48))
     radius: Appearance.rounding.normal
-    color: Appearance.colors.colSurfaceContainer
+    color: Appearance.colors.colSurfaceContainerHigh
     clip: true
     function move(row, x, y) {
         const size = Config.size(row), distance = 12 / canvasScale;

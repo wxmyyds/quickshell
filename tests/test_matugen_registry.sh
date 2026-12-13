@@ -5,8 +5,9 @@
 # shellcheck disable=SC2016,SC2088
 set -euo pipefail
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-command -v matugen >/dev/null || exit 77
 command -v jq >/dev/null || exit 77
+# The native engine is injected by CTest; skip when it is unavailable.
+if [[ -z "${CLAVIS_MCU_BIN:-}" || ! -x "${CLAVIS_MCU_BIN:-}" ]]; then exit 77; fi
 test_root=$(mktemp -d)
 trap 'rm -rf -- "$test_root"' EXIT
 export HOME="$test_root/home with spaces"
@@ -19,10 +20,11 @@ mkdir -p "$HOME" "$test_root/bin"
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "$HOME/signals"\n' > "$test_root/bin/pkill"
 chmod +x "$test_root/bin/pkill"
 export PATH="$test_root/bin:$PATH"
-manager="$repo_root/scripts/theme/manage_matugen_templates.sh"
-generator="$repo_root/scripts/theme/generate_matugen_colors.sh"
+manager="$repo_root/scripts/theme/manage_theme_templates.sh"
+generator="$repo_root/scripts/theme/generate_theme_colors.sh"
 manage() { bash "$manager" "$@"; }
 generate() { bash "$generator" --color '#6750a4' "$@"; }
+colors_exist() { test -s "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" && test -s "$CLAVIS_GENERATED_HOME/clavis/colors-dark.json"; }
 assert() { if ! "$@"; then printf 'Assertion failed: %s\n' "$*" >&2; exit 1; fi; }
 reject() {
     if manage "$@" > "$test_root/rejected.json"; then
@@ -35,7 +37,7 @@ manage list > "$test_root/list.json"
 jq -e '.errors == [] and ([.templates[] | select(.origin == "builtin")] | length > 1) and all(.templates[]; .valid)' "$test_root/list.json" >/dev/null
 assert test ! -e "$CLAVIS_CONFIG_HOME/matugen"
 generate > "$test_root/generated.jsonl"
-assert test -s "$CLAVIS_GENERATED_HOME/clavis/colors.json"
+assert colors_exist
 assert test -s "$HOME/.config/kitty/current-theme.conf"
 assert test -s "$HOME/signals"
 assert test ! -e "$CLAVIS_CONFIG_HOME/matugen"
@@ -58,6 +60,11 @@ assert test -s "$HOME/hook-ran"
 cp "$HOME/ghostty/Matugen" "$test_root/retained"
 generate --templates '' --mode light --scheme scheme-expressive > /dev/null
 assert cmp "$HOME/ghostty/Matugen" "$test_root/retained"
+# Switching mode must not rewrite the other mode's core palette.
+cp "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" "$test_root/light-before"
+CLAVIS_THEME_MODE=dark generate --templates '' > /dev/null
+assert cmp "$CLAVIS_GENERATED_HOME/clavis/colors-light.json" "$test_root/light-before"
+assert test -s "$CLAVIS_GENERATED_HOME/clavis/colors-dark.json"
 
 reject add kitty "$test_root/ghostty.conf" '~/another' ''
 reject add ghostty "$test_root/ghostty.conf" '~/another' ''
@@ -94,7 +101,7 @@ else
     assert test "$?" -eq 3
 fi
 jq -se 'any(.[]; .event == "core-ready") and any(.[]; .event == "external-error" and .id == "broken") and .[-1].event == "finished"' "$test_root/failure.jsonl" >/dev/null
-assert test -s "$CLAVIS_GENERATED_HOME/clavis/colors.json"
+assert colors_exist
 assert test -s "$HOME/editor/theme"
 
 # Unsupported syntax cannot silently become an active template.
@@ -121,9 +128,9 @@ installed="$test_root/package/etc/xdg/quickshell/clavis"
 mkdir -p "$installed/scripts"
 cp -R "$repo_root/scripts/lib" "$repo_root/scripts/theme" "$installed/scripts/"
 cp -R "$repo_root/matugen" "$installed/matugen"
-bash "$installed/scripts/theme/manage_matugen_templates.sh" list | jq -e --arg prefix "$installed/matugen/" 'all(.templates[] | select(.origin == "builtin"); .inputPath | startswith($prefix))' >/dev/null
-bash "$installed/scripts/theme/generate_matugen_colors.sh" --color '#aabbcc' --templates '' --mode light > /dev/null
-assert test -s "$CLAVIS_GENERATED_HOME/clavis/colors.json"
+bash "$installed/scripts/theme/manage_theme_templates.sh" list | jq -e --arg prefix "$installed/matugen/" 'all(.templates[] | select(.origin == "builtin"); .inputPath | startswith($prefix))' >/dev/null
+bash "$installed/scripts/theme/generate_theme_colors.sh" --color '#aabbcc' --templates '' > /dev/null
+assert colors_exist
 
 # Arbitrary newly registered IDs scale without app-specific code paths.
 for number in $(seq 1 100); do
@@ -133,7 +140,7 @@ manage list | jq -e '[.templates[] | select(.id | startswith("application-"))] |
 generate --templates application-100 > /dev/null
 assert test -s "$HOME/application-100/theme"
 bash "$generator" --image "$repo_root/assets/images/dino.png" --templates '' > /dev/null
-assert test -s "$CLAVIS_GENERATED_HOME/clavis/colors.json"
+assert colors_exist
 
 # A registration with no input can still be removed without touching output.
 cat >> "$CLAVIS_CONFIG_HOME/matugen/config.toml" <<'TOML'

@@ -198,7 +198,7 @@ Singleton {
 
         root.applyConfigToAppearance();
         root.lastSource = path;
-        const command = ["bash", Paths.scriptPath("theme", "generate_matugen_colors.sh"), "--image", path, "--scheme",
+        const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--image", path, "--scheme",
                          PersonalizationConfig.matugenScheme, "--mode", PersonalizationConfig.themeMode,
                          "--templates", root.enabledMatugenTemplates().join(",")];
         root.startGeneration(command, templateId);
@@ -253,7 +253,7 @@ Singleton {
         const sourceColor = root.opaqueHexFromColor(value);
         root.applyConfigToAppearance();
         root.lastSource = value;
-        const command = ["bash", Paths.scriptPath("theme", "generate_matugen_colors.sh"), "--color",
+        const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--color",
                          sourceColor, "--scheme", PersonalizationConfig.matugenScheme, "--mode",
                          PersonalizationConfig.themeMode, "--templates", root.enabledMatugenTemplates().join(
                              ",")];
@@ -277,6 +277,47 @@ Singleton {
         // is generation configuration, not a request to change the system theme.
     }
 
+    // The core palette is stored per mode (colors-light.json / colors-dark.json).
+    // On the first settings load, inspect both probe views; if either file is
+    // missing (first run or upgrade from the single-file layout), generate both
+    // once from the current wallpaper. The FileViews themselves load once when
+    // created, so the probes report their results independently.
+    readonly property string paletteDir: Paths.generatedHome + "/clavis"
+    property int paletteProbesDone: 0
+    property bool paletteHadFailure: false
+    property bool paletteProbeStarted: false
+    function ensureModePalettes() {
+        if (root.paletteProbeStarted)
+            return;
+        root.paletteProbeStarted = true;
+        root.paletteProbesDone = 0;
+        root.paletteHadFailure = false;
+        be_light.reload();
+        be_dark.reload();
+    }
+    function paletteProbeSettled(ok) {
+        if (!root.paletteProbeStarted)
+            return;
+        if (!ok)
+            root.paletteHadFailure = true;
+        root.paletteProbesDone += 1;
+        if (root.paletteProbesDone >= 2 && root.paletteHadFailure && !root.generating)
+            root.regenerateFromCurrentWallpaper();
+    }
+
+    FileView {
+        id: be_light
+        path: root.paletteDir + "/colors-light.json"
+        onLoaded: root.paletteProbeSettled(true)
+        onLoadFailed: root.paletteProbeSettled(false)
+    }
+    FileView {
+        id: be_dark
+        path: root.paletteDir + "/colors-dark.json"
+        onLoaded: root.paletteProbeSettled(true)
+        onLoadFailed: root.paletteProbeSettled(false)
+    }
+
     Connections {
         target: PersonalizationConfig
 
@@ -293,6 +334,7 @@ Singleton {
             if (root.pendingGeneration)
                 root.resumeGeneration();
             root.applyCursorSettings();
+            root.ensureModePalettes();
         }
 
         function onIconThemeChanged() {
@@ -345,6 +387,11 @@ Singleton {
 
     Process {
         id: generateColorsProcess
+        // External terminal templates render in the active appearance mode; the
+        // core palette files are both regenerated regardless.
+        environment: ({
+            "CLAVIS_THEME_MODE": PersonalizationConfig.themeMode
+        })
         onRunningChanged: if (running)
                               root.generating = true
         stderr: StdioCollector {

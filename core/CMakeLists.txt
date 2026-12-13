@@ -70,6 +70,7 @@ endif()
 
 # Base reusable logic
 add_subdirectory(src)
+add_subdirectory(mcutool)
 add_subdirectory(plugin/desktopcards)
 add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/m3shapes"
                  "${CMAKE_CURRENT_BINARY_DIR}/m3shapes")

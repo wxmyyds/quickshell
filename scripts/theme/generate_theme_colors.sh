@@ -5,7 +5,6 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=scripts/lib/matugen-registry.sh
 source "$script_dir/../lib/matugen-registry.sh"
 matugen_registry_init
-mode=dark
 scheme="scheme-tonal-spot"
 image_path=""
 source_color=""
@@ -14,7 +13,7 @@ templates_requested=false
 templates_csv=""
 
 usage() {
-    printf 'Usage: %s (--image PATH | --color HEX) [--mode dark|light] [--scheme SCHEME] [--templates ID,...] [--dry-run]\n' "$0" >&2
+    printf 'Usage: %s (--image PATH | --color HEX) [--scheme SCHEME] [--templates ID,...] [--dry-run]\n' "$0" >&2
 }
 
 while [[ $# -gt 0 ]]; do
@@ -30,8 +29,9 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         --mode)
+            # Mode is no longer authoritative: both light and dark are generated
+            # from the same seed. Accepted for CLI compatibility and ignored.
             [[ $# -ge 2 ]] || { usage; exit 2; }
-            mode=$2
             shift 2
             ;;
         --scheme)
@@ -65,15 +65,28 @@ if [[ -n "$image_path" && -n "$source_color" ]] \
     usage
     exit 2
 fi
-if [[ "$mode" != dark && "$mode" != light ]]; then
-    usage
-    exit 2
-fi
-if ! command -v matugen >/dev/null 2>&1; then
-    printf 'matugen is required but was not found in PATH\n' >&2
+
+# The native engine is the sole color source. It ships beside the installed
+# shell (usr/lib/clavis/clavis-mcu or shareRoot/bin) or on PATH for a source
+# checkout build. CLAVIS_MCU_BIN overrides discovery (tests, custom builds).
+find_mcu() {
+    local candidate
+    for candidate in "${CLAVIS_MCU_BIN:-}" \
+        "$script_dir/../../../clavis-mcu" \
+        "$CLAVIS_GENERATED_HOME/../../clavis-mcu" \
+        "$(command -v clavis-mcu 2>/dev/null || true)"; do
+        if [[ -n "$candidate" && -x "$candidate" ]]; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+if ! mcu=$(find_mcu); then
+    printf 'clavis-mcu (native Material color engine) is required but was not found; set CLAVIS_MCU_BIN\n' >&2
     exit 1
 fi
-# Core generation is independent of external validation and execution.
+
 registry=$(matugen_registry_list)
 core=$(jq -c '[.templates[] | select(.origin == "builtin" and .id == "quickshell")] | if length == 1 then .[0] else null end' <<< "$registry")
 if ! jq -e '. != null and .valid' <<< "$core" >/dev/null; then
@@ -81,41 +94,49 @@ if ! jq -e '. != null and .valid' <<< "$core" >/dev/null; then
     exit 1
 fi
 mkdir -p -- "$CLAVIS_RUNTIME_HOME/temporary"
-runtime_dir=$(mktemp -d "$CLAVIS_RUNTIME_HOME/temporary/matugen.XXXXXX")
+runtime_dir=$(mktemp -d "$CLAVIS_RUNTIME_HOME/temporary/theme.XXXXXX")
 cleanup() { rm -rf -- "$runtime_dir"; }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' HUP TERM
-runtime_config="$runtime_dir/config.toml"
-
-run_template() {
-    local entry=$1 output
-    {
-        printf '[config]\nversion_check = false\n\n'
-        matugen_render_entry <<< "$entry"
-    } > "$runtime_config"
-    output=$(jq -r '.outputPath' <<< "$entry")
-    if [[ "$dry_run" == false ]]; then
-        mkdir -p -- "$(dirname -- "$output")" || return
-    fi
-    local common_args=(--mode "$mode" --type "$scheme" --config "$runtime_config")
-    if [[ "$dry_run" == true ]]; then common_args+=(--dry-run); fi
-    if [[ -n "$image_path" ]]; then
-        matugen --source-color-index 0 image "$image_path" "${common_args[@]}"
-    else
-        matugen color hex "$source_color" "${common_args[@]}"
-    fi
-}
 
 event() {
     jq -nc --arg event "$1" --arg id "${2:-}" --arg error "${3:-}" '{schemaVersion: 1, event: $event, id: $id, error: ($error | gsub("\u001b\\[[0-9;]*[A-Za-z]"; ""))}'
 }
-if ! run_template "$core" > "$runtime_dir/log" 2>&1; then
+
+# Core palette: one seed produced by the native MCU engine, expanded into
+# independent light and dark JSON files. Switching appearance later just reads
+# the matching file; nothing is regenerated or overwritten.
+core_output=$(jq -r '.outputPath' <<< "$core")
+if [[ "$core_output" == */colors.json ]]; then
+    output_prefix="${core_output%/colors.json}/colors"
+else
+    output_prefix="${core_output%.json}"
+fi
+if [[ -n "$image_path" ]]; then
+    source_args=(--image "$image_path")
+else
+    source_args=(--color "$source_color")
+fi
+generate_core() {
+    if [[ "$dry_run" == true ]]; then
+        printf 'dry-run: %s %s --scheme %s --output-prefix %s\n' \
+            "$mcu" "${source_args[*]}" "$scheme" "$output_prefix"
+        return 0
+    fi
+    mkdir -p -- "$(dirname -- "$output_prefix")" || return
+    local event_args=()
+    if [[ "$dry_run" == false ]]; then event_args=(--event core-ready); fi
+    "$mcu" "${source_args[@]}" --scheme "$scheme" \
+        --output-prefix "$output_prefix" "${event_args[@]}"
+}
+if ! generate_core > "$runtime_dir/log" 2>&1; then
     cat -- "$runtime_dir/log" >&2
     event core-error quickshell "$(tail -c 3000 "$runtime_dir/log")"
     exit 1
 fi
-if [[ "$dry_run" == false ]]; then event core-ready; fi
+if [[ "$dry_run" == false ]]; then cat -- "$runtime_dir/log"; fi
+
 external_failed=false
 report_external_error() {
     external_failed=true
@@ -128,6 +149,22 @@ if [[ "$templates_requested" == false ]]; then
     templates_csv=$(jq -r '[.templates[] | select(.origin == "builtin" and .id != "quickshell") | .id] | join(",")' <<< "$registry")
 fi
 IFS=',' read -r -a requested_templates <<< "$templates_csv"
+
+render_entry() {
+    local entry=$1 output mode=$2
+    output=$(jq -r '.outputPath' <<< "$entry")
+    if [[ "$dry_run" == false ]]; then
+        mkdir -p -- "$(dirname -- "$output")" || return
+    fi
+    local args=("${source_args[@]}" --scheme "$scheme" --render-input "$(jq -r '.inputPath' <<< "$entry")")
+    if [[ "$dry_run" == true ]]; then
+        printf 'dry-run: %s %s --render-output %s\n' "$mcu" "${args[*]}" "$output"
+        return 0
+    fi
+    args+=(--render-output "$output" --mode "$mode")
+    "$mcu" "${args[@]}"
+}
+
 seen=,
 for template_id in "${requested_templates[@]}"; do
     [[ -n "$template_id" && "$template_id" != quickshell ]] || continue
@@ -138,8 +175,18 @@ for template_id in "${requested_templates[@]}"; do
         report_external_error "$template_id" "$(jq -r '.error // "Unknown template"' <<< "$entry")"
         continue
     fi
-    if ! run_template "$entry" > "$runtime_dir/log" 2>&1; then
+    # External templates render in the active appearance mode.
+    active_mode=${CLAVIS_THEME_MODE:-dark}
+    [[ "$active_mode" == light ]] || active_mode=dark
+    if ! render_entry "$entry" "$active_mode" > "$runtime_dir/log" 2>&1; then
         report_external_error "$template_id" "$(tail -c 3000 "$runtime_dir/log")"
+        continue
+    fi
+    post_hook=$(jq -r '.postHook' <<< "$entry")
+    if [[ "$dry_run" == false && -n "$post_hook" ]]; then
+        if ! bash -c "$post_hook" > "$runtime_dir/log" 2>&1; then
+            report_external_error "$template_id" "$(tail -c 3000 "$runtime_dir/log")"
+        fi
     fi
 done
 event finished
