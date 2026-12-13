@@ -19,62 +19,64 @@
 
 namespace {
 
-int channelDiff(const QString& a, const QString& b) {
-  const int av = a.mid(1).toInt(nullptr, 16);
-  const int bv = b.mid(1).toInt(nullptr, 16);
-  int worst = 0;
-  for (int shift = 0; shift <= 16; shift += 8) {
-    const int ca = (av >> shift) & 0xff;
-    const int cb = (bv >> shift) & 0xff;
-    worst = std::max(worst, std::abs(ca - cb));
-  }
-  return worst;
+int channelDiff(const QString &a, const QString &b)
+{
+    const int av = a.mid(1).toInt(nullptr, 16);
+    const int bv = b.mid(1).toInt(nullptr, 16);
+    int worst = 0;
+    for (int shift = 0; shift <= 16; shift += 8) {
+        const int ca = (av >> shift) & 0xff;
+        const int cb = (bv >> shift) & 0xff;
+        worst = std::max(worst, std::abs(ca - cb));
+    }
+    return worst;
 }
 
-}  // namespace
+} // namespace
 
 class McuColorTest : public QObject {
-  Q_OBJECT
+    Q_OBJECT
 
- private slots:
-  void rolesMatchOfficialReference() {
-    QFile file(QStringLiteral(CLAVIS_MCU_REFERENCE));
-    QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(file.errorString()));
-    const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
-    const QJsonArray cases = root["cases"].toArray();
-    QVERIFY(!cases.isEmpty());
+  private slots:
+    void rolesMatchOfficialReference()
+    {
+        QFile file(QStringLiteral(CLAVIS_MCU_REFERENCE));
+        QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(file.errorString()));
+        const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
+        const QJsonArray cases = root["cases"].toArray();
+        QVERIFY(!cases.isEmpty());
 
-    int checked = 0;
-    for (const QJsonValue& caseValue : cases) {
-      const QJsonObject c = caseValue.toObject();
-      const QString seed = c["seed"].toString();
-      const bool dark = c["dark"].toBool();
-      const int spec = c["spec"].toString().toInt();
-      uint32_t argb = 0;
-      QVERIFY(clavis::mcu::seedFromColorString(seed, &argb));
-      const clavis::mcu::RoleMap roles =
-          clavis::mcu::generateRoles(argb, c["scheme"].toString(), dark, spec, 0.0);
+        int checked = 0;
+        for (const QJsonValue &caseValue : cases) {
+            const QJsonObject c = caseValue.toObject();
+            const QString seed = c["seed"].toString();
+            const bool dark = c["dark"].toBool();
+            const int spec = c["spec"].toString().toInt();
+            uint32_t argb = 0;
+            QVERIFY(clavis::mcu::seedFromColorString(seed, &argb));
+            const clavis::mcu::RoleMap roles =
+                clavis::mcu::generateRoles(argb, c["scheme"].toString(), dark, spec, 0.0);
 
-      const QJsonObject expected = c["roles"].toObject();
-      for (auto it = expected.begin(); it != expected.end(); ++it) {
-        const auto got = roles.find(it.key().toStdString());
-        QVERIFY2(got != roles.end(), qPrintable("missing role " + it.key()));
-        const QString produced = QString::fromStdString(got->second);
-        const QString want = it.value().toString();
-        const int diff = channelDiff(produced, want);
-        const QString context =
-            QStringLiteral("seed %1 spec %2 dark %3 role %4: got %5 want %6 (diff %7)")
-                .arg(seed)
-                .arg(spec)
-                .arg(dark ? QStringLiteral("true") : QStringLiteral("false"))
-                .arg(it.key(), produced, want)
-                .arg(diff);
-        QVERIFY2(diff <= 1, qPrintable(context));
-        ++checked;
-      }
+            const QJsonObject expected = c["roles"].toObject();
+            for (auto it = expected.begin(); it != expected.end(); ++it) {
+                const auto got = roles.find(it.key().toStdString());
+                QVERIFY2(got != roles.end(), qPrintable("missing role " + it.key()));
+                const QString produced = QString::fromStdString(got->second);
+                const QString want = it.value().toString();
+                const int diff = channelDiff(produced, want);
+                const QString context =
+                    QStringLiteral("seed %1 spec %2 dark %3 role %4: got %5 want %6 (diff %7)")
+                        .arg(seed)
+                        .arg(spec)
+                        .arg(dark ? QStringLiteral("true") : QStringLiteral("false"))
+                        .arg(it.key(), produced, want)
+                        .arg(diff);
+                QVERIFY2(diff <= 1, qPrintable(context));
+                ++checked;
+            }
+        }
+        QVERIFY(checked >= 49 * 12);
     }
-    QVERIFY(checked >= 49 * 12);
-  }
 };
 
 QTEST_MAIN(McuColorTest)
