@@ -96,7 +96,6 @@ StyledFlickable {
 
             ClockSliderSetting {
                 title: qsTr("Font size")
-                axisTag: "px"
                 from: 16
                 to: 28
                 stepSize: 1

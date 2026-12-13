@@ -4801,16 +4801,6 @@ Temperature: %4</translation>
         <translation>Edge spacing</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="89"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="98"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="108"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="117"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="126"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="136"/>
-        <source> px</source>
-        <translation> px</translation>
-    </message>
-    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="94"/>
         <source>Exclusive zone offset</source>
         <translation>Exclusive zone offset</translation>
@@ -6197,17 +6187,6 @@ Temperature: %4</translation>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="180"/>
         <source>Edge spacing</source>
         <translation>Edge spacing</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="185"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="196"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="207"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="216"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="226"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="237"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="248"/>
-        <source> px</source>
-        <translation> px</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="192"/>

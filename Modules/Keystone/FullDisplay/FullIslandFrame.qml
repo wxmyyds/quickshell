@@ -225,7 +225,7 @@ Item {
         property real radius: 0
     }
 
-    // The attached shoulders extend 8 px along the edge and 14 px inward.
+    // The attached shoulders extend 8 along the edge and 14 inward.
     // Rasterize only these static shoulders for matching input and blur regions.
     Variants {
         id: edgeStrips

@@ -182,7 +182,6 @@ Item {
                            ? PersonalizationConfig.keystoneEdgeSpacing : 0
                     from: PersonalizationConfig.keystoneDimensionLimits.edgeSpacing[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.edgeSpacing[2]
-                    suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneStyle === "pill"
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "edgeSpacing",
                                                                               value)
@@ -193,7 +192,6 @@ Item {
                     value: PersonalizationConfig.keystoneExclusiveZoneOffset
                     from: PersonalizationConfig.keystoneDimensionLimits.exclusiveZoneOffset[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.exclusiveZoneOffset[2]
-                    suffix: qsTr(" px")
                     enabled: !PersonalizationConfig.keystoneOverlay
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone",
                                                                               "exclusiveZoneOffset", value)
@@ -204,7 +202,6 @@ Item {
                     value: PersonalizationConfig.keystoneThickness
                     from: PersonalizationConfig.keystoneDimensionLimits.thickness[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.thickness[2]
-                    suffix: qsTr(" px")
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "thickness", value)
                 }
 
@@ -213,7 +210,6 @@ Item {
                     value: PersonalizationConfig.keystoneClockPadding
                     from: PersonalizationConfig.keystoneDimensionLimits.clockPadding[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.clockPadding[2]
-                    suffix: qsTr(" px")
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "clockPadding",
                                                                               value)
                 }
@@ -223,7 +219,6 @@ Item {
                     value: PersonalizationConfig.keystoneInsetPadding
                     from: PersonalizationConfig.keystoneDimensionLimits.insetPadding[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.insetPadding[2]
-                    suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "insetPadding",
                                                                               value)
@@ -234,7 +229,6 @@ Item {
                     value: PersonalizationConfig.keystoneItemSpacing
                     from: PersonalizationConfig.keystoneDimensionLimits.itemSpacing[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.itemSpacing[2]
-                    suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "itemSpacing",
                                                                               value)
@@ -245,7 +239,6 @@ Item {
                     value: PersonalizationConfig.keystonePopupGap
                     from: PersonalizationConfig.keystoneDimensionLimits.popupGap[1]
                     to: PersonalizationConfig.keystoneDimensionLimits.popupGap[2]
-                    suffix: qsTr(" px")
                     enabled: PersonalizationConfig.keystoneFullDisplay
                     onMoved: value => PersonalizationConfig.setPanelDimension("keystone", "popupGap", value)
                 }

@@ -4799,16 +4799,6 @@ Temperature: %4</source>
         <translation>螢幕邊緣間距</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="89"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="98"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="108"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="117"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="126"/>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="136"/>
-        <source> px</source>
-        <translation> 像素</translation>
-    </message>
-    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="94"/>
         <source>Exclusive zone offset</source>
         <translation>獨占區域偏移</translation>
@@ -6193,17 +6183,6 @@ Temperature: %4</source>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="180"/>
         <source>Edge spacing</source>
         <translation>螢幕邊緣間距</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="185"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="196"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="207"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="216"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="226"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="237"/>
-        <location filename="../Modules/ControlCenter/KeystonePage.qml" line="248"/>
-        <source> px</source>
-        <translation> 像素</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/KeystonePage.qml" line="192"/>

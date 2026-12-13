@@ -109,7 +109,6 @@ StyledFlickable {
                 from: 32
                 to: 80
                 stepSize: 2
-                suffix: " px"
                 value: DockService.iconSize
                 onMoved: value => {
                     return DockService.setOption("iconSize", value);
@@ -290,7 +289,6 @@ StyledFlickable {
                 from: 96
                 to: 240
                 stepSize: 8
-                suffix: " px"
                 value: DockService.previewSize
                 onMoved: value => DockService.setOption("previewSize", value)
             }
