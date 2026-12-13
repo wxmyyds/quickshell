@@ -247,13 +247,9 @@ bool seedFromColorString(const QString &hex, uint32_t *argb)
 RoleMap generateRoles(uint32_t seed, const QString &scheme, bool dark, int spec, double contrast)
 {
     ts::Variant variant = variantForScheme(scheme);
-    // A near-gray seed has no meaningful hue; tinted variants would invent one.
-    const mcu::Hct source(seed | 0xff000000u);
-    if (source.get_chroma() < 5.0)
-        variant = ts::Variant::kMonochrome;
 
     const ts::SpecVersion spec_version = spec == 2021 ? ts::SpecVersion::k2021 : ts::SpecVersion::k2025;
-    ts::DynamicScheme dynamic(source, variant, dark, contrast, spec_version);
+    ts::DynamicScheme dynamic(mcu::Hct(seed | 0xff000000u), variant, dark, contrast, spec_version);
     const ts::ColorSpec2021 &spec_ref = ts::SpecFor(dynamic);
 
     RoleMap roles;
@@ -345,8 +341,9 @@ std::string autoLightness(const std::string &hex, double amount)
     float a = 0.0f;
     color.getHslF(&h, &s, &l, &a);
 
-    // matugen: threshold 50% lightness; add or subtract `amount` of the 0..255 range.
-    const float delta = static_cast<float>(amount / 255.0);
+    // Threshold 50% lightness; add or subtract `amount` percentage points
+    // (amount/100), not amount/255.
+    const float delta = static_cast<float>(amount / 100.0);
     l += (l < 0.5f) ? delta : -delta;
     l = std::clamp(l, 0.0f, 1.0f);
 

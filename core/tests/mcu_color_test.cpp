@@ -1,6 +1,7 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 
 #include <QFile>
@@ -104,6 +105,28 @@ class McuColorTest : public QObject {
             !clavis::mcu::renderTemplate(QStringLiteral("{{colors.nope.default.hex}}"), roles, &out, &error));
         QVERIFY(!clavis::mcu::renderTemplate(QStringLiteral("{{colors.primary.default.hex | darken: 10}}"),
                                              roles, &out, &error));
+    }
+
+    void autoLightnessMatchesReference()
+    {
+        // amount is in percentage points (amount/100), not 0..255; lightness is
+        // raised below 50% and lowered above it. Expected values were produced by
+        // the reference implementation with the same input colors.
+        auto close = [](const std::string &got, const std::string &want) {
+            for (int i = 1; i <= 5; i += 2) {
+                const int g = QString::fromStdString(got).mid(i, 2).toInt(nullptr, 16);
+                const int w = QString::fromStdString(want).mid(i, 2).toInt(nullptr, 16);
+                if (std::abs(g - w) > 2)
+                    return false;
+            }
+            return true;
+        };
+        QVERIFY(close(clavis::mcu::autoLightness("#cbc2db", 30.0), "#7962a2"));
+        QVERIFY(close(clavis::mcu::autoLightness("#efb8c8", 30.0), "#d33b67"));
+        QVERIFY(close(clavis::mcu::autoLightness("#ffb4ab", 30.0), "#ff2b12"));
+        QVERIFY(close(clavis::mcu::autoLightness("#e9ddff", 30.0), "#8644ff"));
+        QVERIFY(close(clavis::mcu::autoLightness("#ffd9e3", 20.0), "#ff7398"));
+        QVERIFY(close(clavis::mcu::autoLightness("#7e5260", 30.0), "#c4a5af"));
     }
 };
 
