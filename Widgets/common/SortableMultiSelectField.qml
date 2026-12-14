@@ -622,7 +622,16 @@ FocusScope {
         closePolicy: Popup.CloseOnEscape
         onClosed: root.expanded = false
 
-        background: Item {}
+        background: Item {
+            StyledRectangularShadow {
+                target: optionPoolCard
+                opacity: optionPoolCard.opacity
+                shadowBlur: Appearance.menu.shadowBlur
+                shadowSpread: Appearance.menu.shadowSpread
+                shadowOffset: Appearance.menu.shadowOffset
+                shadowColor: Appearance.menu.shadowColor
+            }
+        }
 
         contentItem: Rectangle {
             id: optionPoolCard

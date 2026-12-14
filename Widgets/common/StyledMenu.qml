@@ -23,9 +23,22 @@ Menu {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: Rectangle {
-        radius: Appearance.menu.outerRadius
-        color: Appearance.menu.surfaceColor
+    background: Item {
+        StyledRectangularShadow {
+            target: menuSurface
+            opacity: menuSurface.opacity
+            shadowBlur: Appearance.menu.shadowBlur
+            shadowSpread: Appearance.menu.shadowSpread
+            shadowOffset: Appearance.menu.shadowOffset
+            shadowColor: Appearance.menu.shadowColor
+        }
+
+        Rectangle {
+            id: menuSurface
+            anchors.fill: parent
+            radius: Appearance.menu.outerRadius
+            color: Appearance.menu.surfaceColor
+        }
     }
 
     // MD3E DropdownMenuPopup motion: FastSpatial scale (0.8 -> 1) with

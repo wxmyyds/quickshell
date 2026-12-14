@@ -457,28 +457,35 @@ StyledFlickable {
                 id: searchAnchor0
                 target: searchSection0
                 declaration:
-                    '{"id":"theme.section.theme-color-scheme","route":"theme","title":"Theme color scheme","context":"ThemePage","icon":"palette","aliases":[]}'
+                    '{"id":"theme.section.theme-color-scheme","route":"theme","title":"Color style","context":"ThemePage","icon":"palette","aliases":["Theme color scheme"]}'
             }
             iconName: "colors"
 
-            ColumnLayout {
-                Layout.alignment: Qt.AlignLeft
-                spacing: 4
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Color style")
 
-                StyledButtonGroup {
-                    Layout.alignment: Qt.AlignLeft
-                    model: PersonalizationConfig.themeSchemes.slice(0, 5)
-                    currentValue: PersonalizationConfig.themeScheme
-                    horizontalPadding: 24
-                    onValueSelected: value => ThemeService.setThemeScheme(value)
+                trailing: SearchSelectMenuField {
+                    Layout.preferredWidth: 220
+                    options: PersonalizationConfig.themeSchemes
+                    value: PersonalizationConfig.themeScheme
+                    closeOnAccept: true
+                    onAccepted: value => ThemeService.setThemeScheme(value)
                 }
+            }
 
-                StyledButtonGroup {
-                    Layout.alignment: Qt.AlignLeft
-                    model: PersonalizationConfig.themeSchemes.slice(5, 9)
-                    currentValue: PersonalizationConfig.themeScheme
-                    horizontalPadding: 24
-                    onValueSelected: value => ThemeService.setThemeScheme(value)
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Color spec")
+
+                trailing: SearchSelectMenuField {
+                    Layout.preferredWidth: 220
+                    options: PersonalizationConfig.colorSpecs
+                    value: PersonalizationConfig.effectiveColorSpec(PersonalizationConfig.themeScheme)
+                    enabled: PersonalizationConfig.supportsColorSpec(PersonalizationConfig.themeScheme,
+                                                                     "2025")
+                    closeOnAccept: true
+                    onAccepted: value => ThemeService.setColorSpec(value)
                 }
             }
         }

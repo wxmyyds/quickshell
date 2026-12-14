@@ -401,9 +401,22 @@ Item {
             }
         }
 
-        background: Rectangle {
-            radius: Appearance.menu.outerRadius
-            color: root.menuSurfaceColor
+        background: Item {
+            StyledRectangularShadow {
+                target: splitMenuSurface
+                opacity: splitMenuSurface.opacity
+                shadowBlur: Appearance.menu.shadowBlur
+                shadowSpread: Appearance.menu.shadowSpread
+                shadowOffset: Appearance.menu.shadowOffset
+                shadowColor: Appearance.menu.shadowColor
+            }
+
+            Rectangle {
+                id: splitMenuSurface
+                anchors.fill: parent
+                radius: Appearance.menu.outerRadius
+                color: root.menuSurfaceColor
+            }
         }
 
         contentItem: StyledListView {

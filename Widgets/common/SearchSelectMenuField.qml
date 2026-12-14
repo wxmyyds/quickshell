@@ -493,6 +493,26 @@ FocusScope {
                 root.handleMenuKey(event);
             }
 
+            // Shadow target is a sibling (same geometry as the masked fill) so
+            // StyledRectangularShadow can anchor to it; it is never painted.
+            Rectangle {
+                id: shadowTarget
+                width: maskedSurface.width
+                height: maskedSurface.height
+                radius: Appearance.menu.outerRadius
+                visible: false
+            }
+
+            StyledRectangularShadow {
+                target: shadowTarget
+                z: -1
+                opacity: maskedSurface.opacity
+                shadowBlur: Appearance.menu.shadowBlur
+                shadowSpread: Appearance.menu.shadowSpread
+                shadowOffset: Appearance.menu.shadowOffset
+                shadowColor: Appearance.menu.shadowColor
+            }
+
             Item {
                 id: maskedSurface
 
@@ -518,6 +538,7 @@ FocusScope {
                 }
 
                 Rectangle {
+                    id: maskedSurfaceFill
                     anchors.fill: parent
                     radius: Appearance.menu.outerRadius
                     color: root.menuSurfaceColor
