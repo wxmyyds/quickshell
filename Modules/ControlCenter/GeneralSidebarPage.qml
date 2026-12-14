@@ -9,6 +9,7 @@ StyledFlickable {
     id: root
 
     property bool presentationActive: false
+    property bool layoutOnly: false
     readonly property bool cookieClockActive: UiPreferences.sidebarClockStyle === "cookie"
     readonly property var gpuOptions: buildGpuOptions()
     readonly property var capacityDiskOptions: buildCapacityDiskOptions()
@@ -98,13 +99,15 @@ StyledFlickable {
         return options;
     }
 
-    onPresentationActiveChanged: SystemMonitorService.setConsumerModules("general-sidebar-settings",
-                                                                         root.presentationActive ? ["gpu",
-                                                                                                    "disk"] : [])
-    Component.onCompleted: SystemMonitorService.setConsumerModules("general-sidebar-settings",
-                                                                   root.presentationActive ? ["gpu", "disk"] :
-                                                                                             [])
-    Component.onDestruction: SystemMonitorService.clearConsumer("general-sidebar-settings")
+    // The layout-only view does not own the hardware monitoring subscription.
+    function updateMonitoring() {
+        if (!root.layoutOnly)
+            SystemMonitorService.setConsumerModules("general-sidebar-settings", root.presentationActive
+                                                    ? ["gpu", "disk"] : []);
+    }
+    onPresentationActiveChanged: updateMonitoring()
+    Component.onDestruction: if (!root.layoutOnly && root.presentationActive)
+                                 SystemMonitorService.clearConsumer("general-sidebar-settings")
     clip: true
     contentWidth: width
     contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
@@ -119,6 +122,7 @@ StyledFlickable {
 
         SettingsSection {
             id: searchSection0
+            visible: !root.layoutOnly
             Layout.fillWidth: true
             flat: true
             title: searchAnchor0.title
@@ -181,8 +185,22 @@ StyledFlickable {
             }
         }
 
+        SettingsRow {
+            Layout.fillWidth: true
+            visible: !root.layoutOnly
+            title: SpotlightCatalog.title("desktop-layout")
+            interactive: true
+            onClicked: ControlCenterService.openSearch("desktop-layout")
+            trailing: IconButton {
+                iconName: "chevron_right"
+                accessibleName: SpotlightCatalog.title("desktop-layout")
+                onClicked: ControlCenterService.openSearch("desktop-layout")
+            }
+        }
+
         SettingsSection {
             id: searchSection1
+            visible: root.layoutOnly
             Layout.fillWidth: true
             flat: true
             title: searchAnchor1.title
@@ -190,60 +208,53 @@ StyledFlickable {
                 id: searchAnchor1
                 target: searchSection1
                 declaration:
-                    '{"id":"general.sidebar.section.desktop-card-layout","route":"general.sidebar","title":"Desktop card layout","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
+                    '{"id":"general.sidebar.section.desktop-card-layout","route":"desktop-layout","title":"Desktop card layout","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
             }
             iconName: "dashboard_customize"
 
-            StyledButtonGroup {
+            SettingsRow {
                 Layout.fillWidth: true
-                model: [
-                    {
-                        "value": "free",
-                        "label": qsTr("Free drag")
-                    },
-                    {
-                        "value": "leastBusy",
-                        "label": qsTr("Least busy")
-                    },
-                    {
-                        "value": "mostBusy",
-                        "label": qsTr("Most busy")
-                    }
-                ]
-                currentValue: SystemCardService.globalDesktopLayoutMode
-                onValueSelected: value => {
-                    return SystemCardService.setGlobalDesktopLayoutMode(value);
-                }
-            }
-
-            StyledButtonGroup {
-                Layout.fillWidth: true
-                model: [
-                    {
-                        "value": "screenTopLeft",
-                        "label": qsTr("Top left")
-                    },
-                    {
-                        "value": "screenTopRight",
-                        "label": qsTr("Top right")
-                    },
-                    {
-                        "value": "screenBottomLeft",
-                        "label": qsTr("Bottom left")
-                    },
-                    {
-                        "value": "screenBottomRight",
-                        "label": qsTr("Bottom right")
-                    },
-                    {
-                        "value": "screenCenter",
-                        "label": qsTr("Center")
-                    }
-                ]
-                currentValue: SystemCardService.globalDesktopLayoutMode
-                buttonMinWidth: 0
-                onValueSelected: value => {
-                    return SystemCardService.setGlobalDesktopLayoutMode(value);
+                title: qsTr("Arrangement")
+                trailing: SearchSelectMenuField {
+                    Layout.preferredWidth: 200
+                    options: [
+                        {
+                            value: "free",
+                            label: qsTr("Free drag")
+                        },
+                        {
+                            value: "leastBusy",
+                            label: qsTr("Least busy")
+                        },
+                        {
+                            value: "mostBusy",
+                            label: qsTr("Most busy")
+                        },
+                        {
+                            value: "screenTopLeft",
+                            label: qsTr("Top left")
+                        },
+                        {
+                            value: "screenTopRight",
+                            label: qsTr("Top right")
+                        },
+                        {
+                            value: "screenBottomLeft",
+                            label: qsTr("Bottom left")
+                        },
+                        {
+                            value: "screenBottomRight",
+                            label: qsTr("Bottom right")
+                        },
+                        {
+                            value: "screenCenter",
+                            label: qsTr("Center")
+                        }
+                    ]
+                    value: SystemCardService.globalDesktopLayoutMode
+                    closeOnAccept: true
+                    Accessible.name: qsTr("Arrangement")
+                    onAccepted: value => SystemCardService.setGlobalDesktopLayoutMode(value)
                 }
             }
 
@@ -272,6 +283,7 @@ StyledFlickable {
 
         SettingsSection {
             id: searchSection2
+            visible: !root.layoutOnly
             Layout.fillWidth: true
             flat: true
             title: searchAnchor2.title
@@ -591,6 +603,7 @@ StyledFlickable {
 
         SettingsSection {
             id: searchSection3
+            visible: !root.layoutOnly
             Layout.fillWidth: true
             flat: true
             title: searchAnchor3.title

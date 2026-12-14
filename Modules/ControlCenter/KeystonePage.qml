@@ -10,11 +10,19 @@ Item {
     id: root
 
     property int searchRequestSerial: -1
-    readonly property var searchLeaf: currentSection === "overview" ? overviewFlickable : pageLoader.item ? (
-                                                                                                                pageLoader.item.searchLeaf
-                                                                                                                || pageLoader.item) :
-                                                                                                            root
+    readonly property var searchLeaf: currentSection === "overview" ? (masterSwitch.checked
+                                                                       ? overviewFlickable : masterSwitch) :
+                                                                      pageLoader.item ? (
+                                                                                            pageLoader.item.searchLeaf
+                                                                                            || pageLoader.item) :
+                                                                                        root
     function openSearchPath(path, serial) {
+        // The clock editor owns its own anchors and is not loaded while Keystone is off.
+        if (!masterSwitch.checked && path.length && path[0] !== "overview") {
+            root.showOverview();
+            masterSwitch.forceActiveFocus(Qt.OtherFocusReason);
+            return "cancelled";
+        }
         const section = path.length ? path[0] : "overview";
         if (searchRequestSerial !== serial) {
             searchRequestSerial = serial;
@@ -30,6 +38,10 @@ Item {
                                                                           path.slice(1), serial) : "ready";
     }
 
+    property bool externalHeader: false
+    readonly property string subpageTitle: root.currentSection === "overview" ? "" : SpotlightCatalog.title(
+                                                                                    "keystone."
+                                                                                    + root.currentSection)
     property var parentModal: null
     onCurrentSectionChanged: {
         if (ControlCenterService.searchTarget && !ControlCenterService.applyingSearch && searchRequestSerial
@@ -59,7 +71,7 @@ Item {
     }
 
     function openSection(section) {
-        root.currentSection = String(section || "overview");
+        root.currentSection = masterSwitch.checked ? String(section || "overview") : "overview";
     }
 
     function showOverview() {
@@ -68,7 +80,8 @@ Item {
 
     function closeChildWindows() {
         root.showOverview();
-        directoryPicker.dismiss();
+        if (directoryPicker)
+            directoryPicker.dismiss();
     }
 
     GeneralSubpageHeader {
@@ -77,27 +90,46 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        visible: root.currentSection !== "overview"
-        title: SpotlightCatalog.title("keystone." + root.currentSection)
+        visible: !root.externalHeader && root.currentSection !== "overview"
+        title: root.subpageTitle
         backAccessibleName: qsTr("Back to Keystone settings")
         z: 2
         onBackRequested: root.showOverview()
     }
 
+    SettingMasterSwitch {
+        id: masterSwitch
+
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(600, Math.max(0, root.width - Metrics.pageMargin * 2))
+        visible: root.currentSection === "overview"
+        onCheckedChanged: {
+            if (!checked)
+                root.closeChildWindows();
+        }
+        title: qsTr("Show Keystone")
+        checked: PersonalizationConfig.keystoneEnabled
+        onToggled: value => PersonalizationConfig.setValue("keystoneEnabled", value)
+    }
+
     StyledFlickable {
         id: overviewFlickable
 
-        anchors.fill: parent
-        visible: root.currentSection === "overview"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: masterSwitch.bottom
+        anchors.bottom: parent.bottom
+        visible: masterSwitch.visible && masterSwitch.checked
         contentWidth: width
-        contentHeight: contentColumn.y + contentColumn.implicitHeight + 24
+        contentHeight: contentColumn.y + contentColumn.implicitHeight + Metrics.pageMargin
 
         ColumnLayout {
             id: contentColumn
 
-            width: Math.min(600, Math.max(1, overviewFlickable.width - 48))
-            x: Math.max(24, (overviewFlickable.width - width) / 2)
-            y: 28
+            width: masterSwitch.width
+            x: masterSwitch.x
+            y: Metrics.spacingL
             spacing: 30
 
             KeystoneSection {
@@ -105,21 +137,11 @@ Item {
                 title: searchAnchor0.title
                 SettingsSearchAnchor {
                     id: searchAnchor0
-                    target: searchSection0
+                    target: masterSwitch.checked ? searchSection0 : masterSwitch
                     declaration:
                         '{"id":"keystone.section.keystone-style","route":"keystone","title":"Keystone style","context":"KeystonePage","icon":"toggle_off","aliases":[]}'
                 }
                 iconName: "toggle_off"
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    title: qsTr("Show Keystone")
-                    trailing: StyledSwitch {
-                        checked: PersonalizationConfig.keystoneEnabled
-                        Accessible.name: qsTr("Show Keystone")
-                        onToggled: PersonalizationConfig.setValue("keystoneEnabled", checked)
-                    }
-                }
 
                 SettingsRow {
                     Layout.fillWidth: true
@@ -171,7 +193,7 @@ Item {
                 iconName: "space_bar"
                 SettingsSearchAnchor {
                     id: dimensionsSearchAnchor
-                    target: dimensionsSection
+                    target: masterSwitch.checked ? dimensionsSection : masterSwitch
                     declaration:
                         '{"id":"keystone.section.size-spacing","route":"keystone","title":"Size and spacing","context":"KeystonePage","icon":"space_bar","aliases":[]}'
                 }
@@ -249,7 +271,7 @@ Item {
                 title: searchAnchor1.title
                 SettingsSearchAnchor {
                     id: searchAnchor1
-                    target: searchSection1
+                    target: masterSwitch.checked ? searchSection1 : masterSwitch
                     declaration:
                         '{"id":"keystone.section.mouse-actions","route":"keystone","title":"Mouse actions","context":"KeystonePage","icon":"toggle_off","aliases":[]}'
                 }
@@ -306,7 +328,7 @@ Item {
 
                 SettingsSearchAnchor {
                     id: mediaSearchAnchor
-                    target: mediaSection
+                    target: masterSwitch.checked ? mediaSection : masterSwitch
                     declaration:
                         '{"id":"keystone.section.media-controls","route":"keystone","title":"Media controls","context":"KeystonePage","icon":"music_note","aliases":[]}'
                 }
@@ -414,7 +436,8 @@ Item {
                 title: extraSearchAnchor0.title
                 SettingsSearchAnchor {
                     id: extraSearchAnchor0
-                    target: extraSearchSection0
+                    target: masterSwitch.checked && KeyboardLockService.available ? extraSearchSection0 :
+                                                                                    masterSwitch
                     declaration:
                         '{"id":"keystone.section.keyboard-indicators","route":"keystone","title":"Keyboard indicators","context":"KeystonePage","icon":"settings","aliases":[],"availability":"keyboard-lock"}'
                 }
@@ -446,7 +469,7 @@ Item {
                 title: extraSearchAnchor1.title
                 SettingsSearchAnchor {
                     id: extraSearchAnchor1
-                    target: extraSearchSection1
+                    target: masterSwitch.checked ? extraSearchSection1 : masterSwitch
                     declaration:
                         '{"id":"keystone.section.keyhole","route":"keystone","title":"Keyhole","context":"KeystonePage","icon":"settings","aliases":[]}'
                 }
@@ -466,7 +489,7 @@ Item {
                 title: searchAnchor2.title
                 SettingsSearchAnchor {
                     id: searchAnchor2
-                    target: searchSection2
+                    target: masterSwitch.checked ? searchSection2 : masterSwitch
                     declaration:
                         '{"id":"keystone.section.horizontal-clock","route":"keystone","title":"Horizontal clock","context":"KeystonePage","icon":"toggle_off","aliases":[]}'
                 }
@@ -514,7 +537,7 @@ Item {
                 title: searchAnchor3.title
                 SettingsSearchAnchor {
                     id: searchAnchor3
-                    target: searchSection3
+                    target: masterSwitch.checked ? searchSection3 : masterSwitch
                     declaration:
                         '{"id":"keystone.section.recording","route":"keystone","title":"Recording","context":"KeystonePage","icon":"toggle_off","aliases":[]}'
                 }
@@ -558,7 +581,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: subpageHeader.bottom
+        anchors.top: subpageHeader.visible ? subpageHeader.bottom : parent.top
         anchors.bottom: parent.bottom
         visible: root.currentSection !== "overview"
         source: {
@@ -569,6 +592,7 @@ Item {
 
     BarLayoutDragCoordinator {
         id: fullDragCoordinator
+        visible: overviewFlickable.visible
         anchors.fill: parent
         z: 1001
         fields: [fullLeadingField, fullTrailingField]

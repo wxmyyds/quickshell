@@ -48,7 +48,8 @@ StyledFlickable {
     property string address: ""
     property string gateway: ""
     property string dns: ""
-    property bool autoconnect: true
+    // Preserve the saved connection policy when editing IPv4.
+    readonly property bool autoconnect: original?.autoconnect ?? true
     property bool addressTouched: false
     property bool gatewayTouched: false
     property bool dnsTouched: false
@@ -57,8 +58,7 @@ StyledFlickable {
     property string successMessage: ""
     readonly property bool dirty: original && (mode !== original.method || address.trim()
                                                !== original.address || gateway.trim() !== original.gateway
-                                               || normalizeDns(dns) !== normalizeDns(original.dns)
-                                               || autoconnect !== original.autoconnect)
+                                               || normalizeDns(dns) !== normalizeDns(original.dns))
     readonly property bool addressValid: mode !== "manual" || validCidr(address)
     readonly property bool gatewayValid: mode !== "manual" || gateway.trim() === "" || validIpv4(gateway.trim(
                                                                                                      ))
@@ -110,7 +110,6 @@ StyledFlickable {
         root.address = snapshot.address;
         root.gateway = snapshot.gateway;
         root.dns = snapshot.dns;
-        root.autoconnect = snapshot.autoconnect;
     }
 
     function resetEditor() {
@@ -288,46 +287,25 @@ StyledFlickable {
 
             SettingsRow {
                 Layout.fillWidth: true
-                title: qsTr("Connect automatically")
-
-                trailing: StyledSwitch {
-                    checked: root.autoconnect
-                    onToggled: root.autoconnect = checked
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Metrics.spacingXS
-
-                Text {
-                    text: qsTr("IP assignment")
-                    color: Appearance.colors.colOnSurfaceVariant
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    model: [
+                title: qsTr("IP assignment")
+                trailing: SearchSelectMenuField {
+                    Layout.preferredWidth: 220
+                    options: [
                         {
-                            "value": "auto",
-                            "label": qsTr("Automatic (DHCP)")
+                            value: "auto",
+                            label: qsTr("Automatic (DHCP)")
                         },
                         {
-                            "value": "auto-dns",
-                            "label": qsTr("DHCP + custom DNS")
-                        },
-                        {
-                            "value": "manual",
-                            "label": qsTr("Manual")
+                            value: "manual",
+                            label: qsTr("Manual")
                         }
                     ]
-                    currentValue: root.mode
-                    onValueSelected: value => {
-                        return root.mode = value;
-                    }
+                    value: root.mode === "auto-dns" ? "auto" : root.mode
+                    placeholder: root.mode
+                    closeOnAccept: true
+                    Accessible.name: qsTr("IP assignment")
+                    onAccepted: value => root.mode = value === "auto" && root.mode === "auto-dns" ? "auto-dns" :
+                                                                                                    value
                 }
             }
 
@@ -357,10 +335,25 @@ StyledFlickable {
                     onEditingFinished: root.gatewayTouched = true
                 }
             }
+        }
 
+        SettingsSection {
+            Layout.fillWidth: true
+            visible: root.profile !== null
+            title: qsTr("DNS")
+            SettingsRow {
+                Layout.fillWidth: true
+                visible: root.mode === "auto" || root.mode === "auto-dns"
+                title: qsTr("Custom DNS")
+                trailing: StyledSwitch {
+                    checked: root.mode === "auto-dns"
+                    Accessible.name: qsTr("Custom DNS")
+                    onToggled: root.mode = checked ? "auto-dns" : "auto"
+                }
+            }
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: root.mode !== "auto"
+                visible: root.mode === "manual" || root.mode === "auto-dns"
                 spacing: Metrics.spacingM
 
                 OutlinedTextField {
@@ -373,6 +366,26 @@ StyledFlickable {
                     onTextChanged: root.dns = text
                     onEditingFinished: root.dnsTouched = true
                 }
+            }
+        }
+
+        SettingsSection {
+            Layout.fillWidth: true
+            visible: root.profile !== null
+            contentSpacing: Appearance.list.gap
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("IPv6")
+                supportingText: qsTr("Currently unavailable")
+                enabled: false
+                opacity: 0.38
+            }
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Randomized MAC address")
+                supportingText: qsTr("Currently unavailable")
+                enabled: false
+                opacity: 0.38
             }
         }
 

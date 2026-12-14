@@ -18,6 +18,7 @@ Singleton {
     property string spotlightAppStyle: "list"
     property string spotlightClipboardStyle: "default"
     property bool dndEnabled: false
+    property int notificationTimeoutMs: 7000
     property bool darkMode: false
     property string language: I18nManager.systemLanguage
     property string weatherTemperatureUnit: "celsius"
@@ -106,6 +107,19 @@ Singleton {
         if (root.spotlightClipboardStyle === normalized)
             return;
         root.spotlightClipboardStyle = normalized;
+        root.save();
+    }
+
+    function normalizedNotificationTimeout(value) {
+        return Number.isFinite(value) ? Math.max(1000, Math.min(15000, Math.round(value / 1000) * 1000)) :
+                                        7000;
+    }
+
+    function setNotificationTimeout(value) {
+        const next = normalizedNotificationTimeout(value);
+        if (root.notificationTimeoutMs === next)
+            return;
+        root.notificationTimeoutMs = next;
         root.save();
     }
 
@@ -528,6 +542,7 @@ Singleton {
         root.savePending = false;
         prefsFile.setText(JSON.stringify({
                                              "dndEnabled": root.dndEnabled,
+                                             "notificationTimeoutMs": root.notificationTimeoutMs,
                                              "language": root.language,
                                              "weatherTemperatureUnit": root.weatherTemperatureUnit,
                                              "systemTemperatureUnit": root.systemTemperatureUnit,
@@ -599,6 +614,7 @@ Singleton {
                 const parsed = JSON.parse(prefsFile.text().trim() || "{}");
                 if (typeof parsed.dndEnabled === "boolean")
                     root.dndEnabled = parsed.dndEnabled;
+                root.notificationTimeoutMs = root.normalizedNotificationTimeout(parsed.notificationTimeoutMs);
 
                 root.language = root.normalizedLanguage(parsed.language || I18nManager.systemLanguage);
                 root.weatherTemperatureUnit = root.normalizedTemperatureUnit(parsed.weatherTemperatureUnit);

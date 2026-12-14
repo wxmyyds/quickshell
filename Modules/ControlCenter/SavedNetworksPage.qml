@@ -9,18 +9,10 @@ Item {
 
     signal detailRequested(var target)
 
-    Rectangle {
-        anchors.fill: parent
-        radius: Appearance.rounding.large
-        color: Appearance.colors.colSurfaceContainerHigh
-    }
-
     InlineStatusBanner {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: Metrics.cardPadding
-        radius: Appearance.rounding.normal
         visible: NetworkService.savedWifiProfiles.length === 0
         message: qsTr("No saved networks")
     }
@@ -29,10 +21,9 @@ Item {
         id: savedList
 
         anchors.fill: parent
-        anchors.margins: Metrics.spacingS
         visible: NetworkService.savedWifiProfiles.length > 0
         model: NetworkService.savedWifiProfiles
-        spacing: Metrics.spacingXS
+        spacing: Appearance.list.gap
         boundsBehavior: Flickable.StopAtBounds
         fasterTouchpadScroll: true
         showVerticalScrollBar: true
@@ -41,6 +32,7 @@ Item {
         delegate: SettingsRow {
             id: savedRow
 
+            required property int index
             required property var modelData
             readonly property string profileName: String(savedRow.modelData.name || "")
             readonly property string networkName: String(savedRow.modelData.ssid || savedRow.profileName)
@@ -56,11 +48,12 @@ Item {
             }
 
             width: ListView.view.width
+            segmentIndex: index
+            segmentCount: savedList.count
             iconName: "bookmark"
             title: savedRow.networkName
             supportingText: savedRow.secondaryText
             interactive: true
-            highlighted: false
             onClicked: root.detailRequested(savedRow.modelData)
 
             trailing: MaterialSymbol {

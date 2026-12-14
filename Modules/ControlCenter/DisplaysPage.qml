@@ -25,6 +25,10 @@ ColumnLayout {
     property string section: "configuration"
     property bool presentationActive: false
     property var parentModal: null
+    function goBack() {
+        const page = pageLoader.item;
+        return !!page && typeof page.goBack === "function" && page.goBack();
+    }
     function closeChildWindows() {
         if (pageLoader.item && typeof pageLoader.item.closeChildWindows === "function")
             pageLoader.item.closeChildWindows();

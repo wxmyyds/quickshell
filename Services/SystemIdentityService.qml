@@ -20,6 +20,14 @@ Singleton {
     property real uptimeSeconds: 0
     property bool _uptimeBaseReady: false
     readonly property bool uptimeActive: Object.keys(_uptimeConsumers).length > 0
+    property string clavisVersion: ""
+    FileView {
+        path: Quickshell.shellDir + "/VERSION"
+        watchChanges: false
+        onLoaded: root.clavisVersion = text().trim()
+        onLoadFailed: root.clavisVersion = ""
+    }
+
     readonly property string accountName: system.systemUser || "user"
     readonly property string hostName: system.hostName || "host"
     readonly property string accountIdentity: accountName + "@" + hostName

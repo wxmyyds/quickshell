@@ -2573,6 +2573,21 @@ Bluetooth</translation>
 <context>
     <name>ControlCenterWindow</name>
     <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="362"/>
+        <source>Back</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="418"/>
+        <source>Could not load %1</source>
+        <translation>Could not load %1</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="335"/>
+        <source>Search settings</source>
+        <translation>Search settings</translation>
+    </message>
+    <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1961"/>
         <source>Account</source>
         <translation>Account</translation>
@@ -4597,6 +4612,16 @@ Temperature: %4</translation>
 <context>
     <name>GammaControlPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="60"/>
+        <source>Back</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="66"/>
+        <source>Eye comfort</source>
+        <translation>Eye comfort</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="36"/>
         <source>The compositor does not provide Gamma control</source>
         <translation>The compositor does not provide Gamma control</translation>
@@ -4763,6 +4788,16 @@ Temperature: %4</translation>
 </context>
 <context>
     <name>GeneralBarPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="238"/>
+        <source>Back to bar settings</source>
+        <translation>Back to bar settings</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="15"/>
+        <source>Bar components</source>
+        <translation>Bar components</translation>
+    </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2010"/>
         <source>Position</source>
@@ -5036,6 +5071,11 @@ Temperature: %4</translation>
 </context>
 <context>
     <name>GeneralSidebarPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="215"/>
+        <source>Arrangement</source>
+        <translation>Arrangement</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="29"/>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="649"/>
@@ -6229,6 +6269,21 @@ Temperature: %4</translation>
 <context>
     <name>LanguageAndRegionPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="66"/>
+        <source>Back</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="65"/>
+        <source>MapTiler API key</source>
+        <translation>MapTiler API key</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="65"/>
+        <source>OpenWeather API key</source>
+        <translation>OpenWeather API key</translation>
+    </message>
+    <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2030"/>
         <source>Language</source>
         <translation>Language</translation>
@@ -7037,6 +7092,11 @@ Network</translation>
 <context>
     <name>NetworkPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="277"/>
+        <source>Available networks</source>
+        <translation>Available networks</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/NetworkPage.qml" line="45"/>
         <source>Sign-in required</source>
         <translation>Sign-in required</translation>
@@ -7215,6 +7275,26 @@ Network</translation>
 </context>
 <context>
     <name>NetworkProfileEditor</name>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="379"/>
+        <source>Currently unavailable</source>
+        <translation>Currently unavailable</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="347"/>
+        <source>Custom DNS</source>
+        <translation>Custom DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="378"/>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="385"/>
+        <source>Randomized MAC address</source>
+        <translation>Randomized MAC address</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="145"/>
         <source>The active network profile changed; unapplied changes were discarded</source>
@@ -12368,6 +12448,21 @@ detected</translation>
 <context>
     <name>ThemePage</name>
     <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="278"/>
+        <source>Color spec</source>
+        <translation>Color spec</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2420"/>
+        <source>Color style</source>
+        <translation>Color style</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="243"/>
+        <source>Theme mode</source>
+        <translation>Theme mode</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/ThemePage.qml" line="439"/>
         <source>Light</source>
         <translation>Light</translation>
@@ -14269,6 +14364,528 @@ Windows: </translation>
     <message>
         <source>Invalid player lyrics</source>
         <translation>Invalid player lyrics</translation>
+    </message>
+</context>
+<context>
+    <name>BarComponentZone</name>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="80"/>
+        <source>Add to %1</source>
+        <translation>Add to %1</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="112"/>
+        <source>No components yet</source>
+        <translation>No components yet</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="153"/>
+        <source>Remove %1</source>
+        <translation>Remove %1</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerInfoPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="57"/>
+        <source>Architecture</source>
+        <translation>Architecture</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="100"/>
+        <source>Check for updates</source>
+        <translation>Check for updates</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="93"/>
+        <source>Clavis version</source>
+        <translation>Clavis version</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="61"/>
+        <source>Compositor</source>
+        <translation>Compositor</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="41"/>
+        <source>Computer</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="101"/>
+        <source>Currently unavailable</source>
+        <translation>Currently unavailable</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="32"/>
+        <source>Device</source>
+        <translation>Device</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="49"/>
+        <source>Host name</source>
+        <translation>Host name</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="53"/>
+        <source>Kernel</source>
+        <translation>Kernel</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="37"/>
+        <source>Model</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="45"/>
+        <source>Operating system</source>
+        <translation>Operating system</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="89"/>
+        <source>Software</source>
+        <translation>Software</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="65"/>
+        <source>Uptime</source>
+        <translation>Uptime</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationSettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="50"/>
+        <source>Currently unavailable</source>
+        <translation>Currently unavailable</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="20"/>
+        <source>Do not disturb</source>
+        <translation>Do not disturb</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="37"/>
+        <source>General</source>
+        <translation>General</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
+        <source>Notification history</source>
+        <translation>Notification history</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="57"/>
+        <source>Popup timeout (seconds)</source>
+        <translation>Popup timeout (seconds)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
+        <source>Show avatar banner</source>
+        <translation>Show avatar banner</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
+        <source>Show on lock screen</source>
+        <translation>Show on lock screen</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="58"/>
+        <source>Used when notifications are allowed and the app does not specify a timeout.</source>
+        <translation>Used when notifications are allowed and the app does not specify a timeout.</translation>
+    </message>
+</context>
+<context>
+    <name>SecuritySettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="109"/>
+        <source>Change password</source>
+        <translation>Change password</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="116"/>
+        <source>Currently unavailable</source>
+        <translation>Currently unavailable</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="109"/>
+        <source>Fingerprint</source>
+        <translation>Fingerprint</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="25"/>
+        <source>Idle management is off. Automatic locking is inactive.</source>
+        <translation>Idle management is off. Automatic locking is inactive.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="31"/>
+        <source>Lock screen</source>
+        <translation>Lock screen</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="40"/>
+        <source>Lock screen style</source>
+        <translation>Lock screen style</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="66"/>
+        <source>Lock timeout (seconds)</source>
+        <translation>Lock timeout (seconds)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="53"/>
+        <source>Screen lock</source>
+        <translation>Screen lock</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="106"/>
+        <source>Security</source>
+        <translation>Security</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="67"/>
+        <source>Set to 0 to disable the timer.</source>
+        <translation>Set to 0 to disable the timer.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="95"/>
+        <source>Skip while keeping awake</source>
+        <translation>Skip while keeping awake</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsCategoryPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="212"/>
+        <source>Accounts</source>
+        <translation>Accounts</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="42"/>
+        <source>Always-on VPN</source>
+        <translation>Always-on VPN</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="53"/>
+        <source>Auto-connect</source>
+        <translation>Auto-connect</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="220"/>
+        <source>Backup</source>
+        <translation>Backup</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="74"/>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="227"/>
+        <source>Computer backup</source>
+        <translation>Computer backup</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="243"/>
+        <source>Connected</source>
+        <translation>Connected</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="302"/>
+        <source>Currently unavailable</source>
+        <translation>Currently unavailable</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="47"/>
+        <source>Data usage</source>
+        <translation>Data usage</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="92"/>
+        <source>Default apps</source>
+        <translation>Default apps</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="243"/>
+        <source>Disconnected</source>
+        <translation>Disconnected</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="115"/>
+        <source>Display</source>
+        <translation>Display</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="154"/>
+        <source>Effects</source>
+        <translation>Effects</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="129"/>
+        <source>Eye comfort</source>
+        <translation>Eye comfort</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="121"/>
+        <source>Fractional scaling</source>
+        <translation>Fractional scaling</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="165"/>
+        <source>General</source>
+        <translation>General</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="61"/>
+        <source>Hotspot</source>
+        <translation>Hotspot</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="58"/>
+        <source>Hotspot &amp; tethering</source>
+        <translation>Hotspot &amp; tethering</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="176"/>
+        <source>Interface</source>
+        <translation>Interface</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="29"/>
+        <source>Internet</source>
+        <translation>Internet</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="83"/>
+        <source>Keyboards, mice and controllers</source>
+        <translation>Keyboards, mice and controllers</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="50"/>
+        <source>Metered network</source>
+        <translation>Metered network</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="201"/>
+        <source>More</source>
+        <translation>More</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="241"/>
+        <source>Off</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="241"/>
+        <source>On</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="140"/>
+        <source>Personalization</source>
+        <translation>Personalization</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="39"/>
+        <source>Private DNS</source>
+        <translation>Private DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="124"/>
+        <source>Reflection</source>
+        <translation>Reflection</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="104"/>
+        <source>Spotlight</source>
+        <translation>Spotlight</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="96"/>
+        <source>Startup</source>
+        <translation>Startup</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="193"/>
+        <source>Theme</source>
+        <translation>Theme</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="33"/>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="80"/>
+        <source>Wired devices</source>
+        <translation>Wired devices</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNavigation</name>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2352"/>
+        <source>About this computer</source>
+        <translation>About this computer</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="28"/>
+        <source>Accessibility</source>
+        <translation>Accessibility</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2354"/>
+        <source>Accounts and backup</source>
+        <translation>Accounts and backup</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2347"/>
+        <source>Apps</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2358"/>
+        <source>Cloud storage</source>
+        <translation>Cloud storage</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2346"/>
+        <source>Connected devices</source>
+        <translation>Connected devices</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2356"/>
+        <source>Desktop card layout</source>
+        <translation>Desktop card layout</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2350"/>
+        <source>Display</source>
+        <translation>Display</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2355"/>
+        <source>Eye comfort</source>
+        <translation>Eye comfort</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="26"/>
+        <source>Location</source>
+        <translation>Location</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="23"/>
+        <source>Modes</source>
+        <translation>Modes</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2345"/>
+        <source>Network &amp; internet</source>
+        <translation>Network &amp; internet</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2348"/>
+        <source>Notifications</source>
+        <translation>Notifications</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="25"/>
+        <source>Privacy</source>
+        <translation>Privacy</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="27"/>
+        <source>Safety &amp; emergency</source>
+        <translation>Safety &amp; emergency</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2353"/>
+        <source>Security</source>
+        <translation>Security</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2349"/>
+        <source>Sound &amp; vibration</source>
+        <translation>Sound &amp; vibration</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="24"/>
+        <source>Storage</source>
+        <translation>Storage</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2351"/>
+        <source>System</source>
+        <translation>System</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2357"/>
+        <source>Theme template generation</source>
+        <translation>Theme template generation</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2359"/>
+        <source>Wired network</source>
+        <translation>Wired network</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearchBar</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsSearchBar.qml" line="240"/>
+        <source>Clear search</source>
+        <translation>Clear search</translation>
+    </message>
+</context>
+<context>
+    <name>SoundSettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="53"/>
+        <source>Currently unavailable</source>
+        <translation>Currently unavailable</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="39"/>
+        <source>Input</source>
+        <translation>Input</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="43"/>
+        <source>Input devices</source>
+        <translation>Input devices</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="39"/>
+        <source>Output</source>
+        <translation>Output</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="43"/>
+        <source>Output devices</source>
+        <translation>Output devices</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="84"/>
+        <source>Vibrate on notifications</source>
+        <translation>Vibrate on notifications</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="81"/>
+        <source>Vibration</source>
+        <translation>Vibration</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="67"/>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+</context>
+<context>
+    <name>WiredNetworkPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredNetworkPage.qml" line="65"/>
+        <source>No wired adapter detected</source>
+        <translation>No wired adapter detected</translation>
     </message>
 </context>
 </TS>

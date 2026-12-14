@@ -15,9 +15,9 @@ Switch {
     readonly property bool isStyledSwitch: true
 
     function activate() {
-        if (!root.enabled)
-            return;
-        root.toggled(!root.checked);
+        // Qt Quick toggled() has no arguments. A real click changes checked
+        // before notifying consumers and respects the disabled state.
+        root.click();
     }
 
     implicitWidth: 52 * root.scale

@@ -12,6 +12,7 @@ StyledFlickable {
     id: root
 
     property var parentModal: null
+    property string sectionFilter: ""
     property bool refreshRequested: false
     property bool refreshConfirmed: false
     readonly property real pageContentWidth: 600
@@ -86,7 +87,7 @@ StyledFlickable {
     contentWidth: width
     contentHeight: contentColumn.y + contentColumn.implicitHeight + 24
     Component.onCompleted: {
-        if (RcloneService.providers.length === 0)
+        if (root.sectionFilter !== "templates" && RcloneService.providers.length === 0)
             RcloneService.loadProviders();
     }
 
@@ -122,6 +123,9 @@ StyledFlickable {
 
         SettingsSection {
             id: searchSection0
+            visible: root.sectionFilter === "" && (UiPreferences.weatherMapBaseProvider === "maptiler"
+                                                   || UiPreferences.weatherMapOverlayProvider
+                                                   === "openweather")
             Layout.fillWidth: true
             title: searchAnchor0.title
             SettingsSearchAnchor {
@@ -133,16 +137,19 @@ StyledFlickable {
             iconName: "map"
 
             MapTilerApiSettingsCard {
+                visible: UiPreferences.weatherMapBaseProvider === "maptiler"
                 Layout.fillWidth: true
             }
 
             OpenWeatherApiSettingsCard {
+                visible: UiPreferences.weatherMapOverlayProvider === "openweather"
                 Layout.fillWidth: true
             }
         }
 
         SettingsSection {
             id: searchSection1
+            visible: root.sectionFilter !== "templates"
             Layout.fillWidth: true
             title: searchAnchor1.title
             SettingsSearchAnchor {
@@ -248,6 +255,7 @@ StyledFlickable {
 
         SettingsSection {
             id: searchSection2
+            visible: root.sectionFilter !== "cloud"
             Layout.fillWidth: true
             title: searchAnchor2.title
             SettingsSearchAnchor {
@@ -306,8 +314,8 @@ StyledFlickable {
                 Layout.fillWidth: true
                 visible: ThemeService.generationError !== "" || ThemeService.externalGenerationError !== ""
                 tone: "error"
-                message: ThemeService.generationError !== "" ? qsTr("Failed to generate theme colors") :
-                                                               qsTr("Some theme templates failed to generate")
+                message: ThemeService.generationError !== "" ? qsTr("Failed to generate theme colors") : qsTr(
+                                                                   "Some theme templates failed to generate")
                 StyledToolTip {
                     extraVisibleCondition: errorHover.hovered
                     text: ThemeService.generationError || ThemeService.externalGenerationError
@@ -399,7 +407,7 @@ StyledFlickable {
                                 Accessible.name: qsTr("Enable the %1 theme template").arg(
                                                      templateRow.modelData.title)
                                 onToggled: ThemeService.setThemeTemplateEnabled(templateRow.modelData.id,
-                                                                                  checked)
+                                                                                checked)
                             }
                         }
                     }

@@ -23,211 +23,6 @@ StyledFlickable {
         contentSpacing: 10
     }
 
-    component PreviewSegmentGroup: Item {
-        id: previewGroup
-
-        property bool selected: false
-        property bool darkPreview: false
-        property color normalFill: darkPreview ? "#5f5961" : "#e1dee2"
-        property color selectedFill: Appearance.colors.colPrimary
-        property color checkColor: Appearance.colors.colOnPrimary
-
-        implicitWidth: 260
-        implicitHeight: 34
-
-        readonly property real gap: 3
-        readonly property real segmentHeight: height
-        readonly property real firstWidth: Math.round(width * 0.315)
-        readonly property real middleWidth: Math.round(width * 0.34)
-        readonly property real lastWidth: width - firstWidth - middleWidth - gap * 2
-
-        Rectangle {
-            x: 0
-            y: 0
-            width: previewGroup.firstWidth
-            height: previewGroup.segmentHeight
-            radius: height / 2
-            color: previewGroup.selected ? previewGroup.selectedFill : previewGroup.normalFill
-            opacity: previewGroup.selected ? 1 : 0.82
-            antialiasing: true
-
-            MaterialSymbol {
-                anchors.centerIn: parent
-                text: "check"
-                iconSize: 16
-                fill: 1
-                color: previewGroup.checkColor
-                visible: previewGroup.selected
-            }
-        }
-
-        Rectangle {
-            x: previewGroup.firstWidth + previewGroup.gap
-            y: 0
-            width: previewGroup.middleWidth
-            height: previewGroup.segmentHeight
-            radius: 5
-            color: previewGroup.normalFill
-            opacity: 0.82
-            antialiasing: true
-        }
-
-        Rectangle {
-            x: previewGroup.firstWidth + previewGroup.middleWidth + previewGroup.gap * 2
-            y: 0
-            width: previewGroup.lastWidth
-            height: previewGroup.segmentHeight
-            topLeftRadius: 0
-            bottomLeftRadius: 0
-            topRightRadius: height / 2
-            bottomRightRadius: height / 2
-            color: previewGroup.normalFill
-            opacity: 0.82
-            antialiasing: true
-        }
-    }
-
-    component ThemePreviewCard: Item {
-        id: themeCard
-
-        required property string mode
-        required property string title
-        property bool darkPreview: false
-        readonly property bool active: PersonalizationConfig.themeMode === mode
-        readonly property color selectedAccent: Appearance.colors.colPrimary
-        readonly property color selectedOnAccent: Appearance.colors.colOnPrimary
-        readonly property color outerFill: active ? selectedAccent : Appearance.colors.colLayer1
-        readonly property color previewSurface: darkPreview ? "#302d32" : "#fbf7f8"
-        readonly property color avatarFill: darkPreview ? "#8a838c" : "#dedde1"
-        readonly property color placeholderFill: darkPreview ? "#948b92" : "#dedbdf"
-        readonly property color placeholderAltFill: darkPreview ? "#776f75" : "#d3d0d5"
-        readonly property color waveFill: active ? selectedAccent : (darkPreview ? "#8a858e" : "#ccc8cd")
-        readonly property color trackFill: darkPreview ? "#6d6870" : "#d7d3d8"
-        readonly property color labelText: active ? selectedOnAccent : Appearance.colors.colOnLayer1
-
-        signal clicked
-
-        Layout.preferredWidth: 288
-        Layout.preferredHeight: 180
-        Layout.fillWidth: true
-        Layout.minimumWidth: 0
-        scale: cardMouse.pressed ? 0.985 : 1
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: 120
-                easing.type: Easing.OutSine
-            }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: 13
-            color: themeCard.outerFill
-            border.width: 0
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 33
-            bottomLeftRadius: 13
-            bottomRightRadius: 13
-            color: "transparent"
-
-            Text {
-                anchors.centerIn: parent
-                text: themeCard.title
-                color: themeCard.labelText
-                font.family: Fonts.ui
-                font.pixelSize: 14
-                font.weight: Font.Medium
-            }
-        }
-
-        Rectangle {
-            id: previewPane
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            anchors.topMargin: 10
-            anchors.bottomMargin: 37
-            radius: 8
-            color: themeCard.previewSurface
-            border.width: 0
-
-            Rectangle {
-                x: 15
-                y: 12
-                width: 46
-                height: 46
-                radius: width / 2
-                color: themeCard.avatarFill
-                opacity: themeCard.darkPreview ? 0.9 : 0.92
-            }
-
-            Column {
-                x: 72
-                y: 16
-                spacing: 8
-
-                Rectangle {
-                    width: Math.min(154, previewPane.width - 92)
-                    height: 18
-                    radius: 5
-                    color: themeCard.placeholderFill
-                    opacity: themeCard.darkPreview ? 0.85 : 1
-                }
-
-                Rectangle {
-                    width: Math.min(124, previewPane.width - 118)
-                    height: 16
-                    radius: 5
-                    color: themeCard.placeholderAltFill
-                    opacity: themeCard.darkPreview ? 0.95 : 1
-                }
-            }
-
-            MiniMaterialWaveLine {
-                x: 18
-                y: 66
-                width: previewPane.width - 36
-                height: 18
-                waveColor: themeCard.waveFill
-                trackColor: themeCard.trackFill
-                trackOpacity: themeCard.darkPreview ? 0.42 : 0.54
-                wavePortion: 0.72
-                phaseDuration: 1600
-                flowing: themeCard.active
-                endDotColor: themeCard.waveFill
-            }
-
-            PreviewSegmentGroup {
-                x: 13
-                y: previewPane.height - height - 8
-                width: previewPane.width - 26
-                height: 33
-                selected: themeCard.active
-                darkPreview: themeCard.darkPreview
-                selectedFill: themeCard.selectedAccent
-                checkColor: themeCard.selectedOnAccent
-            }
-        }
-
-        MouseArea {
-            id: cardMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: themeCard.clicked()
-        }
-    }
-
     component SearchSelectSettingRow: Item {
         id: selectRow
 
@@ -431,25 +226,6 @@ StyledFlickable {
             onSetupRequested: NiriConfigService.setup("cursor")
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 16
-
-            ThemePreviewCard {
-                title: qsTr("Light")
-                mode: "light"
-                darkPreview: false
-                onClicked: ThemeService.setThemeMode("light")
-            }
-
-            ThemePreviewCard {
-                title: qsTr("Dark")
-                mode: "dark"
-                darkPreview: true
-                onClicked: ThemeService.setThemeMode("dark")
-            }
-        }
-
         Section {
             id: searchSection0
             title: searchAnchor0.title
@@ -460,6 +236,29 @@ StyledFlickable {
                     '{"id":"theme.section.theme-color-scheme","route":"theme","title":"Color style","context":"ThemePage","icon":"palette","aliases":["Theme color scheme"]}'
             }
             iconName: "colors"
+            contentSpacing: Appearance.list.gap
+
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Theme mode")
+                trailing: SearchSelectMenuField {
+                    Layout.preferredWidth: 220
+                    options: [
+                        {
+                            value: "light",
+                            label: qsTr("Light")
+                        },
+                        {
+                            value: "dark",
+                            label: qsTr("Dark")
+                        }
+                    ]
+                    value: PersonalizationConfig.themeMode
+                    closeOnAccept: true
+                    Accessible.name: qsTr("Theme mode")
+                    onAccepted: value => ThemeService.setThemeMode(value)
+                }
+            }
 
             SettingsRow {
                 Layout.fillWidth: true

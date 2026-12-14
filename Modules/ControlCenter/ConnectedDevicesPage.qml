@@ -5,7 +5,7 @@ import qs.Components
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+Item {
     id: root
 
     readonly property var savedDevices: BluetoothService.devices.filter(device => {
@@ -38,168 +38,196 @@ StyledFlickable {
         return "";
     }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
+    readonly property bool contentEnabled: BluetoothService.enabled && !BluetoothService.blocked
+    readonly property Item searchLeaf: root.contentEnabled ? scroll : masterSwitch
 
-    ColumnLayout {
-        id: contentColumn
+    SettingMasterSwitch {
+        id: masterSwitch
 
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingL
+        title: qsTr("Bluetooth")
+        checked: BluetoothService.enabled
+        enabled: BluetoothService.available && !BluetoothService.blocked && !BluetoothService.busy
+        onToggled: value => BluetoothService.setBluetoothEnabled(value)
+    }
 
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            visible: root.statusMessage.length > 0
-            tone: BluetoothService.lastError.length > 0 || !BluetoothService.available ? "error" : "warning"
-            message: root.statusMessage
-        }
+    InlineStatusBanner {
+        id: statusBanner
 
-        SettingsSection {
-            Layout.fillWidth: true
+        anchors.top: masterSwitch.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: masterSwitch.width
+        visible: root.statusMessage.length > 0
+        tone: BluetoothService.lastError.length > 0 || !BluetoothService.available ? "error" : "warning"
+        message: root.statusMessage
+    }
 
-            SettingsRow {
+    StyledFlickable {
+        id: scroll
+
+        anchors.top: statusBanner.visible ? statusBanner.bottom : masterSwitch.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        visible: root.contentEnabled
+        contentWidth: width
+        contentHeight: contentColumn.y + contentColumn.implicitHeight + Metrics.pageMargin
+
+        ColumnLayout {
+            id: contentColumn
+
+            width: masterSwitch.width
+            x: masterSwitch.x
+            y: Metrics.spacingL
+            spacing: Metrics.spacingL
+
+            SettingsSection {
+                id: searchSection2
                 Layout.fillWidth: true
-                title: qsTr("Bluetooth")
-
-                trailing: StyledSwitch {
-                    checked: BluetoothService.enabled
-                    enabled: BluetoothService.available && !BluetoothService.blocked && !BluetoothService.busy
-                    Accessible.name: qsTr("Bluetooth switch")
-                    onToggled: BluetoothService.setBluetoothEnabled(checked)
+                SettingsSearchAnchor {
+                    target: root.contentEnabled ? searchSection2 : masterSwitch
+                    declaration:
+                        '{"id":"general.connected-devices.section.advanced-settings","route":"general.connected-devices","title":"Advanced settings","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
                 }
-            }
-        }
-
-        SettingsSection {
-            id: searchSection0
-            Layout.fillWidth: true
-            title: searchAnchor0.title
-            SettingsSearchAnchor {
-                id: searchAnchor0
-                target: searchSection0
-                declaration:
-                    '{"id":"general.connected-devices.section.saved-devices","route":"general.connected-devices","title":"Saved devices","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
-            }
-            iconName: "devices_other"
-
-            Repeater {
-                model: root.savedDevices
+                contentSpacing: Appearance.list.gap
 
                 SettingsRow {
-                    id: savedDeviceRow
-
-                    required property var modelData
-
                     Layout.fillWidth: true
-                    iconName: BluetoothDeviceIcon.iconName(savedDeviceRow.modelData)
-                    title: savedDeviceRow.modelData.name
-                    supportingText: root.deviceStatus(savedDeviceRow.modelData)
-                    interactive: BluetoothService.enabled
-                    highlighted: savedDeviceRow.modelData.connected
-                    onClicked: root.deviceRequested(savedDeviceRow.modelData.address,
-                                                    savedDeviceRow.modelData.adapterId)
+                    title: qsTr("Allow discovery")
 
+                    trailing: StyledSwitch {
+                        checked: BluetoothService.discoverable
+                        enabled: BluetoothService.enabled && !BluetoothService.busy
+                        Accessible.name: qsTr("Allow discovery")
+                        onToggled: BluetoothService.setDiscoverable(checked)
+                    }
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    title: qsTr("Allow pairing")
+
+                    trailing: StyledSwitch {
+                        checked: BluetoothService.pairable
+                        enabled: BluetoothService.enabled && !BluetoothService.busy
+                        Accessible.name: qsTr("Allow pairing")
+                        onToggled: BluetoothService.setPairable(checked)
+                    }
+                }
+            }
+
+            SettingsSection {
+                id: searchSection0
+                Layout.fillWidth: true
+                title: searchAnchor0.title
+                SettingsSearchAnchor {
+                    id: searchAnchor0
+                    target: root.contentEnabled ? searchSection0 : masterSwitch
+                    declaration:
+                        '{"id":"general.connected-devices.section.saved-devices","route":"general.connected-devices","title":"Saved devices","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
+                }
+                contentSpacing: Appearance.list.gap
+
+                Repeater {
+                    model: root.savedDevices
+
+                    SettingsRow {
+                        id: savedDeviceRow
+
+                        required property int index
+                        required property var modelData
+
+                        segmentIndex: index
+                        segmentCount: root.savedDevices.length + 1
+
+                        Layout.fillWidth: true
+                        iconName: BluetoothDeviceIcon.iconName(savedDeviceRow.modelData)
+                        title: savedDeviceRow.modelData.name
+                        supportingText: root.deviceStatus(savedDeviceRow.modelData)
+                        interactive: BluetoothService.enabled
+                        highlighted: savedDeviceRow.modelData.connected
+                        onClicked: root.deviceRequested(savedDeviceRow.modelData.address,
+                                                        savedDeviceRow.modelData.adapterId)
+
+                        trailing: MaterialSymbol {
+                            text: "chevron_right"
+                            iconSize: Metrics.iconS
+                            color: Appearance.colors.colOnSurfaceVariant
+                        }
+                    }
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    visible: root.savedDevices.length === 0
+                    segmentIndex: 0
+                    segmentCount: 2
+                    iconName: "devices_other"
+                    title: qsTr("No saved devices")
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    enabled: BluetoothService.available && BluetoothService.enabled &&
+                             !BluetoothService.blocked && !BluetoothService.busy
+                    segmentIndex: Math.max(1, root.savedDevices.length)
+                    segmentCount: segmentIndex + 1
+                    iconName: "add"
+                    title: qsTr("Pair new device")
+                    interactive: true
                     trailing: MaterialSymbol {
                         text: "chevron_right"
                         iconSize: Metrics.iconS
                         color: Appearance.colors.colOnSurfaceVariant
                     }
+                    onClicked: root.pairingRequested()
                 }
             }
 
-            SettingsRow {
+            SettingsSection {
+                id: searchSection1
                 Layout.fillWidth: true
-                visible: root.savedDevices.length === 0
-                iconName: "devices_other"
-                title: qsTr("No saved devices")
-            }
+                visible: BluetoothService.adapters.length > 1
+                title: searchAnchor1.title
+                SettingsSearchAnchor {
+                    id: searchAnchor1
+                    target: root.contentEnabled && BluetoothService.adapters.length > 1 ? searchSection1 :
+                                                                                          masterSwitch
+                    declaration:
+                        '{"id":"general.connected-devices.section.bluetooth-adapter","route":"general.connected-devices","title":"Bluetooth adapter","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
+                }
+                contentSpacing: Appearance.list.gap
 
-            SettingsActionRow {
-                Layout.fillWidth: true
-                enabled: BluetoothService.available && BluetoothService.enabled && !BluetoothService.blocked
-                         && !BluetoothService.busy
-                iconName: "add"
-                text: qsTr("Pair new device")
-                trailingIconName: "chevron_right"
-                onClicked: root.pairingRequested()
-            }
-        }
+                Repeater {
+                    model: BluetoothService.adapters
 
-        SettingsSection {
-            id: searchSection1
-            Layout.fillWidth: true
-            visible: BluetoothService.adapters.length > 1
-            title: searchAnchor1.title
-            SettingsSearchAnchor {
-                id: searchAnchor1
-                target: searchSection1
-                declaration:
-                    '{"id":"general.connected-devices.section.bluetooth-adapter","route":"general.connected-devices","title":"Bluetooth adapter","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
-            }
-            iconName: "settings_bluetooth"
+                    SettingsRow {
+                        id: adapterRow
 
-            Repeater {
-                model: BluetoothService.adapters
+                        required property int index
+                        required property var modelData
 
-                SettingsRow {
-                    id: adapterRow
+                        segmentIndex: index
+                        segmentCount: BluetoothService.adapters.length
 
-                    required property var modelData
+                        Layout.fillWidth: true
+                        iconName: adapterRow.modelData.blocked ? "bluetooth_disabled" : "settings_bluetooth"
+                        title: adapterRow.modelData.name || adapterRow.modelData.id || qsTr(
+                                   "Bluetooth adapter")
+                        supportingText: adapterRow.modelData.blocked ? qsTr("%1 · Blocked by rfkill").arg(
+                                                                           adapterRow.modelData.id) :
+                                                                       adapterRow.modelData.id
 
-                    Layout.fillWidth: true
-                    iconName: adapterRow.modelData.blocked ? "bluetooth_disabled" : "settings_bluetooth"
-                    title: adapterRow.modelData.name || adapterRow.modelData.id || qsTr("Bluetooth adapter")
-                    supportingText: adapterRow.modelData.blocked ? qsTr("%1 · Blocked by rfkill").arg(
-                                                                       adapterRow.modelData.id) :
-                                                                   adapterRow.modelData.id
-
-                    trailing: StyledSwitch {
-                        checked: adapterRow.modelData.enabled
-                        enabled: !adapterRow.modelData.blocked && !BluetoothService.busy
-                        Accessible.name: qsTr("Toggle adapter %1").arg(adapterRow.modelData.name
-                                                                       || adapterRow.modelData.id)
-                        onToggled: BluetoothService.setAdapterEnabled(adapterRow.modelData, checked)
+                        trailing: StyledSwitch {
+                            checked: adapterRow.modelData.enabled
+                            enabled: !adapterRow.modelData.blocked && !BluetoothService.busy
+                            Accessible.name: qsTr("Toggle adapter %1").arg(adapterRow.modelData.name
+                                                                           || adapterRow.modelData.id)
+                            onToggled: BluetoothService.setAdapterEnabled(adapterRow.modelData, checked)
+                        }
                     }
-                }
-            }
-        }
-
-        SettingsSection {
-            id: searchSection2
-            Layout.fillWidth: true
-            title: searchAnchor2.title
-            SettingsSearchAnchor {
-                id: searchAnchor2
-                target: searchSection2
-                declaration:
-                    '{"id":"general.connected-devices.section.advanced-settings","route":"general.connected-devices","title":"Advanced settings","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
-            }
-            iconName: "tune"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Allow discovery")
-
-                trailing: StyledSwitch {
-                    checked: BluetoothService.discoverable
-                    enabled: BluetoothService.enabled && !BluetoothService.busy
-                    Accessible.name: qsTr("Allow discovery")
-                    onToggled: BluetoothService.setDiscoverable(checked)
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Allow pairing")
-
-                trailing: StyledSwitch {
-                    checked: BluetoothService.pairable
-                    enabled: BluetoothService.enabled && !BluetoothService.busy
-                    Accessible.name: qsTr("Allow pairing")
-                    onToggled: BluetoothService.setPairable(checked)
                 }
             }
         }

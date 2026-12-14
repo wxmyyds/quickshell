@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
@@ -5,255 +7,358 @@ import qs.Components
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+Item {
     id: root
 
     property var parentModal: null
     property var passwordTarget: null
-    property bool initialLoadAttempted: false
-    property bool initialLoading: false
-    readonly property var nearbyNetworks: NetworkService.nearbyWifiNetworks.filter(network => {
-        return !network.active;
-    })
-    readonly property var activeNetwork: NetworkService.activeNetwork
-    readonly property string activeConnectionKey: activeNetwork ? [activeNetwork.type,
-                                                                   activeNetwork.deviceName,
-                                                                   activeNetwork.name].join(":") : ""
-    readonly property bool runtimeMatchesActive: activeNetwork !== null
-                                                 && NetworkService.runtimeDetails.interfaceName === String(
-                                                     activeNetwork.deviceName || "")
+    property var connectionTarget: null
+    readonly property bool wifiAvailable: NetworkService.available && NetworkService.wifiAvailable
+                                          && NetworkService.wifiHardwareEnabled
+    readonly property bool contentEnabled: root.wifiAvailable && NetworkService.wifiEnabled
+    readonly property Item searchLeaf: root.contentEnabled ? scroll : masterSwitch
+    readonly property var activeNetwork: root.contentEnabled ? NetworkService.activeWifi : null
+    readonly property var activeProfile: {
+        if (!root.activeNetwork)
+            return null;
+
+        const profiles = root.activeNetwork.profiles;
+        if (profiles.length === 1)
+            return profiles[0];
+
+        const uuid = connectionInformation.runtimeMatchesActive
+              ? NetworkService.runtimeDetails.connectionUuid : "";
+        return profiles.find(profile => uuid && profile.uuid === uuid) || null;
+    }
+    readonly property var knownNetworks: NetworkService.nearbyWifiNetworks.filter(network => !network.active
+                                                                                             && network.known)
+    readonly property var nearbyNetworks: NetworkService.nearbyWifiNetworks.filter(network => !network.active
+                                                                                              && !network.known)
     readonly property bool multipleWifiDevices: NetworkService.wifiDevices.length > 1
-
-    function beginInitialLoad() {
-        if (root.initialLoadAttempted || !NetworkService.available || !NetworkService.wifiAvailable ||
-                !NetworkService.wifiEnabled)
-            return;
-
-        root.initialLoadAttempted = true;
-        root.initialLoading = root.nearbyNetworks.length === 0;
-        if (root.initialLoading)
-            initialLoadTimer.restart();
-    }
-
-    function finishInitialLoad() {
-        root.initialLoading = false;
-        initialLoadTimer.stop();
-    }
-
-    function connectivityException() {
-        if (NetworkService.captivePortal)
-            return qsTr("Sign-in required");
-
-        if (NetworkService.limitedConnectivity)
-            return qsTr("Limited connection");
-
-        if (NetworkService.connected && NetworkService.connectivityKnown && !NetworkService.internetAvailable)
-            return qsTr("No internet connection");
-
+    readonly property string unavailableReason: {
+        if (!NetworkService.available)
+            return qsTr("Network service unavailable");
+        if (!NetworkService.wifiAvailable)
+            return qsTr("No wireless adapter detected");
+        if (!NetworkService.wifiHardwareEnabled)
+            return qsTr("Disabled by a hardware switch or rfkill");
         return "";
     }
 
-    function activeWifiDetails() {
-        const details = [qsTr("Signal %1%").arg(NetworkService.signalStrength)];
-        const exception = root.activeNetwork && root.activeNetwork.type === "wifi"
-              ? root.connectivityException() : "";
-        if (exception.length > 0)
-            details.push(exception);
-
-        return details.join(" · ");
+    function wifiIcon(network) {
+        if (network.strength >= 80)
+            return network.isSecure ? "wifi_lock" : "signal_wifi_4_bar";
+        if (network.strength >= 60)
+            return network.isSecure ? "network_wifi_locked" : "network_wifi";
+        if (network.strength >= 40)
+            return network.isSecure ? "network_wifi_3_bar_locked" : "network_wifi_3_bar";
+        if (network.strength >= 20)
+            return network.isSecure ? "network_wifi_2_bar_locked" : "network_wifi_2_bar";
+        return network.isSecure ? "network_wifi_1_bar_locked" : "network_wifi_1_bar";
     }
 
-    function nearbyWifiDetails(network) {
+    function wifiDetails(network) {
         const details = [qsTr("Signal %1%").arg(network.strength)];
         if (root.multipleWifiDevices)
             details.push(network.deviceName);
-
+        if (network.active && connectionInformation.connectivityException)
+            details.push(connectionInformation.connectivityException);
         return details.join(" · ");
     }
 
-    function profileForTarget(target) {
-        if (!target)
-            return null;
-
-        let profiles = [];
-        if (target.nativeSettings) {
-            profiles = target.type === "wired" ? NetworkService.wiredProfiles :
-                                                 NetworkService.savedWifiProfiles;
-            return profiles.find(profile => {
-                return profile.uuid === target.uuid;
-            }) || null;
-        }
-        if (target.type === "wired") {
-            const interfaceName = String(target.deviceName || target.name || "");
-            profiles = NetworkService.wiredProfiles.filter(profile => {
-                return profile.deviceName === interfaceName;
-            });
-        } else {
-            profiles = target.profiles || [];
-        }
-        if (profiles.length === 0)
-            return null;
-
-        const activeUuid = root.runtimeMatchesActive ? String(NetworkService.runtimeDetails.connectionUuid
-                                                              || "") : "";
-        const activeProfile = profiles.find(profile => {
-            return activeUuid.length > 0 && profile.uuid === activeUuid;
-        }) || null;
-        if (activeProfile)
-            return activeProfile;
-
-        return profiles.length === 1 || !target.connected ? profiles[0] : null;
+    function clearPassword() {
+        if (root.passwordTarget)
+            NetworkService.cancelPasswordRequest(root.passwordTarget);
+        nearbyPassword.text = "";
+        nearbyPassword.passwordVisible = false;
+        root.passwordTarget = null;
     }
 
-    function wiredDeviceForProfile(profile) {
-        if (!profile)
-            return null;
+    function showRequestedPassword() {
+        const target = root.connectionTarget;
+        if (!target || NetworkService.passwordRequestSsid !== target.ssid
+                || NetworkService.passwordRequestDeviceName !== target.deviceName)
+            return;
 
-        return NetworkService.wiredDevices.find(device => {
-            return device.deviceName === profile.deviceName;
-        }) || null;
+        root.passwordTarget = target;
+        root.connectionTarget = null;
+        scroll.cancelFlick();
+        scroll.contentY = scroll.originY;
+        nearbyPassword.fieldItem.forceActiveFocus();
     }
 
-    function refreshRuntimeDetails() {
-        if (root.activeNetwork && String(root.activeNetwork.deviceName || "").length > 0)
-            NetworkService.requestRuntimeDetails(root.activeNetwork);
-        else
-            NetworkService.releaseRuntimeDetails();
+    function connectNetwork(network) {
+        root.clearPassword();
+        root.connectionTarget = network;
+        NetworkService.connectToWifiNetwork(network);
+        root.showRequestedPassword();
     }
 
-    function openProfile(target) {
-        const profile = root.profileForTarget(target);
-        if (profile)
-            configWindow.openProfile(profile, "");
+    function submitPassword() {
+        if (!root.passwordTarget || nearbyPassword.text.length < 8 || NetworkService.busy)
+            return;
+
+        root.connectionTarget = root.passwordTarget;
+        const password = nearbyPassword.text;
+        root.clearPassword();
+        NetworkService.changePassword(root.connectionTarget, password);
     }
 
     function closeChildWindows() {
         configWindow.dismiss();
     }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
-    onActiveConnectionKeyChanged: root.refreshRuntimeDetails()
-    onNearbyNetworksChanged: {
-        if (root.nearbyNetworks.length > 0)
-            root.finishInitialLoad();
+    onContentEnabledChanged: {
+        if (!root.contentEnabled) {
+            root.clearPassword();
+            root.connectionTarget = null;
+            root.closeChildWindows();
+            scroll.contentY = scroll.originY;
+        }
     }
     Component.onCompleted: {
         NetworkService.acquireScan("control-center-network");
-        root.refreshRuntimeDetails();
-        Qt.callLater(root.beginInitialLoad);
     }
     Component.onDestruction: {
-        nearbyPassword.text = "";
-        root.passwordTarget = null;
-        initialLoadTimer.stop();
-        NetworkService.releaseRuntimeDetails();
+        root.clearPassword();
         NetworkService.releaseScan("control-center-network");
     }
 
     Connections {
+        target: NetworkService
+
         function onOperationSucceeded(operation) {
-            if (operation === "connect" || operation === "disconnect")
-                root.refreshRuntimeDetails();
+            if (operation === "connect")
+                root.connectionTarget = null;
         }
 
-        function onProfileWriteSucceeded(uuid) {
-            root.refreshRuntimeDetails();
-        }
-
-        function onWifiEnabledChanged() {
-            if (!NetworkService.wifiEnabled) {
-                root.finishInitialLoad();
-                root.initialLoadAttempted = false;
-                nearbyPassword.text = "";
-                root.passwordTarget = null;
-            } else {
-                Qt.callLater(root.beginInitialLoad);
+        function onOperationFailed(operation, message) {
+            if (operation === "connect") {
+                root.showRequestedPassword();
+                root.connectionTarget = null;
             }
         }
-
-        target: NetworkService
     }
 
     Timer {
         id: initialLoadTimer
 
         interval: 4000
-        repeat: false
-        onTriggered: root.initialLoading = false
+        running: root.contentEnabled
+    }
+
+    SettingMasterSwitch {
+        id: masterSwitch
+
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
+        title: qsTr("Wi-Fi")
+        checked: NetworkService.wifiEnabled
+        enabled: root.wifiAvailable && !NetworkService.busy
+        onToggled: value => NetworkService.setWifiEnabled(value)
+
+        SettingsSearchAnchor {
+            target: masterSwitch
+            declaration:
+                '{"id":"general.network.section.wi-fi","route":"general.network","title":"Wi-Fi","context":"NetworkPage","icon":"wifi","aliases":[]}'
+        }
     }
 
     ColumnLayout {
-        id: contentColumn
+        id: statusArea
 
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingL
+        anchors.top: masterSwitch.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: masterSwitch.width
+        spacing: Metrics.spacingS
 
         InlineStatusBanner {
             Layout.fillWidth: true
-            radius: Appearance.rounding.normal
-            visible: !NetworkService.available || NetworkService.lastError.length > 0
+            visible: message.length > 0
             tone: "error"
-            message: NetworkService.lastError.length > 0 ? NetworkService.lastError : qsTr(
-                                                               "Network service unavailable")
+            message: NetworkService.lastError
         }
 
-        SettingsSection {
-            id: searchSection0
+        InlineStatusBanner {
             Layout.fillWidth: true
-            visible: NetworkService.wiredDevices.length > 0
-            title: searchAnchor0.title
-            SettingsSearchAnchor {
-                id: searchAnchor0
-                target: searchSection0
-                declaration:
-                    '{"id":"general.network.section.wired-connections","route":"general.network","title":"Wired connections","context":"NetworkPage","icon":"wifi","aliases":[]}'
+            visible: message.length > 0
+            tone: NetworkService.available ? "warning" : "error"
+            message: root.unavailableReason
+        }
+    }
+
+    Component {
+        id: wifiDelegate
+
+        SettingsRow {
+            id: wifiRow
+
+            required property int index
+            required property var modelData
+
+            readonly property int activeOffset: modelData.known && root.activeNetwork ? 1 : 0
+
+            segmentIndex: index + activeOffset
+            segmentCount: modelData.known ? root.knownNetworks.length + activeOffset :
+                                            root.nearbyNetworks.length
+            Layout.fillWidth: true
+            iconName: root.wifiIcon(modelData)
+            title: modelData.ssid
+            supportingText: root.wifiDetails(modelData)
+            interactive: !NetworkService.busy
+            onClicked: root.connectNetwork(modelData)
+
+            trailing: InlineBusyIndicator {
+                busy: NetworkService.wifiConnecting && NetworkService.connectTargetSsid
+                      === wifiRow.modelData.ssid && NetworkService.connectTargetDeviceName
+                      === wifiRow.modelData.deviceName
             }
-            iconName: "settings_ethernet"
+        }
+    }
 
-            Repeater {
-                model: NetworkService.wiredProfiles
+    StyledFlickable {
+        id: scroll
 
-                SettingsRow {
-                    id: wiredRow
+        anchors.top: statusArea.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        visible: root.contentEnabled
+        contentWidth: width
+        contentHeight: contentColumn.y + contentColumn.implicitHeight + Metrics.pageMargin
 
-                    required property var modelData
-                    readonly property var device: root.wiredDeviceForProfile(wiredRow.modelData)
-                    readonly property string detailText: {
-                        const details = [];
-                        const interfaceName = String(wiredRow.modelData.deviceName || "");
-                        if (interfaceName.length > 0)
-                            details.push(interfaceName);
+        ColumnLayout {
+            id: contentColumn
 
-                        if (!wiredRow.device)
-                            return details.join(" · ");
+            width: masterSwitch.width
+            x: masterSwitch.x
+            y: Metrics.spacingL
+            spacing: Metrics.spacingL
 
-                        if (!wiredRow.device.hasLink) {
-                            details.push(qsTr("Network cable unplugged"));
-                            return details.join(" · ");
-                        }
-                        if (wiredRow.device.connected && wiredRow.device.linkSpeed > 0)
-                            details.push(qsTr("%1 Mbps").arg(wiredRow.device.linkSpeed));
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: root.passwordTarget !== null
+                spacing: Metrics.spacingXS
 
-                        if (wiredRow.device.connected && root.activeNetwork && root.activeNetwork.type
-                                === "wired" && root.activeNetwork.deviceName === wiredRow.device.deviceName) {
-                            const exception = root.connectivityException();
-                            if (exception.length > 0)
-                                details.push(exception);
-                        }
-                        return details.join(" · ");
-                    }
+                OutlinedTextField {
+                    id: nearbyPassword
 
                     Layout.fillWidth: true
-                    iconName: wiredRow.device && wiredRow.device.connected ? "link" : "link_off"
-                    title: wiredRow.modelData.name || wiredRow.modelData.deviceName || qsTr("Wired network")
-                    supportingText: wiredRow.detailText
+                    labelText: root.passwordTarget ? qsTr("Password for %1").arg(root.passwordTarget.ssid) :
+                                                     qsTr("Password")
+                    passwordToggle: true
+                    errorText: text.length > 0 && text.length < 8 ? qsTr(
+                                                                        "Password must be at least 8 characters") :
+                                                                    ""
+                    onAccepted: root.submitPassword()
+                }
+
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight
+
+                    ActionButton {
+                        text: qsTr("Cancel")
+                        onClicked: root.clearPassword()
+                    }
+
+                    ActionButton {
+                        text: qsTr("Connect")
+                        filled: true
+                        enabled: nearbyPassword.text.length >= 8 && !NetworkService.busy
+                        onClicked: root.submitPassword()
+                    }
+                }
+            }
+
+            SettingsSection {
+                Layout.fillWidth: true
+                visible: root.activeNetwork !== null || root.knownNetworks.length > 0
+                title: qsTr("Available networks")
+                contentSpacing: Appearance.list.gap
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    visible: root.activeNetwork !== null
+                    segmentIndex: 0
+                    segmentCount: root.knownNetworks.length + 1
+                    iconName: root.activeNetwork ? root.wifiIcon(root.activeNetwork) : "wifi"
+                    title: root.activeNetwork ? root.activeNetwork.ssid : ""
+                    supportingText: root.activeNetwork ? root.wifiDetails(root.activeNetwork) : ""
+                    interactive: root.activeProfile !== null
+                    highlighted: true
+                    onClicked: configWindow.openProfile(root.activeProfile, "")
+
+                    trailing: MaterialSymbol {
+                        visible: root.activeProfile !== null
+                        text: "settings"
+                        iconSize: Metrics.iconS
+                        color: Appearance.colors.colOnPrimaryContainer
+                    }
+                }
+
+                Repeater {
+                    model: root.contentEnabled ? root.knownNetworks : []
+                    delegate: wifiDelegate
+                }
+            }
+
+            SettingsSection {
+                Layout.fillWidth: true
+                title: qsTr("Nearby networks")
+                contentSpacing: Appearance.list.gap
+                headerTrailing: InlineBusyIndicator {
+                    busy: initialLoadTimer.running && root.nearbyNetworks.length === 0
+                    Accessible.ignored: !busy
+                    Accessible.name: qsTr("Searching for nearby networks")
+                }
+
+                Repeater {
+                    model: root.contentEnabled ? root.nearbyNetworks : []
+                    delegate: wifiDelegate
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    visible: root.nearbyNetworks.length === 0
+                    opacity: initialLoadTimer.running ? 0 : 1
+                    Accessible.ignored: initialLoadTimer.running
+                    iconName: "search_off"
+                    title: qsTr("No nearby networks found")
+                }
+            }
+
+            SettingsSection {
+                id: otherSettings
+
+                Layout.fillWidth: true
+                contentSpacing: Appearance.list.gap
+                SettingsSearchAnchor {
+                    target: root.contentEnabled ? otherSettings : masterSwitch
+                    declaration:
+                        '{"id":"general.network.section.other-settings","route":"general.network","title":"Other settings","context":"NetworkPage","icon":"wifi","aliases":[]}'
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    iconName: "bookmark"
+                    title: qsTr("Saved networks")
                     interactive: true
-                    highlighted: wiredRow.device ? wiredRow.device.connected : false
-                    onClicked: configWindow.openProfile(wiredRow.modelData, "")
+                    onClicked: configWindow.openSavedNetworks()
+
+                    trailing: MaterialSymbol {
+                        text: "chevron_right"
+                        iconSize: Metrics.iconS
+                        color: Appearance.colors.colOnSurfaceVariant
+                    }
+                }
+
+                SettingsRow {
+                    Layout.fillWidth: true
+                    iconName: "add"
+                    title: qsTr("Add network")
+                    interactive: true
+                    onClicked: configWindow.openAddNetwork()
 
                     trailing: MaterialSymbol {
                         text: "chevron_right"
@@ -263,370 +368,17 @@ StyledFlickable {
                 }
             }
 
-            Repeater {
-                model: NetworkService.wiredDevices.filter(device => {
-                    return !NetworkService.wiredProfiles.some(profile => {
-                        return profile.deviceName === device.deviceName;
-                    });
-                })
+            NetworkConnectionInfo {
+                id: connectionInformation
 
-                SettingsRow {
-                    id: unconfiguredWiredRow
+                Layout.fillWidth: true
+                activeNetwork: root.activeNetwork
 
-                    required property var modelData
-
-                    Layout.fillWidth: true
-                    iconName: unconfiguredWiredRow.modelData.connected ? "link" : "link_off"
-                    title: unconfiguredWiredRow.modelData.name || qsTr("Wired network")
-                    supportingText: unconfiguredWiredRow.modelData.hasLink ? qsTr("No editable connection") :
-                                                                             qsTr("Network cable unplugged")
-                    highlighted: unconfiguredWiredRow.modelData.connected
+                SettingsSearchAnchor {
+                    target: root.activeNetwork ? connectionInformation : masterSwitch
+                    declaration:
+                        '{"id":"general.network.section.connection-information","route":"general.network","title":"Connection information","context":"NetworkPage","icon":"wifi","aliases":[]}'
                 }
-            }
-        }
-
-        SettingsSection {
-            id: searchSection1
-            Layout.fillWidth: true
-            title: searchAnchor1.title
-            SettingsSearchAnchor {
-                id: searchAnchor1
-                target: searchSection1
-                declaration:
-                    '{"id":"general.network.section.wi-fi","route":"general.network","title":"Wi-Fi","context":"NetworkPage","icon":"wifi","aliases":[]}'
-            }
-            iconName: "wifi"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Wi-Fi")
-                supportingText: !NetworkService.available ? "" : !NetworkService.wifiAvailable ? qsTr(
-                                                                                                     "No wireless adapter detected") :
-                                                                                                 !NetworkService.wifiHardwareEnabled
-                                                                                                 ? qsTr("Disabled by a hardware switch or rfkill") :
-                                                                                                   ""
-
-                trailing: StyledSwitch {
-                    checked: NetworkService.wifiEnabled
-                    enabled: NetworkService.available && NetworkService.wifiAvailable
-                             && NetworkService.wifiHardwareEnabled && !NetworkService.busy
-                    onToggled: NetworkService.setWifiEnabled(checked)
-                }
-            }
-
-            Item {
-                id: wifiExpandedRegion
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: NetworkService.wifiEnabled ? expandedWifiContent.implicitHeight : 0
-                opacity: NetworkService.wifiEnabled ? 1 : 0
-                clip: true
-
-                ColumnLayout {
-                    id: expandedWifiContent
-
-                    width: parent.width
-                    spacing: Metrics.spacingS
-
-                    SettingsRow {
-                        Layout.fillWidth: true
-                        visible: NetworkService.activeWifi !== null
-                        iconName: "wifi"
-                        title: NetworkService.activeWifi ? NetworkService.activeWifi.ssid : ""
-                        supportingText: root.activeWifiDetails()
-                        interactive: root.profileForTarget(NetworkService.activeWifi) !== null
-                        highlighted: true
-                        onClicked: root.openProfile(NetworkService.activeWifi)
-
-                        trailing: MaterialSymbol {
-                            visible: root.profileForTarget(NetworkService.activeWifi) !== null
-                            text: "settings"
-                            iconSize: Metrics.iconS
-                            color: Appearance.colors.colOnSurfaceVariant
-                        }
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: qsTr("Nearby networks")
-                        color: Appearance.colors.colOnSurfaceVariant
-                        font.family: Typography.labelLarge.family
-                        font.pixelSize: Typography.labelLarge.pixelSize
-                        font.weight: Typography.labelLarge.weight
-                    }
-
-                    Item {
-                        id: nearbyViewport
-
-                        readonly property real rowHeight: Metrics.controlHeightXL + Metrics.spacingS
-                        readonly property real rowSpacing: Metrics.spacingXS
-                        readonly property real viewportHeight: rowHeight * 5 + rowSpacing * 4
-
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: viewportHeight
-                        clip: true
-
-                        StyledListView {
-                            id: nearbyList
-
-                            anchors.fill: parent
-                            visible: !root.initialLoading && count > 0
-                            opacity: visible ? 1 : 0
-                            model: root.nearbyNetworks
-                            spacing: nearbyViewport.rowSpacing
-                            boundsBehavior: Flickable.StopAtBounds
-                            fasterTouchpadScroll: true
-                            showVerticalScrollBar: true
-                            animateMovement: true
-
-                            delegate: SettingsRow {
-                                id: wifiRow
-
-                                required property var modelData
-
-                                width: ListView.view.width
-                                height: nearbyViewport.rowHeight
-                                iconName: wifiRow.modelData.strength >= 70 ? "signal_wifi_4_bar" :
-                                                                             wifiRow.modelData.strength >= 35
-                                                                             ? "network_wifi_2_bar" :
-                                                                               "network_wifi_1_bar"
-                                title: wifiRow.modelData.ssid
-                                supportingText: root.nearbyWifiDetails(wifiRow.modelData)
-                                interactive: !NetworkService.busy
-                                onClicked: {
-                                    if (wifiRow.modelData.isSecure && !wifiRow.modelData.known)
-                                        root.passwordTarget = wifiRow.modelData;
-                                    else
-                                        NetworkService.connectToWifiNetwork(wifiRow.modelData);
-                                }
-
-                                trailing: RowLayout {
-                                    spacing: Metrics.spacingXS
-
-                                    MaterialSymbol {
-                                        visible: wifiRow.modelData.known
-                                        text: "bookmark"
-                                        iconSize: Metrics.iconS
-                                        color: Appearance.colors.colOnSurfaceVariant
-                                    }
-
-                                    MaterialSymbol {
-                                        visible: wifiRow.modelData.isSecure
-                                        text: "lock"
-                                        iconSize: Metrics.iconS
-                                        color: Appearance.colors.colOnSurfaceVariant
-                                    }
-                                }
-                            }
-
-                            Behavior on opacity {
-                                ElementMoveAnimation {}
-                            }
-                        }
-
-                        Column {
-                            anchors.centerIn: parent
-                            visible: root.initialLoading
-                            opacity: visible ? 1 : 0
-                            spacing: Metrics.spacingS
-
-                            MaterialLoadingIndicator {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                running: root.initialLoading
-                                accessibleName: qsTr("Searching for nearby networks")
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: qsTr("Searching for nearby networks")
-                                color: Appearance.colors.colOnLayer1
-                                font.family: Typography.bodyMedium.family
-                                font.pixelSize: Typography.bodyMedium.pixelSize
-                            }
-
-                            Behavior on opacity {
-                                ElementMoveAnimation {}
-                            }
-                        }
-
-                        Column {
-                            anchors.centerIn: parent
-                            visible: !root.initialLoading && root.nearbyNetworks.length === 0
-                            spacing: Metrics.spacingS
-
-                            MaterialSymbol {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "search_off"
-                                iconSize: Metrics.iconM
-                                color: Appearance.colors.colOnSurfaceVariant
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: qsTr("No nearby networks found")
-                                color: Appearance.colors.colOnSurfaceVariant
-                                font.family: Typography.bodyMedium.family
-                                font.pixelSize: Typography.bodyMedium.pixelSize
-                            }
-                        }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        visible: root.passwordTarget !== null
-                        spacing: Metrics.spacingXS
-
-                        OutlinedTextField {
-                            id: nearbyPassword
-
-                            Layout.fillWidth: true
-                            labelText: root.passwordTarget ? qsTr("Password for %1").arg(
-                                                                 root.passwordTarget.ssid) : qsTr("Password")
-                            passwordToggle: true
-                            errorText: text.length > 0 && text.length < 8 ? qsTr(
-                                                                                "Password must be at least 8 characters") :
-                                                                            ""
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-
-                            Item {
-                                Layout.fillWidth: true
-                            }
-
-                            ActionButton {
-                                text: qsTr("Cancel")
-                                onClicked: {
-                                    nearbyPassword.text = "";
-                                    root.passwordTarget = null;
-                                }
-                            }
-
-                            ActionButton {
-                                text: qsTr("Connect")
-                                filled: true
-                                enabled: nearbyPassword.text.length >= 8 && !NetworkService.busy
-                                onClicked: {
-                                    NetworkService.changePassword(root.passwordTarget, nearbyPassword.text);
-                                    nearbyPassword.text = "";
-                                    root.passwordTarget = null;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Behavior on opacity {
-                    ElementMoveAnimation {}
-                }
-            }
-        }
-
-        SettingsSection {
-            id: searchSection2
-            Layout.fillWidth: true
-            title: searchAnchor2.title
-            SettingsSearchAnchor {
-                id: searchAnchor2
-                target: searchSection2
-                declaration:
-                    '{"id":"general.network.section.other-settings","route":"general.network","title":"Other settings","context":"NetworkPage","icon":"wifi","aliases":[]}'
-            }
-            iconName: "tune"
-
-            SettingsActionRow {
-                Layout.fillWidth: true
-                iconName: "bookmark"
-                text: qsTr("Saved networks")
-                trailingIconName: "chevron_right"
-                onClicked: configWindow.openSavedNetworks()
-            }
-
-            SettingsActionRow {
-                Layout.fillWidth: true
-                iconName: "add"
-                text: qsTr("Add network")
-                trailingIconName: "chevron_right"
-                onClicked: configWindow.openAddNetwork()
-            }
-        }
-
-        SettingsSection {
-            id: searchSection3
-            Layout.fillWidth: true
-            title: searchAnchor3.title
-            SettingsSearchAnchor {
-                id: searchAnchor3
-                target: searchSection3
-                declaration:
-                    '{"id":"general.network.section.connection-information","route":"general.network","title":"Connection information","context":"NetworkPage","icon":"wifi","aliases":[]}'
-            }
-            iconName: root.activeNetwork ? (root.activeNetwork.type === "wired" ? "link" : "wifi") :
-                                           "link_off"
-
-            InlineStatusBanner {
-                Layout.fillWidth: true
-                radius: Appearance.rounding.normal
-                visible: NetworkService.runtimeDetailsError.length > 0
-                tone: "error"
-                message: NetworkService.runtimeDetailsError
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Interface")
-                supportingText: root.activeNetwork ? root.activeNetwork.deviceName : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("IP address")
-                supportingText: root.runtimeMatchesActive && NetworkService.runtimeDetails.addresses
-                                ? NetworkService.runtimeDetails.addresses.join(", ") : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Gateway")
-                supportingText: root.runtimeMatchesActive ? NetworkService.runtimeDetails.gateway || "—" : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("DNS")
-                supportingText: root.runtimeMatchesActive && NetworkService.runtimeDetails.dns
-                                ? NetworkService.runtimeDetails.dns.join(", ") : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("MAC")
-                supportingText: root.activeNetwork ? root.activeNetwork.address || "—" : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                visible: root.activeNetwork !== null && root.activeNetwork.type === "wifi"
-                title: qsTr("Security type")
-                supportingText: root.activeNetwork ? root.activeNetwork.security || qsTr("Unknown") : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                visible: root.activeNetwork !== null && root.activeNetwork.type === "wifi"
-                title: qsTr("Frequency")
-                supportingText: root.runtimeMatchesActive ? NetworkService.runtimeDetails.frequency || "—" :
-                                                            "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                visible: root.activeNetwork !== null && root.activeNetwork.type === "wired"
-                title: qsTr("Link speed")
-                supportingText: root.activeNetwork && root.activeNetwork.linkSpeed > 0 ? qsTr("%1 Mbps").arg(
-                                                                                             root.activeNetwork.linkSpeed) :
-                                                                                         "—"
             }
         }
     }

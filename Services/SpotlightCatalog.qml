@@ -28,6 +28,10 @@ Singleton {
     }
 
     signal availabilityChanged
+    readonly property bool mapTilerSelected: UiPreferences.weatherMapBaseProvider === "maptiler"
+    readonly property bool openWeatherSelected: UiPreferences.weatherMapOverlayProvider === "openweather"
+    onMapTilerSelectedChanged: availabilityChanged()
+    onOpenWeatherSelectedChanged: availabilityChanged()
     onKeyboardLockAvailableChanged: availabilityChanged()
     onDockPreviewsAvailableChanged: availabilityChanged()
 
@@ -65,6 +69,12 @@ Singleton {
     function available(entry) {
         if (!entry)
             return false;
+        if (entry.id === "advanced.section.map-and-weather-services")
+            return root.mapTilerSelected || root.openWeatherSelected;
+        if (entry.id === "general.language-region.maptiler")
+            return root.mapTilerSelected;
+        if (entry.id === "general.language-region.openweather")
+            return root.openWeatherSelected;
         switch (entry.availability || "always") {
         case "always":
             return true;

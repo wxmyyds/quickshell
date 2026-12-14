@@ -623,8 +623,9 @@ FocusScope {
         onClosed: root.expanded = false
 
         background: Item {
+            readonly property real radius: optionPoolCard.radius
             StyledRectangularShadow {
-                target: optionPoolCard
+                target: parent
                 opacity: optionPoolCard.opacity
                 shadowBlur: Appearance.menu.shadowBlur
                 shadowSpread: Appearance.menu.shadowSpread
