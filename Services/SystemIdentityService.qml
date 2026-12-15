@@ -33,6 +33,8 @@ Singleton {
     readonly property string accountIdentity: accountName + "@" + hostName
     readonly property string wmName: system.wmName || "unknown"
     readonly property string shellName: system.shellName || "unknown"
+    property string shellVersion: ""
+    property bool _shellVersionRequested: false
     readonly property string kernelRelease: system.kernel || "unknown"
     readonly property string architecture: system.architecture || "unknown"
     readonly property string chassis: system.chassis || qsTr("Computer")
@@ -109,6 +111,64 @@ Singleton {
         root._initializationStarted = true;
         identityProcess.command = [root.commandName, "sysmon", "system", "--format", "json"];
         identityProcess.running = true;
+    }
+
+    function requestShellVersion() {
+        if (root._shellVersionRequested)
+            return;
+
+        root._shellVersionRequested = true;
+        if (root.ready)
+            root._readShellVersion();
+    }
+
+    onReadyChanged: if (ready && _shellVersionRequested)
+                        _readShellVersion()
+
+    function _readShellVersion() {
+        // Never run an arbitrary $SHELL, a login shell or an interactive startup file.
+        const executable = Quickshell.env("SHELL");
+        if (executable !== "/usr/bin/" + shellName && executable !== "/bin/" + shellName)
+            return;
+
+        switch (shellName) {
+        case "bash":
+            shellVersionProcess.command = [executable, "--noprofile", "--norc", "--version"];
+            break;
+        case "zsh":
+            shellVersionProcess.command = [executable, "-f", "--version"];
+            break;
+        case "fish":
+            shellVersionProcess.command = [executable, "--no-config", "--version"];
+            break;
+        case "nu":
+            shellVersionProcess.command = [executable, "--no-config-file", "--version"];
+            break;
+        default:
+            return;
+        }
+        shellVersionProcess.running = true;
+    }
+
+    Process {
+        id: shellVersionProcess
+
+        clearEnvironment: true
+        environment: ({
+                          LC_ALL: "C"
+                      })
+        stdout: StdioCollector {
+            id: shellVersionOutput
+        }
+        stderr: StdioCollector {}
+        onExited: exitCode => {
+            if (exitCode !== 0)
+                return;
+            const firstLine = shellVersionOutput.text.trim().split("\n", 1)[0];
+            const match = firstLine.match(/\b\d+(?:\.\d+)+(?:\(\d+\))?(?:-[\w.-]+)?/);
+            if (match)
+                root.shellVersion = match[0];
+        }
     }
 
     function formatUptime(value) {

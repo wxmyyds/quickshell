@@ -401,7 +401,7 @@
       "title": "Theme template generation",
       "context": "SettingsNavigation",
       "icon": "palette",
-      "source": "AdvancedPage.qml",
+      "source": "ThemeTemplatesPage.qml",
       "path": [
         "templates"
       ],
@@ -412,9 +412,20 @@
       "title": "Cloud storage",
       "context": "SettingsNavigation",
       "icon": "cloud",
-      "source": "AdvancedPage.qml",
+      "source": "CloudStoragePage.qml",
       "path": [
         "cloud"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "backup",
+      "title": "Computer backup",
+      "context": "SettingsCategoryPage",
+      "icon": "backup",
+      "source": "ComputerBackupPage.qml",
+      "path": [
+        "backup"
       ],
       "aliases": []
     },

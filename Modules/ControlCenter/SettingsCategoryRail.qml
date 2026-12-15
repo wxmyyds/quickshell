@@ -46,11 +46,11 @@ ListView {
         Accessible.selected: active
         onClicked: root.selected(modelData)
         contentItem: RowLayout {
-            spacing: Metrics.spacingM
+            spacing: Metrics.spacingL
             MaterialSymbol {
                 Layout.leftMargin: Metrics.spacingL
                 text: tab.route ? tab.route.icon : tab.placeholder?.icon || ""
-                iconSize: Metrics.iconM
+                iconSize: 22
                 fill: tab.active ? 1 : 0
                 color: tab.active ? Appearance.colors.colOnSecondaryContainer :
                                     Appearance.colors.colOnSurfaceVariant
@@ -58,7 +58,7 @@ ListView {
             Text {
                 id: label
                 Layout.fillWidth: true
-                Layout.rightMargin: Metrics.spacingM
+                Layout.rightMargin: Metrics.spacingL
                 text: tab.route ? SpotlightCatalog.title(tab.modelData) : tab.placeholder?.title || ""
                 textFormat: Text.PlainText
                 color: tab.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface

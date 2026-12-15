@@ -42,8 +42,18 @@ Singleton {
     function route(id) {
         return routes.find(entry => entry.id === id) || null;
     }
+    // Keep old deep links working without showing duplicate search results.
+    readonly property var movedSettings: ({
+                                              "account.section.language":
+                                              "general.language-region.section.language",
+                                              "account.section.bluetooth-devices": "general.connected-devices",
+                                              "account.section.keyboard-shortcuts": "general.shortcuts",
+                                              "account.section.cloud-storage": "cloud",
+                                              "account.section.personalization": "display"
+                                          })
     function setting(id) {
-        return settings.find(entry => entry.id === id) || null;
+        const target = movedSettings[id] || id;
+        return settings.find(entry => entry.id === target) || null;
     }
     function action(id) {
         return actions.find(entry => entry.id === id) || null;

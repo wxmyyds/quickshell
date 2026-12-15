@@ -3,11 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
-import qs.Components
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+Item {
     id: root
 
     property var parentModal: null
@@ -30,52 +29,54 @@ StyledFlickable {
         return rows;
     }
 
+    property bool presentationActive: false
+    readonly property string pageTitle: qsTranslate("NetworkPage", "Wired network")
+    readonly property string subpageTitle: config.subpageTitle
+    readonly property Item searchLeaf: config.opened ? config.searchLeaf : list.searchLeaf
+
     function closeChildWindows() {
-        configWindow.dismiss();
+        config.dismiss();
+    }
+    function goBack() {
+        return config.goBack();
+    }
+    function openSearchPath(path, serial) {
+        root.closeChildWindows();
+        return "ready";
     }
 
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
-
-    SettingsSearchAnchor {
-        target: root.connections.length > 0 ? wiredConnections : root
-        declaration:
-            '{"id":"general.network.section.wired-connections","route":"wired","title":"Wired connections","context":"NetworkPage","icon":"settings_ethernet","aliases":[]}'
-    }
-
-    ColumnLayout {
-        id: contentColumn
-
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingL
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
+    SettingsListPage {
+        id: list
+        anchors.fill: parent
+        hubPage: true
+        active: !config.opened
+        SettingsSearchAnchor {
+            target: root.connections.length ? wiredConnections : list.searchLeaf
+            declaration:
+                '{"id":"general.network.section.wired-connections","route":"wired","title":"Wired connections","context":"NetworkPage","icon":"settings_ethernet","aliases":[]}'
+        }
+        banner: InlineStatusBanner {
             visible: !NetworkService.available || NetworkService.lastError.length > 0
             tone: "error"
             message: NetworkService.lastError || qsTranslate("NetworkPage", "Network service unavailable")
         }
-
-        SettingsRow {
-            Layout.fillWidth: true
-            visible: NetworkService.available && root.connections.length === 0
-            iconName: "link_off"
-            title: qsTr("No wired adapter detected")
+        NetworkConnectionInfo {
+            id: connectionInformation
+            activeNetwork: root.activeNetwork
+            enabled: root.presentationActive
         }
-
-        SettingsSection {
+        SettingsListGroup {
             id: wiredConnections
-
-            Layout.fillWidth: true
-            visible: root.connections.length > 0
-            contentSpacing: Appearance.list.gap
-
+            title: root.activeNetwork ? qsTr("Connection") : ""
+            SettingsRow {
+                Layout.fillWidth: true
+                visible: NetworkService.available && root.connections.length === 0
+                iconName: "link_off"
+                title: qsTr("No wired adapter detected")
+            }
             Repeater {
                 model: root.connections
-
-                SettingsRow {
+                SettingsLink {
                     id: wiredRow
 
                     required property int index
@@ -85,60 +86,49 @@ StyledFlickable {
                     readonly property bool connected: {
                         if (!device?.connected)
                             return false;
-                        if (!profile || !connectionInformation.runtimeMatchesActive || device.deviceName
-                                !== root.activeNetwork.deviceName)
+                        if (!profile)
                             return true;
-                        const uuid = NetworkService.runtimeDetails.connectionUuid;
-                        return !uuid || profile.uuid === uuid;
+                        const uuid = connectionInformation.details.connectionUuid;
+                        if (uuid && device.deviceName === root.activeNetwork?.deviceName)
+                            return profile.uuid === uuid;
+                        return device.nativeNetwork?.nmSettings?.length === 1;
                     }
 
-                    Layout.fillWidth: true
                     segmentIndex: index
                     segmentCount: root.connections.length
-                    iconName: connected ? "link" : "link_off"
-                    title: profile?.name || profile?.deviceName || device?.name || qsTranslate("NetworkPage",
-                                                                                               "Wired network")
+                    iconName: profile ? "tune" : "link_off"
+                    title: profile && root.connections.length === 1 ? qsTr("Connection settings") : profile?.name
+                                                                      || device?.name || root.pageTitle
                     supportingText: {
                         const details = [];
-                        const name = profile?.deviceName || device?.deviceName;
-                        if (name && name !== title)
-                            details.push(name);
+                        if (root.connections.length === 1 && profile && connected)
+                            details.push(qsTranslate("NetworkPage", "IPv4, DNS"));
+                        else {
+                            if (connected)
+                                details.push(qsTranslate("NetworkWifiRow", "Connected"));
+                            const name = profile?.deviceName || device?.deviceName;
+                            if (name && name !== title && name !== profile?.name)
+                                details.push(name);
+                        }
                         if (device && !device.hasLink)
                             details.push(qsTranslate("NetworkPage", "Network cable unplugged"));
                         else if (!profile)
                             details.push(qsTranslate("NetworkPage", "No editable connection"));
-                        if (connected && device.linkSpeed > 0)
+                        if (connected && device.linkSpeed > 0 && root.connections.length > 1)
                             details.push(qsTranslate("NetworkPage", "%1 Mbps").arg(device.linkSpeed));
                         if (connected && device.deviceName === root.activeNetwork?.deviceName
                                 && connectionInformation.connectivityException)
                             details.push(connectionInformation.connectivityException);
                         return details.join(" · ");
                     }
-                    highlighted: connected
-                    interactive: profile !== null
-                    onClicked: configWindow.openProfile(profile, "")
-
-                    trailing: MaterialSymbol {
-                        visible: wiredRow.interactive
-                        text: "chevron_right"
-                        iconSize: Metrics.iconS
-                        color: Appearance.colors.colOnSurfaceVariant
-                    }
+                    enabled: NetworkService.available && !!profile
+                    onClicked: config.openProfile(profile)
                 }
             }
         }
-
-        NetworkConnectionInfo {
-            id: connectionInformation
-
-            Layout.fillWidth: true
-            activeNetwork: root.activeNetwork
-        }
     }
-
     NetworkConfigWindow {
-        id: configWindow
-
-        parentModal: root.parentModal
+        id: config
+        anchors.fill: parent
     }
 }

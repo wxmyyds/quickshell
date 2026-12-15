@@ -4,7 +4,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-SettingsSection {
+SettingsListGroup {
     id: root
 
     required property var activeNetwork
@@ -45,9 +45,9 @@ SettingsSection {
         NetworkService.requestRuntimeDetails(root.activeNetwork);
     }
 
+    readonly property var details: runtimeMatchesActive ? NetworkService.runtimeDetails : ({})
     visible: root.activeNetwork !== null
-    title: qsTranslate("NetworkPage", "Connection information")
-    contentSpacing: Appearance.list.gap
+    title: root.wifi ? qsTr("Network information") : qsTranslate("NetworkPage", "Wired network")
     onConnectionKeyChanged: Qt.callLater(root.refreshDetails)
     onEnabledChanged: {
         if (enabled)
@@ -74,66 +74,53 @@ SettingsSection {
 
     InlineStatusBanner {
         Layout.fillWidth: true
-        radius: Appearance.rounding.normal
-        visible: NetworkService.runtimeDetailsError.length > 0
+        visible: message.length > 0
         tone: "error"
         message: NetworkService.runtimeDetailsError
     }
-
-    SettingsRow {
-        Layout.fillWidth: true
-        title: qsTranslate("NetworkPage", "Interface")
-        supportingText: root.activeNetwork ? root.activeNetwork.deviceName : "—"
+    SettingsValue {
+        visible: root.wifi
+        title: qsTr("Signal strength")
+        value: root.wifi ? qsTr("%1%").arg(root.activeNetwork.strength) : "—"
     }
-
-    SettingsRow {
-        Layout.fillWidth: true
-        title: qsTranslate("NetworkPage", "IP address")
-        supportingText: root.runtimeMatchesActive && NetworkService.runtimeDetails.addresses
-                        ? NetworkService.runtimeDetails.addresses.join(", ") : "—"
-    }
-
-    SettingsRow {
-        Layout.fillWidth: true
-        title: qsTranslate("NetworkPage", "Gateway")
-        supportingText: root.runtimeMatchesActive ? NetworkService.runtimeDetails.gateway || "—" : "—"
-    }
-
-    SettingsRow {
-        Layout.fillWidth: true
-        title: qsTranslate("NetworkPage", "DNS")
-        supportingText: root.runtimeMatchesActive && NetworkService.runtimeDetails.dns
-                        ? NetworkService.runtimeDetails.dns.join(", ") : "—"
-    }
-
-    SettingsRow {
-        Layout.fillWidth: true
-        title: qsTranslate("NetworkPage", "MAC")
-        supportingText: root.activeNetwork ? root.activeNetwork.address || "—" : "—"
-    }
-
-    SettingsRow {
-        Layout.fillWidth: true
+    SettingsValue {
         visible: root.wifi
         title: qsTranslate("NetworkPage", "Security type")
-        supportingText: root.activeNetwork ? root.activeNetwork.security || qsTranslate("NetworkPage",
-                                                                                        "Unknown") : "—"
+        value: root.activeNetwork?.security || qsTranslate("NetworkPage", "Unknown")
     }
-
-    SettingsRow {
-        Layout.fillWidth: true
+    SettingsValue {
+        title: qsTr("Network interface")
+        value: root.activeNetwork?.deviceName || "—"
+        InlineBusyIndicator {
+            anchors.centerIn: parent
+            busy: root.ownsRequest && NetworkService.runtimeDetailsLoading
+        }
+    }
+    SettingsValue {
+        title: qsTr("MAC address")
+        value: root.activeNetwork?.address || "—"
+    }
+    SettingsValue {
+        title: qsTr("IPv4 address")
+        value: root.details.addresses?.join(", ") || "—"
+    }
+    SettingsValue {
+        title: qsTranslate("NetworkPage", "Gateway")
+        value: root.details.gateway || "—"
+    }
+    SettingsValue {
+        title: qsTranslate("NetworkPage", "DNS")
+        value: root.details.dns?.join(", ") || "—"
+    }
+    SettingsValue {
         visible: root.wifi
         title: qsTranslate("NetworkPage", "Frequency")
-        supportingText: root.runtimeMatchesActive ? NetworkService.runtimeDetails.frequency || "—" : "—"
+        value: root.details.frequency || "—"
     }
-
-    SettingsRow {
-        Layout.fillWidth: true
+    SettingsValue {
         visible: !root.wifi
         title: qsTranslate("NetworkPage", "Link speed")
-        supportingText: root.activeNetwork && root.activeNetwork.linkSpeed > 0 ? qsTranslate("NetworkPage",
-                                                                                             "%1 Mbps").arg(
-                                                                                     root.activeNetwork.linkSpeed) :
-                                                                                 "—"
+        value: root.activeNetwork?.linkSpeed > 0 ? qsTranslate("NetworkPage", "%1 Mbps").arg(
+                                                       root.activeNetwork.linkSpeed) : "—"
     }
 }

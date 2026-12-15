@@ -169,6 +169,7 @@ Singleton {
     function emptyState(definition) {
         return {
             "currentId": "",
+            "candidateIds": [],
             "candidates": [],
             "loading": false,
             "busy": false,
@@ -188,7 +189,11 @@ Singleton {
 
     function setRoleState(roleId, changes) {
         const next = Object.assign({}, root.roleStates);
-        next[String(roleId)] = Object.assign({}, root.stateFor(roleId), changes || {});
+        const state = Object.assign({}, root.stateFor(roleId), changes);
+        // Rebuild from source IDs, not the last menu: a hidden alias may stop being the default.
+        if (changes.candidateIds !== undefined || changes.currentId !== undefined)
+            state.candidates = root.uniqueOptions(state.candidateIds, state.currentId);
+        next[String(roleId)] = state;
         root.roleStates = next;
     }
 
@@ -231,14 +236,8 @@ Singleton {
                                        || "");
     }
 
-    function applicationOption(desktopId) {
-        const normalized = root.normalizeDesktopId(desktopId);
-        if (normalized === "")
-            return null;
-
-        const application = root.applicationForId(normalized);
-        const label = application && String(application.name || "").trim() !== "" ? String(application.name) :
-                                                                                    normalized;
+    function applicationOption(normalized, application) {
+        const label = String(application?.name || "").trim() || normalized;
         const icon = application && application.icon ? application.icon : "";
         const description = application ? String(application.comment || application.genericName || "") : "";
         return {
@@ -250,17 +249,41 @@ Singleton {
         };
     }
 
-    function uniqueOptions(desktopIds) {
-        const seen = new Set();
-        const result = [];
-        for (const desktopId of desktopIds || []) {
-            const normalized = root.normalizeDesktopId(desktopId);
-            if (normalized === "" || seen.has(normalized))
-                continue;
-            seen.add(normalized);
-            const option = root.applicationOption(normalized);
-            if (option)
-                result.push(option);
+    function uniqueOptions(desktopIds, currentId) {
+        const ids = new Set((desktopIds || []).map(id => root.normalizeDesktopId(id)));
+        const current = root.normalizeDesktopId(currentId);
+        ids.add(current);
+        ids.delete("");
+
+        // GIO can list a NoDisplay alias alongside the normal launcher. Never infer
+        // identity from a name, executable basename or a heuristic desktop lookup.
+        const byLaunch = new Map();
+        for (const id of Array.from(ids).sort()) {
+            const baseId = id.replace(/\.desktop$/, "");
+            const app = DesktopEntries.byId(baseId) || DesktopEntries.byId(id) || ApplicationService.findById(
+                      id);
+
+
+            const option = root.applicationOption(id, app);
+            const exec = String(app?.execString || "").trim();
+            const key = exec ? JSON.stringify([option.label, exec, app.startupClass, app.workingDirectory,
+                                               app.runInTerminal]) : id;
+            const priority = id === current ? 2 : app?.noDisplay ? 0 : 1;
+            const previous = byLaunch.get(key);
+            if (!previous || priority > previous.priority)
+                byLaunch.set(key, {
+                                 option: option,
+                                 priority: priority
+                             });
+        }
+
+        const result = Array.from(byLaunch.values()).map(entry => entry.option);
+        const counts = new Map();
+        for (const option of result)
+            counts.set(option.label, (counts.get(option.label) || 0) + 1);
+        for (const option of result) {
+            if (counts.get(option.label) > 1)
+                option.label = qsTr("%1 (%2)").arg(option.label).arg(option.value.replace(/\.desktop$/, ""));
         }
         result.sort((left, right) => String(left.label).localeCompare(String(right.label), undefined, {
                                                                           sensitivity: "base"
@@ -268,19 +291,8 @@ Singleton {
         return result;
     }
 
-    function withCurrentOption(options, currentId) {
-        const normalized = root.normalizeDesktopId(currentId);
-        if (normalized === "")
-            return options || [];
-        const current = (options || []).some(option => option.value === normalized);
-        if (current)
-            return options;
-        return root.uniqueOptions((options || []).map(option => option.value).concat([normalized]));
-    }
-
-    function applicationsForCategory(category) {
+    function categoryIds(category) {
         const result = [];
-        const seen = new Set();
         for (const application of ApplicationService.getVisibleApplications() || []) {
             const categories = String(application && application.categories || "").split(/[;,]/).map(value
                                                                                                      => value.trim(
@@ -288,12 +300,10 @@ Singleton {
             if (!categories.includes(category))
                 continue;
             const id = root.applicationId(application);
-            if (id === "" || seen.has(id))
-                continue;
-            seen.add(id);
-            result.push(id);
+            if (id !== "")
+                result.push(id);
         }
-        return root.uniqueOptions(result);
+        return result;
     }
 
     function parseGioApplications(output) {
@@ -321,11 +331,9 @@ Singleton {
 
     function updateTerminalState(content) {
         const currentId = root.terminalDefault(content);
-        let options = root.applicationsForCategory("TerminalEmulator");
-        options = root.withCurrentOption(options, currentId);
         root.setRoleState("terminal", {
                               "currentId": currentId,
-                              "candidates": options,
+                              "candidateIds": root.categoryIds("TerminalEmulator"),
                               "loading": false
                           });
     }
@@ -334,12 +342,11 @@ Singleton {
         for (const definition of root.roleDefinitions) {
             if (definition.category === "")
                 continue;
-            const state = root.stateFor(definition.id);
-            const options = root.applicationsForCategory(definition.category);
-            if (options.length === 0)
+            const ids = root.categoryIds(definition.category);
+            if (ids.length === 0)
                 continue;
             root.setRoleState(definition.id, {
-                                  "candidates": root.withCurrentOption(options, state.currentId)
+                                  "candidateIds": ids
                               });
         }
     }
@@ -436,8 +443,10 @@ Singleton {
         for (const definition of root.roleDefinitions) {
             const state = root.emptyState(definition);
             state.loading = true;
-            if (definition.category !== "")
-                state.candidates = root.applicationsForCategory(definition.category);
+            if (definition.category !== "") {
+                state.candidateIds = root.categoryIds(definition.category);
+                state.candidates = root.uniqueOptions(state.candidateIds, state.currentId);
+            }
             states[definition.id] = state;
         }
         root.roleStates = states;
@@ -491,10 +500,8 @@ Singleton {
     function handleRefreshQuery(request, exitCode, stdout, stderr) {
         if (exitCode === 0) {
             const currentId = root.normalizeDesktopId(String(stdout || "").trim());
-            const state = root.stateFor(request.roleId);
             root.setRoleState(request.roleId, {
-                                  "currentId": currentId,
-                                  "candidates": root.withCurrentOption(state.candidates, currentId)
+                                  "currentId": currentId
                               });
         } else {
             const message = String(stderr || "").trim() || qsTr(
@@ -513,13 +520,12 @@ Singleton {
     }
 
     function handleRefreshGio(request, exitCode, stdout, stderr) {
-        const state = root.stateFor(request.roleId);
         const definition = root.definitionFor(request.roleId);
         if (definition && definition.category !== "") {
-            const categoryOptions = root.applicationsForCategory(definition.category);
-            if (categoryOptions.length > 0) {
+            const categoryIds = root.categoryIds(definition.category);
+            if (categoryIds.length > 0) {
                 root.setRoleState(request.roleId, {
-                                      "candidates": root.withCurrentOption(categoryOptions, state.currentId),
+                                      "candidateIds": categoryIds,
                                       "error": ""
                                   });
                 root.finishRefreshTask(request.roleId);
@@ -527,10 +533,8 @@ Singleton {
             }
         }
         if (exitCode === 0) {
-            let options = root.uniqueOptions(root.parseGioApplications(stdout));
-            options = root.withCurrentOption(options, state.currentId);
             root.setRoleState(request.roleId, {
-                                  "candidates": options,
+                                  "candidateIds": root.parseGioApplications(stdout),
                                   "error": ""
                               });
         } else {
@@ -538,7 +542,7 @@ Singleton {
             const message = qsTr("Could not read the application candidate list");
             root.reportError(message);
             root.setRoleState(request.roleId, {
-                                  "candidates": root.withCurrentOption([], state.currentId),
+                                  "candidateIds": [],
                                   "error": String(stderr || "").trim() || message
                               });
         }
@@ -683,10 +687,7 @@ Singleton {
                 failures.push(root.definitionFor(request.roleId).primaryMime);
             root._operationFailures = failures;
             root.setRoleState(request.roleId, {
-                                  "currentId": actualId,
-                                  "candidates": root.withCurrentOption(root.stateFor(
-                                                                           request.roleId).candidates,
-                                                                       actualId)
+                                  "currentId": actualId
                               });
             if (failures.length > 0) {
                 const uniqueFailures = [];

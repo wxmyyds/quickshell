@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Common
+import qs.Widgets.common
 
 Item {
     id: root
@@ -52,20 +52,19 @@ Item {
         const previous = currentLayer;
         // Peers fade in place; deeper routes and back navigation share an axis.
         const direction = previous ? Math.sign(layer.navigationDepth - previous.navigationDepth) : 0;
-        const readingDirection = root.LayoutMirroring.enabled ? -1 : 1;
-        layer.enterOffset = direction * readingDirection * Metrics.spacingL;
+        layer.direction = direction;
         layer.animate = previous !== null;
         currentLayer = layer;
         pendingLayer = null;
         loaded();
         layer.active = true;
         if (previous) {
-            previous.exitOffset = -direction * readingDirection * Metrics.spacingL;
+            previous.direction = -direction;
             previous.animate = true;
             previous.retired = true;
             previous.active = false;
             if (!previous.visible)
-                previous.destroy();
+                previous.dispose();
         }
     }
 
@@ -76,15 +75,13 @@ Item {
     Component {
         id: pageComponent
 
-        Item {
-            id: layer
+        PageTransitionLayer {
+            id: pageLayer
 
             required property string route
             required property int navigationDepth
-            property bool active: false
             property bool animate: false
-            property real enterOffset: 0
-            property real exitOffset: 0
+            transitionsEnabled: root.presentationActive && animate
             property Component header
             property bool retired: false
             readonly property var page: loader.item
@@ -94,45 +91,22 @@ Item {
                 loader.setSource(url, properties);
             }
 
-            // Animate visual properties only; page geometry stays fixed.
-            width: root.width
-            height: root.height
-            enabled: active
-            visible: active || opacity > 0
-            opacity: active ? 1 : 0
-            x: active ? 0 : (retired ? exitOffset : enterOffset)
-            z: active ? 1 : 0
-
-            Behavior on opacity {
-                enabled: root.presentationActive && layer.animate
-                NumberAnimation {
-                    duration: layer.active ? Appearance.animation.expressiveDefaultEffects.duration :
-                                             Appearance.animation.expressiveFastEffects.duration
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: layer.active ? Animations.curves.standardDecel :
-                                                       Animations.curves.standardAccel
-                }
-            }
-
-            Behavior on x {
-                enabled: root.presentationActive && layer.animate
-                NumberAnimation {
-                    duration: Appearance.animation.elementResize.duration
-                    easing.type: Appearance.animation.elementResize.type
-                    easing.bezierCurve: Appearance.animation.elementResize.bezierCurve
-                }
-            }
-            onVisibleChanged: {
-                if (retired && !visible)
+            anchors.fill: parent
+            function dispose() {
+                if (retired) {
+                    retired = false;
                     destroy();
+                }
             }
+            onVisibleChanged: if (!visible)
+                                  dispose()
 
             Loader {
                 id: headerLoader
 
-                readonly property string route: layer.route
+                readonly property string route: pageLayer.route
                 width: parent.width
-                sourceComponent: layer.header
+                sourceComponent: pageLayer.header
             }
 
             Loader {
@@ -142,8 +116,8 @@ Item {
                 anchors.topMargin: headerLoader.height
                 asynchronous: true
                 onStatusChanged: if (status === Loader.Error)
-                                     root.reject(layer)
-                onLoaded: root.present(layer)
+                                     root.reject(pageLayer)
+                onLoaded: root.present(pageLayer)
             }
         }
     }

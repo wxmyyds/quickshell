@@ -75,19 +75,15 @@ Item {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         implicitWidth: Math.min(440, screen ? screen.width : 440)
-        implicitHeight: content.implicitHeight + Metrics.spacingXL * 2
+        implicitHeight: content.implicitHeight + Metrics.spacingL * 2
         CompositorBlurRegion {
             targetWindow: confirmation
             backgroundItem: confirmationBackground
             radius: confirmationBackground.radius
         }
-        Rectangle {
+        FilledCardSurface {
             id: confirmationBackground
             anchors.fill: parent
-            radius: Appearance.rounding.large
-            color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerHigh)
-            border.width: Metrics.dividerWidth
-            border.color: Appearance.colors.colOutline
             FocusScope {
                 anchors.fill: parent
                 focus: true
@@ -99,7 +95,7 @@ Item {
                         left: parent.left
                         right: parent.right
                         top: parent.top
-                        margins: Metrics.spacingXL
+                        margins: Metrics.spacingL
                     }
                     spacing: Metrics.spacingL
                     Text {

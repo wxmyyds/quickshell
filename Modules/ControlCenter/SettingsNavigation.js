@@ -13,7 +13,7 @@ function category(id) {
     case "general.displays": case "general.displays.configuration": case "general.displays.gamma":
     case "eye-comfort": case "wallpaper": case "theme": case "keystone": case "keystone.horizontal-clock":
     case "general.effects": return "display";
-    case "account": case "cloud": return "accounts";
+    case "account": case "cloud": case "backup": return "accounts";
     default: return "system";
     }
 }

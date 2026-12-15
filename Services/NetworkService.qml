@@ -20,7 +20,7 @@ Singleton {
     readonly property bool canCheckConnectivity: available && Networking.canCheckConnectivity
     readonly property bool connectivityCheckEnabled: available && Networking.connectivityCheckEnabled
     readonly property bool busy: root._pendingOperation.length > 0 || root._pendingSettings !== null || root._pendingForgetSettings !== null
-                                 || NetworkManagerExtras.mutationBusy
+                                 || NetworkManagerExtras.mutationBusy || WifiProfiles.busy
     readonly property bool wifiConnecting: root._pendingOperation === "connect"
                                            || root._nativeWifiDevices.some(device => {
                                                return device && device.state === ConnectionState.Connecting;
@@ -385,6 +385,10 @@ Singleton {
         root.connectTargetSsid = "";
         root.connectTargetDeviceName = "";
         root.connectTargetUuid = "";
+    }
+
+    function supportsWifiPassword(network) {
+        return root._isPskSecurity(network.securityType);
     }
 
     function _isPskSecurity(securityType) {
@@ -843,6 +847,33 @@ Singleton {
         root._addWifiUsesNative = false;
         root._addWifiTarget = null;
         root.addWifiFinished(success, result, String(message || ""));
+    }
+
+    function joinWifi(network, secret, changes, callback) {
+        if (root.busy || !network) {
+            callback(false, null, qsTr("Another network operation is already in progress"));
+            return false;
+        }
+        const nativeNetwork = root._resolveNativeNetwork(network);
+        if (!nativeNetwork || nativeNetwork.known || nativeNetwork.security !== network.securityType) {
+            callback(false, null, qsTr("The target network is no longer available"));
+            return false;
+        }
+        const keyMgmt = network.securityType === WifiSecurityType.Sae ? "sae" : network.securityType
+                                                                        === WifiSecurityType.Owe ? "owe" :
+                                                                                                   network.isSecure
+                                                                                                   ? "wpa-psk" :
+                                                                                                     "";
+        if (network.isSecure && (!root.supportsWifiPassword(network) || !secret || /[\r\n]/.test(secret))) {
+            callback(false, null, qsTr("Invalid Wi-Fi password format"));
+            return false;
+        }
+        return NetworkManagerExtras.createHiddenWifi(network.ssid, false, network.isSecure, secret, callback,
+                                                     {
+                                                         deviceName: network.deviceName,
+                                                         keyMgmt: keyMgmt,
+                                                         changes: changes
+                                                     });
     }
 
     function addWifiNetwork(ssid, hidden, secure, password) {

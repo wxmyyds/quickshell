@@ -32,7 +32,7 @@ SettingsSection {
         Layout.fillWidth: true
         iconName: stageEditor.stageIcon
         title: stageEditor.stageTitle
-        supportingText: stageEditor.stageActive ? qsTr("Triggered") : ""
+        supportingText: stageEditor.stageActive ? qsTranslate("IdleContent", "Triggered") : ""
         trailing: StyledSwitch {
             checked: stageEditor.stageEnabled
             enabled: IdleService.policyReady
@@ -45,11 +45,12 @@ SettingsSection {
     CollapseArea {
         Layout.fillWidth: true
         expanded: stageEditor.stageEnabled
+        transitionsEnabled: stageEditor.pullExpansion === 0
 
         SettingsRow {
             iconContainer: false
             Layout.fillWidth: true
-            title: qsTr("Wait time")
+            title: qsTranslate("IdleContent", "Wait time")
             trailing: SearchSelectMenuField {
                 Layout.preferredWidth: 180
                 options: stageEditor.timeoutOptions
@@ -60,7 +61,7 @@ SettingsSection {
                 popupBoundsItem: stageEditor.popupBounds || stageEditor
                 closeOnAccept: true
                 enabled: IdleService.policyReady
-                Accessible.name: qsTr("%1 wait time").arg(stageEditor.stageTitle)
+                Accessible.name: qsTranslate("IdleContent", "%1 wait time").arg(stageEditor.stageTitle)
                 onAccepted: value => IdleService.configureStage(stageEditor.stageName,
                                                                 stageEditor.stageEnabled, Number(value),
                                                                 stageEditor.respectInhibitors)
@@ -78,11 +79,12 @@ SettingsSection {
             iconContainer: false
             Layout.fillWidth: true
             iconName: "coffee"
-            title: qsTr("Skip while keeping awake")
+            title: qsTranslate("IdleContent", "Skip while keeping awake")
             trailing: StyledSwitch {
                 checked: stageEditor.respectInhibitors
                 enabled: IdleService.policyReady
-                Accessible.name: qsTr("%1: respect keep-awake").arg(stageEditor.stageTitle)
+                Accessible.name: qsTranslate("IdleContent", "%1: respect keep-awake").arg(
+                                     stageEditor.stageTitle)
                 onToggled: IdleService.configureStage(stageEditor.stageName, stageEditor.stageEnabled,
                                                       stageEditor.stageTimeout, checked)
             }
@@ -95,7 +97,7 @@ SettingsSection {
         SliderRow {
             Layout.fillWidth: true
             iconName: "brightness_4"
-            title: qsTr("Dim percentage")
+            title: qsTranslate("IdleContent", "Dim percentage")
 
             QuickMaterialSlider {
                 id: dimFractionSlider
@@ -107,7 +109,7 @@ SettingsSection {
                 stopIndicatorValues: []
                 percentText: Math.round(value * 100) + "%"
                 tooltipContent: Math.round(value * 100) + "%"
-                Accessible.name: qsTr("Screen dim percentage")
+                Accessible.name: qsTranslate("IdleContent", "Screen dim percentage")
 
                 Binding {
                     target: dimFractionSlider

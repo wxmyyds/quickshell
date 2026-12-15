@@ -22,6 +22,7 @@ Item {
     property real progress: 0
 
     signal accepted(var item)
+    signal submitted
 
     onExpandedChanged: root.progress = root.expanded ? 1 : 0
     onValueChanged: {
@@ -208,10 +209,11 @@ Item {
                         if (root.expanded && root.activeIndex >= 0) {
                             event.accepted = true;
                             root.choose(root.activeIndex);
-                        } else if (field.text.length > 0) {
+                        } else if (root.suggestions.length > 0 && field.text.length > 0) {
                             event.accepted = true;
-                            if (root.suggestions.length > 0)
-                                root.choose(0);
+                            root.choose(0);
+                        } else {
+                            root.submitted();
                         }
                     } else if (event.key === Qt.Key_Escape) {
                         if (root.expanded) {

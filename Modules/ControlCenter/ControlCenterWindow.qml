@@ -51,11 +51,6 @@ FloatingWindow {
                 deviceAddress: device.address,
                 deviceAdapterId: device.adapterId
             };
-        case "templates":
-        case "cloud":
-            return {
-                sectionFilter: routeId
-            };
         case "desktop-layout":
             return {
                 layoutOnly: true
@@ -63,13 +58,6 @@ FloatingWindow {
         case "eye-comfort":
             return {
                 eyeComfortOnly: true
-            };
-        case "general.language-region":
-        case "general.bar":
-        case "keystone.horizontal-clock":
-        case "keystone":
-            return {
-                externalHeader: true
             };
         case "general.displays.configuration":
         case "general.displays.gamma":
@@ -202,11 +190,7 @@ FloatingWindow {
                 closeNested();
             return;
         }
-        if (page && root.routeId === "general" && page.currentSection !== "overview") {
-            page.goBack();
-            return;
-        }
-        if (page && root.routeId !== "general" && typeof page.goBack === "function" && page.goBack() === true)
+        if (page && typeof page.goBack === "function" && page.goBack() === true)
             return;
         const previous = history.length ? history[history.length - 1] : {
                                               id: category,
@@ -222,21 +206,12 @@ FloatingWindow {
             page.closeChildWindows();
     }
 
-    function openConfig() {
-        ApplicationService.openUrl(Paths.fileUrl(PersonalizationConfig.filePath));
-    }
-
-    function copyConfigPath() {
-        Quickshell.clipboardText = PersonalizationConfig.filePath;
-        copiedTimer.restart();
-    }
-
     visible: false
     title: "clavis-control-center"
     implicitWidth: 1100
     implicitHeight: 750
     minimumSize: Qt.size(760, 520)
-    color: Appearance.m3colors.m3surfaceContainer
+    color: Appearance.colors.colLayer0Base
     Material.theme: PersonalizationConfig.themeMode === "light" ? Material.Light : Material.Dark
     Material.accent: Appearance.colors.colPrimary
     onVisibleChanged: {
@@ -247,11 +222,6 @@ FloatingWindow {
             root.popoutClosed();
         }
     }
-    Timer {
-        id: copiedTimer
-        interval: 1400
-    }
-
     Item {
         id: focusBoundary
         anchors.fill: parent
@@ -298,25 +268,25 @@ FloatingWindow {
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Metrics.pageMargin
-            spacing: Metrics.pageMargin
+            spacing: 0
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: Math.max(190, Math.min(300, root.width * 0.26))
+                Layout.margins: Metrics.spacingM
+                Layout.preferredWidth: Math.max(190, Math.min(300, root.width * 0.32)) - Metrics.spacingM * 2
                 Layout.maximumWidth: Layout.preferredWidth
-                spacing: Metrics.spacingM
+                spacing: Metrics.spacingS
                 z: 2
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Metrics.controlHeightXL
                     Text {
                         Layout.fillWidth: true
-                        Layout.leftMargin: Metrics.spacingL
+                        Layout.leftMargin: Metrics.spacingM
                         text: qsTr("Settings")
                         color: Appearance.colors.colOnSurface
-                        font.family: Typography.titleLarge.family
-                        font.pixelSize: Typography.titleLarge.pixelSize
-                        font.weight: Font.DemiBold
+                        font.family: Fonts.ui
+                        font.pixelSize: 24
+                        font.weight: Font.Bold
                         elide: Text.ElideRight
                         DragHandler {
                             target: null
@@ -327,17 +297,12 @@ FloatingWindow {
                             onDoubleTapped: root.maximized = !root.maximized
                         }
                     }
-                    FloatingActionButton {
-                        expanded: false
-                        iconText: copiedTimer.running ? "check" : "edit"
-                        buttonText: copiedTimer.running ? qsTr("Path copied") : qsTr("config file")
-                        onClicked: root.openConfig()
-                        onAltClicked: root.copyConfigPath()
-                    }
                 }
                 SettingsSearchBar {
                     id: settingsSearch
                     Layout.fillWidth: true
+                    Layout.leftMargin: Appearance.rounding.extraSmall
+                    Layout.rightMargin: Appearance.rounding.extraSmall
                     Layout.preferredHeight: fieldHeight
                     z: 3
                     placeholder: qsTr("Search settings")
@@ -359,28 +324,44 @@ FloatingWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 0
+                Layout.margins: Metrics.pageMargin
+                spacing: Metrics.spacingL
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Metrics.controlHeightXL
-                    Layout.leftMargin: Metrics.spacingL
+                    Layout.fillHeight: false
+                    spacing: Metrics.spacingS
                     IconButton {
-                        visible: root.canReturn
+                        visible: opacity > 0
+                        enabled: root.canReturn
+                        opacity: root.canReturn ? 1 : 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Appearance.animation.expressiveFastEffects.duration
+                                easing.type: Appearance.animation.expressiveFastEffects.type
+                                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+                            }
+                        }
                         iconName: "arrow_back"
                         accessibleName: qsTr("Back")
                         onClicked: root.goBack()
                     }
                     Text {
+                        id: pageHeading
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
                         verticalAlignment: Text.AlignVCenter
+                        ContentFade {
+                            id: titleFade
+                            target: pageHeading
+                        }
+                        onTextChanged: if (root.visible && pageLoader.ready)
+                                           titleFade.restart()
                         text: root.nested ? root.page.subpageTitle : root.page?.pageTitle || SpotlightCatalog.title(
                                                 root.routeId)
                         textFormat: Text.PlainText
                         color: Appearance.colors.colOnSurface
                         font.family: Typography.titleLarge.family
-                        font.pixelSize: Typography.titleLarge.pixelSize
-                        font.weight: Font.DemiBold
+                        font.pixelSize: 28
+                        font.weight: Font.Bold
                         elide: Text.ElideRight
                         DragHandler {
                             target: null

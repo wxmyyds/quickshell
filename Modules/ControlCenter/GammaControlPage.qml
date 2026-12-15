@@ -3,11 +3,11 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import qs.Widgets.common
+import "../../Common/functions/DisplaySchedule.js" as Schedule
 
-ColumnLayout {
+Item {
     id: root
-
-    property real contentPadding: Metrics.pageMargin
+    property real contentPadding: 0
     property bool searchAnchorsEnabled: true
     property bool eyeComfortOnly: false
     property bool eyeComfortOpen: false
@@ -15,14 +15,9 @@ ColumnLayout {
     readonly property bool showingEyeComfort: eyeComfortOnly || !searchAnchorsEnabled || eyeComfortOpen
     readonly property bool showSchedule: showingEyeComfort && preferences.nightEnabled
     readonly property var preferences: DisplayColor.preferences
-    readonly property Item searchLeaf: showingEyeComfort && !showSchedule ? masterSwitch : scroll
 
-    spacing: 0
-    onShowingEyeComfortChanged: {
-        if (scroll)
-            scroll.contentY = scroll.originY;
-    }
-
+    readonly property string subpageTitle: eyeComfortOpen && !eyeComfortOnly ? qsTr("Eye comfort") : ""
+    readonly property Item searchLeaf: showingEyeComfort ? eyePage.searchLeaf : colorPage.searchLeaf
     function openSearchPath(path, serial) {
         const id = ControlCenterService.searchTarget?.id;
         eyeComfortOpen = id === searchAnchor1.entry.id || id === searchAnchor2.entry.id;
@@ -45,361 +40,268 @@ ColumnLayout {
         if (parts.length === 2 && parts[0] >= 0 && parts[0] < 24 && parts[1] >= 0 && parts[1] < 60)
             DisplayColor.setPreference(key, parts[0] * 60 + parts[1]);
     }
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.maximumWidth: 640
-        Layout.alignment: Qt.AlignHCenter
-        Layout.leftMargin: root.contentPadding
-        Layout.rightMargin: root.contentPadding
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: root.contentPadding
         spacing: Metrics.spacingS
-        visible: root.showingEyeComfort
-
-        IconButton {
-            visible: root.eyeComfortOpen && !root.eyeComfortOnly && root.searchAnchorsEnabled
-            iconName: "arrow_back"
-            accessibleName: qsTr("Back")
-            onClicked: root.goBack()
-        }
-        SettingMasterSwitch {
-            id: masterSwitch
+        InlineStatusBanner {
             Layout.fillWidth: true
-            title: qsTr("Eye comfort")
-            enabled: DisplayColor.ready
-            checked: root.preferences.nightEnabled
-            onToggled: checked => DisplayColor.setPreference("nightEnabled", checked)
+            visible: !DisplayColor.available
+            message: qsTr("The compositor does not provide Gamma control")
         }
-    }
-
-    SidebarFlickable {
-        id: scroll
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        motionEnabled: !root.searchAnchorsEnabled
-        contentWidth: width
-        contentHeight: content.visible ? content.y + content.implicitHeight + root.contentPadding : 0
-
-        ColumnLayout {
-            id: content
-            visible: !root.showingEyeComfort || root.showSchedule
-            width: Math.min(640, Math.max(0, root.width - root.contentPadding * 2))
-            x: Math.max(root.contentPadding, (root.width - width) / 2)
-            y: (root.showingEyeComfort ? 0 : root.contentPadding) + scroll.contentTopInset
-            spacing: Metrics.spacingXL
-            InlineStatusBanner {
-                Layout.topMargin: scroll.gapFor(0, 1)
-
-                Layout.fillWidth: true
-                visible: !DisplayColor.available
-                message: qsTr("The compositor does not provide Gamma control")
-            }
-            InlineStatusBanner {
-                Layout.topMargin: scroll.gapFor(1, 1)
-
-                Layout.fillWidth: true
-                visible: DisplayColor.error !== ""
-                tone: "error"
-                message: DisplayColor.error
-            }
-            SettingsSection {
-                id: searchSection0
-                visible: !root.showingEyeComfort
-                pullExpansion: scroll.detailExpansion
-                Layout.topMargin: scroll.gapFor(2, 1)
-                Layout.fillWidth: true
-                title: searchAnchor0.title
-                SettingsSearchAnchor {
-                    id: searchAnchor0
-                    registerAnchor: root.searchAnchorsEnabled
-                    target: searchSection0
-                    declaration:
-                        '{"id":"general.displays.gamma.section.color","route":"general.displays.gamma","title":"Color","context":"GammaControlPage","icon":"brightness_6","aliases":[]}'
-                }
-                iconName: "contrast"
-                flat: true
-                enabled: DisplayColor.ready
-                GeneralSliderSetting {
-                    title: qsTr("Gamma")
-                    from: 50
-                    to: 200
-                    stepSize: 1
-                    suffix: "%"
-                    value: root.preferences.gamma * 100
-                    onMoved: value => DisplayColor.setPreference("gamma", value / 100)
-                }
-                GeneralSliderSetting {
-                    title: qsTr("Contrast")
-                    from: 50
-                    to: 200
-                    stepSize: 1
-                    suffix: "%"
-                    value: root.preferences.contrast * 100
-                    onMoved: value => DisplayColor.setPreference("contrast", value / 100)
-                }
-                GeneralSliderSetting {
-                    title: qsTr("Software dimming")
-                    from: 25
-                    to: 100
-                    stepSize: 1
-                    suffix: "%"
-                    value: root.preferences.dimming * 100
-                    onMoved: value => DisplayColor.setDimming(value / 100)
-                }
-            }
-            SettingsActionRow {
-                Layout.fillWidth: true
-                visible: !root.showingEyeComfort
-                text: qsTr("Eye comfort")
-                iconName: "nightlight"
-                trailingIconName: "chevron_right"
-                onClicked: root.eyeComfortOpen = true
-            }
-            SettingsSection {
-                pullExpansion: scroll.detailExpansion
-                Layout.topMargin: scroll.gapFor(3, 1)
-
-                Layout.fillWidth: true
-                flat: true
-                visible: root.showSchedule
-                GeneralSliderSetting {
-                    title: qsTr("Night temperature")
-                    from: 1000
-                    to: 6500
-                    stepSize: 100
-                    suffix: " K"
-                    value: root.preferences.nightTemperature
-                    onMoved: value => DisplayColor.setPreference("nightTemperature", value)
-                }
-            }
-            SettingsSection {
-                id: searchSection1
-                pullExpansion: scroll.detailExpansion
-                Layout.topMargin: scroll.gapFor(4, 1)
-                Layout.fillWidth: true
-                visible: root.showSchedule
-                title: searchAnchor1.title
-                SettingsSearchAnchor {
-                    id: searchAnchor1
-                    registerAnchor: root.searchAnchorsEnabled
-                    target: root.showSchedule ? searchSection1 : masterSwitch
-                    declaration:
-                        '{"id":"general.displays.gamma.section.schedule","route":"general.displays.gamma","title":"Schedule","context":"GammaControlPage","icon":"brightness_6","aliases":[]}'
-                }
-                iconName: "schedule"
-                flat: true
-                DisplayChoice {
+        InlineStatusBanner {
+            Layout.fillWidth: true
+            visible: DisplayColor.error !== ""
+            tone: "error"
+            message: DisplayColor.error
+        }
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            SettingsListPage {
+                id: colorPage
+                anchors.fill: parent
+                hubPage: true
+                active: !root.showingEyeComfort
+                SettingsListGroup {
+                    id: searchSection0
                     Layout.fillWidth: true
-                    title: qsTr("Automatic control")
-                    options: [
-                        {
-                            value: "fixed",
-                            label: qsTr("Fixed temperature")
-                        },
-                        {
-                            value: "time",
-                            label: qsTr("Time")
-                        },
-                        {
-                            value: "location",
-                            label: qsTr("Sunrise and sunset")
-                        }
-                    ]
-                    value: root.preferences.mode
-                    onSelected: value => DisplayColor.setPreference("mode", value)
-                }
-                SettingsRow {
-                    Layout.fillWidth: true
-                    visible: root.preferences.mode === "time"
-                    title: qsTr("Night starts")
-                    trailing: OutlinedTextField {
-                        Layout.preferredWidth: 140
-                        Layout.minimumWidth: 140
-                        Layout.maximumWidth: 140
-                        Layout.fillWidth: false
-                        Accessible.name: qsTr("Night starts")
-                        text: root.timeText(root.preferences.start)
-                        validator: RegularExpressionValidator {
-                            regularExpression: /([01][0-9]|2[0-3]):[0-5][0-9]/
-                        }
-                        onEditingFinished: root.setTime("start", text)
+                    title: searchAnchor0.title
+                    SettingsSearchAnchor {
+                        id: searchAnchor0
+                        registerAnchor: root.searchAnchorsEnabled
+                        target: searchSection0
+                        declaration:
+                            '{"id":"general.displays.gamma.section.color","route":"general.displays.gamma","title":"Color","context":"GammaControlPage","icon":"brightness_6","aliases":[]}'
+                    }
+                    enabled: DisplayColor.ready
+                    SettingsSlider {
+                        title: qsTr("Gamma (%)")
+                        from: 50
+                        to: 200
+                        stepSize: 1
+                        value: root.preferences.gamma * 100
+                        onMoved: value => DisplayColor.setPreference("gamma", value / 100)
+                    }
+                    SettingsSlider {
+                        title: qsTr("Contrast (%)")
+                        from: 50
+                        to: 200
+                        stepSize: 1
+                        value: root.preferences.contrast * 100
+                        onMoved: value => DisplayColor.setPreference("contrast", value / 100)
+                    }
+                    SettingsSlider {
+                        title: qsTr("Software dimming (%)")
+                        from: 25
+                        to: 100
+                        stepSize: 1
+                        value: root.preferences.dimming * 100
+                        onMoved: value => DisplayColor.setDimming(value / 100)
                     }
                 }
-                SettingsRow {
+            }
+            SettingsListPage {
+                id: eyePage
+                active: root.showingEyeComfort
+                anchors.fill: parent
+                master: SettingMasterSwitch {
+                    id: masterSwitch
+                    title: qsTr("Eye comfort")
+                    enabled: DisplayColor.ready
+                    checked: root.preferences.nightEnabled
+                    onToggled: value => DisplayColor.setPreference("nightEnabled", value)
+                }
+                SettingsListGroup {
+
                     Layout.fillWidth: true
-                    visible: root.preferences.mode === "time"
-                    title: qsTr("Day starts")
-                    trailing: OutlinedTextField {
-                        Layout.preferredWidth: 140
-                        Layout.minimumWidth: 140
-                        Layout.maximumWidth: 140
-                        Layout.fillWidth: false
-                        Accessible.name: qsTr("Day starts")
-                        text: root.timeText(root.preferences.end)
-                        validator: RegularExpressionValidator {
-                            regularExpression: /([01][0-9]|2[0-3]):[0-5][0-9]/
-                        }
-                        onEditingFinished: root.setTime("end", text)
+                    SettingsSlider {
+                        title: root.preferences.mode === "fixed" ? qsTr("All-day temperature (K)") : qsTr(
+                                                                       "Night temperature (K)")
+                        from: Schedule.minimumTemperature
+                        to: Schedule.maximumTemperature
+                        stepSize: 100
+                        value: root.preferences.nightTemperature
+                        onMoved: value => DisplayColor.setPreference("nightTemperature", value)
                     }
                 }
-                GridLayout {
+                SettingsListGroup {
+                    id: searchSection1
                     Layout.fillWidth: true
-                    columns: width > 400 ? 2 : 1
-                    visible: root.preferences.mode === "location"
-                    Repeater {
-                        model: [
+                    title: searchAnchor1.title
+                    SettingsSearchAnchor {
+                        id: searchAnchor1
+                        registerAnchor: root.searchAnchorsEnabled
+                        target: root.showSchedule ? searchSection1 : masterSwitch
+                        declaration:
+                            '{"id":"general.displays.gamma.section.schedule","route":"general.displays.gamma","title":"Schedule","context":"GammaControlPage","icon":"brightness_6","aliases":[]}'
+                    }
+                    SettingsChoice {
+                        Layout.fillWidth: true
+                        title: qsTr("Automatic control")
+                        options: [
                             {
-                                key: "latitude",
-                                label: qsTr("Latitude"),
-                                limit: 90
+                                value: "fixed",
+                                label: qsTr("Off")
                             },
                             {
-                                key: "longitude",
-                                label: qsTr("Longitude"),
-                                limit: 180
+                                value: "time",
+                                label: qsTr("Time")
+                            },
+                            {
+                                value: "location",
+                                label: qsTr("Sunrise and sunset")
                             }
                         ]
-                        OutlinedTextField {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            labelText: modelData.label
-                            text: root.preferences[modelData.key] === null ? "" : String(
-                                                                                 root.preferences[modelData.key])
-                            validator: DoubleValidator {
-                                bottom: -modelData.limit
-                                top: modelData.limit
-                                locale: "C"
+                        value: root.preferences.mode
+                        onAccepted: value => DisplayColor.setPreference("mode", value)
+                    }
+                    CollapseArea {
+                        expanded: root.preferences.mode === "time"
+                        SettingsTimeRow {
+                            title: qsTr("Night starts")
+                            inlineEditor: root.searchAnchorsEnabled
+                            timeText: root.timeText(root.preferences.start)
+                            onEdited: value => root.setTime("start", value)
+                        }
+                        SettingsTimeRow {
+                            title: qsTr("Day starts")
+                            inlineEditor: root.searchAnchorsEnabled
+                            timeText: root.timeText(root.preferences.end)
+                            onEdited: value => root.setTime("end", value)
+                        }
+                    }
+
+                    CollapseArea {
+                        expanded: root.preferences.mode === "location"
+                        Repeater {
+                            model: ["latitude", "longitude"]
+                            DisplayNumberSlider {
+                                required property string modelData
+                                title: modelData === "latitude" ? qsTr("Latitude (°)") : qsTr("Longitude (°)")
+                                from: -to
+                                to: modelData === "latitude" ? 90 : 180
+                                stepSize: 0.0001
+                                precision: 6
+                                nullable: true
+                                inlineEditor: root.searchAnchorsEnabled
+                                value: root.preferences[modelData]
+                                onMoved: value => DisplayColor.setPreference(modelData, value)
                             }
-                            onEditingFinished: DisplayColor.setPreference(modelData.key, text.trim() === ""
-                                                                          ? null : Number(text))
+                        }
+                        SettingsToggle {
+                            title: qsTr("Automatic IP location")
+                            checked: root.preferences.useIP
+                            onToggled: value => DisplayColor.setPreference("useIP", value)
+                        }
+                        CollapseArea {
+                            expanded: root.preferences.useIP
+                            SettingsRow {
+                                Layout.fillWidth: true
+                                title: qsTr("Refresh location")
+                                enabled: !DisplayColor.locating
+                                iconName: "refresh"
+                                interactive: true
+                                onClicked: DisplayColor.locate()
+                                trailing: InlineBusyIndicator {
+                                    busy: DisplayColor.locating
+                                }
+                            }
+                        }
+                        SettingsRow {
+                            Layout.fillWidth: true
+                            title: qsTr("Use weather location")
+                            enabled: DisplayColor.ready && WeatherPlugin.hasValidData
+                            iconName: "location_on"
+                            interactive: true
+                            onClicked: DisplayColor.useWeatherLocation()
+                        }
+                    }
+                    InlineStatusBanner {
+                        Layout.fillWidth: true
+                        visible: root.preferences.mode === "location" && DisplayColor.locationError !== ""
+                        message: DisplayColor.locationError
+                    }
+                    CollapseArea {
+                        expanded: root.preferences.mode !== "fixed"
+                        SettingsSlider {
+                            title: qsTr("Day temperature (K)")
+                            from: Schedule.minimumTemperature
+                            to: Schedule.maximumTemperature
+                            stepSize: 100
+                            value: root.preferences.dayTemperature
+                            onMoved: value => DisplayColor.setPreference("dayTemperature", value)
+                        }
+                        SettingsSlider {
+                            title: qsTr("Transition duration (min)")
+                            from: 0
+                            to: 180
+                            stepSize: 1
+                            value: root.preferences.transition
+                            onMoved: value => DisplayColor.setPreference("transition", value)
+                        }
+                    }
+                    InlineStatusBanner {
+                        Layout.fillWidth: true
+                        visible: DisplayColor.scheduleWarning !== ""
+                        message: DisplayColor.scheduleWarning
+                    }
+                }
+
+                CollapseArea {
+                    expanded: root.preferences.mode !== "fixed"
+                    SettingsListGroup {
+                        id: searchSection2
+                        Layout.fillWidth: true
+                        title: searchAnchor2.title
+                        SettingsSearchAnchor {
+                            id: searchAnchor2
+                            registerAnchor: root.searchAnchorsEnabled
+                            target: !root.showSchedule ? masterSwitch : root.preferences.mode === "fixed" ? searchSection1 :
+                                                                                                            searchSection2
+
+                            declaration:
+                                '{"id":"general.displays.gamma.section.current-status","route":"general.displays.gamma","title":"Current status","context":"GammaControlPage","icon":"brightness_6","aliases":[]}'
+                        }
+                        SettingsValue {
+                            Layout.fillWidth: true
+                            visible: true
+                            title: qsTr("Scheduled temperature")
+                            value: qsTr("%1 K").arg(DisplayColor.schedule.temperature)
+                        }
+                        SettingsValue {
+                            Layout.fillWidth: true
+                            visible: true
+                            title: qsTr("Period")
+                            value: {
+                                const period = DisplayColor.schedule.period === "day" ? qsTr("Daytime") : qsTr(
+                                                                                            "Nighttime");
+                                return DisplayColor.schedule.transitioning ? [period, qsTr(
+                                                                                  "Transitioning")].join(
+                                                                                 "\n") : period;
+                            }
+                        }
+                        SettingsValue {
+                            Layout.fillWidth: true
+                            visible: DisplayColor.schedule.next > 0
+                            title: DisplayColor.schedule.transitioning ? qsTr("Transition ends") : qsTr(
+                                                                             "Next transition")
+                            value: Qt.formatDateTime(new Date(DisplayColor.schedule.next), "ddd hh:mm")
                         }
                     }
                 }
-                SettingsRow {
-                    Layout.fillWidth: true
-                    visible: root.preferences.mode === "location"
-                    title: qsTr("Automatic IP location")
-
-                    trailing: StyledSwitch {
-                        checked: root.preferences.useIP
-                        Accessible.name: qsTr("Automatic IP location")
-                        onToggled: DisplayColor.setPreference("useIP", checked)
-                        InlineBusyIndicator {
-                            anchors.centerIn: parent
-                            busy: DisplayColor.locating
-                        }
-                    }
-                }
-                InlineStatusBanner {
-                    Layout.fillWidth: true
-                    visible: DisplayColor.locationError !== ""
-                    message: DisplayColor.locationError
-                }
-                ActionButton {
-                    visible: root.preferences.mode === "location" && root.preferences.useIP
-                    text: qsTr("Refresh location")
-                    enabled: !DisplayColor.locating
-                    onClicked: DisplayColor.locate()
-                }
-                ActionButton {
-                    visible: root.preferences.mode === "location"
-                    enabled: DisplayColor.ready
-                    Layout.alignment: Qt.AlignRight
-                    text: qsTr("Use weather location")
-                    onClicked: DisplayColor.useWeatherLocation()
-                }
-                GeneralSliderSetting {
-                    visible: root.preferences.mode !== "fixed"
-                    title: qsTr("Day temperature")
-                    from: 1000
-                    to: 10000
-                    stepSize: 100
-                    suffix: " K"
-                    value: root.preferences.dayTemperature
-                    onMoved: value => DisplayColor.setPreference("dayTemperature", value)
-                }
-                GeneralSliderSetting {
-                    visible: root.preferences.mode !== "fixed"
-                    title: qsTr("Transition duration")
-                    from: 0
-                    to: 180
-                    stepSize: 1
-                    suffix: qsTr(" min")
-                    value: root.preferences.transition
-                    onMoved: value => DisplayColor.setPreference("transition", value)
-                }
-                InlineStatusBanner {
-                    Layout.fillWidth: true
-                    visible: DisplayColor.scheduleWarning !== ""
-                    message: DisplayColor.scheduleWarning
-                }
             }
+        }
+        InlineStatusBanner {
 
-            SettingsSection {
-                id: searchSection2
-                pullExpansion: scroll.detailExpansion
-                Layout.topMargin: scroll.gapFor(5, 1)
-                Layout.fillWidth: true
-                visible: root.showSchedule && root.preferences.mode !== "fixed"
-                title: searchAnchor2.title
-                SettingsSearchAnchor {
-                    id: searchAnchor2
-                    registerAnchor: root.searchAnchorsEnabled
-                    target: !root.showSchedule ? masterSwitch : root.preferences.mode === "fixed"
-                                                 ? searchSection1 : searchSection2
-                    declaration:
-                        '{"id":"general.displays.gamma.section.current-status","route":"general.displays.gamma","title":"Current status","context":"GammaControlPage","icon":"brightness_6","aliases":[]}'
-                }
-                iconName: DisplayColor.schedule.period === "day" ? "light_mode" : "nightlight"
-                flat: true
-                SettingsRow {
-                    Layout.fillWidth: true
-                    visible: true
-                    title: qsTr("Scheduled temperature")
-                    supportingText: ""
-                    trailing: Text {
-                        text: qsTr("%1 K").arg(DisplayColor.schedule.temperature)
-                        color: Appearance.colors.colOnSurfaceVariant
-                        font.family: Typography.bodyLarge.family
-                        font.pixelSize: Typography.bodyLarge.pixelSize
-                    }
-                }
-                SettingsRow {
-                    Layout.fillWidth: true
-                    visible: true
-                    title: qsTr("Period")
-                    supportingText: DisplayColor.schedule.transitioning ? qsTr("Transitioning") : ""
-                    trailing: Text {
-                        text: DisplayColor.schedule.period === "day" ? qsTr("Daytime") : qsTr("Nighttime")
-                        color: Appearance.colors.colOnSurfaceVariant
-                        font.family: Typography.bodyLarge.family
-                        font.pixelSize: Typography.bodyLarge.pixelSize
-                    }
-                }
-                SettingsRow {
-                    Layout.fillWidth: true
-                    visible: DisplayColor.schedule.next > 0
-                    title: DisplayColor.schedule.transitioning ? qsTr("Transition ends") : qsTr(
-                                                                     "Next transition")
-                    supportingText: ""
-                    trailing: Text {
-                        text: Qt.formatDateTime(new Date(DisplayColor.schedule.next), "ddd hh:mm")
-                        color: Appearance.colors.colOnSurfaceVariant
-                        font.family: Typography.bodyLarge.family
-                        font.pixelSize: Typography.bodyLarge.pixelSize
-                    }
-                }
-            }
-
-            InlineStatusBanner {
-                Layout.topMargin: scroll.gapFor(6, 1)
-
-                Layout.fillWidth: true
-                readonly property var failedOutputs: DisplayColor.outputs.filter(o => o.state === "failed"
-                                                                                      || o.state
-                                                                                      === "unavailable")
-                visible: DisplayColor.available && failedOutputs.length > 0
-                tone: "error"
-                message: qsTr("Gamma control unavailable: %1").arg(failedOutputs.map(o => o.name).join(", "))
-            }
+            Layout.fillWidth: true
+            readonly property var failedOutputs: DisplayColor.outputs.filter(o => o.state === "failed"
+                                                                                  || o.state
+                                                                                  === "unavailable")
+            visible: DisplayColor.available && failedOutputs.length > 0
+            tone: "error"
+            message: qsTr("Gamma control unavailable: %1").arg(failedOutputs.map(o => o.name).join(", "))
         }
     }
 }

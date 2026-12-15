@@ -4,22 +4,33 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Components
-import qs.Services
 import qs.Widgets.common
+import qs.Services
 
-StyledFlickable {
+Item {
     id: root
     required property string category
+    property string roleId: ""
+    property string displayedRole: ""
+    onRoleIdChanged: if (roleId)
+                         displayedRole = roleId
     signal navigateRequested(string pageId)
-
-    function defaultApp(role) {
-        return {
-            roleId: role.id,
-            title: role.title,
-            icon: role.icon
-        };
+    readonly property string subpageTitle: roleId ? DefaultApplicationsService.definitionFor(roleId)?.title
+                                                    || "" : ""
+    readonly property Item searchLeaf: roleId && editor.item ? editor.item.searchLeaf : list.searchLeaf
+    function goBack() {
+        if (!roleId)
+            return false;
+        roleId = "";
+        return true;
     }
-
+    function openSearchPath(path, serial) {
+        goBack();
+        return "ready";
+    }
+    Component.onCompleted: if (category === "apps" && !DefaultApplicationsService.loading &&
+                                   !DefaultApplicationsService.busy)
+                               DefaultApplicationsService.refresh()
     // Keep layout and translated labels independent of changing hardware state.
     readonly property var groups: {
         switch (category) {
@@ -90,7 +101,8 @@ StyledFlickable {
             return [
                         {
                             title: qsTr("Default apps"),
-                            rows: DefaultApplicationsService.roleDefinitions.map(root.defaultApp)
+                            rows: DefaultApplicationsService.roleDefinitions,
+                            defaults: true
                         },
                         {
                             title: qsTr("Startup"),
@@ -115,7 +127,9 @@ StyledFlickable {
                             title: qsTr("Display"),
                             rows: [
                                 {
-                                    route: "general.displays.configuration"
+                                    route: "general.displays.configuration",
+                                    description: qsTr(
+                                                     "Resolution, refresh rate, scale, rotation and reflection")
                                 },
                                 {
                                     title: qsTr("Fractional scaling")
@@ -138,6 +152,7 @@ StyledFlickable {
                         },
                         {
                             title: qsTr("Personalization"),
+                            personalization: true,
                             rows: [
                                 {
                                     route: "wallpaper"
@@ -190,14 +205,6 @@ StyledFlickable {
                             ]
                         },
                         {
-                            title: qsTr("Theme"),
-                            rows: [
-                                {
-                                    route: "templates"
-                                }
-                            ]
-                        },
-                        {
                             title: qsTr("More"),
                             rows: [
                                 {
@@ -223,9 +230,7 @@ StyledFlickable {
                                     route: "cloud"
                                 },
                                 {
-                                    route: "account.section.cloud-storage",
-                                    title: qsTr("Computer backup"),
-                                    icon: "backup"
+                                    route: "backup"
                                 }
                             ]
                         }
@@ -238,109 +243,107 @@ StyledFlickable {
     function detail(id) {
         switch (id) {
         case "general.network":
-            return NetworkService.activeWifi?.ssid || (NetworkService.wifiEnabled ? qsTr("On") : qsTr("Off"));
+            return NetworkService.activeWifi?.ssid || "";
         case "wired":
             return NetworkService.wiredConnected ? qsTr("Connected") : qsTr("Disconnected");
         case "general.connected-devices":
-            return BluetoothService.connectedName || (BluetoothService.enabled ? qsTr("On") : qsTr("Off"));
+            return BluetoothService.connectedName || "";
         default:
             return "";
         }
     }
-    Component.onCompleted: {
-        if (category === "apps" && !DefaultApplicationsService.loading && !DefaultApplicationsService.busy)
-            DefaultApplicationsService.refresh();
-    }
-    clip: true
-    contentWidth: width
-    contentHeight: column.implicitHeight + Metrics.pageMargin * 2
     ColumnLayout {
-        id: column
-        y: Metrics.pageMargin
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Metrics.spacingL
+        anchors.fill: parent
         Loader {
             Layout.fillWidth: true
             active: root.category === "apps"
-            visible: active && !!item && item.message.length > 0
-            sourceComponent: InlineStatusBanner {
-                visible: message.length > 0
-                tone: DefaultApplicationsService.lastError ? "error" : "info"
-                message: DefaultApplicationsService.lastError || (DefaultApplicationsService.loading
-                                                                  ? qsTranslate("DefaultAppsPage",
-                                                                                "Reading system default applications…") :
-                                                                    DefaultApplicationsService.lastMessage)
-            }
+            visible: active && !!item?.visible
+            sourceComponent: DefaultAppsStatus {}
         }
-        Repeater {
-            model: root.groups
-            delegate: SettingsSection {
-                id: group
-                required property var modelData
-                Layout.fillWidth: true
-                title: modelData.title
-                contentSpacing: Appearance.list.gap
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            SettingsListPage {
+                id: list
+                anchors.fill: parent
+                active: !root.roleId
+                hubPage: true
                 Repeater {
-                    model: group.modelData.rows
-                    delegate: SettingsRow {
-                        id: row
+                    model: root.groups
+                    delegate: Loader {
+                        id: group
                         required property var modelData
-                        readonly property string route: modelData.route || ""
-                        readonly property string roleId: modelData.roleId || ""
-                        readonly property var entry: route ? SpotlightCatalog.setting(route) : null
-                        readonly property var stateInfo: roleId ? DefaultApplicationsService.stateFor(roleId) :
-                                                                  null
-                        readonly property bool selectable: !!stateInfo?.candidates?.length
                         Layout.fillWidth: true
-                        iconName: modelData.icon || entry?.icon || ""
-                        title: modelData.title || entry?.title || ""
-                        supportingText: roleId ? (selectable || DefaultApplicationsService.loading ? "" :
-                                                                                                     qsTranslate(
-                                                                                                         "DefaultAppsPage",
-                                                                                                         "No available applications")) :
-                                                 enabled ? root.detail(route) : qsTr("Currently unavailable")
-                        interactive: route !== ""
-                        enabled: roleId ? selectable && !DefaultApplicationsService.loading &&
-                                          !DefaultApplicationsService.busy : !!entry
-                                          && SpotlightCatalog.available(entry)
-                        opacity: enabled ? 1 : 0.38
-                        activeFocusOnTab: enabled && interactive
-                        Accessible.name: title
-                        Accessible.role: interactive ? Accessible.Button : Accessible.StaticText
-                        Accessible.onPressAction: if (interactive && enabled)
-                                                      clicked()
-                        Keys.onReturnPressed: if (interactive)
-                                                  clicked()
-                        Keys.onSpacePressed: if (interactive)
-                                                 clicked()
-                        onClicked: {
-                            if (!enabled || !entry)
-                                return;
-                            if (entry.anchor)
-                                ControlCenterService.openSearch(route);
-                            else
-                                root.navigateRequested(route);
-                        }
-                        trailing: [
-                            MaterialSymbol {
-                                visible: row.interactive && row.enabled
-                                text: "chevron_right"
-                                iconSize: Appearance.list.trailingIconSize
-                                fill: 1
-                                color: Appearance.colors.colOnSurfaceVariant
-                            },
-                            SearchSelectMenuField {
-                                visible: !!row.roleId
-                                Layout.preferredWidth: Math.min(220, row.width * 0.42)
-                                options: row.stateInfo?.candidates || []
-                                value: row.stateInfo?.currentId || ""
-                                placeholder: qsTranslate("DefaultAppsPage", "System default")
-                                closeOnAccept: true
-                                Accessible.name: row.title
-                                onAccepted: value => DefaultApplicationsService.setRole(row.roleId, value)
+                        sourceComponent: modelData.defaults ? defaultsGroup : navigationGroup
+                        Component {
+                            id: defaultsGroup
+                            DefaultRoleList {
+                                roles: group.modelData.rows
+                                title: group.modelData.title
+                                onSelected: id => root.roleId = id
                             }
-                        ]
+                        }
+                        Component {
+                            id: navigationGroup
+                            SettingsListGroup {
+                                title: group.modelData.title === SpotlightCatalog.title(root.category) ? "" :
+                                                                                                         group.modelData.title
+
+                                Repeater {
+                                    model: group.modelData.rows
+                                    delegate: SettingsLink {
+                                        required property var modelData
+                                        readonly property var entry: modelData.route
+                                                                     ? SpotlightCatalog.setting(
+                                                                           modelData.route) : null
+                                        title: modelData.title || entry?.title || ""
+                                        iconName: modelData.icon || entry?.icon || ""
+                                        supportingText: modelData.description || ""
+                                        enabled: !!entry && SpotlightCatalog.available(entry)
+                                        stateText: enabled ? root.detail(modelData.route) : qsTr(
+                                                                 "Currently unavailable")
+                                        onClicked: root.navigateRequested(modelData.route)
+                                    }
+                                }
+                                Loader {
+                                    Layout.fillWidth: true
+                                    active: !!group.modelData.personalization
+                                    visible: active
+                                    sourceComponent: SettingsChoice {
+                                        id: lockStyle
+                                        SettingsSearchAnchor {
+                                            target: lockStyle
+                                            declaration:
+                                                '{"id":"theme.section.lock-screen","route":"display","title":"Lock screen style","context":"ThemePage","icon":"palette","aliases":[]}'
+                                        }
+
+                                        title: qsTranslate("ThemePage", "Lock screen style")
+                                        options: PersonalizationConfig.lockScreenStyles.map(style => ({
+                                            value: style.value,
+                                            label: style.value === "default" ? qsTranslate("ThemePage",
+                                                                                           "Default") :
+                                                                               style.value === "caelestia"
+                                                                               ? "Caelestia" : style.label
+                                        }))
+                                        value: PersonalizationConfig.lockScreenStyle
+                                        onAccepted: value => PersonalizationConfig.setLockScreenStyle(value)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            PageTransitionLayer {
+                id: roleLayer
+                anchors.fill: parent
+                active: !!root.roleId
+                Loader {
+                    id: editor
+                    anchors.fill: parent
+                    active: roleLayer.active || roleLayer.opacity > 0
+                    sourceComponent: DefaultRoleEditor {
+                        roleId: root.displayedRole
                     }
                 }
             }

@@ -786,7 +786,7 @@ var catalog = {
       "path": [
         "templates"
       ],
-      "source": "AdvancedPage.qml",
+      "source": "ThemeTemplatesPage.qml",
       "title": "Theme template generation"
     },
     {
@@ -797,8 +797,19 @@ var catalog = {
       "path": [
         "cloud"
       ],
-      "source": "AdvancedPage.qml",
+      "source": "CloudStoragePage.qml",
       "title": "Cloud storage"
+    },
+    {
+      "aliases": [],
+      "context": "SettingsCategoryPage",
+      "icon": "backup",
+      "id": "backup",
+      "path": [
+        "backup"
+      ],
+      "source": "ComputerBackupPage.qml",
+      "title": "Computer backup"
     },
     {
       "aliases": [],
@@ -1290,7 +1301,7 @@ var catalog = {
         "templates"
       ],
       "route": "templates",
-      "source": "AdvancedPage.qml",
+      "source": "ThemeTemplatesPage.qml",
       "title": "Theme template generation"
     },
     {
@@ -1303,8 +1314,21 @@ var catalog = {
         "cloud"
       ],
       "route": "cloud",
-      "source": "AdvancedPage.qml",
+      "source": "CloudStoragePage.qml",
       "title": "Cloud storage"
+    },
+    {
+      "aliases": [],
+      "anchor": false,
+      "context": "SettingsCategoryPage",
+      "icon": "backup",
+      "id": "backup",
+      "path": [
+        "backup"
+      ],
+      "route": "backup",
+      "source": "ComputerBackupPage.qml",
+      "title": "Computer backup"
     },
     {
       "aliases": [],
@@ -1322,71 +1346,6 @@ var catalog = {
     {
       "aliases": [],
       "anchor": true,
-      "context": "AccountPage",
-      "icon": "settings",
-      "id": "account.section.language",
-      "path": [
-        "account"
-      ],
-      "route": "account",
-      "source": "AccountPage.qml",
-      "title": "Language"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AccountPage",
-      "icon": "settings",
-      "id": "account.section.bluetooth-devices",
-      "path": [
-        "account"
-      ],
-      "route": "account",
-      "source": "AccountPage.qml",
-      "title": "Bluetooth devices"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AccountPage",
-      "icon": "settings",
-      "id": "account.section.keyboard-shortcuts",
-      "path": [
-        "account"
-      ],
-      "route": "account",
-      "source": "AccountPage.qml",
-      "title": "Keyboard shortcuts"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AccountPage",
-      "icon": "settings",
-      "id": "account.section.cloud-storage",
-      "path": [
-        "account"
-      ],
-      "route": "account",
-      "source": "AccountPage.qml",
-      "title": "Cloud storage"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AccountPage",
-      "icon": "settings",
-      "id": "account.section.personalization",
-      "path": [
-        "account"
-      ],
-      "route": "account",
-      "source": "AccountPage.qml",
-      "title": "Personalization"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
       "context": "AdvancedPage",
       "icon": "tune",
       "id": "advanced.section.map-and-weather-services",
@@ -1396,32 +1355,6 @@ var catalog = {
       "route": "advanced",
       "source": "AdvancedPage.qml",
       "title": "Map and weather services"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AdvancedPage",
-      "icon": "tune",
-      "id": "advanced.section.cloud-storage",
-      "path": [
-        "advanced"
-      ],
-      "route": "advanced",
-      "source": "AdvancedPage.qml",
-      "title": "Cloud storage"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AdvancedPage",
-      "icon": "tune",
-      "id": "advanced.section.theme-template-generation",
-      "path": [
-        "advanced"
-      ],
-      "route": "advanced",
-      "source": "AdvancedPage.qml",
-      "title": "Theme template generation"
     },
     {
       "aliases": [],
@@ -1464,6 +1397,19 @@ var catalog = {
       "route": "general.bluetooth-pairing",
       "source": "BluetoothPairingPage.qml",
       "title": "Nearby devices"
+    },
+    {
+      "aliases": [],
+      "anchor": true,
+      "context": "AdvancedPage",
+      "icon": "tune",
+      "id": "advanced.section.cloud-storage",
+      "path": [
+        "cloud"
+      ],
+      "route": "cloud",
+      "source": "CloudStoragePage.qml",
+      "title": "Cloud storage"
     },
     {
       "aliases": [],
@@ -1830,19 +1776,6 @@ var catalog = {
       "anchor": true,
       "context": "GeneralSidebarPage",
       "icon": "side_navigation",
-      "id": "general.sidebar.section.desktop-card-layout",
-      "path": [
-        "desktop-layout"
-      ],
-      "route": "desktop-layout",
-      "source": "GeneralSidebarPage.qml",
-      "title": "Desktop card layout"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "GeneralSidebarPage",
-      "icon": "side_navigation",
       "id": "general.sidebar.section.clock-style",
       "path": [
         "general",
@@ -1865,6 +1798,19 @@ var catalog = {
       "route": "general.sidebar",
       "source": "GeneralSidebarPage.qml",
       "title": "System cards"
+    },
+    {
+      "aliases": [],
+      "anchor": true,
+      "context": "GeneralSidebarPage",
+      "icon": "side_navigation",
+      "id": "general.sidebar.section.desktop-card-layout",
+      "path": [
+        "desktop-layout"
+      ],
+      "route": "desktop-layout",
+      "source": "GeneralSidebarPage.qml",
+      "title": "Desktop card layout"
     },
     {
       "aliases": [],
@@ -2018,20 +1964,6 @@ var catalog = {
       "anchor": true,
       "context": "LanguageAndRegionPage",
       "icon": "language",
-      "id": "general.language-region.section.language",
-      "path": [
-        "general",
-        "language-region"
-      ],
-      "route": "general.language-region",
-      "source": "LanguageAndRegionPage.qml",
-      "title": "Language"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "LanguageAndRegionPage",
-      "icon": "language",
       "id": "general.language-region.section.region-weather-location",
       "path": [
         "general",
@@ -2046,14 +1978,28 @@ var catalog = {
       "anchor": true,
       "context": "LanguageAndRegionPage",
       "icon": "language",
-      "id": "general.language-region.section.weather-map",
+      "id": "general.language-region.section.language",
       "path": [
         "general",
         "language-region"
       ],
       "route": "general.language-region",
       "source": "LanguageAndRegionPage.qml",
-      "title": "Weather map"
+      "title": "Language"
+    },
+    {
+      "aliases": [],
+      "anchor": true,
+      "context": "LanguageAndRegionPage",
+      "icon": "language",
+      "id": "general.language-region.section.time-date",
+      "path": [
+        "general",
+        "language-region"
+      ],
+      "route": "general.language-region",
+      "source": "LanguageAndRegionPage.qml",
+      "title": "Time & date"
     },
     {
       "aliases": [],
@@ -2074,14 +2020,14 @@ var catalog = {
       "anchor": true,
       "context": "LanguageAndRegionPage",
       "icon": "language",
-      "id": "general.language-region.section.time-date",
+      "id": "general.language-region.section.weather-map",
       "path": [
         "general",
         "language-region"
       ],
       "route": "general.language-region",
       "source": "LanguageAndRegionPage.qml",
-      "title": "Time & date"
+      "title": "Weather map"
     },
     {
       "aliases": [],
@@ -2102,20 +2048,6 @@ var catalog = {
       "anchor": true,
       "context": "NetworkPage",
       "icon": "wifi",
-      "id": "general.network.section.other-settings",
-      "path": [
-        "general",
-        "network"
-      ],
-      "route": "general.network",
-      "source": "NetworkPage.qml",
-      "title": "Other settings"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "NetworkPage",
-      "icon": "wifi",
       "id": "general.network.section.connection-information",
       "path": [
         "general",
@@ -2124,6 +2056,20 @@ var catalog = {
       "route": "general.network",
       "source": "NetworkPage.qml",
       "title": "Connection information"
+    },
+    {
+      "aliases": [],
+      "anchor": true,
+      "context": "NetworkPage",
+      "icon": "wifi",
+      "id": "general.network.section.other-settings",
+      "path": [
+        "general",
+        "network"
+      ],
+      "route": "general.network",
+      "source": "NetworkPage.qml",
+      "title": "Other settings"
     },
     {
       "aliases": [
@@ -2142,8 +2088,55 @@ var catalog = {
     },
     {
       "aliases": [
+        "inhibit"
+      ],
+      "anchor": true,
+      "context": "IdleContent",
+      "icon": "coffee",
+      "id": "security.keep-awake",
+      "path": [
+        "security"
+      ],
+      "route": "security",
+      "source": "SecuritySettingsPage.qml",
+      "title": "Keep awake"
+    },
+    {
+      "aliases": [
+        "Automatic idle"
+      ],
+      "anchor": true,
+      "context": "IdleContent",
+      "icon": "schedule",
+      "id": "security.automatic-idle",
+      "path": [
+        "security"
+      ],
+      "route": "security",
+      "source": "SecuritySettingsPage.qml",
+      "title": "Idle management"
+    },
+    {
+      "aliases": [
+        "Dim percentage",
+        "dim timeout"
+      ],
+      "anchor": true,
+      "context": "IdleContent",
+      "icon": "brightness_4",
+      "id": "security.dim",
+      "path": [
+        "security"
+      ],
+      "route": "security",
+      "source": "SecuritySettingsPage.qml",
+      "title": "Dim screen"
+    },
+    {
+      "aliases": [
         "idle",
-        "lock timeout"
+        "lock timeout",
+        "Lock session"
       ],
       "anchor": true,
       "context": "SecuritySettingsPage",
@@ -2155,6 +2148,50 @@ var catalog = {
       "route": "security",
       "source": "SecuritySettingsPage.qml",
       "title": "Screen lock"
+    },
+    {
+      "aliases": [
+        "display timeout"
+      ],
+      "anchor": true,
+      "context": "IdleContent",
+      "icon": "display_settings",
+      "id": "security.display-off",
+      "path": [
+        "security"
+      ],
+      "route": "security",
+      "source": "SecuritySettingsPage.qml",
+      "title": "Turn off displays"
+    },
+    {
+      "aliases": [
+        "sleep",
+        "suspend timeout"
+      ],
+      "anchor": true,
+      "context": "IdleContent",
+      "icon": "mode_standby",
+      "id": "security.suspend",
+      "path": [
+        "security"
+      ],
+      "route": "security",
+      "source": "SecuritySettingsPage.qml",
+      "title": "Suspend system"
+    },
+    {
+      "aliases": [],
+      "anchor": true,
+      "context": "ThemePage",
+      "icon": "palette",
+      "id": "theme.section.lock-screen",
+      "path": [
+        "display"
+      ],
+      "route": "display",
+      "source": "SettingsCategoryPage.qml",
+      "title": "Lock screen style"
     },
     {
       "aliases": [],
@@ -2231,19 +2268,6 @@ var catalog = {
       "anchor": true,
       "context": "ThemePage",
       "icon": "palette",
-      "id": "theme.section.lock-screen",
-      "path": [
-        "theme"
-      ],
-      "route": "theme",
-      "source": "ThemePage.qml",
-      "title": "Lock screen"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "ThemePage",
-      "icon": "palette",
       "id": "theme.section.cursor-theme",
       "path": [
         "theme"
@@ -2277,6 +2301,19 @@ var catalog = {
       "route": "theme",
       "source": "ThemePage.qml",
       "title": "Fonts"
+    },
+    {
+      "aliases": [],
+      "anchor": true,
+      "context": "AdvancedPage",
+      "icon": "tune",
+      "id": "advanced.section.theme-template-generation",
+      "path": [
+        "templates"
+      ],
+      "route": "templates",
+      "source": "ThemeTemplatesPage.qml",
+      "title": "Theme template generation"
     },
     {
       "aliases": [],
@@ -2384,18 +2421,13 @@ function title(id) {
     case "desktop-layout": return qsTranslate("SettingsNavigation", "Desktop card layout");
     case "templates": return qsTranslate("SettingsNavigation", "Theme template generation");
     case "cloud": return qsTranslate("SettingsNavigation", "Cloud storage");
+    case "backup": return qsTranslate("SettingsCategoryPage", "Computer backup");
     case "wired": return qsTranslate("SettingsNavigation", "Wired network");
-    case "account.section.language": return qsTranslate("AccountPage", "Language");
-    case "account.section.bluetooth-devices": return qsTranslate("AccountPage", "Bluetooth devices");
-    case "account.section.keyboard-shortcuts": return qsTranslate("AccountPage", "Keyboard shortcuts");
-    case "account.section.cloud-storage": return qsTranslate("AccountPage", "Cloud storage");
-    case "account.section.personalization": return qsTranslate("AccountPage", "Personalization");
     case "advanced.section.map-and-weather-services": return qsTranslate("AdvancedPage", "Map and weather services");
-    case "advanced.section.cloud-storage": return qsTranslate("AdvancedPage", "Cloud storage");
-    case "advanced.section.theme-template-generation": return qsTranslate("AdvancedPage", "Theme template generation");
     case "general.autostart.section.add-application-to-autostart": return qsTranslate("AutostartPage", "Add application to autostart");
     case "general.autostart.section.user-autostart-applications": return qsTranslate("AutostartPage", "User autostart applications");
     case "general.bluetooth-pairing.section.nearby-devices": return qsTranslate("BluetoothPairingPage", "Nearby devices");
+    case "advanced.section.cloud-storage": return qsTranslate("AdvancedPage", "Cloud storage");
     case "general.connected-devices.section.advanced-settings": return qsTranslate("ConnectedDevicesPage", "Advanced settings");
     case "general.connected-devices.section.saved-devices": return qsTranslate("ConnectedDevicesPage", "Saved devices");
     case "general.connected-devices.section.bluetooth-adapter": return qsTranslate("ConnectedDevicesPage", "Bluetooth adapter");
@@ -2420,9 +2452,9 @@ function title(id) {
     case "general.section.system": return qsTranslate("GeneralOverviewPage", "System");
     case "general.section.applications": return qsTranslate("GeneralOverviewPage", "Applications");
     case "general.sidebar.section.sidebars": return qsTranslate("GeneralSidebarPage", "Sidebars");
-    case "general.sidebar.section.desktop-card-layout": return qsTranslate("GeneralSidebarPage", "Desktop card layout");
     case "general.sidebar.section.clock-style": return qsTranslate("GeneralSidebarPage", "Clock style");
     case "general.sidebar.section.system-cards": return qsTranslate("GeneralSidebarPage", "System cards");
+    case "general.sidebar.section.desktop-card-layout": return qsTranslate("GeneralSidebarPage", "Desktop card layout");
     case "keystone.horizontal-clock.section.horizontal-clock-style": return qsTranslate("HorizontalClockPage", "Horizontal clock style");
     case "keystone.section.keystone-style": return qsTranslate("KeystonePage", "Keystone style");
     case "keystone.section.size-spacing": return qsTranslate("KeystonePage", "Size and spacing");
@@ -2434,25 +2466,31 @@ function title(id) {
     case "keystone.section.recording": return qsTranslate("KeystonePage", "Recording");
     case "general.language-region.maptiler": return qsTranslate("LanguageAndRegionPage", "MapTiler API key");
     case "general.language-region.openweather": return qsTranslate("LanguageAndRegionPage", "OpenWeather API key");
-    case "general.language-region.section.language": return qsTranslate("LanguageAndRegionPage", "Language");
     case "general.language-region.section.region-weather-location": return qsTranslate("LanguageAndRegionPage", "Region & weather location");
-    case "general.language-region.section.weather-map": return qsTranslate("LanguageAndRegionPage", "Weather map");
-    case "general.language-region.section.units": return qsTranslate("LanguageAndRegionPage", "Units");
+    case "general.language-region.section.language": return qsTranslate("LanguageAndRegionPage", "Language");
     case "general.language-region.section.time-date": return qsTranslate("LanguageAndRegionPage", "Time & date");
+    case "general.language-region.section.units": return qsTranslate("LanguageAndRegionPage", "Units");
+    case "general.language-region.section.weather-map": return qsTranslate("LanguageAndRegionPage", "Weather map");
     case "general.network.section.wi-fi": return qsTranslate("NetworkPage", "Wi-Fi");
-    case "general.network.section.other-settings": return qsTranslate("NetworkPage", "Other settings");
     case "general.network.section.connection-information": return qsTranslate("NetworkPage", "Connection information");
+    case "general.network.section.other-settings": return qsTranslate("NetworkPage", "Other settings");
     case "notifications.dnd": return qsTranslate("NotificationSettingsPage", "Do not disturb");
+    case "security.keep-awake": return qsTranslate("IdleContent", "Keep awake");
+    case "security.automatic-idle": return qsTranslate("IdleContent", "Idle management");
+    case "security.dim": return qsTranslate("IdleContent", "Dim screen");
     case "security.lock": return qsTranslate("SecuritySettingsPage", "Screen lock");
+    case "security.display-off": return qsTranslate("IdleContent", "Turn off displays");
+    case "security.suspend": return qsTranslate("IdleContent", "Suspend system");
+    case "theme.section.lock-screen": return qsTranslate("ThemePage", "Lock screen style");
     case "general.spotlight.section.applications": return qsTranslate("SpotlightPage", "Applications");
     case "general.spotlight.section.web-search": return qsTranslate("SpotlightPage", "Web search");
     case "general.spotlight.section.clipboard": return qsTranslate("SpotlightPage", "Clipboard");
     case "theme.section.theme-color-scheme": return qsTranslate("ThemePage", "Color style");
     case "theme.section.super-key-appearance": return qsTranslate("ThemePage", "Super key appearance");
-    case "theme.section.lock-screen": return qsTranslate("ThemePage", "Lock screen");
     case "theme.section.cursor-theme": return qsTranslate("ThemePage", "Cursor theme");
     case "theme.section.icon-theme": return qsTranslate("ThemePage", "Icon theme");
     case "theme.section.fonts": return qsTranslate("ThemePage", "Fonts");
+    case "advanced.section.theme-template-generation": return qsTranslate("AdvancedPage", "Theme template generation");
     case "wallpaper.section.current-wallpaper": return qsTranslate("WallpaperPage", "Current wallpaper");
     case "wallpaper.section.transition": return qsTranslate("WallpaperPage", "Transition");
     case "wallpaper.section.parallax-effects": return qsTranslate("WallpaperPage", "Parallax effects");

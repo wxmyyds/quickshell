@@ -1,12 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Widgets.common
 
-ColumnLayout {
+SliderRow {
     id: root
 
-    property string title: ""
     property string axisTag: ""
     property real value: 0
     property real from: 0
@@ -20,39 +21,44 @@ ColumnLayout {
     signal committed(real value)
 
     Layout.fillWidth: true
-    spacing: 2
-
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-
-        Text {
-            Layout.fillWidth: true
-            text: root.title
-            color: Appearance.colors.colOnSecondaryContainer
-            font.family: Fonts.ui
-            font.pixelSize: 14
-            font.weight: Font.Medium
-        }
-
-        Text {
-            text: root.axisTag + "  " + Number(root.value).toFixed(root.valueDecimals) + root.suffix
-            color: Appearance.colors.colOnSecondaryContainer
-            font.family: Fonts.numeric
-            font.pixelSize: 12
-        }
+    trailing: Text {
+        text: slider.tooltipContent
+        color: Appearance.colors.colOnSurfaceVariant
+        font.family: Fonts.numeric
+        font.pixelSize: Typography.bodyMedium.pixelSize
+        font.weight: Font.Medium
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
     }
 
-    MaterialSlider {
+    MaterialSplitSlider {
+        id: slider
+
         Layout.fillWidth: true
+        configuration: MaterialSplitSlider.Configuration.S
+        Accessible.name: root.title
+        Accessible.description: root.axisTag
         from: root.from
         to: root.to
         stepSize: root.stepSize
-        discrete: root.discrete
         value: root.value
-        valueDecimals: root.valueDecimals
-        valueSuffix: root.suffix
-        onMoved: root.moved(value)
-        onCommitted: root.committed(value)
+        tooltipContent: Number(value).toFixed(root.valueDecimals) + root.suffix
+        stopIndicatorValues: {
+            if (!root.discrete || stepSize <= 0)
+                return [to];
+            const ticks = [];
+            for (let i = 0; i <= Math.round((to - from) / stepSize); ++i)
+                ticks.push(from + i * stepSize);
+            return ticks;
+        }
+
+        // Drag updates are live; persist on release, or immediately for a non-drag edit.
+        onMoved: {
+            root.moved(value);
+            if (!pressed)
+                root.committed(value);
+        }
+        onPressedChanged: if (!pressed)
+                              root.committed(value)
     }
 }

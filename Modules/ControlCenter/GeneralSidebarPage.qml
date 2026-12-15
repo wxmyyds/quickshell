@@ -1,18 +1,61 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import qs.Widgets.common
-import qs.Modules.SystemCards
 
-StyledFlickable {
+Item {
     id: root
 
     property bool presentationActive: false
     property bool layoutOnly: false
+    property string currentSection: "overview"
+    readonly property bool showingCards: !layoutOnly && currentSection === "cards"
+    readonly property string subpageTitle: showingCards ? qsTr("Sidebar cards") : ""
+    readonly property Item searchLeaf: layoutOnly ? layoutPage.searchLeaf : showingCards
+                                                    ? cardsPage.searchLeaf : overview.searchLeaf
+    readonly property bool monitoring: presentationActive && !layoutOnly && !showingCards
+    readonly property var sideOptions: [
+        {
+            value: "left",
+            label: qsTr("Left")
+        },
+        {
+            value: "right",
+            label: qsTr("Right")
+        }
+    ]
     readonly property bool cookieClockActive: UiPreferences.sidebarClockStyle === "cookie"
-    readonly property var gpuOptions: buildGpuOptions()
-    readonly property var capacityDiskOptions: buildCapacityDiskOptions()
+    readonly property var gpuOptions: root.monitoring ? buildGpuOptions() : []
+    readonly property var capacityDiskOptions: root.monitoring ? buildCapacityDiskOptions() : []
+
+    signal navigateRequested(string pageId)
+
+    function openSection(section) {
+        root.currentSection = !root.layoutOnly && section === "cards" ? "cards" : "overview";
+    }
+
+    function showOverview() {
+        root.currentSection = "overview";
+    }
+
+    function goBack() {
+        if (!root.showingCards)
+            return false;
+        root.showOverview();
+        return true;
+    }
+
+    function closeChildWindows() {
+        root.showOverview();
+    }
+
+    function openSearchPath(path, serial) {
+        root.openSection(path.length ? path[0] : "overview");
+        return "ready";
+    }
 
     function gpuPciLabel(gpu) {
         const pciId = String(gpu.pciId || "");
@@ -59,7 +102,7 @@ StyledFlickable {
             if (!found)
                 options.push({
                                  "value": preferred,
-                                 "label": preferred + " · " + qsTr("Currently unavailable")
+                                 "label": qsTr("%1 · Currently unavailable").arg(preferred)
                              });
         }
         return options;
@@ -93,603 +136,296 @@ StyledFlickable {
             if (!found)
                 options.push({
                                  "value": preferred,
-                                 "label": preferred + " · " + qsTr("Currently unavailable")
+                                 "label": qsTr("%1 · Currently unavailable").arg(preferred)
                              });
         }
         return options;
     }
 
-    // The layout-only view does not own the hardware monitoring subscription.
-    function updateMonitoring() {
-        if (!root.layoutOnly)
-            SystemMonitorService.setConsumerModules("general-sidebar-settings", root.presentationActive
-                                                    ? ["gpu", "disk"] : []);
-    }
-    onPresentationActiveChanged: updateMonitoring()
-    Component.onDestruction: if (!root.layoutOnly && root.presentationActive)
+    // The desktop layout and card list do not need a hardware monitor subscription.
+    onMonitoringChanged: SystemMonitorService.setConsumerModules("general-sidebar-settings", monitoring
+                                                                 ? ["gpu", "disk"] : [])
+    Component.onDestruction: if (root.monitoring)
                                  SystemMonitorService.clearConsumer("general-sidebar-settings")
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
 
-    ColumnLayout {
-        id: contentColumn
+    SettingsListPage {
+        id: overview
+        anchors.fill: parent
+        hubPage: true
+        active: !root.layoutOnly && !root.showingCards
 
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingXL
-
-        SettingsSection {
+        SettingsListGroup {
             id: searchSection0
-            visible: !root.layoutOnly
-            Layout.fillWidth: true
-            flat: true
             title: searchAnchor0.title
             SettingsSearchAnchor {
                 id: searchAnchor0
+                registerAnchor: !root.layoutOnly
                 target: searchSection0
                 declaration:
                     '{"id":"general.sidebar.section.sidebars","route":"general.sidebar","title":"Sidebars","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
             }
-            iconName: "side_navigation"
 
             SettingsRow {
                 Layout.fillWidth: true
                 title: qsTr("Dashboard sidebar position")
                 trailing: StyledButtonGroup {
-                    model: [
-                        {
-                            value: "left",
-                            label: qsTr("Left")
-                        },
-                        {
-                            value: "right",
-                            label: qsTr("Right")
-                        }
-                    ]
+                    buttonHeight: 36
+                    model: root.sideOptions
                     currentValue: PersonalizationConfig.dashboardSidebarSide
                     onValueSelected: value => PersonalizationConfig.setDashboardSidebarSide(value)
                 }
             }
-
             SettingsRow {
                 Layout.fillWidth: true
                 title: qsTr("Quick settings sidebar position")
                 trailing: StyledButtonGroup {
-                    model: [
-                        {
-                            value: "left",
-                            label: qsTr("Left")
-                        },
-                        {
-                            value: "right",
-                            label: qsTr("Right")
-                        }
-                    ]
+                    buttonHeight: 36
+                    model: root.sideOptions
                     currentValue: PersonalizationConfig.quickSettingsSidebarSide
                     onValueSelected: value => PersonalizationConfig.setQuickSettingsSidebarSide(value)
                 }
             }
-
-            SettingsRow {
-                Layout.fillWidth: true
+            SettingsToggle {
                 title: qsTr("Keep sidebar loaded")
                 supportingText: qsTr("Opens faster next time, but uses more memory")
-
-                trailing: StyledSwitch {
-                    checked: PersonalizationConfig.keepSidebarsLoaded
-                    Accessible.name: qsTr("Keep sidebar loaded")
-                    onToggled: PersonalizationConfig.setKeepSidebarsLoaded(checked)
-                }
+                checked: PersonalizationConfig.keepSidebarsLoaded
+                onToggled: value => PersonalizationConfig.setKeepSidebarsLoaded(value)
+            }
+            SettingsLink {
+                title: qsTr("Sidebar cards")
+                iconName: "widgets"
+                onClicked: root.openSection("cards")
+            }
+            SettingsLink {
+                title: SpotlightCatalog.title("desktop-layout")
+                iconName: "dashboard_customize"
+                onClicked: root.navigateRequested("desktop-layout")
             }
         }
 
-        SettingsRow {
-            Layout.fillWidth: true
-            visible: !root.layoutOnly
-            title: SpotlightCatalog.title("desktop-layout")
-            interactive: true
-            onClicked: ControlCenterService.openSearch("desktop-layout")
-            trailing: IconButton {
-                iconName: "chevron_right"
-                accessibleName: SpotlightCatalog.title("desktop-layout")
-                onClicked: ControlCenterService.openSearch("desktop-layout")
-            }
-        }
-
-        SettingsSection {
-            id: searchSection1
-            visible: root.layoutOnly
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor1.title
-            SettingsSearchAnchor {
-                id: searchAnchor1
-                target: searchSection1
-                declaration:
-                    '{"id":"general.sidebar.section.desktop-card-layout","route":"desktop-layout","title":"Desktop card layout","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
-            }
-            iconName: "dashboard_customize"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Arrangement")
-                trailing: SearchSelectMenuField {
-                    Layout.preferredWidth: 200
-                    options: [
-                        {
-                            value: "free",
-                            label: qsTr("Free drag")
-                        },
-                        {
-                            value: "leastBusy",
-                            label: qsTr("Least busy")
-                        },
-                        {
-                            value: "mostBusy",
-                            label: qsTr("Most busy")
-                        },
-                        {
-                            value: "screenTopLeft",
-                            label: qsTr("Top left")
-                        },
-                        {
-                            value: "screenTopRight",
-                            label: qsTr("Top right")
-                        },
-                        {
-                            value: "screenBottomLeft",
-                            label: qsTr("Bottom left")
-                        },
-                        {
-                            value: "screenBottomRight",
-                            label: qsTr("Bottom right")
-                        },
-                        {
-                            value: "screenCenter",
-                            label: qsTr("Center")
-                        }
-                    ]
-                    value: SystemCardService.globalDesktopLayoutMode
-                    closeOnAccept: true
-                    Accessible.name: qsTr("Arrangement")
-                    onAccepted: value => SystemCardService.setGlobalDesktopLayoutMode(value)
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Snap desktop cards to grid")
-
-                trailing: StyledSwitch {
-                    checked: PersonalizationConfig.desktopCardGridSnapEnabled
-                    Accessible.name: qsTr("Snap desktop cards to grid")
-                    onToggled: PersonalizationConfig.setDesktopCardGridSnapEnabled(checked)
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Show desktop grid while dragging")
-
-                trailing: StyledSwitch {
-                    checked: PersonalizationConfig.desktopCardGridVisibleWhileDragging
-                    Accessible.name: qsTr("Show desktop grid while dragging")
-                    onToggled: PersonalizationConfig.setDesktopCardGridVisibleWhileDragging(checked)
-                }
-            }
-        }
-
-        SettingsSection {
+        SettingsListGroup {
             id: searchSection2
-            visible: !root.layoutOnly
-            Layout.fillWidth: true
-            flat: true
             title: searchAnchor2.title
             SettingsSearchAnchor {
                 id: searchAnchor2
+                registerAnchor: !root.layoutOnly
                 target: searchSection2
                 declaration:
                     '{"id":"general.sidebar.section.clock-style","route":"general.sidebar","title":"Clock style","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
             }
-            iconName: "schedule"
 
-            StyledButtonGroup {
+            SettingsRow {
                 Layout.fillWidth: true
-                model: [
-                    {
-                        "value": "digital",
-                        "label": qsTr("Digital"),
-                        "icon": "timer_10"
-                    },
-                    {
-                        "value": "cookie",
-                        "label": qsTr("Cookie"),
-                        "icon": "cookie"
-                    }
-                ]
-                currentValue: UiPreferences.sidebarClockStyle
-                buttonMinWidth: 120
-                onValueSelected: value => {
-                    return UiPreferences.setSidebarClockStyle(value);
+                title: searchAnchor2.title
+                trailing: StyledButtonGroup {
+                    buttonHeight: 36
+                    model: [
+                        {
+                            value: "digital",
+                            label: qsTr("Digital")
+                        },
+                        {
+                            value: "cookie",
+                            label: qsTr("Cookie")
+                        }
+                    ]
+                    currentValue: UiPreferences.sidebarClockStyle
+                    onValueSelected: value => UiPreferences.setSidebarClockStyle(value)
                 }
             }
-
-            ColumnLayout {
-                id: cookieSettings
-
-                Layout.fillWidth: true
-                Layout.topMargin: Metrics.spacingM
-                spacing: Metrics.spacingS
-                enabled: root.cookieClockActive
-                opacity: root.cookieClockActive ? 1 : 0.42
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
+            CollapseArea {
+                expanded: root.cookieClockActive
+                SettingsChoice {
+                    title: qsTr("Dial style")
+                    options: [
+                        {
+                            value: "none",
+                            label: qsTr("None")
+                        },
+                        {
+                            value: "dots",
+                            label: qsTr("Dots")
+                        },
+                        {
+                            value: "full",
+                            label: qsTr("Full")
+                        },
+                        {
+                            value: "numbers",
+                            label: qsTr("Digital")
+                        }
+                    ]
+                    value: UiPreferences.sidebarCookieDialStyle
+                    onAccepted: value => UiPreferences.setSidebarCookieDialStyle(value)
+                }
+                SettingsChoice {
+                    title: qsTr("Date style")
+                    options: [
+                        {
+                            value: "hide",
+                            label: qsTr("None")
+                        },
+                        {
+                            value: "bubble",
+                            label: qsTr("Bubble")
+                        },
+                        {
+                            value: "border",
+                            label: qsTr("Border")
+                        },
+                        {
+                            value: "rect",
+                            label: qsTr("Rect")
+                        }
+                    ]
+                    value: UiPreferences.sidebarCookieDateStyle
+                    onAccepted: value => UiPreferences.setSidebarCookieDateStyle(value)
+                }
+                SettingsSlider {
                     title: qsTr("Sides")
                     supportingText: qsTr("0 or 1 produces a circle; up to 40 sides")
-
-                    trailing: MaterialStepper {
-                        enabled: root.cookieClockActive
-                        value: UiPreferences.sidebarCookieSides
-                        from: 0
-                        to: 40
-                        stepSize: 1
-                        onValueModified: value => {
-                            return UiPreferences.setSidebarCookieSides(value);
-                        }
-                    }
+                    from: 0
+                    to: 40
+                    stepSize: 1
+                    value: UiPreferences.sidebarCookieSides
+                    onMoved: value => UiPreferences.setSidebarCookieSides(value)
                 }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
+                SettingsToggle {
                     title: qsTr("Constantly rotate")
-
-                    trailing: StyledSwitch {
-                        enabled: root.cookieClockActive
-                        checked: UiPreferences.sidebarCookieConstantlyRotate
-                        Accessible.name: qsTr("Constantly rotate")
-                        onToggled: UiPreferences.setSidebarCookieConstantlyRotate(checked)
-                    }
+                    checked: UiPreferences.sidebarCookieConstantlyRotate
+                    onToggled: value => UiPreferences.setSidebarCookieConstantlyRotate(value)
                 }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive && (UiPreferences.sidebarCookieDialStyle === "dots"
-                                                        || UiPreferences.sidebarCookieDialStyle === "full")
+                SettingsToggle {
+                    enabled: UiPreferences.sidebarCookieDialStyle === "dots"
+                             || UiPreferences.sidebarCookieDialStyle === "full"
                     title: qsTr("Hour marks")
                     supportingText: qsTr("Available with Dots or Full dials")
-
-                    trailing: StyledSwitch {
-                        checked: UiPreferences.sidebarCookieHourMarks
-                        Accessible.name: qsTr("Hour marks")
-                        onToggled: UiPreferences.setSidebarCookieHourMarks(checked)
-                    }
+                    checked: UiPreferences.sidebarCookieHourMarks
+                    onToggled: value => UiPreferences.setSidebarCookieHourMarks(value)
                 }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive && UiPreferences.sidebarCookieDialStyle !== "numbers"
+                SettingsToggle {
+                    enabled: UiPreferences.sidebarCookieDialStyle !== "numbers"
                     title: qsTr("Digits in the middle")
                     supportingText: qsTr("Unavailable with the Numbers dial")
-
-                    trailing: StyledSwitch {
-                        checked: UiPreferences.sidebarCookieTimeIndicators
-                        Accessible.name: qsTr("Digits in the middle")
-                        onToggled: UiPreferences.setSidebarCookieTimeIndicators(checked)
-                    }
+                    checked: UiPreferences.sidebarCookieTimeIndicators
+                    onToggled: value => UiPreferences.setSidebarCookieTimeIndicators(value)
                 }
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Metrics.spacingXS
-                    text: qsTr("Dial style")
-                    color: Appearance.colors.colOnSurface
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
-                    model: [
+                SettingsChoice {
+                    title: qsTr("Hour hand")
+                    options: [
                         {
-                            "value": "none",
-                            "label": qsTr("None"),
-                            "icon": "block"
+                            value: "hide",
+                            label: qsTr("None")
                         },
                         {
-                            "value": "dots",
-                            "label": qsTr("Dots"),
-                            "icon": "graph_6"
+                            value: "classic",
+                            label: qsTr("Classic")
                         },
                         {
-                            "value": "full",
-                            "label": qsTr("Full"),
-                            "icon": "history_toggle_off"
+                            value: "hollow",
+                            label: qsTr("Hollow")
                         },
                         {
-                            "value": "numbers",
-                            "label": qsTr("Digital"),
-                            "icon": "counter_1"
+                            value: "fill",
+                            label: qsTr("Fill")
                         }
                     ]
-                    currentValue: UiPreferences.sidebarCookieDialStyle
-                    horizontalPadding: Metrics.spacingXL
-                    onValueSelected: value => {
-                        return UiPreferences.setSidebarCookieDialStyle(value);
-                    }
+                    value: UiPreferences.sidebarCookieHourHandStyle
+                    onAccepted: value => UiPreferences.setSidebarCookieHourHandStyle(value)
                 }
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Metrics.spacingXS
-                    text: qsTr("Hour hand")
-                    color: Appearance.colors.colOnSurface
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
-                    model: [
+                SettingsChoice {
+                    title: qsTr("Minute hand")
+                    options: [
                         {
-                            "value": "hide",
-                            "label": qsTr("None"),
-                            "icon": "block"
+                            value: "hide",
+                            label: qsTr("None")
                         },
                         {
-                            "value": "classic",
-                            "label": qsTr("Classic"),
-                            "icon": "radio"
+                            value: "classic",
+                            label: qsTr("Classic")
                         },
                         {
-                            "value": "hollow",
-                            "label": qsTr("Hollow"),
-                            "icon": "circle"
+                            value: "thin",
+                            label: qsTr("Thin")
                         },
                         {
-                            "value": "fill",
-                            "label": qsTr("Fill"),
-                            "icon": "eraser_size_5"
+                            value: "medium",
+                            label: qsTr("Medium")
+                        },
+                        {
+                            value: "bold",
+                            label: qsTr("Bold")
                         }
                     ]
-                    currentValue: UiPreferences.sidebarCookieHourHandStyle
-                    horizontalPadding: Metrics.spacingXL
-                    onValueSelected: value => {
-                        return UiPreferences.setSidebarCookieHourHandStyle(value);
-                    }
+                    value: UiPreferences.sidebarCookieMinuteHandStyle
+                    onAccepted: value => UiPreferences.setSidebarCookieMinuteHandStyle(value)
                 }
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Metrics.spacingXS
-                    text: qsTr("Minute hand")
-                    color: Appearance.colors.colOnSurface
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
-                    model: [
+                SettingsChoice {
+                    title: qsTr("Second hand")
+                    options: [
                         {
-                            "value": "hide",
-                            "label": qsTr("None"),
-                            "icon": "block"
+                            value: "hide",
+                            label: qsTr("None")
                         },
                         {
-                            "value": "classic",
-                            "label": qsTr("Classic"),
-                            "icon": "radio"
+                            value: "classic",
+                            label: qsTr("Classic")
                         },
                         {
-                            "value": "thin",
-                            "label": qsTr("Thin"),
-                            "icon": "line_end"
+                            value: "line",
+                            label: qsTr("Line")
                         },
                         {
-                            "value": "medium",
-                            "label": qsTr("Medium"),
-                            "icon": "eraser_size_2"
-                        },
-                        {
-                            "value": "bold",
-                            "label": qsTr("Bold"),
-                            "icon": "eraser_size_4"
+                            value: "dot",
+                            label: qsTr("Dots")
                         }
                     ]
-                    currentValue: UiPreferences.sidebarCookieMinuteHandStyle
-                    horizontalPadding: Metrics.spacingM * 2
-                    contentSpacing: Metrics.spacingXS
-                    onValueSelected: value => {
-                        return UiPreferences.setSidebarCookieMinuteHandStyle(value);
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Metrics.spacingXS
-                    text: qsTr("Second hand")
-                    color: Appearance.colors.colOnSurface
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
-                    model: [
-                        {
-                            "value": "hide",
-                            "label": qsTr("None"),
-                            "icon": "block"
-                        },
-                        {
-                            "value": "classic",
-                            "label": qsTr("Classic"),
-                            "icon": "radio"
-                        },
-                        {
-                            "value": "line",
-                            "label": qsTr("Line"),
-                            "icon": "line_end"
-                        },
-                        {
-                            "value": "dot",
-                            "label": qsTr("Dots"),
-                            "icon": "adjust"
-                        }
-                    ]
-                    currentValue: UiPreferences.sidebarCookieSecondHandStyle
-                    horizontalPadding: Metrics.spacingXL
-                    onValueSelected: value => {
-                        return UiPreferences.setSidebarCookieSecondHandStyle(value);
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Metrics.spacingXS
-                    text: qsTr("Date style")
-                    color: Appearance.colors.colOnSurface
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    enabled: root.cookieClockActive
-                    model: [
-                        {
-                            "value": "hide",
-                            "label": qsTr("None"),
-                            "icon": "block"
-                        },
-                        {
-                            "value": "bubble",
-                            "label": qsTr("Bubble"),
-                            "icon": "bubble_chart"
-                        },
-                        {
-                            "value": "border",
-                            "label": qsTr("Border"),
-                            "icon": "rotate_right"
-                        },
-                        {
-                            "value": "rect",
-                            "label": qsTr("Rect"),
-                            "icon": "rectangle"
-                        }
-                    ]
-                    currentValue: UiPreferences.sidebarCookieDateStyle
-                    horizontalPadding: Metrics.spacingXL
-                    onValueSelected: value => {
-                        return UiPreferences.setSidebarCookieDateStyle(value);
-                    }
+                    value: UiPreferences.sidebarCookieSecondHandStyle
+                    onAccepted: value => UiPreferences.setSidebarCookieSecondHandStyle(value)
                 }
             }
         }
 
-        SettingsSection {
+        SettingsListGroup {
             id: searchSection3
-            visible: !root.layoutOnly
-            Layout.fillWidth: true
-            flat: true
             title: searchAnchor3.title
             SettingsSearchAnchor {
                 id: searchAnchor3
+                registerAnchor: !root.layoutOnly
                 target: searchSection3
                 declaration:
                     '{"id":"general.sidebar.section.system-cards","route":"general.sidebar","title":"System cards","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
             }
-            iconName: "widgets"
 
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: Metrics.spacingS
-                rowSpacing: Metrics.spacingS
-
-                Repeater {
-                    model: SystemCardService.cardIds
-
-                    delegate: SettingsRow {
-                        required property string modelData
-
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        iconName: SystemCardService.cardIcon(modelData)
-                        title: SystemCardService.cardName(modelData)
-                        supportingText: {
-                            const cards = SystemCardService.cards;
-                            const state = cards ? cards[modelData] : null;
-                            return state && state.container === "desktop" ? qsTr("Desktop") : qsTr("Sidebar");
-                        }
-
-                        trailing: StyledSwitch {
-                            checked: {
-                                const cards = SystemCardService.cards;
-                                const state = cards ? cards[modelData] : null;
-                                return state ? state.enabled : true;
-                            }
-                            Accessible.name: SystemCardService.cardName(modelData)
-                            onToggled: SystemCardService.setCardEnabled(modelData, checked)
-                        }
-                    }
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
+            SettingsChoice {
                 title: qsTr("GPU")
                 supportingText: qsTr("Select the graphics device shown by the GPU card")
-
-                trailing: SearchSelectMenuField {
-                    Layout.preferredWidth: 220
-                    options: root.gpuOptions
-                    value: UiPreferences.systemMonitorGpuId
-                    placeholder: qsTr("Auto")
-                    closeOnAccept: true
-                    onAccepted: value => {
-                        return UiPreferences.setSystemMonitorGpuId(value);
-                    }
-                }
+                options: root.gpuOptions
+                value: UiPreferences.systemMonitorGpuId
+                placeholder: qsTr("Auto")
+                onAccepted: value => UiPreferences.setSystemMonitorGpuId(value)
             }
 
-            SettingsRow {
+            SliderRow {
+                id: intervalRow
                 Layout.fillWidth: true
                 title: qsTr("System monitor snapshot interval")
-
-                trailing: MaterialFilledTextField {
-                    id: intervalField
-
+                trailing: SettingsInlineField {
                     Layout.preferredWidth: 150
-                    labelText: qsTr("Interval")
+                    Accessible.name: qsTr("Interval")
                     text: String(UiPreferences.systemMonitorIntervalMs)
                     error: text.length === 0 || !acceptableInput
                     inputMethodHints: Qt.ImhDigitsOnly
                     trailingContentWidth: 40
                     onEditingFinished: {
-                        UiPreferences.setSystemMonitorIntervalMs(text);
-                        text = String(UiPreferences.systemMonitorIntervalMs);
+                        if (acceptableInput)
+                            UiPreferences.setSystemMonitorIntervalMs(text);
+                        text = Qt.binding(() => String(UiPreferences.systemMonitorIntervalMs));
                     }
-
                     validator: IntValidator {
                         bottom: 100
                         top: 60000
                     }
-
                     trailingContent: Component {
                         Text {
                             anchors.fill: parent
@@ -702,23 +438,127 @@ StyledFlickable {
                         }
                     }
                 }
+                MaterialSplitSlider {
+                    Layout.fillWidth: true
+                    configuration: MaterialSplitSlider.Configuration.S
+                    from: 100
+                    to: 60000
+                    stepSize: 1
+                    value: UiPreferences.systemMonitorIntervalMs
+                    valueAnimationVelocity: (to - from) * 4
+                    tooltipContent: qsTr("%1 ms").arg(Math.round(value))
+                    Accessible.name: intervalRow.title
+                    // Each change restarts the monitor stream. Commit a drag only on release.
+                    onMoved: if (!pressed)
+                                 UiPreferences.setSystemMonitorIntervalMs(value)
+                    onPressedChanged: if (!pressed)
+                                          UiPreferences.setSystemMonitorIntervalMs(value)
+                }
             }
-
-            SettingsRow {
-                Layout.fillWidth: true
+            SettingsChoice {
                 title: qsTr("Disk capacity")
                 supportingText: qsTr("Select the physical disk shown by the capacity card")
+                options: root.capacityDiskOptions
+                value: UiPreferences.storageCapacityDiskDevice
+                placeholder: qsTr("Follow Disk I/O card")
+                onAccepted: value => UiPreferences.setStorageCapacityDiskDevice(value)
+            }
+        }
+    }
 
-                trailing: SearchSelectMenuField {
-                    Layout.preferredWidth: 260
-                    options: root.capacityDiskOptions
-                    value: UiPreferences.storageCapacityDiskDevice
-                    placeholder: qsTr("Follow Disk I/O card")
-                    closeOnAccept: true
-                    onAccepted: value => {
-                        return UiPreferences.setStorageCapacityDiskDevice(value);
-                    }
+    SettingsListPage {
+        id: cardsPage
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        active: root.showingCards
+        SettingsListGroup {
+            Repeater {
+                model: SystemCardService.cardIds
+                delegate: SettingsToggle {
+                    id: cardRow
+                    required property string modelData
+                    required property int index
+                    readonly property var cardState: SystemCardService.card(cardRow.modelData)
+                    segmentIndex: cardRow.index
+                    segmentCount: SystemCardService.cardIds.length
+                    iconName: SystemCardService.cardIcon(cardRow.modelData)
+                    title: SystemCardService.cardName(cardRow.modelData)
+                    supportingText: cardState?.container === "desktop" ? qsTr("Desktop") : qsTr("Sidebar")
+                    enabled: !!cardState
+                    checked: cardState?.enabled ?? false
+                    onToggled: value => SystemCardService.setCardEnabled(cardRow.modelData, value)
                 }
+            }
+        }
+    }
+
+    SettingsListPage {
+        id: layoutPage
+        anchors.fill: parent
+        active: root.layoutOnly
+        SettingsListGroup {
+            id: searchSection1
+            title: qsTr("Arrangement")
+            SettingsSearchAnchor {
+                id: searchAnchor1
+                registerAnchor: root.layoutOnly
+                target: searchSection1
+                declaration:
+                    '{"id":"general.sidebar.section.desktop-card-layout","route":"desktop-layout","title":"Desktop card layout","context":"GeneralSidebarPage","icon":"side_navigation","aliases":[]}'
+            }
+            SettingsChoice {
+                title: qsTr("Arrangement")
+                options: [
+                    {
+                        value: "free",
+                        label: qsTr("Free drag")
+                    },
+                    {
+                        value: "leastBusy",
+                        label: qsTr("Least busy")
+                    },
+                    {
+                        value: "mostBusy",
+                        label: qsTr("Most busy")
+                    },
+                    {
+                        value: "screenTopLeft",
+                        label: qsTr("Top left")
+                    },
+                    {
+                        value: "screenTopRight",
+                        label: qsTr("Top right")
+                    },
+                    {
+                        value: "screenBottomLeft",
+                        label: qsTr("Bottom left")
+                    },
+                    {
+                        value: "screenBottomRight",
+                        label: qsTr("Bottom right")
+                    },
+                    {
+                        value: "screenCenter",
+                        label: qsTr("Center")
+                    }
+                ]
+                value: SystemCardService.globalDesktopLayoutMode
+                onAccepted: value => SystemCardService.setGlobalDesktopLayoutMode(value)
+            }
+        }
+        SettingsListGroup {
+            title: qsTr("Grid")
+            SettingsToggle {
+                title: qsTr("Snap desktop cards to grid")
+                checked: PersonalizationConfig.desktopCardGridSnapEnabled
+                onToggled: value => PersonalizationConfig.setDesktopCardGridSnapEnabled(value)
+            }
+            SettingsToggle {
+                title: qsTr("Show desktop grid while dragging")
+                checked: PersonalizationConfig.desktopCardGridVisibleWhileDragging
+                onToggled: value => PersonalizationConfig.setDesktopCardGridVisibleWhileDragging(value)
             }
         }
     }

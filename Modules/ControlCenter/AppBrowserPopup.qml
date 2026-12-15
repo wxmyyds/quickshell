@@ -104,14 +104,10 @@ FloatingWindow {
             root.updateFilteredApps();
     }
 
-    Rectangle {
+    FilledCardSurface {
         id: background
 
         anchors.fill: parent
-        radius: Appearance.rounding.large
-        color: BlurService.backgroundColor(Appearance.m3colors.m3surface)
-        border.width: 1
-        border.color: Appearance.colors.colOutlineVariant
     }
 
     CompositorBlurRegion {
@@ -216,20 +212,11 @@ FloatingWindow {
                 }
             }
 
-            MaterialTextField {
+            SettingsFormField {
                 id: searchField
 
                 Layout.fillWidth: true
-                placeholderText: qsTr("Search by application name, ID, or description")
-                leadingContent: Component {
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "search"
-                        iconSize: Metrics.iconM - Metrics.spacingXXS
-                        color: Appearance.colors.colOnSurfaceVariant
-                    }
-                }
-
+                labelText: qsTr("Search by application name, ID, or description")
                 onTextChanged: {
                     if (root.searchQuery !== text)
                         root.searchQuery = text;

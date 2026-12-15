@@ -10,6 +10,8 @@ ColumnLayout {
     id: root
 
     property var parentModal: null
+    property bool settingsField: false
+    readonly property var coordinateField: coordinateLoader.item
     property bool active: visible
     property real candidateLatitude: Number(WeatherPlugin.latitude)
     property real candidateLongitude: Number(WeatherPlugin.longitude)
@@ -31,12 +33,12 @@ ColumnLayout {
     function setCandidate(latitudeValue, longitudeValue) {
         root.candidateLatitude = latitudeValue;
         root.candidateLongitude = longitudeValue;
-        coordinateField.text = root.coordinateText(latitudeValue, longitudeValue);
+        root.coordinateField.text = root.coordinateText(latitudeValue, longitudeValue);
         root.coordinateError = "";
     }
 
     function commitCoordinate() {
-        const values = coordinateField.text.trim().split(/[\s,]+/);
+        const values = root.coordinateField.text.trim().split(/[\s,]+/);
         if (values.length !== 2 || values[0] === "" || values[1] === "") {
             root.coordinateError = qsTr("Enter latitude and longitude");
             return;
@@ -96,144 +98,177 @@ ColumnLayout {
         expandedWindow.dismiss();
     }
 
-    spacing: Metrics.spacingM
+    onActiveChanged: if (!active && expanded)
+                         closeChildWindows()
+    spacing: settingsField ? Appearance.list.gap : Metrics.spacingM
 
-    Rectangle {
-        id: mapFrame
-
+    Item {
         Layout.fillWidth: true
-        Layout.preferredHeight: 280
-        radius: Appearance.rounding.large
-        color: Appearance.colors.colSurfaceContainerHigh
-        clip: true
-        layer.enabled: true
-        layer.samples: 4
-
-        MapLibreView {
-            id: embeddedMap
-
+        implicitHeight: 280 + 2 * mapFrame.anchors.margins
+        SettingsRow {
             anchors.fill: parent
-            active: root.active && !root.expanded
-            styleUrl: "https://tiles.openfreemap.org/styles/liberty"
-            copyrightsVisible: false
-            centerLatitude: root.cameraLatitude
-            centerLongitude: root.cameraLongitude
-            markerLatitude: root.candidateLatitude
-            markerLongitude: root.candidateLongitude
-            markerVisible: true
-            markerDraggable: true
-            zoomLevel: root.mapZoom
-            bearing: root.mapBearing
-            tilt: root.mapTilt
-            onCameraMoved: (latitudeValue, longitudeValue, zoom, bearingValue, tiltValue) => {
-                root.mapZoom = zoom;
-                root.cameraLatitude = latitudeValue;
-                root.cameraLongitude = longitudeValue;
-                root.mapBearing = bearingValue;
-                root.mapTilt = tiltValue;
-            }
-            onMarkerMoved: (latitudeValue, longitudeValue) => {
-                return root.setCandidate(latitudeValue, longitudeValue);
-            }
+            visible: root.settingsField
         }
-
-        RowLayout {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Metrics.spacingM
-
-            IconButton {
-                iconName: "my_location"
-                accessibleName: qsTr("Center current marker")
-                iconColor: "#FF111111"
-                normalHoverStateLayerColor: "#14111111"
-                normalPressedStateLayerColor: "#1F111111"
-                onClicked: embeddedMap.recenter(root.candidateLatitude, root.candidateLongitude, root.mapZoom)
-            }
-
-            IconButton {
-                iconName: "restore"
-                accessibleName: qsTr("Return to saved location and initial view")
-                iconColor: "#FF111111"
-                normalHoverStateLayerColor: "#14111111"
-                normalPressedStateLayerColor: "#1F111111"
-                onClicked: root.returnToSavedLocation()
-            }
-
-            IconButton {
-                iconName: "open_in_full"
-                accessibleName: qsTr("Expand map")
-                iconColor: "#FF111111"
-                normalHoverStateLayerColor: "#14111111"
-                normalPressedStateLayerColor: "#1F111111"
-                onClicked: expandedWindow.showWindow()
-            }
-        }
-
-        LocationMapAttribution {
-            anchors.left: parent.left
-            anchors.bottom: parent.bottom
-            anchors.margins: Metrics.spacingM
-            width: Math.min(implicitWidth, parent.width - 2 * Metrics.spacingM)
-        }
-
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: mapFrameMask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1
-        }
-
         Rectangle {
-            id: mapFrameMask
-
-            width: mapFrame.width
-            height: mapFrame.height
-            radius: Appearance.rounding.large
-            visible: false
+            id: mapFrame
+            anchors.fill: parent
+            anchors.margins: root.settingsField ? Metrics.spacingS : 0
+            radius: root.settingsField ? Appearance.rounding.small : Appearance.rounding.large
+            color: Appearance.colors.colSurfaceContainerHigh
+            clip: true
             layer.enabled: true
+            layer.samples: 4
+
+            MapLibreView {
+                id: embeddedMap
+
+                anchors.fill: parent
+                active: root.active && !root.expanded
+                styleUrl: "https://tiles.openfreemap.org/styles/liberty"
+                copyrightsVisible: false
+                centerLatitude: root.cameraLatitude
+                centerLongitude: root.cameraLongitude
+                markerLatitude: root.candidateLatitude
+                markerLongitude: root.candidateLongitude
+                markerVisible: true
+                markerDraggable: true
+                zoomLevel: root.mapZoom
+                bearing: root.mapBearing
+                tilt: root.mapTilt
+                onCameraMoved: (latitudeValue, longitudeValue, zoom, bearingValue, tiltValue) => {
+                    root.mapZoom = zoom;
+                    root.cameraLatitude = latitudeValue;
+                    root.cameraLongitude = longitudeValue;
+                    root.mapBearing = bearingValue;
+                    root.mapTilt = tiltValue;
+                }
+                onMarkerMoved: (latitudeValue, longitudeValue) => {
+                    return root.setCandidate(latitudeValue, longitudeValue);
+                }
+            }
+
+            LocationPickerToolbar {
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Metrics.spacingM
+                onCenterRequested: embeddedMap.recenter(root.candidateLatitude, root.candidateLongitude,
+                                                        root.mapZoom)
+                onRestoreRequested: root.returnToSavedLocation()
+                onResizeRequested: expandedWindow.showWindow()
+            }
+            LocationMapAttribution {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.margins: Metrics.spacingM
+                width: Math.min(implicitWidth, parent.width - 2 * Metrics.spacingM)
+            }
+
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: mapFrameMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+            }
+
+            Rectangle {
+                id: mapFrameMask
+
+                width: mapFrame.width
+                height: mapFrame.height
+                radius: mapFrame.radius
+                visible: false
+                layer.enabled: true
+            }
+        }
+    }
+    Loader {
+        id: coordinateLoader
+        Layout.fillWidth: true
+        sourceComponent: root.settingsField ? settingsEditor : defaultEditor
+        Component {
+            id: settingsEditor
+            SettingsFormField {
+                labelText: qsTr("Coordinates")
+                errorText: root.coordinateError
+                text: root.coordinateText(root.candidateLatitude, root.candidateLongitude)
+                onTextChanged: root.coordinateError = ""
+                onAccepted: root.commitCoordinate()
+                onEditingFinished: root.commitCoordinate()
+            }
+        }
+        Component {
+            id: defaultEditor
+            OutlinedTextField {
+                labelText: qsTr("Coordinates")
+                errorText: root.coordinateError
+                text: root.coordinateText(root.candidateLatitude, root.candidateLongitude)
+                onTextChanged: root.coordinateError = ""
+                onAccepted: root.commitCoordinate()
+                onEditingFinished: root.commitCoordinate()
+            }
         }
     }
 
-    OutlinedTextField {
-        id: coordinateField
-
+    InlineStatusBanner {
         Layout.fillWidth: true
-        labelText: qsTr("Coordinates")
-        errorText: root.coordinateError
-        text: root.coordinateText(root.candidateLatitude, root.candidateLongitude)
-        onTextChanged: root.coordinateError = ""
-        onAccepted: root.commitCoordinate()
-        onEditingFinished: root.commitCoordinate()
+        visible: !WeatherPlugin.loading && WeatherPlugin.errorMessage !== ""
+        message: WeatherPlugin.errorMessage
+        tone: "error"
     }
-
-    RowLayout {
+    Item {
+        id: actions
         Layout.fillWidth: true
-
-        Item {
-            Layout.fillWidth: true
-        }
-
-        InlineBusyIndicator {
-            busy: WeatherPlugin.loading
-        }
-
+        Layout.topMargin: root.settingsField ? Metrics.spacingM - Appearance.list.gap : 0
+        implicitHeight: Metrics.controlHeightM
+        readonly property real sideSpace: (width - automatic.implicitWidth) / 2 - Metrics.spacingS
         ActionButton {
-            id: saveLocationButton
-
-            text: qsTr("Save location")
-            iconName: "save"
-            onClicked: root.saveCoordinate()
+            id: restore
+            anchors.left: parent.left
+            visible: implicitWidth - Metrics.spacingL <= actions.sideSpace
+            width: Math.min(implicitWidth, actions.sideSpace)
+            text: qsTr("Return to saved location")
+            onClicked: root.returnToSavedLocation()
         }
-
+        IconButton {
+            anchors.left: parent.left
+            visible: !restore.visible
+            iconName: "restore"
+            accessibleName: restore.text
+            onClicked: root.returnToSavedLocation()
+        }
         ActionButton {
+            id: automatic
+            anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("Use automatic location")
             iconName: "my_location"
             enabled: !WeatherPlugin.loading
             onClicked: root.useAutomaticLocation()
+            InlineBusyIndicator {
+                anchors.centerIn: parent
+                busy: WeatherPlugin.loading
+            }
+            contentColor: WeatherPlugin.loading ? "transparent" : Appearance.colors.colPrimary
+        }
+        ActionButton {
+            id: save
+            anchors.right: parent.right
+            visible: implicitWidth - Metrics.spacingL <= actions.sideSpace
+            width: Math.min(implicitWidth, actions.sideSpace)
+            text: qsTr("Save location")
+            filled: true
+            enabled: !WeatherPlugin.loading && root.coordinateError === ""
+            onClicked: root.saveCoordinate()
+        }
+        IconButton {
+            anchors.right: parent.right
+            visible: !save.visible
+            variant: "filled"
+            iconName: "save"
+            enabled: save.enabled
+            accessibleName: save.text
+            onClicked: root.saveCoordinate()
         }
     }
-
     Connections {
         function onDataChanged() {
             if (WeatherPlugin.hasManualLocation || WeatherPlugin.locationName === "")

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
-import qs.Components
 import qs.Services
 import qs.Widgets.audio
 import qs.Widgets.common
@@ -56,111 +55,94 @@ WidgetPanel {
                 y: sidebarScroll.contentTopInset
                 width: parent.width
                 spacing: Metrics.spacingL
-                InlineStatusBanner {
-                    Layout.topMargin: sidebarScroll.gapFor(0, 1)
-                    Layout.fillWidth: true
-                    visible: root.stateMessage.length > 0
-                    tone: Volume.lastError.length > 0 ? "error" : "info"
-                    message: root.stateMessage
-                }
-
-                SidebarSection {
-                    Layout.topMargin: sidebarScroll.gapFor(1, 1)
-                    visible: Volume.ready && Volume.outputAvailable
-                    title: qsTr("Output")
-
-                    VolumeSlider {
+                CollapseArea {
+                    expanded: root.stateMessage.length > 0
+                    spacing: Metrics.spacingL
+                    InlineStatusBanner {
+                        Layout.topMargin: sidebarScroll.gapFor(0, 1)
                         Layout.fillWidth: true
-                        title: Volume.sinkName || qsTr("Default output")
-                        supportingText: Volume.nodeSupportingText(Volume.sink)
-                        iconName: Volume.nodeIconName(Volume.sink)
-                        volume: Volume.sinkVolume
-                        muted: Volume.sinkMuted
-                        available: Volume.outputAvailable
-                        showMuteButton: true
-                        onVolumeMoved: value => Volume.setSinkVolume(value)
-                        onMuteRequested: Volume.toggleSinkMute()
+                        tone: Volume.lastError.length > 0 ? "error" : "info"
+                        message: root.stateMessage
                     }
                 }
 
-                SidebarSection {
-                    Layout.topMargin: sidebarScroll.gapFor(2, 1)
-                    visible: Volume.ready && Volume.outputDevices.length > 0
-                    title: qsTr("Output devices")
-
-                    Repeater {
-                        model: Volume.outputDevices
-
-                        ColumnLayout {
-                            id: device
-                            required property var modelData
-                            required property int index
-
-                            Layout.fillWidth: true
-                            spacing: Metrics.spacingXS
-
-                            SettingsRow {
-                                iconContainer: false
-                                Layout.fillWidth: true
-                                title: Volume.nodeDisplayName(device.modelData)
-                                supportingText: Volume.nodeSupportingText(device.modelData)
-                                iconName: Volume.nodeIconName(device.modelData)
-                                highlighted: Volume.isDefaultOutput(device.modelData)
-                                interactive: !highlighted
-                                onClicked: Volume.setDefaultOutput(device.modelData)
-                                trailing: MaterialSymbol {
-                                    visible: Volume.isDefaultOutput(device.modelData)
-                                    text: "check_circle"
-                                    iconSize: Metrics.iconM
-                                    color: Appearance.colors.colPrimary
-                                }
-                            }
-
-                            VolumeSlider {
-                                Layout.fillWidth: true
-                                visible: !Volume.isDefaultOutput(device.modelData)
-                                title: qsTr("Volume")
-                                iconName: Volume.nodeIconName(device.modelData)
-                                volume: Volume.nodeVolume(device.modelData)
-                                muted: Volume.nodeMuted(device.modelData)
-                                showMuteButton: true
-                                onVolumeMoved: value => Volume.setNodeVolume(device.modelData, value)
-                                onMuteRequested: Volume.toggleNodeMute(device.modelData)
-                            }
-                        }
-                    }
-                }
-
-                SidebarSection {
-                    Layout.topMargin: sidebarScroll.gapFor(3, 1)
-                    visible: Volume.ready && Volume.outputAvailable
-                    title: qsTr("Application volume")
-
-                    Repeater {
-                        model: Volume.playbackStreams
+                CollapseArea {
+                    expanded: Volume.ready && Volume.outputAvailable
+                    spacing: Metrics.spacingL
+                    SidebarSection {
+                        Layout.topMargin: sidebarScroll.gapFor(1, 1)
+                        title: qsTr("Output")
 
                         VolumeSlider {
-                            required property var modelData
-                            required property int index
-
                             Layout.fillWidth: true
-                            title: Volume.applicationDisplayName(modelData)
-                            supportingText: Volume.nodeSupportingText(modelData)
-                            iconSource: Volume.applicationIconSource(modelData)
-                            volume: Volume.nodeVolume(modelData)
-                            muted: Volume.nodeMuted(modelData)
+                            title: Volume.sinkName || qsTr("Default output")
+                            supportingText: Volume.nodeSupportingText(Volume.sink)
+                            iconName: Volume.nodeIconName(Volume.sink)
+                            volume: Volume.sinkVolume
+                            muted: Volume.sinkMuted
+                            available: Volume.ready && !!Volume.sink?.audio
                             showMuteButton: true
-                            onVolumeMoved: value => Volume.setNodeVolume(modelData, value)
-                            onMuteRequested: Volume.toggleNodeMute(modelData)
+                            onVolumeMoved: value => Volume.setSinkVolume(value)
+                            onMuteRequested: Volume.toggleSinkMute()
                         }
                     }
+                }
 
-                    SettingsRow {
-                        iconContainer: false
-                        Layout.fillWidth: true
-                        visible: Volume.playbackStreams.length === 0
-                        iconName: "music_off"
-                        title: qsTr("No active application audio")
+                CollapseArea {
+                    expanded: Volume.ready && Volume.outputDevices.length > 0
+                    spacing: Metrics.spacingL
+                    SidebarSection {
+                        Layout.topMargin: sidebarScroll.gapFor(2, 1)
+                        title: qsTr("Output devices")
+
+                        Repeater {
+                            model: Volume.outputDevices
+
+                            AudioDeviceRow {
+                                required property var modelData
+                                node: modelData
+                                output: true
+                                volumeTitle: qsTr("Volume")
+                            }
+                        }
+                    }
+                }
+
+                CollapseArea {
+                    expanded: Volume.ready && Volume.outputAvailable
+                    spacing: Metrics.spacingL
+                    SidebarSection {
+                        Layout.topMargin: sidebarScroll.gapFor(3, 1)
+                        title: qsTr("Application volume")
+
+                        Repeater {
+                            model: Volume.playbackStreams
+
+                            VolumeSlider {
+                                required property var modelData
+                                required property int index
+                                available: Volume.ready && !!modelData?.audio
+                                segmentIndex: index
+                                segmentCount: Volume.playbackStreams.length
+                                Layout.fillWidth: true
+                                title: Volume.applicationDisplayName(modelData)
+                                supportingText: Volume.nodeSupportingText(modelData)
+                                iconSource: Volume.applicationIconSource(modelData)
+                                volume: Volume.nodeVolume(modelData)
+                                muted: Volume.nodeMuted(modelData)
+                                showMuteButton: true
+                                onVolumeMoved: value => Volume.setNodeVolume(modelData, value)
+                                onMuteRequested: Volume.toggleNodeMute(modelData)
+                            }
+                        }
+
+                        SettingsRow {
+                            iconContainer: false
+                            Layout.fillWidth: true
+                            visible: Volume.playbackStreams.length === 0
+                            iconName: "music_off"
+                            title: qsTr("No active application audio")
+                        }
                     }
                 }
             }

@@ -4,9 +4,10 @@ import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+SettingsListPage {
     id: root
 
+    property bool hiddenNetwork: false
     property bool submitting: false
     property string errorMessage: ""
     readonly property bool secure: securitySelect.value === "personal"
@@ -28,20 +29,27 @@ StyledFlickable {
 
     function clearSensitiveData() {
         passwordField.text = "";
+        passwordField.passwordVisible = false;
     }
 
     function resetForm() {
         root.submitting = false;
         root.errorMessage = "";
         ssidField.text = "";
-        hiddenSwitch.checked = false;
+        root.hiddenNetwork = false;
         securitySelect.value = "personal";
         root.clearSensitiveData();
     }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
+    function submit() {
+        if (!root.valid || root.submitting || NetworkService.busy)
+            return;
+        root.errorMessage = "";
+        root.submitting = true;
+        NetworkService.addWifiNetwork(ssidField.text, root.hiddenNetwork, root.secure, root.secure
+                                      ? passwordField.text : "");
+    }
+
     Component.onDestruction: root.clearSensitiveData()
 
     Connections {
@@ -61,121 +69,85 @@ StyledFlickable {
         target: NetworkService
     }
 
-    ColumnLayout {
-        id: contentColumn
+    banner: InlineStatusBanner {
+        visible: message.length > 0
+        tone: "error"
+        message: root.errorMessage
+    }
 
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingL
-
-        SettingsSection {
+    SettingsListGroup {
+        title: qsTr("Network information")
+        enabled: !root.submitting
+        SettingsRow {
             Layout.fillWidth: true
-            title: qsTr("Network information")
-            iconName: "add_link"
-            contentSpacing: Metrics.spacingL
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Metrics.spacingXS
-
-                OutlinedTextField {
-                    id: ssidField
-
-                    Layout.fillWidth: true
-                    labelText: qsTr("SSID")
-                    errorText: root.ssidBytes > 32 ? qsTr("SSID can be at most 32 UTF-8 bytes") : ""
-                }
+            title: qsTr("SSID")
+            trailing: SettingsInlineField {
+                id: ssidField
+                Layout.preferredWidth: Math.min(240, root.width * 0.48)
+                Accessible.name: qsTr("SSID")
+                error: root.ssidBytes > 32
             }
-
+            supportingText: root.ssidBytes > 32 ? qsTr("SSID can be at most 32 UTF-8 bytes") : ""
+        }
+        SettingsToggle {
+            title: qsTr("Hidden network")
+            checked: root.hiddenNetwork
+            onToggled: value => root.hiddenNetwork = value
+        }
+        SettingsChoice {
+            id: securitySelect
+            title: qsTr("Security type")
+            value: "personal"
+            options: [
+                {
+                    value: "personal",
+                    label: qsTr("WPA/WPA2 Personal")
+                },
+                {
+                    value: "open",
+                    label: qsTr("None / Open")
+                }
+            ]
+            onAccepted: value => {
+                securitySelect.value = value;
+                if (!root.secure)
+                    root.clearSensitiveData();
+            }
+        }
+        CollapseArea {
+            expanded: root.secure
             SettingsRow {
                 Layout.fillWidth: true
-                title: qsTr("Hidden network")
-                supportingText: qsTr("Try to connect even when this SSID is not in the scan results")
-
-                trailing: StyledSwitch {
-                    id: hiddenSwitch
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Security type")
-
-                trailing: SearchSelectMenuField {
-                    id: securitySelect
-
-                    Layout.preferredWidth: 240
-                    value: "personal"
-                    closeOnAccept: true
-                    options: [
-                        {
-                            "value": "personal",
-                            "label": qsTr("WPA/WPA2 Personal")
-                        },
-                        {
-                            "value": "open",
-                            "label": qsTr("None / Open")
-                        }
-                    ]
-                    onAccepted: value => {
-                        return securitySelect.value = value;
-                    }
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.secure
-                spacing: Metrics.spacingXS
-
-                OutlinedTextField {
+                title: qsTr("Password")
+                trailing: SettingsInlineField {
                     id: passwordField
-
-                    Layout.fillWidth: true
-                    labelText: qsTr("Password")
+                    Layout.preferredWidth: Math.min(240, root.width * 0.48)
                     passwordToggle: true
-                    errorText: text.length > 0 && !root.validPassword ? qsTr(
-                                                                            "Password must be 8–63 characters or a 64-digit hexadecimal PSK") :
-                                                                        ""
+                    inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                    Accessible.name: qsTr("Password")
+                    error: text.length > 0 && !root.validPassword
+                    onAccepted: root.submit()
                 }
             }
         }
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            radius: Appearance.rounding.normal
-            visible: root.errorMessage.length > 0
-            tone: "error"
-            message: root.errorMessage
+    }
+    InlineStatusBanner {
+        Layout.fillWidth: true
+        tone: "error"
+        visible: passwordField.error
+        message: qsTr("Password must be 8–63 characters or a 64-digit hexadecimal PSK")
+    }
+    RowLayout {
+        Layout.alignment: Qt.AlignRight
+        InlineBusyIndicator {
+            busy: root.submitting
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            MaterialLoadingIndicator {
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
-                contained: false
-                visible: root.submitting
-            }
-
-            ActionButton {
-                text: qsTr("Connect and add")
-                iconName: "add_link"
-                filled: true
-                enabled: root.valid && !root.submitting
-                onClicked: {
-                    root.errorMessage = "";
-                    root.submitting = true;
-                    NetworkService.addWifiNetwork(ssidField.text, hiddenSwitch.checked, root.secure,
-                                                  passwordField.text);
-                }
-            }
+        ActionButton {
+            text: qsTr("Connect and add")
+            iconName: "add_link"
+            filled: true
+            enabled: root.valid && !root.submitting && !NetworkService.busy
+            onClicked: root.submit()
         }
     }
 }

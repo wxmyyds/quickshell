@@ -1,17 +1,28 @@
 import QtCore
 import QtQuick
-import Quickshell
 import qs.Common
 import qs.Modules.FilePicker
 import qs.Services
 import qs.Widgets.common
 
-FloatingWindow {
+Item {
     id: root
-
     property var parentModal: null
-    property bool _restoreAfterPicker: false
+    property bool presentationActive: false
+    readonly property Item searchLeaf: currentPage === "task" ? task.searchLeaf : setup.searchLeaf
+    readonly property string subpageTitle: currentPage === "task" ? qsTranslate("BackupSetupPage",
+                                                                                "View details") : ""
+    function goBack() {
+        if (currentPage !== "task")
+            return false;
+        returnToSetup();
+        return true;
+    }
     property string currentPage: "setup"
+    property string startError: ""
+    property string retryError: ""
+    readonly property bool writable: !!RcloneService.selectedRemote && !RcloneService.isReadOnly(
+                                         RcloneService.selectedRemote)
 
     function normalizeLocalPath(path) {
         let value = String(path || "").trim();
@@ -34,42 +45,42 @@ FloatingWindow {
                         "kind": "desktop",
                         "path": normalizeLocalPath(StandardPaths.writableLocation(
                                                        StandardPaths.DesktopLocation)),
-                        "label": qsTr("Desktop"),
+                        "label": qsTranslate("ComputerBackupWindow", "Desktop"),
                         "icon": "desktop_windows"
                     },
                     {
                         "kind": "documents",
                         "path": normalizeLocalPath(StandardPaths.writableLocation(
                                                        StandardPaths.DocumentsLocation)),
-                        "label": qsTr("Documents"),
+                        "label": qsTranslate("ComputerBackupWindow", "Documents"),
                         "icon": "description"
                     },
                     {
                         "kind": "downloads",
                         "path": normalizeLocalPath(StandardPaths.writableLocation(
                                                        StandardPaths.DownloadLocation)),
-                        "label": qsTr("Downloads"),
+                        "label": qsTranslate("ComputerBackupWindow", "Downloads"),
                         "icon": "download"
                     },
                     {
                         "kind": "music",
                         "path": normalizeLocalPath(StandardPaths.writableLocation(
                                                        StandardPaths.MusicLocation)),
-                        "label": qsTr("Music"),
+                        "label": qsTranslate("ComputerBackupWindow", "Music"),
                         "icon": "music_note"
                     },
                     {
                         "kind": "pictures",
                         "path": normalizeLocalPath(StandardPaths.writableLocation(
                                                        StandardPaths.PicturesLocation)),
-                        "label": qsTr("Pictures"),
+                        "label": qsTranslate("ComputerBackupWindow", "Pictures"),
                         "icon": "image"
                     },
                     {
                         "kind": "videos",
                         "path": normalizeLocalPath(StandardPaths.writableLocation(
                                                        StandardPaths.MoviesLocation)),
-                        "label": qsTr("Videos"),
+                        "label": qsTranslate("ComputerBackupWindow", "Videos"),
                         "icon": "movie"
                     }
                 ];
@@ -203,43 +214,29 @@ FloatingWindow {
         });
     }
 
-    function showWindow() {
-        if (!root.parentModal) {
-            console.warn("ComputerBackupWindow cannot open without parentModal");
-            return;
-        }
+    Component.onCompleted: {
         ensureDefaults();
-        clearBackupStatusTimer.stop();
         currentPage = RcloneService.backupState === "idle" ? "setup" : "task";
-        root.visible = true;
-        Qt.callLater(() => {
-            return windowFocus.forceActiveFocus();
-        });
     }
-
-    function dismiss() {
-        _restoreAfterPicker = false;
-        root.visible = false;
+    function closeChildWindows() {
         folderPicker.dismiss();
     }
-
     function chooseFolder() {
-        if (RcloneService.backupActive)
-            return;
-
-        _restoreAfterPicker = true;
-        root.visible = false;
-        folderPicker.targetScreen = root.screen;
-        folderPicker.openAt(folderPicker.homeDir);
+        if (!RcloneService.backupActive)
+            folderPicker.openAt(folderPicker.homeDir);
     }
-
     function startBackup() {
         const folders = selectedFolders();
         if (folders.length === 0)
             return;
 
+        startError = "";
+        retryError = "";
         if (RcloneService.backupFolders(folders))
             currentPage = "task";
+        else
+            startError = qsTranslate("ComputerBackupWindow",
+                                     "Could not start backup. Check your cloud storage and selected folders.");
     }
 
     function returnToSetup() {
@@ -249,23 +246,17 @@ FloatingWindow {
     }
 
     function restartBackup() {
+        retryError = "";
         if (RcloneService.restartBackup())
             currentPage = "task";
+        else
+            retryError = qsTranslate("ComputerBackupWindow",
+                                     "Could not restart backup. Check your cloud storage and selected folders.");
     }
-
-    visible: false
-    parentWindow: root.parentModal
-    // Stable compositor rule identity; visible headings remain localized.
-    title: "clavis-control-center-computer-backup"
-    implicitWidth: 600
-    implicitHeight: 640
-    minimumSize: Qt.size(480, 520)
-    color: "transparent"
-    onClosed: root.visible = false
 
     Connections {
         function onPreferencesReadyChanged() {
-            if (root.visible)
+            if (root.presentationActive)
                 root.ensureDefaults();
         }
 
@@ -274,7 +265,7 @@ FloatingWindow {
 
     Connections {
         function onBackupStateChanged() {
-            if (root.visible && RcloneService.backupActive)
+            if (root.presentationActive && RcloneService.backupActive)
                 root.currentPage = "task";
         }
 
@@ -291,101 +282,68 @@ FloatingWindow {
         }
     }
 
-    Rectangle {
-        id: windowBackground
-
+    PageTransitionLayer {
         anchors.fill: parent
-        radius: Appearance.rounding.extraLarge
-        color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerHigh)
+        active: root.currentPage === "setup"
+        hubPage: true
+        transitionsEnabled: root.presentationActive
+
+        BackupSetupPage {
+            id: setup
+            anchors.fill: parent
+            folderModel: UiPreferences.cloudBackupFolders
+            folderInfo: entry => {
+                return root.folderInfo(entry);
+            }
+            taskActive: RcloneService.backupActive
+            canStart: root.writable && root.selectedFolders().length > 0
+            startError: root.startError
+            onChooseFolderRequested: root.chooseFolder()
+            onUpdateFolderRequested: (index, enabled) => {
+                return root.updateFolder(index, enabled);
+            }
+            onRemoveFolderRequested: index => {
+                return root.removeFolder(index);
+            }
+            onStartRequested: root.startBackup()
+            onViewTaskRequested: root.currentPage = "task"
+        }
     }
 
-    CompositorBlurRegion {
-        targetWindow: root
-        backgroundItem: windowBackground
-        radius: windowBackground.radius
-    }
-
-    FocusScope {
-        id: windowFocus
-
+    PageTransitionLayer {
         anchors.fill: parent
-        focus: root.visible
-        Keys.onEscapePressed: event => {
-            root.dismiss();
-            event.accepted = true;
-        }
+        active: root.currentPage === "task"
+        transitionsEnabled: root.presentationActive
 
-        PageTransitionLayer {
+        BackupTaskPage {
+            id: task
             anchors.fill: parent
-            active: root.currentPage === "setup"
-            hubPage: true
-            transitionsEnabled: root.visible
-
-            BackupSetupPage {
-                anchors.fill: parent
-                folderModel: UiPreferences.cloudBackupFolders
-                folderInfo: entry => {
-                    return root.folderInfo(entry);
-                }
-                taskActive: RcloneService.backupActive
-                canStart: root.selectedFolders().length > 0
-                onCloseRequested: root.dismiss()
-                onChooseFolderRequested: root.chooseFolder()
-                onUpdateFolderRequested: (index, enabled) => {
-                    return root.updateFolder(index, enabled);
-                }
-                onRemoveFolderRequested: index => {
-                    return root.removeFolder(index);
-                }
-                onStartRequested: root.startBackup()
-                onViewTaskRequested: root.currentPage = "task"
-            }
-        }
-
-        PageTransitionLayer {
-            anchors.fill: parent
-            active: root.currentPage === "task"
-            transitionsEnabled: root.visible
-
-            BackupTaskPage {
-                anchors.fill: parent
-                onBackRequested: root.returnToSetup()
-                onCloseRequested: root.dismiss()
-                onStopRequested: RcloneService.stopBackup()
-                onRestartRequested: root.restartBackup()
-            }
+            retryError: root.retryError
+            onBackRequested: root.returnToSetup()
+            onStopRequested: RcloneService.stopBackup()
+            onRestartRequested: root.restartBackup()
         }
     }
 
     FilePickerWindow {
         id: folderPicker
 
-        requiresParentWindow: false
+        parentModal: root.parentModal
+        requiresParentWindow: true
         selectionMode: FilePickerWindow.Folders
         allowCurrentFolderSelection: true
-        dialogTitle: qsTr("Add backup folder")
-        description: qsTr("Choose a folder to include in the computer backup")
+        dialogTitle: qsTranslate("ComputerBackupWindow", "Add backup folder")
+        description: qsTranslate("ComputerBackupWindow", "Choose a folder to include in the computer backup")
         startPath: homeDir
         nameFilters: []
         windowIconName: "create_new_folder"
-        emptyStateText: qsTr("This folder is empty")
-        selectionPrompt: qsTr("Choose folder")
-        acceptLabel: qsTr("Add folder")
-        formatSummary: qsTr("Add the current folder or a selected subfolder")
+        emptyStateText: qsTranslate("ComputerBackupWindow", "This folder is empty")
+        selectionPrompt: qsTranslate("ComputerBackupWindow", "Choose folder")
+        acceptLabel: qsTranslate("ComputerBackupWindow", "Add folder")
+        formatSummary: qsTranslate("ComputerBackupWindow", "Add the current folder or a selected subfolder")
         onAccepted: function (path, isDirectory) {
             if (isDirectory)
                 root.addFolder(path);
-
-            if (root._restoreAfterPicker) {
-                root._restoreAfterPicker = false;
-                root.showWindow();
-            }
-        }
-        onRejected: {
-            if (root._restoreAfterPicker) {
-                root._restoreAfterPicker = false;
-                root.showWindow();
-            }
         }
     }
 }
