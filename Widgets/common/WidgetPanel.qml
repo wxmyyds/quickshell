@@ -46,7 +46,14 @@ Rectangle {
             }
 
             Text {
+                id: panelTitle
                 text: root.title
+                onTextChanged: if (visible && root.visible)
+                                   titleFade.restart()
+                ContentFade {
+                    id: titleFade
+                    target: panelTitle
+                }
                 font.family: Fonts.ui
                 font.bold: true
                 font.pixelSize: 18

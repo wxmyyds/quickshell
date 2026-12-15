@@ -11,26 +11,25 @@ FocusScope {
     property var values: []
     property string zone: ""
     property var dragCoordinator: null
-    property int highlightedIndex: 0
+    property int highlightedIndex: -1
     property bool expanded: false
     property real fieldHeight: 40
-    property real itemHeight: 40
-    property real menuItemSpacing: 4
+    property real itemHeight: Appearance.menu.itemMinHeight
     property int maxVisibleItems: 6
     property real scrollTargetX: 0
     property real autoScrollVelocity: 0
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
-    readonly property real menuPadding: 6
+    readonly property real menuPadding: Appearance.menu.itemOuterMargin
+    MenuLabelMetrics {
+        id: menuMetrics
+    }
     readonly property real menuGap: 6
     readonly property var availableOptions: options.filter(option => {
         return values.indexOf(optionValue(option)) === -1;
     })
     readonly property int visibleMenuItemCount: Math.min(Math.max(1, maxVisibleItems), Math.max(1,
                                                                                                 availableOptions.length))
-    readonly property real listTargetHeight: Math.max(itemHeight + menuPadding * 2, Math.ceil(
-                                                          availableOptions.length / 2) * (itemHeight
-                                                                                          + menuItemSpacing)
-                                                      + menuPadding * 2)
+    readonly property real listTargetHeight: visibleMenuItemCount * itemHeight + menuPadding * 2
     readonly property bool dragActive: dragCoordinator && dragCoordinator.dragActive
 
     signal toggled(string componentId)
@@ -229,8 +228,16 @@ FocusScope {
 
         const origin = root.mapToItem(root.popupParentItem, 0, 0);
         const margin = 12;
-        optionsPopup.width = root.width;
-        optionsPopup.height = root.listTargetHeight;
+        const labels = availableOptions.length ? availableOptions.map(option => root.optionLabel(option)) : [qsTr(
+                                                                                                                 "All widgets are in use")];
+        const leading = availableOptions.length ? Appearance.menu.iconSize + Appearance.menu.iconTextSpacing :
+                                                  0;
+        const measured = menuMetrics.preferredWidth(labels, leading, Appearance.scrollBar.width
+                                                    + Appearance.scrollBar.margin);
+        optionsPopup.width = Math.max(0, Math.min(root.popupParentItem.width - 2 * margin, Appearance.menu.maximumWidth,
+                                                  Math.max(Appearance.menu.minimumWidth, measured)));
+        optionsPopup.height = Math.max(0, Math.min(root.listTargetHeight, root.popupParentItem.height - 2
+                                                   * margin));
         optionsPopup.x = Math.max(margin, Math.min(origin.x, root.popupParentItem.width - optionsPopup.width
                                                    - margin));
         const belowY = origin.y + root.fieldHeight + root.menuGap;
@@ -243,7 +250,7 @@ FocusScope {
 
     function openMenu() {
         if (!root.expanded && root.updatePopupGeometry()) {
-            root.highlightedIndex = 0;
+            root.highlightedIndex = -1;
             root.expanded = true;
         }
     }
@@ -263,8 +270,11 @@ FocusScope {
         if (root.availableOptions.length === 0)
             return;
 
-        root.highlightedIndex = (root.highlightedIndex + delta + root.availableOptions.length)
-                % root.availableOptions.length;
+        const count = root.availableOptions.length;
+        root.highlightedIndex = root.highlightedIndex < 0 ? (delta > 0 ? 0 : count - 1) : (
+                                                                root.highlightedIndex + delta + count)
+                                                            % count;
+        optionPool.positionViewAtIndex(root.highlightedIndex, ListView.Contain);
     }
 
     function toggleHighlighted() {
@@ -300,6 +310,12 @@ FocusScope {
     implicitHeight: fieldHeight
     activeFocusOnTab: true
     onValuesChanged: synchronizeValues()
+    onAvailableOptionsChanged: {
+        if (expanded) {
+            highlightedIndex = -1;
+            updatePopupGeometry();
+        }
+    }
     Component.onCompleted: synchronizeValues()
     Keys.onPressed: event => {
         return root.handleKey(event);
@@ -615,135 +631,87 @@ FocusScope {
         id: optionsPopup
 
         parent: root.popupParentItem
-        padding: 0
+        padding: root.menuPadding
         modal: false
         dim: false
         focus: true
-        closePolicy: Popup.CloseOnEscape
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onClosed: root.expanded = false
-
-        background: Item {
-            readonly property real radius: optionPoolCard.radius
-            StyledRectangularShadow {
-                target: parent
-                opacity: optionPoolCard.opacity
-                shadowBlur: Appearance.menu.shadowBlur
-                shadowSpread: Appearance.menu.shadowSpread
-                shadowOffset: Appearance.menu.shadowOffset
-                shadowColor: Appearance.menu.shadowColor
-            }
-        }
-
-        contentItem: Rectangle {
-            id: optionPoolCard
-
-            clip: true
-            radius: Appearance.menu.outerRadius
-            color: Appearance.menu.surfaceColor
-
-            Flickable {
-                id: optionPool
-
-                anchors.fill: parent
-                anchors.margins: root.menuPadding
-                contentWidth: width
-                contentHeight: Math.max(height, optionFlow.childrenRect.height)
-                boundsBehavior: Flickable.StopAtBounds
-                clip: true
-
-                Flow {
-                    id: optionFlow
-
-                    width: optionPool.width
-                    spacing: root.menuItemSpacing
-
-                    Repeater {
-                        model: root.availableOptions
-
-                        delegate: Rectangle {
-                            id: optionChip
-
-                            required property var modelData
-                            required property int index
-                            readonly property string componentId: root.optionValue(modelData)
-                            readonly property bool highlighted: index === root.highlightedIndex
-
-                            width: Math.min(optionFlow.width, Math.max(88, optionLabel.implicitWidth + 52))
-                            height: 30
-                            radius: Appearance.menu.itemRadius
-                            color: optionTap.pressed ? Appearance.colors.colPrimaryContainerActive :
-                                                       optionHover.hovered || highlighted
-                                                       ? Appearance.colors.colPrimaryContainerHover :
-                                                         Appearance.colors.colPrimaryContainer
-
-                            MaterialSymbol {
-                                id: optionIcon
-
-                                anchors.left: parent.left
-                                anchors.leftMargin: 10
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.optionIcon(optionChip.modelData)
-                                iconSize: 17
-                                fill: 1
-                                color: Appearance.colors.colOnPrimaryContainer
-                            }
-
-                            Text {
-                                id: optionLabel
-
-                                anchors.left: optionIcon.right
-                                anchors.leftMargin: 6
-                                anchors.right: parent.right
-                                anchors.rightMargin: 12
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.optionLabel(optionChip.modelData)
-                                color: Appearance.colors.colOnPrimaryContainer
-                                font.family: Fonts.ui
-                                font.pixelSize: 13
-                                font.weight: Font.Medium
-                                elide: Text.ElideRight
-                            }
-
-                            HoverHandler {
-                                id: optionHover
-
-                                onHoveredChanged: {
-                                    if (hovered)
-                                        root.highlightedIndex = optionChip.index;
-                                }
-                            }
-
-                            TapHandler {
-                                id: optionTap
-
-                                onTapped: root.toggled(optionChip.componentId)
-                            }
-                        }
-                    }
-
-                    Text {
-                        visible: root.availableOptions.length === 0
-                        width: optionFlow.width
-                        height: root.itemHeight
-                        text: qsTr("All widgets are in use")
-                        color: Appearance.colors.colSubtext
-                        font.family: Fonts.ui
-                        font.pixelSize: 13
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
+        background: MenuSurface {}
+        contentItem: StyledListView {
+            id: optionPool
+            focus: true
+            Keys.onPressed: event => root.handleKey(event)
+            model: root.availableOptions
+            boundsBehavior: Flickable.StopAtBounds
+            animateAppearance: false
+            interactive: contentHeight > height
+            delegate: StyledMenuItem {
+                required property var modelData
+                required property int index
+                width: optionPool.width
+                implicitHeight: root.itemHeight
+                firstInGroup: index === 0
+                lastInGroup: index === optionPool.count - 1
+                highlighted: index === root.highlightedIndex
+                onHoveredChanged: {
+                    if (hovered)
+                        root.highlightedIndex = index;
+                    else if (root.highlightedIndex === index)
+                        root.highlightedIndex = -1;
                 }
+                text: root.optionLabel(modelData)
+                iconName: root.optionIcon(modelData)
+                onTriggered: root.toggled(root.optionValue(modelData))
+            }
+            Text {
+                anchors.centerIn: parent
+                width: parent.width - 2 * Appearance.menu.itemHorizontalPadding
+                visible: optionPool.count === 0
+                text: qsTr("All widgets are in use")
+                color: Appearance.colors.colOnSurfaceVariant
+                font.family: Fonts.ui
+                font.pixelSize: Typography.labelLarge.pixelSize
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
             }
         }
-
         enter: Transition {
             NumberAnimation {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Appearance.animation.standardDecel.duration
-                easing.type: Appearance.animation.standardDecel.type
-                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
+                duration: Appearance.menu.openAlphaDuration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+            }
+
+            NumberAnimation {
+                property: "scale"
+                from: 0.8
+                to: 1
+                duration: Appearance.menu.openScaleDuration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
+            }
+        }
+        exit: Transition {
+            NumberAnimation {
+                property: "opacity"
+                from: 1
+                to: 0
+                duration: Appearance.menu.closeAlphaDuration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+            }
+
+            NumberAnimation {
+                property: "scale"
+                from: 1
+                to: 0.8
+                duration: Appearance.menu.closeScaleDuration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
         }
     }

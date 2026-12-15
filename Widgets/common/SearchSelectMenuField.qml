@@ -39,8 +39,10 @@ FocusScope {
     readonly property string displayText: currentText !== "" ? currentText : placeholder
     readonly property bool showingPlaceholder: currentText === "" && placeholder !== ""
     readonly property color menuSurfaceColor: Appearance.menu.surfaceColor
-    readonly property color menuHoverColor: Appearance.m3colors.m3surfaceContainerHighest
-    readonly property real menuPadding: 6
+    readonly property real menuPadding: Appearance.menu.itemOuterMargin
+    MenuLabelMetrics {
+        id: menuMetrics
+    }
     readonly property real listTargetHeight: Math.min(Math.max(1, maxVisibleItems) * itemHeight, Math.max(
                                                           itemHeight, options.length * itemHeight))
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
@@ -149,7 +151,14 @@ FocusScope {
             return false;
 
         const naturalHeight = menuPadding * 2 + listTargetHeight;
-        optionsPopup.width = Math.min(width, availableWidth);
+        const labels = options.length ? options.map(option => root.optionText(option)) : [qsTr(
+                                                                                              "No options available")];
+        const leading = (showCheckmark ? 32 : 0) + (leadingDelegate ? leadingWidth + 10 : 0);
+        const scrollSpace = naturalHeight > availableHeight || options.length > maxVisibleItems
+              ? Appearance.scrollBar.width + Appearance.scrollBar.margin : 0;
+        const measured = menuMetrics.preferredWidth(labels, leading, scrollSpace);
+        optionsPopup.width = Math.min(availableWidth, Appearance.menu.maximumWidth, Math.max(Appearance.menu.minimumWidth,
+                                                                                             measured));
         optionsPopup.height = Math.min(naturalHeight, availableHeight);
         optionsPopup.effectiveListHeight = Math.max(0, optionsPopup.height - menuPadding * 2);
 
@@ -316,6 +325,16 @@ FocusScope {
         }
     }
 
+    Connections {
+        target: root.popupBoundsItem || root.popupParentItem
+        enabled: root.expanded
+        function onWidthChanged() {
+            root.updatePopupGeometry();
+        }
+        function onHeightChanged() {
+            root.updatePopupGeometry();
+        }
+    }
     onOptionsChanged: {
         if (!expanded)
             return;
@@ -343,10 +362,9 @@ FocusScope {
         Text {
             id: displayLabel
 
-            anchors.left: currentLeadingLoader.active ? currentLeadingLoader.right : parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: currentLeadingLoader.active ? 10 : 0
-            anchors.rightMargin: 0
+            readonly property real leadingSpace: currentLeadingLoader.active ? root.leadingWidth + 10 : 0
+            width: Math.max(0, Math.min(implicitWidth, parent.width - leadingSpace))
+            x: root.valueAlignment === Text.AlignRight ? parent.width - width : leadingSpace
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: root.valueAlignment
             visible: true
@@ -371,8 +389,7 @@ FocusScope {
         Loader {
             id: currentLeadingLoader
 
-            anchors.left: parent.left
-            anchors.leftMargin: 0
+            x: displayLabel.x - displayLabel.leadingSpace
             anchors.verticalCenter: parent.verticalCenter
             width: active ? root.leadingWidth : 0
             height: active ? root.leadingWidth : 0
@@ -427,7 +444,7 @@ FocusScope {
         modal: true
         dim: false
         focus: true
-        clip: true
+        clip: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onAboutToShow: root.updatePopupGeometry()
         onOpened: Qt.callLater(() => {
@@ -480,7 +497,9 @@ FocusScope {
             }
         }
 
-        background: Item {}
+        background: MenuSurface {
+            color: root.menuSurfaceColor
+        }
 
         contentItem: FocusScope {
             id: popupContent
@@ -491,26 +510,6 @@ FocusScope {
 
             Keys.onPressed: event => {
                 root.handleMenuKey(event);
-            }
-
-            // Shadow target is a sibling (same geometry as the masked fill) so
-            // StyledRectangularShadow can anchor to it; it is never painted.
-            Rectangle {
-                id: shadowTarget
-                width: maskedSurface.width
-                height: maskedSurface.height
-                radius: Appearance.menu.outerRadius
-                visible: false
-            }
-
-            StyledRectangularShadow {
-                target: shadowTarget
-                z: -1
-                opacity: maskedSurface.opacity
-                shadowBlur: Appearance.menu.shadowBlur
-                shadowSpread: Appearance.menu.shadowSpread
-                shadowOffset: Appearance.menu.shadowOffset
-                shadowColor: Appearance.menu.shadowColor
             }
 
             Item {
@@ -535,13 +534,6 @@ FocusScope {
                     radius: Appearance.menu.outerRadius
                     visible: false
                     layer.enabled: true
-                }
-
-                Rectangle {
-                    id: maskedSurfaceFill
-                    anchors.fill: parent
-                    radius: Appearance.menu.outerRadius
-                    color: root.menuSurfaceColor
                 }
 
                 Item {
@@ -582,30 +574,22 @@ FocusScope {
                             width: ListView.view.width
                             height: root.itemHeight
 
-                            Rectangle {
+                            MenuRowSurface {
                                 anchors.fill: parent
-                                radius: optionItem.selected && optionItem.itemEnabled
-                                        ? Appearance.menu.selectedItemRadius : Appearance.menu.itemRadius
-                                color: optionItem.selected && optionItem.itemEnabled
-                                       ? Appearance.menu.selectedContainerColor : optionItem.highlighted
-                                         ? root.menuHoverColor : "transparent"
-                                opacity: optionItem.itemEnabled ? 1 : 0.5
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Appearance.animation.expressiveFastEffects.duration
-                                        easing.type: Appearance.animation.expressiveFastEffects.type
-                                        easing.bezierCurve:
-                                            Appearance.animation.expressiveFastEffects.bezierCurve
-                                    }
-                                }
+                                first: optionItem.index === 0
+                                last: optionItem.index === menuList.count - 1
+                                selected: optionItem.selected && optionItem.itemEnabled
+                                highlighted: optionItem.highlighted && optionItem.itemEnabled
+                                pressed: optionMouse.pressed
                             }
 
                             Item {
                                 anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12 + Appearance.scrollBar.width
-                                                     + Appearance.scrollBar.margin
+                                anchors.leftMargin: Appearance.menu.itemHorizontalPadding
+                                anchors.rightMargin: Appearance.menu.itemHorizontalPadding + (
+                                                         menuList.interactive ? Appearance.scrollBar.width
+                                                                                + Appearance.scrollBar.margin :
+                                                                                0)
 
                                 Item {
                                     id: checkSlot
@@ -683,6 +667,7 @@ FocusScope {
                                     width: parent.width - x
                                     height: parent.height
                                     text: optionItem.itemText
+                                    textFormat: Text.PlainText
                                     color: optionItem.selected && optionItem.itemEnabled
                                            ? Appearance.menu.selectedContentColor :
                                              Appearance.colors.colOnLayer3
@@ -713,11 +698,14 @@ FocusScope {
                             }
 
                             MouseArea {
+                                id: optionMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 enabled: optionItem.itemEnabled
                                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                                 onEntered: root.highlightedIndex = optionItem.index
+                                onExited: if (optionItem.highlighted)
+                                              root.highlightedIndex = -1
                                 onClicked: root.acceptOption(optionItem.modelData)
                             }
 

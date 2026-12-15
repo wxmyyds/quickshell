@@ -340,16 +340,15 @@ Singleton {
     }
 
     menu: QtObject {
-        // MD3E menu elevation. Compose M3 MenuTokens: container = surfaceContainer,
-        // ContainerElevation = ElevationTokens.Level2 (3dp) and the default
-        // elevation shadow alpha is 0.30. Qt RectangularShadow maps blur to a
-        // CSS-style blur radius and offset.y to the dp offset, so a 3dp menu is
-        // roughly `0 3px 6px` rather than the heavier generic low elevation.
-        readonly property real shadowElevation: 3
-        readonly property real shadowBlur: 6
+        // Keep a soft halo on all four sides, outside the scrolling viewport.
+        readonly property real shadowBlur: 9
         readonly property real shadowSpread: 0
-        readonly property vector2d shadowOffset: Qt.vector2d(0, shadowElevation)
-        readonly property color shadowColor: root.applyAlpha(root.colors.colShadow, 0.3)
+        readonly property vector2d shadowOffset: Qt.vector2d(0, 1)
+        readonly property color shadowColor: root.applyAlpha(root.colors.colShadow, 0.16)
+        readonly property int minimumWidth: 112
+        readonly property int maximumWidth: 420
+        readonly property color hoverColor: root.m3colors.m3surfaceContainerHighest
+        readonly property color pressColor: root.mix(hoverColor, root.m3colors.m3onSurface, 0.92)
         readonly property color surfaceColor: root.m3colors.m3surfaceContainerLow
         readonly property color selectedContainerColor: root.m3colors.m3tertiaryContainer
         readonly property color selectedContentColor: root.m3colors.m3onTertiaryContainer

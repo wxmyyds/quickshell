@@ -6,7 +6,32 @@ Menu {
     id: root
 
     popupType: Popup.Item
-    width: 240
+    readonly property var rowGeometry: {
+        let widest = 0;
+        let first = null;
+        let last = null;
+        for (let i = 0; i < root.count; ++i) {
+            const row = root.itemAt(i);
+            if (!(row instanceof StyledMenuItem) || !row.included)
+                continue;
+            if (!first)
+                first = row;
+            last = row;
+            widest = Math.max(widest, row.implicitWidth);
+        }
+        return {
+            first,
+            last,
+            widest
+        };
+    }
+    width: preferredMenuWidth
+    readonly property real preferredMenuWidth: Math.min(Appearance.menu.maximumWidth, Math.max(
+                                                            Appearance.menu.minimumWidth, Math.ceil(
+                                                                rowGeometry.widest + leftPadding
+                                                                + rightPadding)), parent?.Window.window
+                                                        ? Math.max(0, parent.Window.window.width - margins
+                                                                   * 2) : Infinity)
     // MD3E contract (androidx MenuDefaults / SegmentedMenuTokens): the popup
     // itself is chromeless; one DropdownMenuGroup is the visible surface —
     // surfaceContainerLow, 16dp outer corner, 2dp vertical group padding, and
@@ -23,23 +48,7 @@ Menu {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: Item {
-        StyledRectangularShadow {
-            target: menuSurface
-            opacity: menuSurface.opacity
-            shadowBlur: Appearance.menu.shadowBlur
-            shadowSpread: Appearance.menu.shadowSpread
-            shadowOffset: Appearance.menu.shadowOffset
-            shadowColor: Appearance.menu.shadowColor
-        }
-
-        Rectangle {
-            id: menuSurface
-            anchors.fill: parent
-            radius: Appearance.menu.outerRadius
-            color: Appearance.menu.surfaceColor
-        }
-    }
+    background: MenuSurface {}
 
     // MD3E DropdownMenuPopup motion: FastSpatial scale (0.8 -> 1) with
     // FastEffects alpha (0 -> 1). Spring-derived menu timings live on

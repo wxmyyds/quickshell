@@ -85,7 +85,22 @@ Item {
 
     signal dismissed
 
-    width: contextMenu ? Math.min(Math.max(0, maximumWidth), 280) : rowLayout.width
+    readonly property real menuWidth: {
+        if (!contextMenu)
+            return 0;
+        let widest = windows.length ? 0 : entryTitle.implicitWidth + 16;
+        for (const column of [windowMenu, desktopActionMenu, actions]) {
+            for (const row of column.children) {
+                if (row.visible && row instanceof StyledMenuItem)
+                    widest = Math.max(widest, row.implicitWidth);
+            }
+        }
+        return Math.max(Appearance.menu.minimumWidth, Math.ceil(widest + 2 * contentMargin + (edge
+                                                                                              === "bottom"
+                                                                                              ? 0 : tailSize)));
+    }
+    width: contextMenu ? Math.min(Math.max(0, maximumWidth), Appearance.menu.maximumWidth, menuWidth) :
+                         rowLayout.width
     height: bodyHeight + (edge === "bottom" ? tailSize : 0)
 
     HoverHandler {
@@ -206,6 +221,7 @@ Item {
             spacing: 4
 
             Text {
+                id: entryTitle
                 width: parent.width - 16
                 x: 8
                 height: 32
@@ -229,6 +245,9 @@ Item {
                         model: root.contextMenu ? root.windows : []
                         delegate: StyledMenuItem {
                             required property var modelData
+                            required property int index
+                            firstInGroup: index === 0
+                            lastInGroup: index === root.windows.length - 1
                             width: windowMenu.width
                             implicitHeight: 32
                             leftPadding: 8
@@ -251,6 +270,7 @@ Item {
                 color: Appearance.applyAlpha(Appearance.colors.colOnSurface, 0.16)
             }
             Column {
+                id: desktopActionMenu
                 width: parent.width
                 visible: root.desktopActions.length > 0
                 Repeater {
@@ -258,6 +278,9 @@ Item {
                     delegate: StyledMenuItem {
                         id: desktopActionItem
                         required property DesktopAction modelData
+                        required property int index
+                        firstInGroup: index === 0
+                        lastInGroup: index === root.desktopActions.length - 1
                         width: menuContent.width
                         implicitHeight: 32
                         leftPadding: 8
@@ -323,6 +346,7 @@ Item {
                     leftPadding: 8
                     rightPadding: 8
                     visible: root.canLaunch
+                    firstInGroup: true
                     text: qsTr("Open application")
                     onTriggered: {
                         if (!root.canLaunch)
@@ -402,6 +426,7 @@ Item {
                     implicitHeight: 32
                     leftPadding: 8
                     rightPadding: 8
+                    lastInGroup: true
                     text: qsTr("Dock settings")
                     onTriggered: {
                         ControlCenterService.openSearch("general.dock");

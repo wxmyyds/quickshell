@@ -24,7 +24,6 @@ StyledMenu {
     property var childrenMenus: []
     signal surfacesChanged
     signal fileActivated(var info)
-    width: 360
     height: Math.min(480, maximumHeight, 16 + ((root.contents ? Math.max(1, root.contents.count) : 1) + 1) * 34
                      + 12 + (edge === "bottom" ? tailSize : 0))
 
@@ -197,12 +196,12 @@ StyledMenu {
         }
     }
     StyledMenuItem {
-        visible: !!root.contents && root.contents.count === 0
+        included: !!root.contents && root.contents.count === 0
         enabled: false
         text: root.contents && !root.contents.available ? qsTranslate("DockFilePopup",
                                                                       "Folder is unavailable") : qsTr(
                                                               "Folder is empty")
-        implicitHeight: visible ? 34 : 0
+        implicitHeight: included ? 34 : 0
     }
     MenuSeparator {}
     StyledMenuItem {

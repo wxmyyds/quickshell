@@ -62,6 +62,13 @@ Rectangle {
     bottomRightRadius: restingBottom
     color: Appearance.colors.colLayer3
     opacity: enabled ? 1 : 0.38
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Appearance.animation.expressiveFastEffects.duration
+            easing.type: Appearance.animation.expressiveFastEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+        }
+    }
 
     Behavior on topLeftRadius {
         NumberAnimation {

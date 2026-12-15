@@ -2,22 +2,19 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Common
-import qs.Services
 
 Dialog {
     id: root
 
-    // Material 3 Basic Dialog owns its title and message instead of relying
-    // on the platform Dialog header. This keeps the visual hierarchy to one
-    // title and makes the component independent of Qt Material styling.
+    // A filled card is the dialog surface. Keep native modal focus and dismissal.
     property string dialogTitle: ""
     property string messageText: ""
     property Component contentComponent
     property Component actionsComponent
     property Item initialFocusItem
-    property real contentPadding: Metrics.spacingXL
-    property real contentSpacing: Metrics.spacingM
-    readonly property alias blurRegionItem: dialogSurface.blurRegionItem
+    property real contentPadding: Metrics.spacingL
+    property real contentSpacing: Metrics.spacingL
+    readonly property alias blurRegionItem: surfaceFill
 
     implicitWidth: 380
     implicitHeight: contentFrame.implicitHeight
@@ -32,31 +29,15 @@ Dialog {
         color: "transparent"
     }
 
-    background: Item {
-        id: dialogSurface
-
-        anchors.fill: parent
-
-        readonly property alias blurRegionItem: surfaceFill
-
-        Rectangle {
-            id: surfaceFill
-
-            anchors.fill: parent
-            visible: root.visible
-            radius: Appearance.rounding.extraLarge
-            color: BlurService.backgroundColor(
-                Appearance.m3colors.m3surfaceContainerHigh)
-            antialiasing: true
-        }
+    background: FilledCardSurface {
+        id: surfaceFill
     }
 
     contentItem: Item {
         id: contentFrame
 
         implicitWidth: root.implicitWidth
-        implicitHeight: contentColumn.implicitHeight
-            + root.contentPadding * 2
+        implicitHeight: contentColumn.implicitHeight + root.contentPadding * 2
 
         ColumnLayout {
             id: contentColumn
@@ -69,10 +50,11 @@ Dialog {
                 Layout.fillWidth: true
                 visible: root.dialogTitle.length > 0
                 text: root.dialogTitle
+                textFormat: Text.PlainText
                 color: Appearance.colors.colOnSurface
-                font.family: Typography.headlineSmall.family
-                font.pixelSize: Typography.headlineSmall.pixelSize
-                font.weight: Typography.headlineSmall.weight
+                font.family: Typography.titleLarge.family
+                font.pixelSize: Typography.titleLarge.pixelSize
+                font.weight: Typography.titleLarge.weight
                 wrapMode: Text.Wrap
             }
 
@@ -80,6 +62,7 @@ Dialog {
                 Layout.fillWidth: true
                 visible: root.messageText.length > 0
                 text: root.messageText
+                textFormat: Text.PlainText
                 color: Appearance.colors.colOnSurfaceVariant
                 font.family: Typography.bodyMedium.family
                 font.pixelSize: Typography.bodyMedium.pixelSize

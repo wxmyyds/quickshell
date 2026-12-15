@@ -385,13 +385,11 @@ FloatingWindow {
             }
         }
 
-        Rectangle {
+        FilledCardSurface {
             id: outerBackground
 
             anchors.fill: parent
             z: -2
-            radius: Appearance.rounding.veryLarge
-            color: BlurService.backgroundColor(Appearance.m3colors.m3surface)
         }
 
         CompositorBlurRegion {
