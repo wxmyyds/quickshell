@@ -72,19 +72,7 @@ class DesktopFilesTest : public QObject {
             QTemporaryDir dir;
             QVERIFY(dir.isValid());
             QFile fd(dir.filePath("fdfind"));
-            QVERIFY(fd.open(QIODevice::WriteOnly));
-            fd.write(R"sh(#!/bin/sh
-while [ "$#" -gt 0 ] && [ "$1" != -- ]; do shift; done
-[ "$#" = 3 ] && [ "$3" = "$HOME" ] || exit 1
-case "$2" in
-    -foo) printf '%s\0' "$HOME/x-foo" "$HOME/-foo 2.txt" "$HOME/-FOO/" "$HOME/x-foo" "$HOME/-foo link" ;;
-    cap) i=0; while [ "$i" -lt 400 ]; do printf '%s\0' "$HOME/cap$i"; i=$((i + 1)); done ;;
-    many) printf '%s\0' "$HOME"/many* ;;
-    bad) printf '%s' "$HOME/incomplete" ;;
-    *) exit 2 ;;
-esac
-)sh");
-            fd.close();
+            QVERIFY(QFile::copy(QStringLiteral(CLAVIS_FD_FIXTURE_PATH), fd.fileName()));
             QVERIFY(fd.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
             QVERIFY(QDir().mkdir(dir.filePath("-FOO")));
             QVERIFY(QFile::link(dir.filePath("missing"), dir.filePath("-foo link")));
