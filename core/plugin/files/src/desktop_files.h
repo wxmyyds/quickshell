@@ -1,5 +1,6 @@
 #pragma once
 #include <QFileSystemWatcher>
+#include <QFutureWatcher>
 #include <QObject>
 #include <QQmlEngine>
 #include <QUrl>
@@ -26,15 +27,23 @@ class DesktopFiles : public QObject {
     Q_INVOKABLE bool canOpenWith(const QString &desktopId) const;
     Q_INVOKABLE bool openWith(const QString &desktopId, const QList<QUrl> &urls);
     Q_INVOKABLE void refreshTrash();
+    Q_INVOKABLE QVariantMap fileStatus() const;
+    Q_INVOKABLE void searchFiles(const QString &query, int generation);
+    Q_INVOKABLE void cancelFileSearch();
+    Q_INVOKABLE uint requestFileAction(const QString &action, const QString &path);
   signals:
     void trashChanged();
     void busyChanged();
     void filesChanged();
+    void fileSearchFinished(int generation, const QVariantMap &result);
+    void fileActionFinished(uint requestId, const QVariantMap &response);
     void finished(const QString &action, int succeeded, const QStringList &errors);
 
   private:
     void watchFiles();
     bool startProcess(const QString &action, const QString &program, const QStringList &arguments);
+    QFutureWatcher<QVariantMap> *m_search = nullptr;
+    uint m_actionId = 0;
     QFileSystemWatcher m_watcher;
     QStringList m_urls;
     void *m_monitor = nullptr;

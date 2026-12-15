@@ -37,8 +37,8 @@ Item {
             const today = WeatherPlugin.dailyForecast.get(0);
             const dayPart = today.day || {};
             root.highTemp = Math.round(UiPreferences.weatherTemperature(Number(today.temperatureMaxC
-                                                                               || dayPart.temperatureC
-                                                                               || 0))) + "°";
+                                                                               ?? dayPart.temperatureC
+                                                                               ?? 0))) + "°";
             root.lowTemp = Math.round(UiPreferences.weatherTemperature(Number(today.temperatureMinC || 0)))
                     + "°";
 
@@ -133,7 +133,7 @@ Item {
                 to: 360
                 duration: 800
                 loops: Animation.Infinite
-                running: WeatherPlugin.loading
+                running: root.visible && WeatherPlugin.loading
             }
         }
     }

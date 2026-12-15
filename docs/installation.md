@@ -26,7 +26,10 @@ files against that release's `SHA256SUMS` before resolving build dependencies or
 GitHub serves the hidden `.SRCINFO` asset as `default.SRCINFO`; the installer verifies it
 against the `.SRCINFO` checksum and stores it under its Arch filename.
 Split permission packages reuse their backend's release and build; only selected outputs are installed.
-No AUR helper is required. Pacman owns installed files and handles removal and upgrades.
+No AUR helper is required. The installer directs makepkg outputs to its temporary work
+folder even when a shared `PKGDEST` is configured. A predicted debug package may be
+absent when there are no debug symbols; missing regular outputs still stop installation.
+Pacman owns installed files and handles removal and upgrades.
 The initial `pacman -Syu` keeps Arch synchronized; review its normal transaction prompt.
 
 To inspect the requested packages without installing:
@@ -66,9 +69,11 @@ curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh 
 
 `--non-interactive` also accepts pacman transactions without prompting. There is no general
 `--yes` that grants permissions. `no` skips new authorization/activation; it does not revoke
-an existing administrator policy or disable an existing service. Repeated interactive
-installations retain recorded permission choices and current service enablement, without
-restarting or asking again. Choices are saved under `$XDG_STATE_HOME/clavis/installer/choices.json`
+an existing administrator policy or disable an existing service. With both enablement choices
+and immediate start set to `no`, the installer skips user-manager reload and activation.
+Repeated interactive installations retain recorded permission choices and current service
+enablement, without restarting or asking again. Choices are saved under
+`$XDG_STATE_HOME/clavis/installer/choices.json`
 (default `~/.local/state`). Invalid state files are preserved for manual review.
 
 Authorization is separate from the base packages:

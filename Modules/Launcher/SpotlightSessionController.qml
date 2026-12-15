@@ -45,7 +45,7 @@ QtObject {
         selectionRestored(next.selectionId);
     }
     function reset(mode) {
-        apply(Session.create(mode || "search", state.serial + 1));
+        apply(Session.create(mode || "search"));
     }
     function switchMode(mode, preserveQuery) {
         if (Session.modes.indexOf(mode) < 0)

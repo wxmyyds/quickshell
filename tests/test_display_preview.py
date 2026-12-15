@@ -41,7 +41,7 @@ class PreviewContracts(unittest.TestCase):
             self.state[name]=dict(name=name,make='Test',model='Panel',serial=str(index),modes=[dict(width=1920,height=1080,refresh_rate=59951,is_preferred=True)],current_mode=0,
                 vrr_supported=True,vrr_enabled=False,logical=dict(x=index*1920,y=0,width=1920,height=1080,scale=1,transform='Normal'))
         self.initial=copy.deepcopy(self.state)
-        self.actions=[]
+        self.edit_on_reload = False
         self.fail_mode=False
         self.stop=threading.Event()
         self.addCleanup(self.stop.set)
@@ -66,21 +66,31 @@ class PreviewContracts(unittest.TestCase):
                     if request=='Outputs': response={'Ok':{'Outputs':copy.deepcopy(self.state)}}
                     elif isinstance(request,dict) and 'Output' in request:
                         name=request['Output']['output'];action=request['Output']['action']
-                        self.actions.append((name,action))
                         if self.fail_mode and isinstance(action,dict) and 'Scale' in action:
                             self.fail_mode=False
                             response={'Err':'Simulated mode failure'}
                         else:
                             self.apply_action(name,action)
                             response={'Ok':'Handled'}
-                    elif isinstance(request,dict) and 'Action' in request:
-                        for row in config.status(dict(main=str(self.main)))['outputs']:
-                            name=row['identifier']
-                            if name not in self.state:continue
-                            settings=row['settings']
-                            self.apply_action(name,'Off' if settings.get('enabled') is False else 'On')
-                            for action in preview.actions(settings):self.apply_action(name,action)
-                        response={'Ok':'Handled'}
+                    elif request == {'Action': {'LoadConfigFile': {'path': None}}}:
+                        if self.edit_on_reload:
+                            self.edit_on_reload = False
+                            (self.directory / 'clavis/outputs.kdl').write_text('// external edit\n')
+                            response = {'Err': 'Reload rejected after external edit'}
+                        else:
+                            # Read persisted settings, not the preview's transient IPC overrides.
+                            self.state = copy.deepcopy(self.initial)
+                            for row in self.configuration()['outputs']:
+                                name = row['identifier']
+                                if name not in self.state:
+                                    continue
+                                settings = row['settings']
+                                panel = self.state[name]
+                                panel['current_mode'] = 0 if settings.get('enabled', True) else None
+                                panel['logical']['scale'] = settings.get('scale', 1)
+                                panel['logical'].update(settings.get('position', {}))
+                                panel['vrr_enabled'] = settings.get('vrr') == 'on'
+                            response = {'Ok': 'Handled'}
                     else:response={'Err':'Unsupported test request'}
                     connection.sendall((json.dumps(response)+'\n').encode())
                 except (OSError,ValueError): pass
@@ -95,16 +105,28 @@ class PreviewContracts(unittest.TestCase):
         if 'Transform' in action:row['logical']['transform']=action['Transform']['transform']
         if 'Vrr' in action:row['vrr_enabled']=action['Vrr']['vrr']['vrr'] and not action['Vrr']['vrr']['on_demand']
 
+    def configuration(self):
+        return config.run(dict(operation='status', main=str(self.main)))
+
     def request(self):
-        graph=config.Graph(self.main)
-        settings=[dict(identifier=name,identity=dict(name=name,make=row['make'],model=row['model'],serial=row['serial']),settings=dict(preview.live_settings(row),vrr='off')) for name,row in self.initial.items()]
-        settings[0]['settings']['scale']=1.25
-        return dict(operation='start',main=str(self.main),revision=graph.revision(),outputs=settings)
+        outputs = []
+        for index, name in enumerate(('DP-1', 'DP-2')):
+            identity = dict(name=name, make='Test', model='Panel', serial=str(index))
+            settings = dict(enabled=True, mode='1920x1080@59.951', transform='normal',
+                            scale=1.25 if index == 0 else 1, vrr='off',
+                            position=dict(x=index * 1920, y=0))
+            outputs.append(dict(identifier=name, identity=identity, settings=settings))
+        return dict(operation='start', main=str(self.main),
+                    revision=self.configuration()['revision'], outputs=outputs)
 
     def start(self,request=None):
         process=subprocess.run([sys.executable,str(ROOT/'scripts/system/display_preview.py'),json.dumps(request or self.request())],capture_output=True,text=True,check=True)
-        self.token=json.loads(process.stdout)['token']
-        return self.until('confirming','reverted')
+        response = json.loads(process.stdout)
+        self.token = response['token']
+        self.assertEqual(response['schemaVersion'], 1)
+        self.status_path = Path(response['statusPath'])
+        self.assertTrue(self.status_path.is_relative_to(self.directory))
+        return self.until('confirming', 'reverted')
 
     def status(self):return preview.run(dict(operation='status',token=self.token))
 
@@ -114,9 +136,7 @@ class PreviewContracts(unittest.TestCase):
             state=self.status()
             if state['phase'] in phases:return state
             time.sleep(0.05)
-        self.fail_test('Preview did not reach '+str(phases))
-
-    def fail_test(self,message):raise AssertionError(message)
+        self.fail(f'Preview did not reach {phases}; last status: {state}')
 
     def finish(self):
         if not self.token:return
@@ -142,12 +162,16 @@ class PreviewContracts(unittest.TestCase):
         state=self.until('kept','reverted')
         self.assertEqual(state['phase'],'kept',state)
         self.assertEqual(self.state['DP-1']['logical']['scale'],1.25)
-        rows=config.status(dict(main=str(self.main)))['outputs']
+        self.assertEqual(json.loads(self.status_path.read_text()), state)
+        rows = self.configuration()['outputs']
         self.assertEqual(next(row for row in rows if row['identifier']=='DP-1')['settings']['scale'],1.25)
 
     def test_partial_failure_and_last_output(self):
-        self.fail_mode=True
-        self.assertEqual(self.start()['phase'],'reverted')
+        self.fail_mode = True
+        failure = self.start()
+        self.assertEqual(failure['phase'], 'reverted')
+        self.assertEqual(failure['error'], 'Simulated mode failure')
+        self.assertEqual(failure['restoreErrors'], [])
         self.assertEqual(self.state,self.initial)
         self.finish();self.token=None
         request=self.request()
@@ -176,11 +200,24 @@ class PreviewContracts(unittest.TestCase):
         self.assertIn('scale 1.5',self.main.read_text())
 
     def test_recovery_publication_preserves_external_edits(self):
-        path=self.directory/'clavis/outputs.kdl'
-        path.write_text('// external edit\n')
-        with self.assertRaises(ValueError):
-            config.restore_output_publication(self.main,'// candidate\n','// original\n')
-        self.assertEqual(path.read_text(),'// external edit\n')
+        self.assertEqual(self.start()['phase'], 'confirming')
+        self.edit_on_reload = True
+        preview.run(dict(operation='keep', token=self.token))
+        result = self.until('reverted', 'kept')
+        self.assertEqual(result['phase'], 'reverted', result)
+        self.assertEqual(result['error'], 'Reload rejected after external edit')
+        self.assertIn('changed externally', '\n'.join(result['restoreErrors']))
+        self.assertEqual((self.directory / 'clavis/outputs.kdl').read_text(), '// external edit\n')
+
+    def test_shared_preview_directory_is_rejected(self):
+        directory = self.directory / 'clavis-display-shared'
+        directory.mkdir()
+        directory.chmod(0o755)
+        for command in ('status', 'keep', 'revert', 'cleanup'):
+            with self.subTest(operation=command), self.assertRaisesRegex(ValueError, 'Unsafe preview directory'):
+                preview.run(dict(operation=command, token=directory.name))
+        self.assertEqual(self.state, self.initial)
+        self.assertEqual((self.directory / 'clavis/outputs.kdl').read_bytes(), self.before_file)
 
     def test_shell_exit_is_recovered_by_independent_guard(self):
         # This disposable parent stands in for the shell. Only this test process

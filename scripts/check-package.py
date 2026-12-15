@@ -34,7 +34,11 @@ def main():
             continue
         if name not in manifest["packages"]:
             raise ValueError(f"Unexpected package: {name}")
+        if name in seen:
+            raise ValueError(f"Duplicate package output: {name}")
         seen.add(name)
+        if info.get("arch") != [manifest["arch"]]:
+            raise ValueError(f"Wrong package architecture: {name}")
         if info["pkgver"][0].rsplit("-", 1)[0] != expected_version:
             raise ValueError(f"Wrong package version: {name}")
         expected = {d["package"] for d in manifest["packages"][name]["runtime"]}
@@ -44,11 +48,23 @@ def main():
         if any(f.startswith(("home/", "usr/local/", "usr/etc/")) for f in files):
             raise ValueError("Package writes outside the distribution layout")
         if name == "clavis-shell":
+            optional = {
+                f"{entry['package']}: {entry['purpose']}"
+                for entry in manifest["packages"][name]["optional"]
+            }
+            if set(info.get("optdepend", [])) != optional:
+                raise ValueError(f"Wrong optional dependencies: {name}: {info.get('optdepend')}")
             prefix = "etc/xdg/quickshell/clavis/"
+            if read(path, prefix + "VERSION").decode().strip() != expected_version:
+                raise ValueError("Wrong installed Clavis version")
             required = {
                 prefix + "shell.qml",
                 prefix + "AppShell.qml",
+                prefix + "Common/generated/SearchCatalog.js",
                 prefix + "licenses/Meteocons-MIT.txt",
+                prefix + "licenses/M3Shapes-Apache-2.0.txt",
+                prefix + "licenses/MaterialColorUtilities-Apache-2.0.txt",
+                "usr/bin/clavis-mcu",
                 "usr/lib/systemd/user/clavis-shell.service",
             }
             for module in (
@@ -64,16 +80,18 @@ def main():
                 "Media",
                 "DesktopCards",
                 "M3Shapes",
+                "Files",
+                "WindowPreview",
             ):
-                required.add("usr/lib/qt6/qml/Clavis/" + module + "/qmldir")
-            required.update(
-                {
-                    "usr/lib/qt6/qml/Clavis/M3Shapes/libClavisM3Shapes.so",
-                    "usr/lib/qt6/qml/Clavis/M3Shapes/libClavisM3Shapesplugin.so",
-                    "usr/lib/qt6/qml/Clavis/M3Shapes/ClavisM3Shapes.qmltypes",
-                    prefix + "licenses/M3Shapes-Apache-2.0.txt",
-                }
-            )
+                directory = f"usr/lib/qt6/qml/Clavis/{module}/"
+                required.update(
+                    {
+                        directory + "qmldir",
+                        directory + f"libClavis{module}.so",
+                        directory + f"libClavis{module}plugin.so",
+                        directory + f"Clavis{module}.qmltypes",
+                    }
+                )
             for style in ("fill", "flat", "line", "monochrome"):
                 required.add(
                     prefix + "assets/icons/weather/meteocons/svg/" + style + "/not-available.svg"
@@ -82,7 +100,7 @@ def main():
             if any(
                 f.startswith(prefix + "scripts/" + group)
                 for f in files
-                for group in ("dev/", "ci/", "install/", "release.py")
+                for group in ("dev/", "ci/", "install/", "release.py", "check-package.py")
             ):
                 raise ValueError("Development or release tools leaked into the installed shell")
             if not any(
@@ -95,34 +113,11 @@ def main():
                 for f in files
             ):
                 raise ValueError("Missing bundled brand icon font")
-        elif name == "key-cli":
-            required = {
-                "usr/bin/key",
-                "usr/bin/key-sysmon",
-                "usr/lib/key-cli/key-cpu-power",
-                "usr/lib/systemd/user/clavis-clipboard.service",
-                "usr/share/fish/vendor_completions.d/key.fish",
-            }
-            versions = [f for f in files if f.endswith("/key_cli/VERSION")]
-            if len(versions) != 1 or read(path, versions[0]).decode().strip() != expected_version:
-                raise ValueError("Missing or inconsistent Python version resource")
-            if any("udev/" in f for f in files):
-                raise ValueError("Base CLI package unexpectedly grants keyboard access")
-        elif name == "key-cli-keyboard-access":
-            required = {"usr/lib/udev/rules.d/71-clavis-keyboard-leds.rules"}
-            if "usr/bin/key" in files:
-                raise ValueError("Access package must not contain the CLI")
         else:
-            required = {
-                "usr/lib/key-cli/cpu-power-access",
-                "usr/share/libalpm/hooks/key-cli-cpu-power-access.hook",
-                ".INSTALL",
-            }
-            if "usr/lib/key-cli/key-cpu-power" in files:
-                raise ValueError("Access package must not contain the helper binary")
+            raise ValueError(f"Unsupported package: {name}")
         if not required <= files:
             raise ValueError(f"Missing package resources: {sorted(required - files)}")
-        if name != "key-cli-cpu-power-access" and ".INSTALL" in files:
+        if ".INSTALL" in files:
             raise ValueError(f"Unexpected post-install actions in {name}")
         print(f"Package verified: {name} {info['pkgver'][0]}")
     if seen != set(manifest["packages"]):

@@ -4,300 +4,8 @@
 <context>
     <name>AccountPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="170"/>
-        <source>Account</source>
-        <translation>Account</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="212"/>
-        <source>Choose banner color</source>
-        <translation>Choose banner color</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="78"/>
-        <source>Unknown</source>
-        <translation>Unknown</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>B</source>
-        <translation>B</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>KB</source>
-        <translation>KB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>MB</source>
-        <translation>MB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>GB</source>
-        <translation>GB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>TB</source>
-        <translation>TB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>PB</source>
-        <translation>PB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="92"/>
-        <source>Not connected to cloud storage</source>
-        <translation>Not connected to cloud storage</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="115"/>
-        <source>Other cloud storage</source>
-        <translation>Other cloud storage</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="134"/>
-        <source>Connected</source>
-        <translation>Connected</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="135"/>
-        <source>Paired</source>
-        <translation>Paired</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="147"/>
-        <source>Disconnect</source>
-        <translation>Disconnect</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="148"/>
-        <source>Connect</source>
-        <translation>Connect</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="167"/>
-        <source>Network unavailable</source>
-        <translation>Network unavailable</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="169"/>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="177"/>
-        <source>Connecting</source>
-        <translation>Connecting</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="172"/>
-        <source>Not connected</source>
-        <translation>Not connected</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="181"/>
-        <source>Connected, wired</source>
-        <translation>Connected, wired</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="182"/>
-        <source>Connected, secure</source>
-        <translation>Connected, secure</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="183"/>
-        <source>Connected, open</source>
-        <translation>Connected, open</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1983"/>
-        <source>Language</source>
-        <translation>Language</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="258"/>
-        <source>Display language</source>
-        <translation>Display language</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="269"/>
-        <source>Choose language</source>
-        <translation>Choose language</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1984"/>
-        <source>Bluetooth devices</source>
-        <translation>Bluetooth devices</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="299"/>
-        <source>Bluetooth</source>
-        <translation>Bluetooth</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="299"/>
-        <source>Turn on Bluetooth to connect devices</source>
-        <translation>Turn on Bluetooth to connect devices</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="309"/>
-        <source>Bluetooth switch</source>
-        <translation>Bluetooth switch</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="363"/>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="398"/>
-        <source>Unnamed device</source>
-        <translation>Unnamed device</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="397"/>
-        <source>More options for %1</source>
-        <translation>More options for %1</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="413"/>
-        <source>Forget device</source>
-        <translation>Forget device</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="428"/>
-        <source>No paired devices</source>
-        <translation>No paired devices</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="437"/>
-        <source>More Bluetooth settings</source>
-        <translation>More Bluetooth settings</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1985"/>
-        <source>Keyboard shortcuts</source>
-        <translation>Keyboard shortcuts</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="459"/>
-        <source>Configure shortcuts</source>
-        <translation>Configure shortcuts</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="465"/>
-        <source>Shortcut map</source>
-        <translation>Shortcut map</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1986"/>
-        <source>Cloud storage</source>
-        <translation>Cloud storage</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="512"/>
-        <source>Refresh cloud storage information</source>
-        <translation>Refresh cloud storage information</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="525"/>
-        <source>Storage: Used %1 of %2 (%3%)</source>
-        <translation>Storage: Used %1 of %2 (%3%)</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="532"/>
-        <source>Reading capacity…</source>
-        <translation>Reading capacity…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="543"/>
-        <source>Cloud storage used capacity</source>
-        <translation>Cloud storage used capacity</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="571"/>
-        <source>Backing up</source>
-        <translation>Backing up</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="576"/>
-        <source>Stopping backup…</source>
-        <translation>Stopping backup…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="580"/>
-        <source>%1: current folder %2%</source>
-        <translation>%1: current folder %2%</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="588"/>
-        <source>Checking files…</source>
-        <translation>Checking files…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="591"/>
-        <source>%1 items scanned</source>
-        <translation>%1 items scanned</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="594"/>
-        <source>Scanning files…</source>
-        <translation>Scanning files…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="595"/>
-        <source>Preparing backup</source>
-        <translation>Preparing backup</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="610"/>
-        <source>Computer backup</source>
-        <translation>Computer backup</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="619"/>
-        <source>Manage cloud storage</source>
-        <translation>Manage cloud storage</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1987"/>
-        <source>Personalization</source>
-        <translation>Personalization</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="668"/>
-        <source>Use wallpaper %1</source>
-        <translation>Use wallpaper %1</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="747"/>
-        <source>Color mode</source>
-        <translation>Color mode</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="757"/>
-        <source>Light</source>
-        <translation>Light</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="760"/>
-        <source>Dark</source>
-        <translation>Dark</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="764"/>
-        <source>Choose color mode</source>
-        <translation>Choose color mode</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="776"/>
-        <source>Wallpaper</source>
-        <translation>Wallpaper</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="784"/>
-        <source>Theme</source>
-        <translation>Theme</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="805"/>
-        <location filename="../Modules/Sidebars/Dashboard/DashboardSidebar.qml" line="133"/>
+        <location filename="../Modules/ControlCenter/AccountPage.qml" line="30"/>
+        <location filename="../Modules/ControlCenter/AccountPage.qml" line="56"/>
         <source>Choose avatar</source>
         <translation>Choose avatar</translation>
     </message>
@@ -306,25 +14,14 @@
     <name>AccountProfileHeader</name>
     <message>
         <location filename="../Modules/ControlCenter/ProfileBannerEditor.qml" line="30"/>
-        <location filename="../Modules/Sidebars/Dashboard/DashboardSidebar.qml" line="133"/>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="156"/>
+        <location filename="../Widgets/common/AccountProfileHeader.qml" line="53"/>
         <source>Choose banner image</source>
         <translation>Choose banner image</translation>
     </message>
     <message>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="27"/>
-        <source>Change avatar</source>
-        <translation>Change avatar</translation>
-    </message>
-    <message>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="157"/>
+        <location filename="../Widgets/common/AccountProfileHeader.qml" line="54"/>
         <source>Reset to desktop wallpaper</source>
         <translation>Reset to desktop wallpaper</translation>
-    </message>
-    <message>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="322"/>
-        <source>Up for %1</source>
-        <translation>Up for %1</translation>
     </message>
 </context>
 <context>
@@ -585,34 +282,6 @@
     </message>
 </context>
 <context>
-    <name>AppBrowserPopup</name>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="186"/>
-        <source>Select application</source>
-        <translation>Select application</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="195"/>
-        <source>Select an installed application to add to user autostart</source>
-        <translation>Select an installed application to add to user autostart</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="204"/>
-        <source>Close</source>
-        <translation>Close</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="223"/>
-        <source>Search by application name, ID, or description</source>
-        <translation>Search by application name, ID, or description</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="336"/>
-        <source>No matching applications</source>
-        <translation>No matching applications</translation>
-    </message>
-</context>
-<context>
     <name>ApplicationService</name>
     <message>
         <location filename="../Services/ApplicationService.qml" line="32"/>
@@ -717,33 +386,14 @@
 <context>
     <name>AudioRecordingService</name>
     <message>
-        <location filename="../Services/AudioRecordingService.qml" line="53"/>
-        <location filename="../Services/AudioRecordingService.qml" line="87"/>
-        <location filename="../Services/AudioRecordingService.qml" line="109"/>
-        <location filename="../Services/AudioRecordingService.qml" line="193"/>
-        <location filename="../Services/AudioRecordingService.qml" line="217"/>
-        <source>Recording command failed</source>
-        <translation>Recording command failed</translation>
-    </message>
-    <message>
-        <location filename="../Services/AudioRecordingService.qml" line="60"/>
-        <source>Recording failed</source>
-        <translation>Recording failed</translation>
-    </message>
-    <message>
-        <location filename="../Services/AudioRecordingService.qml" line="144"/>
+        <location filename="../Services/AudioRecordingService.qml" line="14"/>
         <source>System audio recording saved</source>
         <translation>System audio recording saved</translation>
     </message>
     <message>
-        <location filename="../Services/AudioRecordingService.qml" line="145"/>
+        <location filename="../Services/AudioRecordingService.qml" line="14"/>
         <source>Microphone recording saved</source>
         <translation>Microphone recording saved</translation>
-    </message>
-    <message>
-        <location filename="../Services/AudioRecordingService.qml" line="242"/>
-        <source>Could not query recording status through key</source>
-        <translation>Could not query recording status through key</translation>
     </message>
 </context>
 <context>
@@ -2808,6 +2458,11 @@ Bluetooth</translation>
         <source>Settings</source>
         <translation>Settings</translation>
     </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="393"/>
+        <source>Settings file error: %1</source>
+        <translation>Settings file error: %1</translation>
+    </message>
 </context>
 <context>
     <name>CursorThemeSelect</name>
@@ -3738,58 +3393,14 @@ Bluetooth</translation>
         <translation>Location lookup timed out. Using the manual location or fixed night temperature.</translation>
     </message>
     <message>
-        <location filename="../Services/DisplayColor.qml" line="153"/>
-        <source>Unable to open display preferences</source>
-        <translation>Unable to open display preferences</translation>
-    </message>
-    <message>
         <location filename="../Services/DisplayColor.qml" line="172"/>
         <source>Invalid display preferences: %1</source>
         <translation>Invalid display preferences: %1</translation>
     </message>
     <message>
-        <location filename="../Services/DisplayColor.qml" line="180"/>
-        <source>Unable to read display preferences</source>
-        <translation>Unable to read display preferences</translation>
-    </message>
-    <message>
         <location filename="../Services/DisplayColor.qml" line="182"/>
         <source>Unable to save display preferences</source>
         <translation>Unable to save display preferences</translation>
-    </message>
-</context>
-<context>
-    <name>DisplayColumnWidths</name>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="32"/>
-        <source>Proportion</source>
-        <translation>Proportion</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="36"/>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="53"/>
-        <source>Pixels</source>
-        <translation>Pixels</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="53"/>
-        <source>Proportion (1 = full width)</source>
-        <translation>Proportion (1 = full width)</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="72"/>
-        <source>Remove column width</source>
-        <translation>Remove column width</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="80"/>
-        <source>Set custom width</source>
-        <translation>Set custom width</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="80"/>
-        <source>Add column width</source>
-        <translation>Add column width</translation>
     </message>
 </context>
 <context>
@@ -4660,57 +4271,58 @@ Bluetooth</translation>
 <context>
     <name>FileSearchService</name>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="42"/>
+        <location filename="../Services/FileSearchService.qml" line="32"/>
         <source>Install fd to search files</source>
         <translation>Install fd to search files</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="43"/>
-        <source>Update key-cli to enable file search</source>
-        <translation>Update key-cli to enable file search</translation>
+        <location filename="../Services/FileSearchService.qml" line="33"/>
+        <location filename="../Services/FileActionService.qml" line="32"/>
+        <source>Restart Clavis with the updated file service</source>
+        <translation>Restart Clavis with the updated file service</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="44"/>
+        <location filename="../Services/FileSearchService.qml" line="34"/>
         <source>The file service returned invalid data</source>
         <translation>The file service returned invalid data</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="45"/>
+        <location filename="../Services/FileSearchService.qml" line="35"/>
         <source>The file or link target no longer exists</source>
         <translation>The file or link target no longer exists</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="46"/>
+        <location filename="../Services/FileSearchService.qml" line="36"/>
         <source>The containing folder no longer exists</source>
         <translation>The containing folder no longer exists</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="47"/>
+        <location filename="../Services/FileSearchService.qml" line="37"/>
         <source>Use Apps to launch this item, or show it in the file manager</source>
         <translation>Use Apps to launch this item, or show it in the file manager</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="48"/>
+        <location filename="../Services/FileSearchService.qml" line="38"/>
         <source>The system file opener is unavailable</source>
         <translation>The system file opener is unavailable</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="49"/>
+        <location filename="../Services/FileSearchService.qml" line="39"/>
         <source>The system did not confirm the request in time</source>
         <translation>The system did not confirm the request in time</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="50"/>
+        <location filename="../Services/FileSearchService.qml" line="40"/>
         <source>File search failed</source>
         <translation>File search failed</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="51"/>
+        <location filename="../Services/FileSearchService.qml" line="41"/>
         <source>Unable to open or show this item</source>
         <translation>Unable to open or show this item</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="55"/>
+        <location filename="../Services/FileSearchService.qml" line="45"/>
         <source>File operation failed</source>
         <translation>File operation failed</translation>
     </message>
@@ -5428,7 +5040,7 @@ Temperature: %4</translation>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2017"/>
         <source>Sidebars</source>
-        <translation type="unfinished">Sidebars</translation>
+        <translation>Sidebars</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="135"/>
@@ -5439,13 +5051,13 @@ Temperature: %4</translation>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="140"/>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="159"/>
         <source>Left</source>
-        <translation type="unfinished">Left</translation>
+        <translation>Left</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="144"/>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="163"/>
         <source>Right</source>
-        <translation type="unfinished">Right</translation>
+        <translation>Right</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="154"/>
@@ -5720,14 +5332,6 @@ Temperature: %4</translation>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="697"/>
         <source>Select the physical disk shown by the capacity card</source>
         <translation>Select the physical disk shown by the capacity card</translation>
-    </message>
-</context>
-<context>
-    <name>GeneralSubpageHeader</name>
-    <message>
-        <location filename="../Modules/ControlCenter/GeneralSubpageHeader.qml" line="12"/>
-        <source>Back to General settings</source>
-        <translation>Back to General settings</translation>
     </message>
 </context>
 <context>
@@ -6257,23 +5861,33 @@ Temperature: %4</translation>
     <name>IdleService</name>
     <message>
         <location filename="../Services/IdleService.qml" line="130"/>
-        <source>Unknown idle stage: </source>
-        <translation>Unknown idle stage: </translation>
+        <source>Unknown idle stage: %1</source>
+        <translation>Unknown idle stage: %1</translation>
     </message>
     <message>
         <location filename="../Services/IdleService.qml" line="285"/>
-        <source>Lock-screen request failed: </source>
-        <translation>Lock-screen request failed: </translation>
+        <source>Lock-screen request failed: %1</source>
+        <translation>Lock-screen request failed: %1</translation>
     </message>
     <message>
         <location filename="../Services/IdleService.qml" line="412"/>
-        <source>niri display power action failed, exit code </source>
-        <translation>niri display power action failed, exit code </translation>
+        <source>Niri display power action failed, exit code %1</source>
+        <translation>Niri display power action failed, exit code %1</translation>
     </message>
     <message>
         <location filename="../Services/IdleService.qml" line="429"/>
-        <source>systemd-logind suspend action failed, exit code </source>
-        <translation>systemd-logind suspend action failed, exit code </translation>
+        <source>Suspend failed, exit code %1</source>
+        <translation>Suspend failed, exit code %1</translation>
+    </message>
+    <message>
+        <location filename="../Services/IdleService.qml" line="448"/>
+        <source>Could not load idle settings: %1</source>
+        <translation>Could not load idle settings: %1</translation>
+    </message>
+    <message>
+        <location filename="../Services/IdleService.qml" line="244"/>
+        <source>Could not save idle settings: %1</source>
+        <translation>Could not save idle settings: %1</translation>
     </message>
 </context>
 <context>
@@ -9084,21 +8698,6 @@ Network</translation>
         <translation>Spotlight: Commands</translation>
     </message>
     <message>
-        <location filename="../Common/NiriActionNames.js" line="7"/>
-        <source>Spotlight: Calculator</source>
-        <translation>Spotlight: Calculator</translation>
-    </message>
-    <message>
-        <location filename="../Common/NiriActionNames.js" line="8"/>
-        <source>Spotlight: Currency</source>
-        <translation>Spotlight: Currency</translation>
-    </message>
-    <message>
-        <location filename="../Common/NiriActionNames.js" line="9"/>
-        <source>Spotlight: Time zone</source>
-        <translation>Spotlight: Time zone</translation>
-    </message>
-    <message>
         <location filename="../Common/NiriActionNames.js" line="10"/>
         <source>Spotlight: Light theme</source>
         <translation>Spotlight: Light theme</translation>
@@ -9784,8 +9383,8 @@ Network</translation>
     </message>
     <message>
         <location filename="../Services/PersonalizationConfig.qml" line="684"/>
-        <source>Peak</source>
-        <translation>Peak</translation>
+        <source>Peek</source>
+        <translation>Peek</translation>
     </message>
 </context>
 <context>
@@ -10292,32 +9891,42 @@ Right-click to change shape; scroll to reorder</translation>
 <context>
     <name>RecordingService</name>
     <message>
-        <location filename="../Services/RecordingService.qml" line="73"/>
-        <location filename="../Services/RecordingService.qml" line="97"/>
-        <location filename="../Services/RecordingService.qml" line="228"/>
-        <location filename="../Services/RecordingService.qml" line="247"/>
-        <source>key command failed</source>
-        <translation>key command failed</translation>
-    </message>
-    <message>
-        <location filename="../Services/RecordingService.qml" line="128"/>
+        <location filename="../Services/RecordingService.qml" line="12"/>
         <source>GIF saved</source>
         <translation>GIF saved</translation>
     </message>
     <message>
-        <location filename="../Services/RecordingService.qml" line="128"/>
+        <location filename="../Services/RecordingService.qml" line="12"/>
         <source>Screen recording saved</source>
         <translation>Screen recording saved</translation>
     </message>
     <message>
-        <location filename="../Services/RecordingService.qml" line="202"/>
+        <location filename="../Services/RecordingService.qml" line="42"/>
         <source>Could not start the recording command</source>
         <translation>Could not start the recording command</translation>
     </message>
+</context>
+<context>
+    <name>RecordingSession</name>
     <message>
-        <location filename="../Services/RecordingService.qml" line="266"/>
-        <source>Could not query recording status through key</source>
-        <translation>Could not query recording status through key</translation>
+        <location filename="../Services/RecordingSession.qml" line="55"/>
+        <source>Could not monitor the recording</source>
+        <translation>Could not monitor the recording</translation>
+    </message>
+    <message>
+        <location filename="../Services/RecordingSession.qml" line="57"/>
+        <source>Recording command failed</source>
+        <translation>Recording command failed</translation>
+    </message>
+    <message>
+        <location filename="../Services/RecordingSession.qml" line="69"/>
+        <source>Restart Clavis with the updated recording service</source>
+        <translation>Restart Clavis with the updated recording service</translation>
+    </message>
+    <message>
+        <location filename="../Services/RecordingSession.qml" line="77"/>
+        <source>Recording failed</source>
+        <translation>Recording failed</translation>
     </message>
 </context>
 <context>
@@ -10362,41 +9971,6 @@ Right-click to change shape; scroll to reorder</translation>
 Settings</source>
         <translation>Quick settings
 Settings</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsSearch</name>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="149"/>
-        <source>Back</source>
-        <translation>Back</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="149"/>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="195"/>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="209"/>
-        <source>Search settings</source>
-        <translation>Search settings</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="228"/>
-        <source>Clear search</source>
-        <translation>Clear search</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="260"/>
-        <source>Results</source>
-        <translation>Results</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="260"/>
-        <source>Browse settings</source>
-        <translation>Browse settings</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="342"/>
-        <source>No settings found</source>
-        <translation>No settings found</translation>
     </message>
 </context>
 <context>
@@ -11180,21 +10754,6 @@ Settings</translation>
         <translation>Web search</translation>
     </message>
     <message>
-        <location filename="../Common/functions/SpotlightCommands.js" line="66"/>
-        <source>Calculator</source>
-        <translation>Calculator</translation>
-    </message>
-    <message>
-        <location filename="../Common/functions/SpotlightCommands.js" line="67"/>
-        <source>Currency</source>
-        <translation>Currency</translation>
-    </message>
-    <message>
-        <location filename="../Common/functions/SpotlightCommands.js" line="68"/>
-        <source>Time zone</source>
-        <translation>Time zone</translation>
-    </message>
-    <message>
         <location filename="../Common/functions/SpotlightCommands.js" line="69"/>
         <source>Light theme</source>
         <translation>Light theme</translation>
@@ -11263,57 +10822,6 @@ Settings</translation>
         <location filename="../Common/functions/SpotlightCommands.js" line="82"/>
         <source>Details</source>
         <translation>Details</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightConversionEditor</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="128"/>
-        <source>Source time</source>
-        <translation>Source time</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="129"/>
-        <source>Source time zone</source>
-        <translation>Source time zone</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="130"/>
-        <source>Target time</source>
-        <translation>Target time</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="132"/>
-        <source>Target time zone</source>
-        <translation>Target time zone</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="133"/>
-        <source>Source amount</source>
-        <translation>Source amount</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="134"/>
-        <source>Source currency</source>
-        <translation>Source currency</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="137"/>
-        <source>Target amount</source>
-        <translation>Target amount</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="139"/>
-        <source>Target currency</source>
-        <translation>Target currency</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightCurrencyController</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightCurrencyController.qml" line="30"/>
-        <source>Enter a valid amount</source>
-        <translation>Enter a valid amount</translation>
     </message>
 </context>
 <context>
@@ -11597,21 +11105,6 @@ Settings</translation>
         <translation>Search wallpapers</translation>
     </message>
     <message>
-        <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="330"/>
-        <source>Enter an expression</source>
-        <translation>Enter an expression</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="331"/>
-        <source>Amount and currency</source>
-        <translation>Amount and currency</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="331"/>
-        <source>Choose a time conversion template</source>
-        <translation>Choose a time conversion template</translation>
-    </message>
-    <message>
         <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="335"/>
         <source>Search settings</source>
         <translation>Search settings</translation>
@@ -11751,166 +11244,6 @@ Settings</translation>
         <location filename="../Modules/Launcher/SpotlightSessionController.qml" line="111"/>
         <source>Unknown command. Open Commands to browse available commands.</source>
         <translation>Unknown command. Open Commands to browse available commands.</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightTemplateController</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightTemplateController.qml" line="42"/>
-        <source>Now to a time zone</source>
-        <translation>Now to a time zone</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightTemplateController.qml" line="47"/>
-        <source>Convert between two time zones</source>
-        <translation>Convert between two time zones</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightTemplateController.qml" line="81"/>
-        <source>Local time</source>
-        <translation>Local time</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightToolPanel</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="117"/>
-        <source>No matching currencies</source>
-        <translation>No matching currencies</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="120"/>
-        <source>No matching time zones</source>
-        <translation>No matching time zones</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="124"/>
-        <source>Calculating…</source>
-        <translation>Calculating…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="129"/>
-        <source>Enter an expression to begin</source>
-        <translation>Enter an expression to begin</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="132"/>
-        <source>This time occurs twice. Choose a UTC offset.</source>
-        <translation>This time occurs twice. Choose a UTC offset.</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="43"/>
-        <source>Approximate · ECB · %1 · %2</source>
-        <translation>Approximate · ECB · %1 · %2</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="39"/>
-        <source>UTC%1 → UTC%2 · Day difference: %3</source>
-        <translation>UTC%1 → UTC%2 · Day difference: %3</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="43"/>
-        <source>Older cached rate</source>
-        <translation>Older cached rate</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="45"/>
-        <source>Reference rate</source>
-        <translation>Reference rate</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="173"/>
-        <source>Enter to copy</source>
-        <translation>Enter to copy</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightToolService</name>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="39"/>
-        <source>qalc is unavailable</source>
-        <translation>qalc is unavailable</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="40"/>
-        <source>Enter a supported expression</source>
-        <translation>Enter a supported expression</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="41"/>
-        <source>The expression could not be calculated</source>
-        <translation>The expression could not be calculated</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="42"/>
-        <source>Calculation timed out</source>
-        <translation>Calculation timed out</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="43"/>
-        <source>Calculation cancelled</source>
-        <translation>Calculation cancelled</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="44"/>
-        <source>Choose an ECB reference currency</source>
-        <translation>Choose an ECB reference currency</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="45"/>
-        <source>Exchange rate unavailable; try again later</source>
-        <translation>Exchange rate unavailable; try again later</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="46"/>
-        <source>This local time does not exist</source>
-        <translation>This local time does not exist</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="47"/>
-        <source>Time zone data is unavailable for this zone</source>
-        <translation>Time zone data is unavailable for this zone</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="48"/>
-        <source>Enter a valid date and an unambiguous IANA time zone</source>
-        <translation>Enter a valid date and an unambiguous IANA time zone</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="50"/>
-        <source>Tool request failed</source>
-        <translation>Tool request failed</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="84"/>
-        <source>This tool&apos;s dependency is unavailable</source>
-        <translation>This tool&apos;s dependency is unavailable</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="84"/>
-        <source>Update key-cli to enable this tool</source>
-        <translation>Update key-cli to enable this tool</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="142"/>
-        <source>Tool request timed out</source>
-        <translation>Tool request timed out</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="142"/>
-        <location filename="../Services/SpotlightToolService.qml" line="158"/>
-        <source>The tool returned invalid data</source>
-        <translation>The tool returned invalid data</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="228"/>
-        <source>Copied</source>
-        <translation>Copied</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="228"/>
-        <source>Could not copy the result</source>
-        <translation>Could not copy the result</translation>
     </message>
 </context>
 <context>
@@ -13228,20 +12561,29 @@ detected</translation>
 </context>
 <context>
     <name>TimerService</name>
-    <message>
+    <message numerus="yes">
         <location filename="../Services/TimerService.qml" line="81"/>
-        <source>🌿 Long break: %1 minutes</source>
-        <translation>🌿 Long break: %1 minutes</translation>
+        <source>🌿 Long break: %n minute(s)</source>
+        <translation>
+            <numerusform>🌿 Long break: %n minute</numerusform>
+            <numerusform>🌿 Long break: %n minutes</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../Services/TimerService.qml" line="83"/>
-        <source>☕ Break: %1 minutes</source>
-        <translation>☕ Break: %1 minutes</translation>
+        <source>☕ Break: %n minute(s)</source>
+        <translation>
+            <numerusform>☕ Break: %n minute</numerusform>
+            <numerusform>☕ Break: %n minutes</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../Services/TimerService.qml" line="85"/>
-        <source>🔴 Focus: %1 minutes</source>
-        <translation>🔴 Focus: %1 minutes</translation>
+        <source>🔴 Focus: %n minute(s)</source>
+        <translation>
+            <numerusform>🔴 Focus: %n minute</numerusform>
+            <numerusform>🔴 Focus: %n minutes</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../Services/TimerService.qml" line="87"/>
@@ -13583,11 +12925,6 @@ detected</translation>
         <location filename="../Widgets/common/WallpaperActions.qml" line="67"/>
         <source>Choose color</source>
         <translation>Choose color</translation>
-    </message>
-    <message>
-        <location filename="../Widgets/common/WallpaperActions.qml" line="67"/>
-        <source>Color and gradient wallpapers require the Quickshell backend</source>
-        <translation>Color and gradient wallpapers require the Quickshell backend</translation>
     </message>
     <message>
         <location filename="../Widgets/common/WallpaperActions.qml" line="11"/>
@@ -15066,42 +14403,22 @@ Windows: </translation>
 <context>
     <name>NotificationSettingsPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="50"/>
-        <source>Currently unavailable</source>
-        <translation>Currently unavailable</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="20"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="14"/>
         <source>Do not disturb</source>
         <translation>Do not disturb</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="37"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="24"/>
         <source>General</source>
         <translation>General</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
-        <source>Notification history</source>
-        <translation>Notification history</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="57"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="26"/>
         <source>Popup timeout (seconds)</source>
         <translation>Popup timeout (seconds)</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
-        <source>Show avatar banner</source>
-        <translation>Show avatar banner</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
-        <source>Show on lock screen</source>
-        <translation>Show on lock screen</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="58"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="27"/>
         <source>Used when notifications are allowed and the app does not specify a timeout.</source>
         <translation>Used when notifications are allowed and the app does not specify a timeout.</translation>
     </message>

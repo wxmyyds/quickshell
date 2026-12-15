@@ -197,7 +197,7 @@
         "general",
         "network"
       ],
-      "aliases": []
+      "aliases": ["wifi"]
     },
     {
       "id": "general.connected-devices",
@@ -209,7 +209,7 @@
         "general",
         "connected-devices"
       ],
-      "aliases": []
+      "aliases": ["Bluetooth"]
     },
     {
       "id": "general.bluetooth-pairing",
@@ -247,10 +247,7 @@
         "displays",
         "gamma"
       ],
-      "aliases": [
-        "night light",
-        "temperature"
-      ]
+      "aliases": []
     },
     {
       "id": "keystone.horizontal-clock",
@@ -383,7 +380,10 @@
       "path": [
         "eye-comfort"
       ],
-      "aliases": []
+      "aliases": [
+        "night light",
+        "temperature"
+      ]
     },
     {
       "id": "desktop-layout",

@@ -25,6 +25,7 @@ Item {
     signal submitted
 
     onExpandedChanged: root.progress = root.expanded ? 1 : 0
+    onSuggestionsChanged: root.activeIndex = -1
     onValueChanged: {
         if (field.text !== root.value)
             field.text = root.value;
@@ -196,6 +197,8 @@ Item {
                 }
 
                 Keys.onPressed: event => {
+                    if (field.inputMethodComposing)
+                        return;
                     if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
                         if (root.suggestions.length === 0)
                             return;
@@ -209,7 +212,7 @@ Item {
                         if (root.expanded && root.activeIndex >= 0) {
                             event.accepted = true;
                             root.choose(root.activeIndex);
-                        } else if (root.suggestions.length > 0 && field.text.length > 0) {
+                        } else if (root.suggestions.length > 0 && field.text.trim().length > 0) {
                             event.accepted = true;
                             root.choose(0);
                         } else {

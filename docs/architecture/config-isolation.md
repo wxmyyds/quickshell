@@ -62,7 +62,7 @@ Fcitx5、nm-applet、blueman-applet 由 XDG Autostart 管理，Polkit 代理仍�
 `scripts/lib/theme-registry.sh` 与 `scripts/theme/theme_registry.jq` 共同读取两层
 registry，解析结果供 `manage_theme_templates.sh list` 和生成脚本共享。
 `ThemeTemplateService` 提供动态模型、来源、解析后的绝对输入/输出路径、hook 和错误。
-用户 ID 不得覆盖内置 ID，同层重复 ID 无效；`quickshell` 为隐藏、必需的内部模板。
+用户 ID 不得覆盖内置 ID，同层重复 ID 无效；`quickshell` 为核心调色板保留 ID，不是模板。
 
 支持明确的 canonical TOML 子集：
 
@@ -82,12 +82,12 @@ ID 区分大小写，由字母、数字、下划线、连字符组成，可用�
 
 输入相对路径以所属 registry 目录为基准；输出必须是绝对文件路径、`~/...` 或
 `$HOME/...`。路径不执行变量/命令替换，不使用 `eval`，剩余 `$`、反引号和控制字符
-会被拒绝。内置输出支持 `@CLAVIS_GENERATED_HOME@` 占位符。
+会被拒绝。
 
 `config.json` 的 `theme.themeTemplates` 是 ID → bool map，保留未知但合法 ID 的
 已有状态。首次发现内置模板记录 `true`，用户模板记录 `false`；显式状态始终优先。
-无效模板不能启用，也不会被设置中心送入生成。配置文件监听加 5 秒轮询刷新负责发现
-首次创建的 registry、手工编辑以及输入文件的删除/恢复。
+无效模板不能启用，也不会被设置中心送入生成。`ConfigFileWatch` 监听注册表、模板输入及父目录，
+合并连续变动，发现首次创建的 registry、手工编辑以及输入文件的删除/恢复。
 
 添加窗口复用 FilePicker，接收任意普通 UTF-8 模板文件。点击添加后由管理器静态校验模板
 字段、输出路径与 ID，成功才写入注册。独立 `validate` CLI 保留，
@@ -111,9 +111,10 @@ rename 替换；Clavis 写入者通过 flock 串行化，提交前检查配置�
 开关直接控制整个模板，不存在独立 hook 权限或启用确认。
 验证和添加不执行 hook。用户启用模板即信任其内容，之后应谨慎修改模板和 hook。
 
-每次生成在 `/temporary/theme.XXXXXX/config.toml` 中写入 runtime
-配置，不改两层 registry。先单独生成内部配色，输出 JSONL `core-ready` 后立即通知
-`Appearance.reloadColors()`；再逐个生成有效且启用的外部模板，按 output_path 创建父目录。
+生成不修改注册表。原生引擎一次提取种子色，分别原子写入
+`$CLAVIS_GENERATED_HOME/clavis/colors-{light,dark}.json`，输出 JSONL `core-ready` 通知
+`Appearance.reloadColors()`。外部模板复用此次生成的种子色，不重复解码壁纸。
+`--mode` 指定外部模板模式，优先于 `CLAVIS_THEME_MODE`；不影响两份核心配色。
 新增模板无需修改 service、UI 或生成脚本中的应用列表。无 `--templates` 参数的脚本
 调用只默认启用内置模板；`--templates ''` 仅生成内部配色。
 

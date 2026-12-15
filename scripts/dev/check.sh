@@ -43,8 +43,9 @@ step() {
                 printf 'check: qml-lint completed with %d advisory warnings; see log\n' "${warnings}"
                 keep_logs=true
             fi
-        elif [[ ${label} == tests ]]; then
-            tail -n 6 "${log_dir}/${label}.log"
+        elif [[ ${label} == tests-* ]]; then
+            # Include skipped cases as well as the summary and label timings.
+            sed -n '/tests passed,/,$p' "${log_dir}/${label}.log"
         fi
         return 0
     else
@@ -63,7 +64,7 @@ catalog=false
 for file in "${files[@]}"; do
     # Include deletions when deciding whether native build/tests are affected.
     case ${file} in
-        core/*|third-party/m3shapes/*|CMakeLists.txt|VERSION|*.cmake|tests/qml/*|scripts/release.py|scripts/install/*|install.sh|tests/test_release.py|tests/test_installer.py|packaging/*) native=true ;;
+        core/*|third-party/m3shapes/*|CMakeLists.txt|VERSION|*.cmake|tests/qml/*|scripts/release.py|scripts/install/*|install.sh|tests/test_release.py|tests/test_installer.py|tests/test_niri_config.py|tests/test_display_preview.py|scripts/system/*.py|packaging/*) native=true ;;
     esac
     case ${file} in
         Common/settings-routes.json|Common/generated/SearchCatalog.js|Modules/ControlCenter/*.qml|scripts/system/niri-actions.json|scripts/dev/generate-search-catalog.py|tests/test_search_catalog.py) catalog=true ;;
@@ -132,7 +133,8 @@ if ${native}; then
     step configure cmake -S "${repo_root}" -B "${build_root}" -G Ninja \
         -DCMAKE_BUILD_TYPE="${CLAVIS_BUILD_TYPE:-Debug}" -DBUILD_TESTING=ON
     step build cmake --build "${build_root}"
-    step tests ctest --test-dir "${build_root}" --output-on-failure --no-tests=error
+    step tests-fast ctest --test-dir "${build_root}" -L '^fast$' --output-on-failure --no-tests=error
+    step tests-slow ctest --test-dir "${build_root}" -LE '^fast$' --output-on-failure --no-tests=error
 fi
 if ${qml}; then
     lint_args=()

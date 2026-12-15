@@ -40,7 +40,7 @@ saved data, and *Remove* when only taking an item out of a layout or selection.
 
 ## Updating catalogs
 
-After the normal CMake configure, extract source messages with:
+In a GitHub Actions build environment, after CMake configuration, extract source messages with:
 
 ```bash
 cmake --build build --target update_translations
@@ -51,9 +51,8 @@ test messages and third-party headers. See [Qt’s translation target documentat
 for the extraction behavior introduced in Qt 6.7.
 
 Review all three TS files and finish new or changed translations. A normal
-build compiles and embeds the QM catalogs. Run the appropriate single
-`scripts/dev/check.sh` validation scope from `AGENTS.md`; shared language interface changes follow its consumer-scope rules. Use `--full`
-when that impact cannot be reliably bounded, not for ordinary message edits.
+build compiles and embeds the QM catalogs. Locally, parse the TS files as XML and
+check contexts, placeholders and numerus forms. Compilation and contract tests run in CI.
 
 Review placeholder preservation, singular/plural forms, language switching,
 long English labels, and Chinese rendering. The native i18n tests exercise

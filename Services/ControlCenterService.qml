@@ -54,7 +54,7 @@ Singleton {
         }
         searchTarget = entry;
         searchDeadline.restart();
-        const accepted = open(entry.path[0], true);
+        const accepted = open("", true);
         if (!accepted) {
             cancelSearch();
             reportSearchError(qsTr("Settings could not be opened"));
@@ -133,7 +133,7 @@ Singleton {
         if (!window)
             return;
 
-        root.applyingSearch = true;
+        root.applyingSearch = !!root.searchTarget;
         const page = root._pendingPage;
         root._pendingPage = "";
         if (!root.searchTarget && page !== "" && window.openPage)
@@ -156,14 +156,11 @@ Singleton {
             cancelSearch();
             searchError = "";
         }
-        root._openRequested = true;
-        if (pageId !== undefined && pageId !== null && String(pageId) !== "") {
-            root._pendingPage = String(pageId);
-        }
-
         if (!root.controlCenterLoader)
             return false;
 
+        root._openRequested = true;
+        root._pendingPage = String(pageId ?? "");
         root.controlCenterLoader.active = true;
         if (root.controlCenterLoader.item) {
             if (root.controlCenterWindow !== root.controlCenterLoader.item)
@@ -225,11 +222,10 @@ Singleton {
     }
 
     function windowClosed(window) {
-        root.cancelSearch();
-        if (root.controlCenterWindow && root.controlCenterWindow !== window) {
+        if (root.controlCenterWindow && root.controlCenterWindow !== window)
             return;
-        }
 
+        root.cancelSearch();
         root.controlCenterWindow = null;
         root._openRequested = false;
         root._pendingPage = "";

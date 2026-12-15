@@ -82,6 +82,15 @@ reject add injection "$test_root/ghostty.conf" '$(touch /tmp/clavis-should-not-e
 reject add injection "$test_root/ghostty.conf" '$OTHER/target' ''
 reject add directory "$test_root" '~/another' ''
 
+# Explicit mode takes precedence over the environment. The rendered template
+# must use the active core palette, including when the seed comes from an image.
+manage add editor-test "$test_root/ghostty.conf" '~/editor-test' 'echo ran >> "$HOME/editor-hooks"' > /dev/null
+CLAVIS_THEME_MODE=dark bash "$generator" --image "$repo_root/assets/images/dino.png" \
+    --templates editor-test,editor-test --mode light > /dev/null
+assert test "$(<"$HOME/editor-test")" = "background = $(jq -r '.primary' "$test_root/generated/clavis/colors-light.json")"
+assert test "$(wc -l < "$HOME/editor-hooks")" -eq 1
+manage remove editor-test > /dev/null
+
 # Dotted IDs are emitted as one quoted TOML key, not a nested table.
 manage add editor.custom "$test_root/ghostty.conf" '$HOME/editor/theme' '' > /dev/null
 generate --templates editor.custom > /dev/null

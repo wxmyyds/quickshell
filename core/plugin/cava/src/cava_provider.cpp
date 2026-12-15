@@ -4,6 +4,23 @@
 
 #include <algorithm>
 #include <QDebug>
+#include <mutex>
+
+namespace {
+// QML engines can overlap during reload, but the PipeWire collector is process-wide.
+void setCollectorActive(bool active)
+{
+    static std::mutex mutex;
+    static int users = 0;
+    const std::lock_guard lock(mutex);
+    if (active) {
+        if (++users == 1)
+            AudioCollector::instance().start();
+    } else if (--users == 0) {
+        AudioCollector::instance().stop();
+    }
+}
+} // namespace
 
 CavaProvider::CavaProvider(QObject *parent)
     : QObject(parent), m_values(m_bars, 0.0), m_input(AudioCollector::ChunkSize, 0.0), m_output(m_bars, 0.0)
@@ -16,7 +33,8 @@ CavaProvider::CavaProvider(QObject *parent)
 
 CavaProvider::~CavaProvider()
 {
-    setActive(false);
+    if (m_active)
+        setCollectorActive(false);
     destroyCava();
 }
 
@@ -28,17 +46,15 @@ void CavaProvider::setActive(bool active)
         return;
 
     m_active = active;
-    emit activeChanged();
-
-    if (m_active) {
-        rebuildCava();
-        AudioCollector::instance().start();
+    setCollectorActive(active);
+    if (active) {
         m_timer.start();
+        rebuildCava();
     } else {
         m_timer.stop();
-        AudioCollector::instance().stop();
         resetValues();
     }
+    emit activeChanged();
 }
 
 bool CavaProvider::available() const { return m_available; }

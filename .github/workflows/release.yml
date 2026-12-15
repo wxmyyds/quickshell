@@ -45,18 +45,20 @@ jobs:
         env:
           CLAVIS_RELEASE_BINARIES: '1'
         run: scripts/ci/arch.sh
-      - name: Export the tested release commit
+      - name: Verify release assets and export the tested commit
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
-        run: git bundle create .packaging/release.bundle "refs/tags/$RELEASE_TAG"
+        run: |
+          python3 scripts/release.py verify-assets .packaging/release --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
+          git bundle create .packaging/release.bundle "refs/tags/$RELEASE_TAG"
       - uses: actions/upload-artifact@v4
         with:
           name: release
+          if-no-files-found: error
           include-hidden-files: true
           path: |
             .packaging/release.bundle
             .packaging/release/*.tar.gz
-            .packaging/release/*.whl
             .packaging/release/*.pkg.tar.zst
             .packaging/release/PKGBUILD
             .packaging/release/.SRCINFO
@@ -64,14 +66,16 @@ jobs:
             .packaging/release/*.hook
             .packaging/release/install-arch.sh
             .packaging/release/SHA256SUMS
-      - name: Keep failed check logs
-        if: failure()
+      - name: Keep check and package diagnostics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: release-logs
+          include-hidden-files: true
           path: |
             /tmp/clavis-check.*/*.log
             build/Testing/Temporary/LastTest.log
+            .packaging/release/src/build/Testing/Temporary/LastTest.log
   publish:
     needs: build
     runs-on: ubuntu-latest

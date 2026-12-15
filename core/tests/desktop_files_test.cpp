@@ -66,6 +66,103 @@ class DesktopFilesTest : public QObject {
         const auto output = process.readAllStandardOutput() + process.readAllStandardError();
         QVERIFY2(process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0, output.constData());
     }
+    void boundedFileSearch()
+    {
+        if (!qEnvironmentVariableIsSet("CLAVIS_FD_FIXTURE")) {
+            QTemporaryDir dir;
+            QVERIFY(dir.isValid());
+            QFile fd(dir.filePath("fdfind"));
+            QVERIFY(fd.open(QIODevice::WriteOnly));
+            fd.write(R"sh(#!/bin/sh
+while [ "$#" -gt 0 ] && [ "$1" != -- ]; do shift; done
+[ "$#" = 3 ] && [ "$3" = "$HOME" ] || exit 1
+case "$2" in
+    -foo) printf '%s\0' "$HOME/x-foo" "$HOME/-foo 2.txt" "$HOME/-FOO/" "$HOME/x-foo" "$HOME/-foo link" ;;
+    cap) i=0; while [ "$i" -lt 400 ]; do printf '%s\0' "$HOME/cap$i"; i=$((i + 1)); done ;;
+    many) printf '%s\0' "$HOME"/many* ;;
+    bad) printf '%s' "$HOME/incomplete" ;;
+    *) exit 2 ;;
+esac
+)sh");
+            fd.close();
+            QVERIFY(fd.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+            QVERIFY(QDir().mkdir(dir.filePath("-FOO")));
+            QVERIFY(QFile::link(dir.filePath("missing"), dir.filePath("-foo link")));
+            for (const auto &name : {"x-foo", "-foo 2.txt", "cap0"})
+                QVERIFY(QFile(dir.filePath(name)).open(QIODevice::WriteOnly));
+            for (int i = 0; i < 51; ++i)
+                QVERIFY(QFile(dir.filePath("many" + QString::number(i))).open(QIODevice::WriteOnly));
+            auto environment = QProcessEnvironment::systemEnvironment();
+            environment.insert("CLAVIS_FD_FIXTURE", "1");
+            environment.insert("HOME", dir.path());
+            environment.insert("PATH", dir.path());
+            QProcess process;
+            process.setProcessEnvironment(environment);
+            process.start(QCoreApplication::applicationFilePath(), {"boundedFileSearch"});
+            QVERIFY(process.waitForFinished());
+            const auto output = process.readAllStandardOutput() + process.readAllStandardError();
+            QVERIFY2(process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0, output.constData());
+            return;
+        }
+        DesktopFiles files;
+        QVERIFY(files.fileStatus().value("canSearch").toBool());
+        QSignalSpy results(&files, &DesktopFiles::fileSearchFinished);
+        files.searchFiles("bad", 1);
+        files.cancelFileSearch();
+        files.searchFiles("-foo", 2);
+        QVERIFY(results.wait(5000));
+        QCOMPARE(results.first().first().toInt(), 2);
+        const auto result = results.takeFirst().at(1).toMap();
+        QVERIFY(!result.value("limited").toBool());
+        const auto entries = result.value("entries").toList();
+        QCOMPARE(entries.size(), 4);
+        QCOMPARE(entries.at(0).toMap().value("name").toString(), "-FOO");
+        QVERIFY(entries.at(0).toMap().value("isDirectory").toBool());
+        QCOMPARE(entries.at(1).toMap().value("name").toString(), "-foo 2.txt");
+        QCOMPARE(entries.at(2).toMap().value("kind").toString(), "symlink");
+        QVERIFY(!entries.at(2).toMap().value("targetAvailable").toBool());
+        QCOMPARE(entries.at(3).toMap().value("name").toString(), "x-foo");
+        files.searchFiles("many", 3);
+        QVERIFY(results.wait(5000));
+        const auto many = results.takeFirst().at(1).toMap();
+        QVERIFY(many.value("limited").toBool());
+        QCOMPARE(many.value("entries").toList().size(), 50);
+        files.searchFiles("cap", 4);
+        QVERIFY(results.wait(5000));
+        const auto cap = results.takeFirst().at(1).toMap();
+        QVERIFY(cap.value("limited").toBool());
+        QCOMPARE(cap.value("entries").toList().size(), 1);
+        files.searchFiles("bad", 5);
+        QVERIFY(results.wait(5000));
+        QCOMPARE(results.takeFirst().at(1).toMap().value("error").toString(), "file_search_failed");
+    }
+    void fileActionErrors()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto desktop = dir.filePath("entry.Desktop");
+        QVERIFY(QFile(desktop).open(QIODevice::WriteOnly));
+        const auto link = dir.filePath("notes.txt");
+        QVERIFY(QFile::link(desktop, link));
+        DesktopFiles files;
+        QSignalSpy results(&files, &DesktopFiles::fileActionFinished);
+        const auto check = [&](const QString &action, const QString &path, const QString &code) {
+            const auto id = files.requestFileAction(action, path);
+            QVERIFY(results.wait(5000));
+            const auto signal = results.takeFirst();
+            QCOMPARE(signal.first().toUInt(), id);
+            const auto response = signal.at(1).toMap();
+            QCOMPARE(response.value("command").toString(), "file." + action);
+            QCOMPARE(response.value("path").toString(), path);
+            QVERIFY(!response.value("ok").toBool());
+            QCOMPARE(response.value("error").toMap().value("code").toString(), code);
+        };
+        check("open", "relative.txt", "invalid_path");
+        check("open", link, "file_execution_blocked");
+        QVERIFY(QFile::remove(desktop));
+        check("open", link, "file_missing");
+        check("reveal", dir.filePath("missing/item"), "directory_missing");
+    }
     void referencesPreserveNamesAndSymlinks()
     {
         QTemporaryDir dir;

@@ -27,6 +27,7 @@ file(GLOB_RECURSE CLAVIS_TRANSLATION_SOURCES CONFIGURE_DEPENDS
 )
 list(APPEND CLAVIS_TRANSLATION_SOURCES
     "${CLAVIS_SOURCE_ROOT}/core/plugin/keyboard/src/shortcut_recorder.cpp"
+    "${CLAVIS_SOURCE_ROOT}/core/plugin/lyrics/src/lyrics.cpp"
     "${CLAVIS_SOURCE_ROOT}/AppShell.qml"
     "${CLAVIS_SOURCE_ROOT}/shell.qml"
     "${CLAVIS_SOURCE_ROOT}/tools/window-preview/Preview.qml"

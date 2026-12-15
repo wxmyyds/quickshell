@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.SystemTray
 import qs.Common
 
@@ -12,7 +11,7 @@ Singleton {
     readonly property string configDir: Paths.configHome
     readonly property string filePath: configDir + "/tray.json"
 
-    property bool storeReady: false
+    readonly property bool storeReady: configFile.writable
     property bool showItemId: false
     property bool invertPinnedItems: true
     property bool filterPassive: true
@@ -105,33 +104,13 @@ Singleton {
         root.save();
     }
 
-    Process {
-        id: ensureStoreDir
-        command: ["mkdir", "-p", root.configDir]
-        running: true
-        onExited: {
-            root.storeReady = true;
-            configFile.reload();
-        }
-    }
-
-    FileView {
+    JsonStore {
         id: configFile
-        path: root.filePath
-
-        onLoaded: {
-            try {
-                root.loadFromObject(JSON.parse(configFile.text().trim() || "{}"));
-            } catch (error) {
-                console.warn("TrayService failed to load:", error);
-                root.loadFromObject(root.defaultConfig());
+        filePath: root.filePath
+        onDocumentLoaded: (document, missing) => {
+            root.loadFromObject(document);
+            if (missing)
                 root.save();
-            }
-        }
-
-        onLoadFailed: {
-            root.loadFromObject(root.defaultConfig());
-            root.save();
         }
     }
 }

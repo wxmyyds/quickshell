@@ -354,9 +354,7 @@ consistent across scale factors.
 ## Material 3 Expressive migration (first pass)
 
 The project now targets Material 3 Expressive. `docs/md3e-guidelines.md` is the
-single source for shape, elevation, color, motion and shared components; the
-older `docs/system-monitor-material3-audit.md` is kept as a historical M3
-snapshot only.
+single source for shape, elevation, color, motion and shared components.
 
 - Grouped rows now take their radii from `Appearance.rounding.group` (16) and
   `Appearance.rounding.seam` (4) instead of the duplicate `Metrics.corner*`
@@ -443,7 +441,7 @@ now reproduced from source.
 - **Generation wiring**: `scripts/theme/generate_theme_colors.sh` runs
   `clavis-mcu` once per generation to write `colors-light.json` and
   `colors-dark.json` from a single seed, then renders external templates
-  (btop/cava/kitty/yazi, user templates) through the same engine. `--spec
+  (btop/cava/kitty/yazi, user templates) with that seed through the same engine. `--spec
   2021|2025` selects the color spec; `ThemeService` passes the resolved value
   from `PersonalizationConfig.effectiveColorSpec()`. `matugen`,
   `python-materialyoucolor` and the previous Python generator are removed.

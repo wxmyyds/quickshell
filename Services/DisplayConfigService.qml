@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Clavis.Niri
+import Clavis.Runtime
 import qs.Common
 import "../Common/functions/DisplayConfiguration.js" as Config
 
@@ -25,10 +26,11 @@ Singleton {
     property var identityCollisions: []
     property string previousCombination: ""
     property string operationKind: ""
-    property string commandPending: ""
-    readonly property bool busy: token !== "" || operation.running
-    readonly property bool confirming: phase === "confirming" && commandPending === "" && operationKind
-                                       !== "keep"
+    property string statusPath: ""
+    property string cleanupToken: ""
+    property bool controlSent: false
+    readonly property bool busy: token !== "" || cleanupToken !== "" || operation.running
+    readonly property bool confirming: phase === "confirming" && !controlSent
     readonly property bool dirty: Config.canonical(Config.patches(draft)) !== Config.canonical(Config.patches(
                                                                                                    baseline))
     readonly property var selected: draft.find(r => r.key === selection) || null
@@ -103,27 +105,55 @@ Singleton {
         operation.running = true;
     }
     function keep() {
-        if (confirming) {
-            phase = "saving";
-            commandPending = "keep";
-            poll();
-        }
+        if (confirming)
+            sendControl("keep");
     }
     function revert() {
-        if (token) {
-            commandPending = "revert";
-            poll();
-        }
+        if (token && !controlSent)
+            sendControl("revert");
     }
-    function poll() {
-        if (!token || operation.running)
+    function sendControl(command) {
+        if (operation.running)
             return;
-        const command = commandPending || "status";
-        commandPending = "";
+        controlSent = true;
         invoke({
                    operation: command,
                    token: token
                });
+    }
+    function cleanup() {
+        if (!cleanupToken || operation.running)
+            return;
+        invoke({
+                   operation: "cleanup",
+                   token: cleanupToken
+               });
+    }
+    function handleStatus(result) {
+        if (result.schemaVersion !== 1 || !["validating", "applying", "confirming", "saving", "kept",
+                                            "reverted"].includes(result.phase))
+            throw new Error("Unsupported preview response");
+        phase = result.phase;
+        remaining = result.remaining || 0;
+        if (phase !== "kept" && phase !== "reverted")
+            return;
+        cleanupToken = token;
+        statusPath = "";
+        token = "";
+        controlSent = false;
+        if (phase === "kept")
+            baseline = Config.clone(draft);
+        else
+            draft = Config.clone(baseline);
+        phase = "idle";
+        error = result.error || "";
+        const restoreErrors = result.restoreErrors || [];
+        if (restoreErrors.length)
+            error += "\n" + restoreErrors.join("\n");
+        completionNotice = result.phase === "reverted" && result.error === "Changes reverted" &&
+                !restoreErrors.length ? error : "";
+        refresh();
+        Qt.callLater(root.cleanup);
     }
     function identifyDisplays() {
         identify = true;
@@ -177,11 +207,31 @@ Singleton {
         interval: 3500
         onTriggered: root.identify = false
     }
-    Timer {
-        interval: 400
-        running: root.token !== ""
-        repeat: true
-        onTriggered: root.poll()
+    // The guard replaces the file atomically. Watch its parent as well as the current inode.
+    ConfigFileWatch {
+        paths: root.statusPath ? [root.statusPath] : []
+        onChanged: {
+            if (root.statusPath)
+                statusFile.reload();
+        }
+    }
+    FileView {
+        id: statusFile
+        path: root.statusPath
+        printErrors: false
+        onLoaded: {
+            if (!root.statusPath)
+                return;
+            try {
+                root.handleStatus(JSON.parse(text()));
+            } catch (e) {
+                root.error = String(e);
+            }
+        }
+        onLoadFailed: reason => {
+            if (root.statusPath)
+                root.error = root.statusPath + ": " + FileViewError.toString(reason);
+        }
     }
     Process {
         id: operation
@@ -198,42 +248,25 @@ Singleton {
                     throw new Error("Unsupported preview response");
                 if (code !== 0)
                     throw new Error(result.error || diagnostic.text);
-                if (root.operationKind === "cleanup")
-                    Qt.callLater(function () {
-                        root.reload(false);
-                    });
-                if (result.token)
+                if (root.operationKind === "start") {
+                    if (!result.token || !result.statusPath || !result.statusPath.startsWith("/") ||
+                            !result.statusPath.endsWith("/" + result.token + "/status.json"))
+                        throw new Error("Invalid preview status path");
                     root.token = result.token;
-                if (result.phase)
-                    root.phase = result.phase;
-                root.remaining = result.remaining || 0;
-                if (result.phase === "kept" || result.phase === "reverted") {
-                    const old = root.token;
-                    root.token = "";
-                    root.phase = "idle";
-                    root.commandPending = "";
-                    if (result.phase === "kept")
-                        root.baseline = Config.clone(root.draft);
-                    else
-                        root.draft = Config.clone(root.baseline);
-                    root.error = result.error || "";
-                    if (result.restoreErrors && result.restoreErrors.length)
-                        root.error += "\n" + result.restoreErrors.join("\n");
-                    root.completionNotice = result.phase === "reverted" && result.error
-                            === "Changes reverted" && !(result.restoreErrors && result.restoreErrors.length)
-                            ? root.error : "";
-                    root.refresh();
-                    Qt.callLater(function () {
-                        root.invoke({
-                                        operation: "cleanup",
-                                        token: old
-                                    });
-                    });
+                    root.statusPath = result.statusPath;
                 }
             } catch (e) {
-                root.error = String(e);
+                root.controlSent = false;
+                root.error = root.error ? root.error + "\n" + String(e) : String(e);
                 if (!root.token)
                     root.phase = "idle";
+            }
+            // A terminal status can arrive before keep/revert exits.
+            if (root.operationKind === "cleanup") {
+                root.cleanupToken = "";
+                Qt.callLater(() => root.reload(false));
+            } else if (root.cleanupToken) {
+                Qt.callLater(root.cleanup);
             }
         }
     }

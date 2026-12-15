@@ -152,8 +152,8 @@ Item {
                                "description": dayPart.weatherText || item.weatherText || qsTr("Unknown"),
                                "maxTemp": Math.round(UiPreferences.weatherTemperature(Number(
                                                                                           item.temperatureMaxC
-                                                                                          || dayPart.temperatureC
-                                                                                          || 0))) + "°",
+                                                                                          ?? dayPart.temperatureC
+                                                                                          ?? 0))) + "°",
                                "minTemp": Math.round(UiPreferences.weatherTemperature(Number(
                                                                                           item.temperatureMinC
                                                                                           || 0))) + "°"
@@ -258,7 +258,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.preferredWidth: 42
                             Layout.preferredHeight: 42
-                            running: WeatherPlugin.loading
+                            running: root.active && !root.hasWeather && WeatherPlugin.loading
                             visible: running
                             Material.accent: Appearance.colors.colPrimary
                         }

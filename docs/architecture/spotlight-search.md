@@ -141,37 +141,8 @@ with `>` preserves the previous context: Esc or a fresh Backspace on empty input
 returns to it, including its query and presentation overrides. Tools opened from
 that palette return to Commands first. Explicit mode switches discard this history.
 
-`SpotlightTemplateController` presents two Time Zone templates: current time to
-another zone, or a conversion between two zones. After choosing a template,
-Time Zone and Currency share `SpotlightConversionEditor`: plain text slots,
-text selection, local unit candidates, and whole-expression copying. In the
-explicit time template is seeded with the current local date and time each time
-it is chosen; the backend resolves its local IANA zone. Either time slot can then
-drive the conversion (a copied tzfile without an IANA name requires choosing an
-explicit source zone before reverse editing); derived times
-retain their date across midnight. The current-time template keeps its source
-read-only. Ctrl+A followed by Backspace/Delete, or a fresh Backspace on an empty
-field, returns to template selection. UTC offsets, day differences and DST
-ambiguity choices remain visible.
-
-Currency has an independent `SpotlightCurrencyController`.
-The confirmed pair drives a unit-rate request through `SpotlightToolService`;
-slot focus, currency drafts, amounts and driver changes never submit requests.
-`SpotlightCurrency` performs bounded decimal-string multiplication/division and
-local candidate ranking. Reverse conversion rounds half-even to 24 decimal
-places. Derived output reads the current driver and a generation-checked rate
-for the confirmed pair; it never writes into the driving slot. Clipboard writes
-reuse the service or the active TextInput's native selection copy.
+Web, settings and IPC action searches use the same command session and input field.
 
 The existing Web press/shadow/pill progress is reused for every temporary state.
 Replacement exits the displayed label before presenting the next label. Input and
 blur share the transformed search surface. The four-button shader/motion is unchanged.
-
-`SpotlightToolService` is the only tool process owner. It negotiates `key tool status`,
-caches local catalogs and serializes evaluation with debounce, cancellation and a
-bounded deadline. Request generation plus session instance rejects obsolete output.
-Input edits clear the copyable result before evaluation. Tool errors do not disable
-command navigation. Calculator uses isolated qalc; currency uses fixed ECB reference
-rates with a dated 24-hour on-demand cache; time uses system IANA transition rules.
-The public key-cli protocol documents exact limits and error/result fields; neither
-repository imports implementation code or build artifacts from the other.

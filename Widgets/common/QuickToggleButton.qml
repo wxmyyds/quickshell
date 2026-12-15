@@ -274,25 +274,18 @@ Rectangle {
             setGroupClickIndex();
         }
 
-        onReleased: event => {
-            root.down = false;
-            if (event.button !== Qt.LeftButton)
+        onReleased: root.down = false
+        onCanceled: root.down = false
+        onClicked: event => {
+            if (event.button !== Qt.LeftButton || root.editMode || root.suppressRelease)
                 return;
-            if (root.editMode)
-                return;
-            if (root.suppressRelease) {
-                root.suppressRelease = false;
-                return;
-            }
-
             if (root.expandedAltAction)
                 root.altTriggered();
             else
                 root.triggered();
         }
-        onCanceled: root.down = false
-        onPressAndHold: {
-            if (root.editMode)
+        onPressAndHold: event => {
+            if (event.button !== Qt.LeftButton || root.editMode)
                 return;
             root.down = false;
             root.suppressRelease = true;
@@ -300,7 +293,7 @@ Rectangle {
         }
         onWheel: wheel => {
             wheel.accepted = root.editMode;
-            if (root.editMode)
+            if (root.editMode && wheel.angleDelta.y !== 0)
                 root.wheelMoved(wheel.angleDelta.y);
         }
     }

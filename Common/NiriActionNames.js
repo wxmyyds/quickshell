@@ -4,9 +4,6 @@ function translated(name) {
     case "Weather sidebar: toggle": return qsTranslate("NiriActions", "Weather sidebar: toggle");
     case "Sidebar drawer: toggle": return qsTranslate("NiriActions", "Sidebar drawer: toggle");
     case "Spotlight: Commands": return qsTranslate("NiriActions", "Spotlight: Commands");
-    case "Spotlight: Calculator": return qsTranslate("NiriActions", "Spotlight: Calculator");
-    case "Spotlight: Currency": return qsTranslate("NiriActions", "Spotlight: Currency");
-    case "Spotlight: Time zone": return qsTranslate("NiriActions", "Spotlight: Time zone");
     case "Spotlight: Light theme": return qsTranslate("NiriActions", "Spotlight: Light theme");
     case "Spotlight: Dark theme": return qsTranslate("NiriActions", "Spotlight: Dark theme");
     case "Spotlight: Search settings": return qsTranslate("NiriActions", "Spotlight: Search settings");

@@ -43,6 +43,16 @@
       "defaultInstall": true
     },
     {
+      "package": "python",
+      "purpose": "Search catalog generation and script contract tests",
+      "defaultInstall": true
+    },
+    {
+      "package": "glib2",
+      "purpose": "GIO Unix headers and pkg-config metadata for Clavis.Files",
+      "defaultInstall": true
+    },
+    {
       "package": "pkgconf",
       "purpose": "Native dependency discovery",
       "defaultInstall": true
@@ -111,13 +121,13 @@
   ],
   "check": [
     {
-      "package": "niri",
-      "purpose": "Configuration validation and display preview contract tests",
+      "package": "dbus",
+      "purpose": "Private session bus for lyrics contract tests",
       "defaultInstall": true
     },
     {
-      "package": "python",
-      "purpose": "Script contract tests",
+      "package": "niri",
+      "purpose": "Configuration validation and display preview contract tests",
       "defaultInstall": true
     },
     {
@@ -140,11 +150,6 @@
     {
       "package": "shellcheck",
       "purpose": "Shell quality checks",
-      "defaultInstall": true
-    },
-    {
-      "package": "python",
-      "purpose": "Release tooling",
       "defaultInstall": true
     },
     {
@@ -240,7 +245,7 @@
     },
     {
       "package": "python",
-      "purpose": "Niri configuration tools; vendored kdl parser",
+      "purpose": "Release tooling and Niri configuration tools; vendored kdl parser",
       "defaultInstall": true
     },
     {
@@ -309,7 +314,7 @@
         },
         {
           "package": "key-cli>=2026.9.25",
-          "purpose": "Shell lifecycle and JSON/JSONL system metrics protocol v1",
+          "purpose": "System metrics, keyboard LEDs, recording and clipboard backends",
           "defaultInstall": true
         },
         {

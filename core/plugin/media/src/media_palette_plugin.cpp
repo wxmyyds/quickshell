@@ -2,6 +2,10 @@
 
 #include "media_palette_backend.h"
 
+#include <QFutureWatcher>
+#include <QTimer>
+#include <QtConcurrentRun>
+
 MediaPalettePlugin::MediaPalettePlugin(QObject *parent) : QObject(parent)
 {
     const MediaPalette palette = MediaPaletteBackend::fallbackPalette(QColor(QStringLiteral("#88d0ec")));
@@ -16,18 +20,38 @@ QColor MediaPalettePlugin::track() const { return m_track; }
 
 void MediaPalettePlugin::extract(const QString &artUrl, const QColor &fallback)
 {
-    const QString normalizedArtUrl = artUrl.trimmed();
-    const QColor normalizedFallback = fallback.isValid() ? fallback : QColor(QStringLiteral("#88d0ec"));
-
-    if (normalizedArtUrl == m_lastArtUrl && normalizedFallback == m_lastFallback)
+    // Players may replace a file in place or publish its URL before it is readable.
+    // Coalesce queued requests, but never treat a URL as a permanent cache key.
+    m_artUrl = artUrl.trimmed();
+    m_fallback = fallback.isValid() ? fallback : QColor(QStringLiteral("#88d0ec"));
+    if (m_pending)
         return;
+    m_pending = true;
+    if (!m_running)
+        QTimer::singleShot(0, this, &MediaPalettePlugin::startExtraction);
+}
 
-    m_lastArtUrl = normalizedArtUrl;
-    m_lastFallback = normalizedFallback;
-
-    const MediaPalette palette = MediaPaletteBackend::extract(normalizedArtUrl, normalizedFallback);
-    if (applyPalette(palette.primary, palette.onPrimary, palette.track))
-        emit paletteChanged();
+void MediaPalettePlugin::startExtraction()
+{
+    m_running = true;
+    m_pending = false;
+    auto *watcher = new QFutureWatcher<MediaPalette>(this);
+    connect(watcher, &QFutureWatcher<MediaPalette>::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        if (m_pending) {
+            startExtraction();
+            return;
+        }
+        m_running = false;
+        const auto palette = watcher->result();
+        if (applyPalette(palette.primary, palette.onPrimary, palette.track))
+            emit paletteChanged();
+    });
+    // The worker can outlive the QML engine; only the watcher references this plugin.
+    const auto extract = [url = m_artUrl, fallback = m_fallback] {
+        return MediaPaletteBackend::extract(url, fallback);
+    };
+    watcher->setFuture(QtConcurrent::run(extract));
 }
 
 bool MediaPalettePlugin::applyPalette(const QColor &primary, const QColor &onPrimary, const QColor &track)

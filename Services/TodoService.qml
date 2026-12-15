@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Common
 
 Singleton {
@@ -11,43 +10,32 @@ Singleton {
     readonly property string stateDir: Paths.stateHome
     readonly property string filePath: stateDir + "/todo.json"
 
-    property bool storeReady: false
-    property bool ready: false
+    readonly property bool ready: todoFile.writable
     property var list: []
 
-    function normalizeList(value) {
-        if (!Array.isArray(value))
-            return [];
-
-        return value
-            .filter(item => item && typeof item.content === "string")
-            .map(item => ({
-                "content": item.content,
-                "done": item.done === true
-            }));
-    }
-
     function save() {
-        if (!root.storeReady || !root.ready)
+        if (!root.ready)
             return;
         todoFile.setText(JSON.stringify(root.list, null, 2));
     }
 
     function addTask(description) {
         const content = String(description || "").trim();
-        if (content.length === 0)
+        if (!root.ready || content.length === 0)
             return false;
 
-        root.list = [...root.list, {
-            "content": content,
-            "done": false
-        }];
+        root.list = [...root.list,
+                     {
+                         "content": content,
+                         "done": false
+                     }
+                ];
         root.save();
         return true;
     }
 
     function setDone(index, done) {
-        if (index < 0 || index >= root.list.length)
+        if (!root.ready || index < 0 || index >= root.list.length)
             return;
 
         const updated = root.list.slice();
@@ -68,7 +56,7 @@ Singleton {
     }
 
     function deleteItem(index) {
-        if (index < 0 || index >= root.list.length)
+        if (!root.ready || index < 0 || index >= root.list.length)
             return;
 
         const updated = root.list.slice();
@@ -77,44 +65,24 @@ Singleton {
         root.save();
     }
 
-    Process {
-        id: ensureStateDir
-
-        command: ["mkdir", "-p", root.stateDir]
-        running: true
-
-        onExited: {
-            root.storeReady = true;
-            todoFile.reload();
-        }
-    }
-
-    FileView {
+    JsonStore {
         id: todoFile
-
-        path: root.filePath
-
-        onLoaded: {
-            try {
-                root.list = root.normalizeList(JSON.parse(todoFile.text().trim() || "[]"));
-            } catch (error) {
-                console.warn("TodoService failed to load:", error);
-                root.list = [];
+        directoryStatus: StoreDirectories.stateStatus
+        filePath: root.filePath
+        arrayRoot: true
+        onDocumentLoaded: document => {
+            const items = [];
+            for (const item of document) {
+                if (!item || typeof item.content !== "string") {
+                    reject("Invalid task list");
+                    return;
+                }
+                items.push({
+                               content: item.content,
+                               done: item.done === true
+                           });
             }
-
-            root.ready = true;
-        }
-
-        onLoadFailed: error => {
-            if (!root.storeReady)
-                return;
-
-            if (error !== FileViewError.FileNotFound)
-                console.warn("TodoService failed to open:", error);
-
-            root.list = [];
-            root.ready = true;
-            root.save();
+            root.list = items;
         }
     }
 }

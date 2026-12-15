@@ -41,7 +41,8 @@ Singleton {
     property string sidebarCookieMinuteHandStyle: "medium"
     property string sidebarCookieSecondHandStyle: "dot"
     property string sidebarCookieDateStyle: "bubble"
-    property bool storeReady: false
+    readonly property bool storeReady: prefsFile.writable
+    readonly property string storeError: prefsFile.errorDetails
     property bool preferencesReady: false
     property bool savePending: false
     property bool systemThemeWriteQueued: false
@@ -375,7 +376,6 @@ Singleton {
         const enabled = !!value;
         root.darkMode = enabled;
         root.requestedDarkMode = enabled;
-        root.save();
         root.systemThemeWriteQueued = true;
         themePoller.running = false;
         root.writeSystemColorScheme();
@@ -587,31 +587,13 @@ Singleton {
                                          }, null, 2));
     }
 
-    Process {
-        id: ensureStoreDir
-
-        command: ["mkdir", "-p", root.configDir]
-        running: true
-        onExited: {
-            root.storeReady = true;
-            prefsFile.reload();
-            if (root.savePending)
-                root.save();
-        }
-    }
-
-    FileView {
+    JsonStore {
         id: prefsFile
-
-        path: root.filePath
+        filePath: root.filePath
         watchChanges: true
-        blockLoading: true
-        blockWrites: true
-        atomicWrites: true
         onFileChanged: preferencesReloadDebounce.restart()
-        onLoaded: {
+        onDocumentLoaded: (parsed, missing) => {
             try {
-                const parsed = JSON.parse(prefsFile.text().trim() || "{}");
                 if (typeof parsed.dndEnabled === "boolean")
                     root.dndEnabled = parsed.dndEnabled;
                 root.notificationTimeoutMs = root.normalizedNotificationTimeout(parsed.notificationTimeoutMs);
@@ -701,13 +683,12 @@ Singleton {
                 root.recordingSystemAudioDirectory = root.normalizedRecordingDirectory(
                             parsed.recordingSystemAudioDirectory, root.defaultRecordingSystemAudioDirectory);
             } catch (error) {
-                console.warn("UiPreferences failed to load:", error);
+                prefsFile.reject(error);
+                return;
             }
             root.preferencesReady = true;
-        }
-        onLoadFailed: {
-            root.preferencesReady = true;
-            root.save();
+            if (missing || root.savePending)
+                root.save();
         }
     }
 

@@ -3,6 +3,8 @@ qt_add_library(ClavisRuntimeCore STATIC)
 target_sources(ClavisRuntimeCore PRIVATE
     runtime/clavis_paths.h
     runtime/clavis_paths.cpp
+    runtime/recording_state.h
+    runtime/recording_state.cpp
     runtime/udev_monitor.h
     runtime/udev_monitor.cpp
     runtime/backlight_reading.h

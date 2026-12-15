@@ -14,7 +14,8 @@ Singleton {
     property var records: ({})
     property var pending: ({})
     property bool ready: false
-    property bool storeReady: false
+    readonly property var directoryStatus: StoreDirectories.stateStatus
+    readonly property bool storeReady: directoryStatus === 0
     property bool writable: false
 
     function finishLoad(history, canWrite) {
@@ -58,16 +59,10 @@ Singleton {
                                          }, null, 2));
     }
 
-    Process {
-        command: ["mkdir", "-p", Paths.stateHome]
-        running: true
-        onExited: exitCode => {
-            if (exitCode === 0)
-                root.storeReady = true;
-            else {
-                console.warn("SpotlightAppUsage: state directory unavailable; using session history");
-                root.finishLoad({}, false);
-            }
+    onDirectoryStatusChanged: {
+        if (directoryStatus !== null && directoryStatus !== 0) {
+            console.warn("SpotlightAppUsage: state directory unavailable; using session history");
+            root.finishLoad({}, false);
         }
     }
 

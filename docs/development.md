@@ -4,6 +4,9 @@ M3Shapes 源码固定在 `third-party/m3shapes/`，随 Clavis 的 CMake 构建�
 `build/qml/Clavis/M3Shapes`，QML 使用 `import Clavis.M3Shapes`。不需要安装
 外部 M3Shapes 包，也不要向构建目录复制系统模块或创建同名软链接。
 
+本 fork 的编译、自动化测试和打包只在 GitHub Actions 执行。以下命令说明开发入口与
+构建树的关系，不是本机验证步骤。切换软链、安装或重启均须单独授权。
+
 源码开发使用 Quickshell 的 XDG 配置优先级和 CMake 生成的 import tree：
 
 ```bash
@@ -14,7 +17,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 
 MALLOC_CONF="${MALLOC_CONF-thp:never,narenas:4,dirty_decay_ms:3000}" \
-QML_IMPORT_PATH="$PWD/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}" key shell
+QML_IMPORT_PATH="$PWD/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}" qs -c clavis -n
 ```
 
 源码目录优先于 `/etc/xdg/quickshell/clavis`。QML 保存后可热重载；C++ plugin 需要
@@ -51,8 +54,8 @@ python3 scripts/release.py bundle-resources --directory . --cache .packaging/res
 后不必保留这些被忽略的资源，但重新开发前需要重新生成。
 
 `clavis-shell.service` 在启动前设置 jemalloc 的内存策略：禁用分配器的透明大页、
-限制自动 arena 数量为 4，并将空闲脏页回收时间设为 3 秒。直接运行 `key shell` 或
-`qs -c clavis` 时也应像上面一样传入 `MALLOC_CONF`；此写法保留已显式设置的值
+限制自动 arena 数量为 4，并将空闲脏页回收时间设为 3 秒。直接运行
+`qs -c clavis -n` 时也应像上面一样传入 `MALLOC_CONF`；此写法保留已显式设置的值
 （包括空值）。不使用 jemalloc 的 Quickshell 构建会忽略它，不需要预加载分配器。
 该变量不能放进 `shell.qml` 的 Env pragma，解析 QML 时分配器已经初始化；更改策略
 需要重新启动进程，热重载不生效。服务的自定义策略可通过用户 drop-in 的
@@ -100,7 +103,8 @@ key-cli 复用自身 unit 补齐；它与 Shell 仍独立运行。
 
 fish 可选择 `fish_add_path --universal --move ~/Projects/key-cli/.venv/bin`，这也会
 影响 python/pip。服务不依赖 fish PATH，使用生成的绝对 `.venv/bin/key` 路径。
-`key shell` 自动传播自身入口到 `CLAVIS_KEY`，剪贴板回调也使用启动它的 key。
+仓库中的 Shell unit 直接运行 `qs`，不会自动选择某个开发版后端。联调时显式设置
+`CLAVIS_KEY`；旧的 `ExecStart` drop-in 优先于基础 unit，切换前应检查实际生效的入口。
 普通 Python 修改对新进程直接生效；已有 watcher 按需重启，安装元数据改变才需
 重装 editable 环境。不要重复 makepkg 或安装系统包来测试普通源码修改。
 

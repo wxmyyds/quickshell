@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Common
 import qs.Services
 
 Singleton {
@@ -14,10 +15,7 @@ Singleton {
     readonly property int maximumDiagnosticLines: 20
     readonly property int maximumDiagnosticCharacters: 2048
 
-    property string commandName: {
-        const configured = String(Quickshell.env("CLAVIS_KEY") || "").trim();
-        return configured !== "" ? configured : "key";
-    }
+    readonly property string commandName: Paths.stableKey
     property int configuredIntervalMs: UiPreferences.systemMonitorIntervalMs
     property double sourceIntervalMs: 0
     readonly property int intervalMs: configuredIntervalMs

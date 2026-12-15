@@ -18,7 +18,8 @@ Rectangle {
 
     function lastButtonRadius() {
         const buttons = row.buttonItems();
-        return buttons.length > 0 ? buttons[buttons.length - 1].radius + root.padding : Appearance.rounding.small;
+        return buttons.length > 0 ? buttons[buttons.length - 1].radius + root.padding :
+                                    Appearance.rounding.small;
     }
 
     color: "transparent"
@@ -37,7 +38,7 @@ Rectangle {
         spacing: 6
 
         property int clickIndex: -1
-        property int childrenCount: 0
+        property int childrenCount: buttonItems().length
 
         function buttonItems() {
             let buttons = [];
@@ -52,12 +53,5 @@ Rectangle {
         function indexOfButton(button) {
             return buttonItems().indexOf(button);
         }
-
-        function refreshChildrenCount() {
-            childrenCount = buttonItems().length;
-        }
-
-        Component.onCompleted: refreshChildrenCount()
-        onChildrenChanged: refreshChildrenCount()
     }
 }

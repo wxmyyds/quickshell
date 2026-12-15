@@ -172,7 +172,7 @@ Item {
         to: 1
         duration: 4800
         loops: Animation.Infinite
-        running: root.running
+        running: root.running && root.visible
     }
 
     onAnimationProgressChanged: shapeCanvas.requestPaint()

@@ -28,64 +28,62 @@ namespace ts = material_color_utilities::ts;
 constexpr int kDecodeEdge = 128; // MD3 recommends ~112-128 px for quantization.
 constexpr int kQuantizeColors = 128;
 
-// Clavis role table: JSON key (snake_case) -> ColorSpec accessor (CamelCase).
-// The 58 documented Material 3 roles are all covered; surface_variant is
-// remapped to surface_container_highest as in the 2025 spec.
+// Keep the JSON keys and their virtual spec accessors in one checked table.
 struct RoleEntry {
     const char *key;
-    const char *accessor;
+    const ts::DynamicColor &(ts::ColorSpec2021::*accessor)() const;
 };
 
 constexpr RoleEntry kRoles[] = {
-    {"background", "background"},
-    {"on_background", "onBackground"},
-    {"surface", "surface"},
-    {"on_surface", "onSurface"},
-    {"surface_variant", "surfaceVariant"},
-    {"on_surface_variant", "onSurfaceVariant"},
-    {"surface_dim", "surfaceDim"},
-    {"surface_bright", "surfaceBright"},
-    {"surface_container_lowest", "surfaceContainerLowest"},
-    {"surface_container_low", "surfaceContainerLow"},
-    {"surface_container", "surfaceContainer"},
-    {"surface_container_high", "surfaceContainerHigh"},
-    {"surface_container_highest", "surfaceContainerHighest"},
-    {"surface_tint", "surfaceTint"},
-    {"inverse_surface", "inverseSurface"},
-    {"inverse_on_surface", "inverseOnSurface"},
-    {"inverse_primary", "inversePrimary"},
-    {"outline", "outline"},
-    {"outline_variant", "outlineVariant"},
-    {"scrim", "scrim"},
-    {"shadow", "shadow"},
-    {"primary", "primary"},
-    {"on_primary", "onPrimary"},
-    {"primary_container", "primaryContainer"},
-    {"on_primary_container", "onPrimaryContainer"},
-    {"primary_fixed", "primaryFixed"},
-    {"primary_fixed_dim", "primaryFixedDim"},
-    {"on_primary_fixed", "onPrimaryFixed"},
-    {"on_primary_fixed_variant", "onPrimaryFixedVariant"},
-    {"secondary", "secondary"},
-    {"on_secondary", "onSecondary"},
-    {"secondary_container", "secondaryContainer"},
-    {"on_secondary_container", "onSecondaryContainer"},
-    {"secondary_fixed", "secondaryFixed"},
-    {"secondary_fixed_dim", "secondaryFixedDim"},
-    {"on_secondary_fixed", "onSecondaryFixed"},
-    {"on_secondary_fixed_variant", "onSecondaryFixedVariant"},
-    {"tertiary", "tertiary"},
-    {"on_tertiary", "onTertiary"},
-    {"tertiary_container", "tertiaryContainer"},
-    {"on_tertiary_container", "onTertiaryContainer"},
-    {"tertiary_fixed", "tertiaryFixed"},
-    {"tertiary_fixed_dim", "tertiaryFixedDim"},
-    {"on_tertiary_fixed", "onTertiaryFixed"},
-    {"on_tertiary_fixed_variant", "onTertiaryFixedVariant"},
-    {"error", "error"},
-    {"on_error", "onError"},
-    {"error_container", "errorContainer"},
-    {"on_error_container", "onErrorContainer"},
+    {"background", &ts::ColorSpec2021::background},
+    {"on_background", &ts::ColorSpec2021::onBackground},
+    {"surface", &ts::ColorSpec2021::surface},
+    {"on_surface", &ts::ColorSpec2021::onSurface},
+    {"surface_variant", &ts::ColorSpec2021::surfaceVariant},
+    {"on_surface_variant", &ts::ColorSpec2021::onSurfaceVariant},
+    {"surface_dim", &ts::ColorSpec2021::surfaceDim},
+    {"surface_bright", &ts::ColorSpec2021::surfaceBright},
+    {"surface_container_lowest", &ts::ColorSpec2021::surfaceContainerLowest},
+    {"surface_container_low", &ts::ColorSpec2021::surfaceContainerLow},
+    {"surface_container", &ts::ColorSpec2021::surfaceContainer},
+    {"surface_container_high", &ts::ColorSpec2021::surfaceContainerHigh},
+    {"surface_container_highest", &ts::ColorSpec2021::surfaceContainerHighest},
+    {"surface_tint", &ts::ColorSpec2021::surfaceTint},
+    {"inverse_surface", &ts::ColorSpec2021::inverseSurface},
+    {"inverse_on_surface", &ts::ColorSpec2021::inverseOnSurface},
+    {"inverse_primary", &ts::ColorSpec2021::inversePrimary},
+    {"outline", &ts::ColorSpec2021::outline},
+    {"outline_variant", &ts::ColorSpec2021::outlineVariant},
+    {"scrim", &ts::ColorSpec2021::scrim},
+    {"shadow", &ts::ColorSpec2021::shadow},
+    {"primary", &ts::ColorSpec2021::primary},
+    {"on_primary", &ts::ColorSpec2021::onPrimary},
+    {"primary_container", &ts::ColorSpec2021::primaryContainer},
+    {"on_primary_container", &ts::ColorSpec2021::onPrimaryContainer},
+    {"primary_fixed", &ts::ColorSpec2021::primaryFixed},
+    {"primary_fixed_dim", &ts::ColorSpec2021::primaryFixedDim},
+    {"on_primary_fixed", &ts::ColorSpec2021::onPrimaryFixed},
+    {"on_primary_fixed_variant", &ts::ColorSpec2021::onPrimaryFixedVariant},
+    {"secondary", &ts::ColorSpec2021::secondary},
+    {"on_secondary", &ts::ColorSpec2021::onSecondary},
+    {"secondary_container", &ts::ColorSpec2021::secondaryContainer},
+    {"on_secondary_container", &ts::ColorSpec2021::onSecondaryContainer},
+    {"secondary_fixed", &ts::ColorSpec2021::secondaryFixed},
+    {"secondary_fixed_dim", &ts::ColorSpec2021::secondaryFixedDim},
+    {"on_secondary_fixed", &ts::ColorSpec2021::onSecondaryFixed},
+    {"on_secondary_fixed_variant", &ts::ColorSpec2021::onSecondaryFixedVariant},
+    {"tertiary", &ts::ColorSpec2021::tertiary},
+    {"on_tertiary", &ts::ColorSpec2021::onTertiary},
+    {"tertiary_container", &ts::ColorSpec2021::tertiaryContainer},
+    {"on_tertiary_container", &ts::ColorSpec2021::onTertiaryContainer},
+    {"tertiary_fixed", &ts::ColorSpec2021::tertiaryFixed},
+    {"tertiary_fixed_dim", &ts::ColorSpec2021::tertiaryFixedDim},
+    {"on_tertiary_fixed", &ts::ColorSpec2021::onTertiaryFixed},
+    {"on_tertiary_fixed_variant", &ts::ColorSpec2021::onTertiaryFixedVariant},
+    {"error", &ts::ColorSpec2021::error},
+    {"on_error", &ts::ColorSpec2021::onError},
+    {"error_container", &ts::ColorSpec2021::errorContainer},
+    {"on_error_container", &ts::ColorSpec2021::onErrorContainer},
 };
 
 ts::Variant variantForScheme(const QString &scheme)
@@ -110,64 +108,6 @@ ts::Variant variantForScheme(const QString &scheme)
 }
 
 QString hex6(uint32_t argb) { return QStringLiteral("#%1").arg(argb & 0xffffff, 6, 16, QLatin1Char('0')); }
-
-const ts::DynamicColor *accessor(const ts::ColorSpec2021 &spec, const char *name)
-{
-#define MATCH(key, mcu_name)                                                                                 \
-    if (std::string(name) == key)                                                                            \
-        return &spec.mcu_name();
-    MATCH("background", background)
-    MATCH("onBackground", onBackground)
-    MATCH("surface", surface)
-    MATCH("onSurface", onSurface)
-    MATCH("surfaceVariant", surfaceVariant)
-    MATCH("onSurfaceVariant", onSurfaceVariant)
-    MATCH("surfaceDim", surfaceDim)
-    MATCH("surfaceBright", surfaceBright)
-    MATCH("surfaceContainerLowest", surfaceContainerLowest)
-    MATCH("surfaceContainerLow", surfaceContainerLow)
-    MATCH("surfaceContainer", surfaceContainer)
-    MATCH("surfaceContainerHigh", surfaceContainerHigh)
-    MATCH("surfaceContainerHighest", surfaceContainerHighest)
-    MATCH("surfaceTint", surfaceTint)
-    MATCH("inverseSurface", inverseSurface)
-    MATCH("inverseOnSurface", inverseOnSurface)
-    MATCH("inversePrimary", inversePrimary)
-    MATCH("outline", outline)
-    MATCH("outlineVariant", outlineVariant)
-    MATCH("scrim", scrim)
-    MATCH("shadow", shadow)
-    MATCH("primary", primary)
-    MATCH("onPrimary", onPrimary)
-    MATCH("primaryContainer", primaryContainer)
-    MATCH("onPrimaryContainer", onPrimaryContainer)
-    MATCH("primaryFixed", primaryFixed)
-    MATCH("primaryFixedDim", primaryFixedDim)
-    MATCH("onPrimaryFixed", onPrimaryFixed)
-    MATCH("onPrimaryFixedVariant", onPrimaryFixedVariant)
-    MATCH("secondary", secondary)
-    MATCH("onSecondary", onSecondary)
-    MATCH("secondaryContainer", secondaryContainer)
-    MATCH("onSecondaryContainer", onSecondaryContainer)
-    MATCH("secondaryFixed", secondaryFixed)
-    MATCH("secondaryFixedDim", secondaryFixedDim)
-    MATCH("onSecondaryFixed", onSecondaryFixed)
-    MATCH("onSecondaryFixedVariant", onSecondaryFixedVariant)
-    MATCH("tertiary", tertiary)
-    MATCH("onTertiary", onTertiary)
-    MATCH("tertiaryContainer", tertiaryContainer)
-    MATCH("onTertiaryContainer", onTertiaryContainer)
-    MATCH("tertiaryFixed", tertiaryFixed)
-    MATCH("tertiaryFixedDim", tertiaryFixedDim)
-    MATCH("onTertiaryFixed", onTertiaryFixed)
-    MATCH("onTertiaryFixedVariant", onTertiaryFixedVariant)
-    MATCH("error", error)
-    MATCH("onError", onError)
-    MATCH("errorContainer", errorContainer)
-    MATCH("onErrorContainer", onErrorContainer)
-#undef MATCH
-    return nullptr;
-}
 
 int hexNibble(QChar c)
 {
@@ -254,10 +194,8 @@ RoleMap generateRoles(uint32_t seed, const QString &scheme, bool dark, int spec,
 
     RoleMap roles;
     for (const RoleEntry &role : kRoles) {
-        const ts::DynamicColor *color = accessor(spec_ref, role.accessor);
-        if (color == nullptr)
-            continue;
-        roles[role.key] = hex6(color->GetArgb(dynamic)).toStdString();
+        const auto &color = (spec_ref.*role.accessor)();
+        roles[role.key] = hex6(color.GetArgb(dynamic)).toStdString();
     }
     return roles;
 }
@@ -302,13 +240,24 @@ bool renderTemplate(const QString &text, const std::map<std::string, std::string
                     *error = QStringLiteral("unsupported template filter: %1").arg(name);
                 return false;
             }
+            bool ok = false;
             if (colon >= 0)
-                filter_amount = filter.mid(colon + 1).trimmed().toDouble();
+                filter_amount = filter.mid(colon + 1).trimmed().toDouble(&ok);
+            if (!ok || !std::isfinite(filter_amount)) {
+                if (error != nullptr)
+                    *error = QStringLiteral("invalid auto_lightness amount: %1").arg(filter);
+                return false;
+            }
             has_filter = true;
         }
-        // rest is "<role>.default.hex" (or "<role>.hex"); take the leading role.
         const int dot = rest.indexOf(QLatin1Char('.'));
-        const QString role_name = dot >= 0 ? rest.left(dot) : rest;
+        const QString role_name = rest.left(dot);
+        const QString suffix = rest.mid(role_name.size());
+        if (!suffix.isEmpty() && suffix != ".default.hex" && suffix != ".hex" && suffix != ".default") {
+            if (error != nullptr)
+                *error = QStringLiteral("unsupported color format: %1").arg(rest);
+            return false;
+        }
         const auto it = roles.find(role_name.toStdString());
         if (it == roles.end()) {
             if (error != nullptr)

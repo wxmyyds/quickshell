@@ -2,6 +2,11 @@
 
 set -eu
 
+if [ "${1:-}" = "--version" ]; then
+    echo "niri 26.04"
+    exit 0
+fi
+
 if [ "${1:-}" = "msg" ] \
     && [ "${2:-}" = "action" ] \
     && [ "${3:-}" = "load-config-file" ]; then
@@ -15,7 +20,7 @@ fi
 
 config=${3:-}
 if [ "${MOCK_NIRI_FAIL:-0}" = "1" ] || grep -q "INVALID" "$config"; then
-    echo "mock validation failed" >&2
+    echo "${MOCK_NIRI_ERROR:-mock validation failed}" >&2
     exit 1
 fi
 

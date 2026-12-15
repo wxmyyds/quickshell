@@ -65,15 +65,25 @@ void NiriPlugin::connectionChanged()
     m_supportsMinimize = false;
     m_supportsMinimizeAnimation = false;
     m_minimizeEffects.clear();
-    emit capabilitiesChanged();
-    emit connectedChanged();
     if (!online) {
+        const bool wasInOverview = m_inOverview;
+        const bool hadLayouts = !m_keyboardLayoutNames.isEmpty() || m_currentKeyboardLayoutIndex != -1;
+        m_inOverview = false;
+        m_keyboardLayoutNames.clear();
+        m_currentKeyboardLayoutIndex = -1;
         m_windows.clear();
         m_workspaces.clear();
         m_outputs.clear();
         publishState(true, true, true);
-        return;
+        if (wasInOverview)
+            emit overviewChanged();
+        if (hadLayouts)
+            emit keyboardLayoutChanged();
     }
+    emit capabilitiesChanged();
+    emit connectedChanged();
+    if (!online)
+        return;
     const auto generation = m_connectionGeneration;
     // Old compositors reject this optional query. That is a capability result,
     // not an action failure, and must never trigger a probing minimize action.
@@ -300,8 +310,10 @@ void NiriPlugin::handleEvent(const QJsonObject &event)
             activeWindows.insert(workspace.id, workspace.activeWindowId);
         m_workspaces.clear();
         for (const QJsonValue &value : items) {
-            NiriWorkspace workspace = parseWorkspace(value.toObject());
-            if (activeWindows.contains(workspace.id) && workspace.activeWindowId == 0)
+            const auto object = value.toObject();
+            NiriWorkspace workspace = parseWorkspace(object);
+            // An explicit null clears the selection; only legacy omissions inherit it.
+            if (!object.contains(QStringLiteral("active_window_id")))
                 workspace.activeWindowId = activeWindows.value(workspace.id);
             m_workspaces.append(workspace);
         }
@@ -333,12 +345,9 @@ void NiriPlugin::handleEvent(const QJsonObject &event)
             if (workspace.id == workspaceId)
                 workspace.activeWindowId = activeId;
         }
-        for (NiriWindow &window : m_windows) {
-            if (window.workspaceId == workspaceId)
-                window.isFocused = activeId != 0 && window.id == activeId;
-        }
+        // A background workspace also has an active window. Only window events
+        // carry global focus, which can even be absent while a layer has focus.
         workspaceChanged = true;
-        windowChanged = true;
     } else if (type == QStringLiteral("WorkspaceUrgencyChanged")) {
         const QJsonObject data = event.value(type).toObject();
         const quint64 id = data.value(QStringLiteral("id")).toInteger();
@@ -356,6 +365,10 @@ void NiriPlugin::handleEvent(const QJsonObject &event)
     } else if (type == QStringLiteral("WindowOpenedOrChanged")) {
         const NiriWindow window =
             parseWindow(event.value(type).toObject().value(QStringLiteral("window")).toObject());
+        if (window.isFocused) {
+            for (auto &other : m_windows)
+                other.isFocused = false;
+        }
         auto it = std::find_if(m_windows.begin(), m_windows.end(),
                                [window](const NiriWindow &candidate) { return candidate.id == window.id; });
         if (it == m_windows.end())

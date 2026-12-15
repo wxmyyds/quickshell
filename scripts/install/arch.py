@@ -31,7 +31,7 @@ MESSAGES = {
 }
 
 
-def run(argv, *, check=True, capture=False, cwd=None, timeout=None):
+def run(argv, *, check=True, capture=False, cwd=None, timeout=None, env=None):
     terminal = None
     if not capture:
         try:
@@ -47,6 +47,7 @@ def run(argv, *, check=True, capture=False, cwd=None, timeout=None):
             stdout=subprocess.PIPE if capture else None,
             stderr=subprocess.PIPE if capture else None,
             cwd=cwd,
+            env=env,
             timeout=timeout,
         )
     finally:
@@ -378,18 +379,33 @@ class Installer:
                 if base not in self.artifacts:
                     self.stage = f"source build {base}"
                     print(f"Building source package {base} as uid {os.geteuid()}", flush=True)
-                    run(["makepkg", "--cleanbuild", "--force", *self.pacman_options], cwd=path)
+                    # Keep both the build and its file list in our temporary work tree,
+                    # regardless of the user's shared PKGDEST in makepkg.conf.
+                    build_env = {**os.environ, "PKGDEST": str(path.resolve())}
+                    run(
+                        ["makepkg", "--cleanbuild", "--force", *self.pacman_options],
+                        cwd=path,
+                        env=build_env,
+                    )
                     paths = run(
-                        ["makepkg", "--packagelist"], capture=True, cwd=path
+                        ["makepkg", "--packagelist"], capture=True, cwd=path, env=build_env
                     ).stdout.splitlines()
                     packages = {}
                     for item in paths:
                         artifact = Path(item).resolve()
-                        if not artifact.is_relative_to(path.resolve()) or not artifact.is_file():
-                            raise ValueError(f"Missing or external package artifact: {item}")
+                        if not artifact.is_relative_to(path.resolve()):
+                            raise ValueError(f"External package artifact: {item}")
+                        # --packagelist predicts a debug split even for font/data packages
+                        # where makepkg finds no symbols and never writes that file.
+                        if not artifact.exists() and artifact.name.startswith(f"{base}-debug-"):
+                            continue
+                        if not artifact.is_file():
+                            raise ValueError(f"Missing package artifact: {item}")
                         meta = run(
                             ["pacman", "-Qqp", str(artifact)], capture=True
                         ).stdout.strip()
+                        if meta in packages:
+                            raise ValueError(f"Duplicate package artifact: {meta}")
                         packages[meta] = artifact
                     self.artifacts[base] = packages
                 if name not in self.artifacts[base]:
@@ -514,7 +530,7 @@ class Installer:
                 print(f"{label}: unavailable ({error})")
                 if label == "CPU metrics":
                     self.conflicts.append(
-                        "Could not validate key sysmon metrics protocol; run /usr/bin/key sysmon cpu --format json"
+                        "Could not validate key sysmon metrics protocol; run /usr/bin/key sysmon snapshot --format json --modules cpu"
                     )
         if self.installed("key-cli-cpu-power-access"):
             result = run(["getcap", "-n", "/usr/lib/key-cli/key-cpu-power"], capture=True, check=False)
@@ -550,7 +566,9 @@ class Installer:
         return not shadows
 
     def services(self, safe):
-        if not safe:
+        if not safe or not any(
+            self.choices[choice] for choice in ("enable_shell", "enable_clipboard", "start_now")
+        ):
             return
         run(["systemctl", "--user", "daemon-reload"])
         units = ["clavis-shell.service", "clavis-clipboard.service"]

@@ -38,8 +38,9 @@ Select the source commit/branch/tag in `ref`. The workflow:
    It does not commit version bumps to the default branch.
 3. Runs repository checks and builds the actual source archive with makepkg in a disposable
    Arch container. Runtime-only sibling dependencies are not build prerequisites.
-4. Transfers the tested commit as a Git bundle to the publishing job and verifies the assets
-   against their checksums, version and source commit before pushing the tag.
+4. Verifies the assets against their checksums, version and source commit in the build job.
+   Transfers the tested commit as a Git bundle to the publishing job, which verifies the
+   downloaded assets again before pushing the tag.
 5. Creates a draft and uploads all assets, then publishes the GitHub release and marks it
    latest. AUR registration and package availability do not gate this publishing step.
 
@@ -74,9 +75,8 @@ synchronization, verify its assets against its tag before marking that existing 
 in GitHub. No AUR synchronization is needed. If no release was published, dispatch the updated
 workflow normally.
 
-For a packaging-only fix, download the existing release source asset and render updated metadata
-with `--pkgrel 2` (or the next revision), then review it for local builds or later manual AUR
-publication. Keep the source version/hash unchanged and do not replace published assets.
+For a packaging-only fix, validate the change through Check and dispatch a new date release.
+Do not replace published assets.
 
 The Clavis one-command installer resolves first-party packages from GitHub Releases, including
 both optional permission packages. Publish key-cli first, then Clavis with the updated
@@ -85,27 +85,20 @@ release and must meet the declared minimum version. Missing assets or failed che
 checks stop installation; first-party resolution does not fall back to AUR. Third-party AUR
 dependencies remain unchanged. Source development entry points remain available in each repository.
 
-## Local preparation without deployment
+## Validation without deployment
 
-```bash
-python3 scripts/release.py version
-python3 scripts/release.py source --working-tree --output .packaging/local
-python3 scripts/release.py render --output .packaging/local \
-  --archive .packaging/local/PACKAGE-VERSION.tar.gz
-```
+Use Actions → Check → Run workflow on the branch to validate. This fork runs builds,
+automated tests, packaging and releases only in Actions. The development host is limited
+to diff, syntax, formatting and data parsing checks. Do not use `scripts/ci/arch.sh` as a
+host setup script: it installs build dependencies inside a disposable Arch container.
 
-Replace `PACKAGE-VERSION` with the name/version printed by the tooling. `--working-tree` explicitly
-includes non-ignored working changes under the whitelist for local verification; production uses
-only the tested commit. The resulting source asset is already in makepkg's source directory, so
-its release URL does not need to exist for local builds. Run makepkg there as an ordinary user;
-do not use `--install` or `--syncdeps` when only validating artifacts on your development host.
-`python3 scripts/check-package.py PATH_TO_EACH_PACKAGE` checks actual package resources and metadata.
-Clavis can also render the standalone installer with `scripts/release.py installer --output PATH`.
+For pull requests and pushes with a baseline, Check compares whitespace and changed QML
+formatting against the event's base commit. It also runs the full repository checks, builds
+the source archive with makepkg, and checks the resulting packages in a dedicated output
+directory. This includes the installed version, dependencies, native QML modules and
+`clavis-mcu`. Only non-debug packages go into the `arch-package` artifact.
 
-`scripts/ci/arch.sh` is intentionally restricted to the disposable Arch container; it installs
-build dependencies inside that container and must not be used as a host setup script. Local
-checks continue to use the repository's documented development check entry point. The Check
-workflow uploads the packages built after those checks pass as the `arch-package` artifact,
-excluding the `-debug` split. Check artifacts are diagnostics tied to their commit;
-formal Release runs separately copy the tested non-debug binary into the release
-assets and regenerate `SHA256SUMS` before publishing.
+Check artifacts are diagnostics tied to their commit. Formal Release runs separately copy
+the tested non-debug binary into the release assets and regenerate `SHA256SUMS` before
+publishing. The `arch-check` and `release-logs` artifacts retain available check logs and
+CTest logs for both the checkout and the package build.

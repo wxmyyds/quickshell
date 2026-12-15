@@ -28,10 +28,13 @@ class MediaPalettePlugin : public QObject {
     void paletteChanged();
 
   private:
+    void startExtraction();
     bool applyPalette(const QColor &primary, const QColor &onPrimary, const QColor &track);
 
-    QString m_lastArtUrl;
-    QColor m_lastFallback;
+    QString m_artUrl;
+    QColor m_fallback;
+    bool m_running = false;
+    bool m_pending = false;
     QColor m_primary;
     QColor m_onPrimary;
     QColor m_track;

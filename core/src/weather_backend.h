@@ -36,7 +36,6 @@ class WeatherBackend : public QObject {
     WeatherSnapshot m_snapshot;
     WeatherClimateNormals m_climateNormals;
     QTimer m_forecastTimer;
-    QTimer m_airTimer;
     bool m_loading = false;
     bool m_normalsLoading = false;
     bool m_hasManualLocation = false;
@@ -44,7 +43,7 @@ class WeatherBackend : public QObject {
     QString m_cachePath;
     QString m_normalsCachePath;
     QString m_activeNormalsKey;
-    QSet<QString> m_attemptedNormalsKeys;
+    QSet<QString> m_pendingNormalsKeys;
 
     void setLoading(bool loading);
     void setNormalsLoading(bool loading);

@@ -8,9 +8,6 @@ var entries = [
     { id: "mode.files", slashName: "files", title: "Files", icon: "draft", kind: "mode", value: "files" },
     { id: "mode.commands", slashName: "commands", title: "Commands", icon: "terminal", kind: "mode", value: "commands" },
     { id: "tool.web", slashName: "search", aliases: ["web"], title: "Web search", icon: "travel_explore", kind: "tool", value: "web" },
-    { id: "tool.calculator", slashName: "calc", title: "Calculator", icon: "calculate", kind: "tool", value: "calculator" },
-    { id: "tool.currency", slashName: "fx", aliases: ["currency"], title: "Currency", icon: "currency_exchange", kind: "tool", value: "currency" },
-    { id: "tool.time", slashName: "time", aliases: ["tz"], title: "Time zone", icon: "schedule", kind: "tool", value: "time" },
     { id: "theme.light", slashName: "light", title: "Light theme", icon: "light_mode", kind: "action" },
     { id: "theme.dark", slashName: "dark", title: "Dark theme", icon: "dark_mode", kind: "action" },
     { id: "settings.open", slashName: "settings", title: "Open settings", icon: "settings", kind: "action" },
@@ -63,9 +60,6 @@ function title(entry) {
     case "mode.files": return qsTranslate("SpotlightCommands", "Files");
     case "mode.commands": return qsTranslate("SpotlightCommands", "Commands");
     case "tool.web": return qsTranslate("SpotlightCommands", "Web search");
-    case "tool.calculator": return qsTranslate("SpotlightCommands", "Calculator");
-    case "tool.currency": return qsTranslate("SpotlightCommands", "Currency");
-    case "tool.time": return qsTranslate("SpotlightCommands", "Time zone");
     case "theme.light": return qsTranslate("SpotlightCommands", "Light theme");
     case "theme.dark": return qsTranslate("SpotlightCommands", "Dark theme");
     case "settings.open": return qsTranslate("SpotlightCommands", "Open settings");

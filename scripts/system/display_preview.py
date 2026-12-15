@@ -266,7 +266,7 @@ class Preview:
         ipc({'Action':{'LoadConfigFile':{'path':None}}})
         time.sleep(0.3)
         self.wait(self.desired)
-        self.publish('kept')
+        # The guard publishes the final state after closing its control socket.
 
 
 def run_guard(request,directory,parent,lock_fd):
@@ -283,10 +283,13 @@ def run_guard(request,directory,parent,lock_fd):
         preview=Preview(request,directory,parent)
         preview.publish('applying')
         preview.apply()
-        preview.deadline=time.monotonic()+10
+        preview.deadline = time.monotonic() + 10
+        previous_remaining = None
         while True:
-            remaining=max(0,math.ceil(preview.deadline-time.monotonic()))
-            preview.publish('confirming',remaining=remaining)
+            remaining = max(0, math.ceil(preview.deadline - time.monotonic()))
+            if remaining != previous_remaining:
+                preview.publish('confirming', remaining=remaining)
+                previous_remaining = remaining
             preview.check()
             readable,_,_=select.select([control],[],[],0.25)
             if not readable: continue
@@ -297,7 +300,8 @@ def run_guard(request,directory,parent,lock_fd):
             if command=='keep':
                 signal.setitimer(signal.ITIMER_REAL, 45)
                 preview.keep()
-                return
+                final = dict(schemaVersion=1, phase='kept', error='')
+                break
             if command=='revert': raise ValueError('Changes reverted')
     except Exception as error:
         signal.setitimer(signal.ITIMER_REAL, 0)
@@ -308,12 +312,14 @@ def run_guard(request,directory,parent,lock_fd):
                 ipc({'Action':{'LoadConfigFile':{'path':None}}})
             except Exception as rollback_error: restore_errors.append(str(rollback_error))
         if preview: restore_errors.extend(preview.restore())
-        config.replace_file(directory/'status.json',json.dumps(dict(schemaVersion=1,phase='reverted',error=str(error),restoreErrors=restore_errors)))
+        final = dict(schemaVersion=1, phase='reverted', error=str(error), restoreErrors=restore_errors)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         control.close()
         (directory/'control').unlink(missing_ok=True)
         os.close(lock_fd)
+    # Readers may clean up the directory immediately after observing a terminal phase.
+    config.replace_file(directory / 'status.json', json.dumps(final))
 
 
 def directory_for(token):
@@ -348,7 +354,8 @@ def run(request):
             run_guard(request,directory,parent,fd)
             os._exit(0)
         os.close(fd)
-        return dict(schemaVersion=1,token=directory.name)
+        return dict(schemaVersion=1, token=directory.name,
+                    statusPath=str(directory.absolute() / 'status.json'))
     directory=directory_for(request['token'])
     if operation=='status': return json.loads((directory/'status.json').read_text())
     if operation in ('keep','revert'):

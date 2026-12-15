@@ -31,14 +31,13 @@ Singleton {
 
     readonly property string policyConfigDir: Paths.configHome
     readonly property string policyConfigPath: policyConfigDir + "/idle-policy.json"
-    readonly property bool policyReady: policyStoreReady && !policyLoading
+    readonly property bool policyReady: policyFile.writable && !policyLoading && policyLoaded
     // One-shot gate: IdleMonitors must not create notifications until the policy
     // has been loaded once with its final values. Unlike policyReady it never
     // flips again, so a later policy reload cannot destroy and recreate the
     // notifications (quickshell bug #938 can drop isIdle, and a bindable merge
     // may leave a monitor without any notification at all).
     property bool policyLoaded: false
-    property bool policyStoreReady: false
     property bool policyLoading: true
 
     property bool inhibited: false
@@ -89,6 +88,8 @@ Singleton {
     signal lockRequested
 
     function setInhibited(value) {
+        if (!root.policyReady)
+            return;
         const requested = !!value;
         if (root.inhibited === requested)
             return;
@@ -96,8 +97,7 @@ Singleton {
         root.lastError = "";
         root.operationStarted("set-inhibited");
         root.inhibited = requested;
-        root.savePolicy();
-        root.operationSucceeded("set-inhibited");
+        root.savePolicy("set-inhibited");
     }
 
     function toggleInhibited() {
@@ -109,31 +109,35 @@ Singleton {
     }
 
     function setPolicyEnabled(value) {
+        if (!root.policyReady)
+            return;
         const requested = !!value;
         if (root.policyEnabled === requested)
             return;
         root.lastError = "";
         root.operationStarted("set-policy-enabled");
         root.policyEnabled = requested;
-        root.savePolicy();
-        root.operationSucceeded("set-policy-enabled");
+        root.savePolicy("set-policy-enabled");
     }
 
     function setDimFraction(value) {
+        if (!root.policyReady)
+            return;
         const requested = Math.max(0.05, Math.min(1, Number(value || 0)));
         if (Math.abs(root.dimFraction - requested) < 0.0001)
             return;
         root.lastError = "";
         root.operationStarted("set-dim-fraction");
         root.dimFraction = requested;
-        root.savePolicy();
-        root.operationSucceeded("set-dim-fraction");
+        root.savePolicy("set-dim-fraction");
     }
 
     function configureStage(stage, enabled, timeout, respectInhibitors = true) {
+        if (!root.policyReady)
+            return;
         const name = String(stage || "");
         if (["dim", "lock", "displayOff", "suspend"].indexOf(name) === -1) {
-            root.lastError = qsTr("Unknown idle stage: ") + name;
+            root.lastError = qsTr("Unknown idle stage: %1").arg(name);
             root.operationFailed("configure-stage", root.lastError);
             return;
         }
@@ -144,8 +148,7 @@ Singleton {
         root[name + "Enabled"] = !!enabled;
         root[name + "Timeout"] = normalizedTimeout;
         root[name + "RespectInhibitors"] = !!respectInhibitors;
-        root.savePolicy();
-        root.operationSucceeded("configure-stage");
+        root.savePolicy("configure-stage");
     }
 
     function _policyDefaults() {
@@ -179,10 +182,21 @@ Singleton {
         return Math.max(minimum, Math.min(maximum, value));
     }
 
-    function needsPolicyMigration(data) {
-        return !data || typeof data !== "object" || Array.isArray(data) || typeof data.inhibited
-                !== "boolean";
-
+    function validatePolicy(data) {
+        const defaults = root._policyDefaults();
+        for (const key of Object.keys(defaults)) {
+            const value = data[key];
+            if (value === undefined)
+                continue;
+            if (typeof defaults[key] === "boolean") {
+                if (typeof value !== "boolean")
+                    return "Invalid switch: " + key;
+            } else if (!(typeof value === "number" || (typeof value === "string" && value.trim())) || !Number.isFinite(Number(
+                                                                                                                           value))) {
+                return "Invalid number: " + key;
+            }
+        }
+        return "";
     }
 
     function loadPolicy(data) {
@@ -232,10 +246,17 @@ Singleton {
         };
     }
 
-    function savePolicy() {
-        if (!root.policyStoreReady || root.policyLoading)
+    function savePolicy(operation) {
+        if (!root.policyReady)
             return;
         policyFile.setText(JSON.stringify(root.policyJson(), null, 2));
+        policyFile.waitForJob();
+        if (policyFile.failure) {
+            root.lastError = qsTr("Could not save idle settings: %1").arg(policyFile.failure);
+            root.operationFailed(operation, root.lastError);
+        } else {
+            root.operationSucceeded(operation);
+        }
     }
 
     function _monitorEnabled(stageEnabled, timeout, respectInhibitors) {
@@ -329,7 +350,7 @@ Singleton {
             root.operationSucceeded("lock");
             return;
         }
-        root.lastError = qsTr("Lock-screen request failed: ") + String(result || "unknown");
+        root.lastError = qsTr("Lock-screen request failed: %1").arg(String(result || "unknown"));
         root.operationFailed("lock", root.lastError);
     }
 
@@ -425,45 +446,18 @@ Singleton {
         }
     }
 
-    Process {
-        id: ensurePolicyStore
-
-        command: ["mkdir", "-p", root.policyConfigDir]
-        running: true
-        onExited: {
-            root.policyStoreReady = true;
-            policyFile.reload();
-        }
-    }
-
-    FileView {
+    JsonStore {
         id: policyFile
-
-        path: root.policyConfigPath
-        blockLoading: true
-        blockWrites: true
-        atomicWrites: true
-
-        onLoaded: {
-            let repair = false;
-            try {
-                const parsed = JSON.parse(policyFile.text().trim() || "{}");
-                repair = root.needsPolicyMigration(parsed);
-                root.loadPolicy(parsed);
-            } catch (error) {
-                console.warn("IdleService failed to load policy:", error);
-                root.loadPolicy({});
-                repair = true;
-            }
-            if (repair)
-                root.savePolicy();
+        filePath: root.policyConfigPath
+        validateDocument: root.validatePolicy
+        onDocumentLoaded: parsed => {
+            root.loadPolicy(parsed);
             root.policyLoaded = true;
+            if (parsed.inhibited === undefined)
+                root.savePolicy("initialize");
         }
-
-        onLoadFailed: {
-            root.loadPolicy({});
-            root.savePolicy();
-            root.policyLoaded = true;
+        onReadFailed: reason => {
+            root.lastError = qsTr("Could not load idle settings: %1").arg(reason);
         }
     }
 
@@ -476,12 +470,13 @@ Singleton {
                 root.displaysOff = root._displayCommandTargetOff;
                 root.operationSucceeded(operation);
             } else {
-                root.lastError = qsTr("niri display power action failed, exit code ") + exitCode;
+                root.lastError = qsTr("Niri display power action failed, exit code %1").arg(exitCode);
                 root.operationFailed(operation, root.lastError);
             }
 
-            if (root.displaysOff !== root._desiredDisplaysOff)
-                Qt.callLater(root._setDisplaysOff, root._desiredDisplaysOff);
+            // Only dispatch a newer request. A failed operation is not a request to retry.
+            if (root._displayCommandTargetOff !== root._desiredDisplaysOff)
+                Qt.callLater(() => root._setDisplaysOff(root._desiredDisplaysOff));
         }
     }
 
@@ -493,7 +488,7 @@ Singleton {
                 root.operationSucceeded("suspend");
                 return;
             }
-            root.lastError = qsTr("systemd-logind suspend action failed, exit code ") + exitCode;
+            root.lastError = qsTr("Suspend failed, exit code %1").arg(exitCode);
             root.operationFailed("suspend", root.lastError);
         }
     }

@@ -16,6 +16,7 @@ class WeatherClientStub : public OpenMeteoClient {
     QList<LocationCallback> nameRequests;
     QList<JsonCallback> forecasts;
     QList<JsonCallback> airRequests;
+    QList<JsonCallback> normalsRequests;
     QList<WeatherLocation> locations;
 
     void requestIpLocation(LocationCallback callback) override { ipRequests.append(callback); }
@@ -26,7 +27,10 @@ class WeatherClientStub : public OpenMeteoClient {
     }
     void requestForecast(double, double, JsonCallback callback) override { forecasts.append(callback); }
     void requestAirQuality(double, double, JsonCallback callback) override { airRequests.append(callback); }
-    void requestClimateNormals(double, double, JsonCallback callback) override { callback(false, {}, {}); }
+    void requestClimateNormals(double, double, JsonCallback callback) override
+    {
+        normalsRequests.append(callback);
+    }
 };
 
 class WeatherLocationTest : public QObject {
@@ -45,6 +49,24 @@ class WeatherLocationTest : public QObject {
     {
         QSettings("Clavis", "Weather").clear();
         QFile::remove(WeatherCache::defaultPath());
+    }
+    void normalsRetryAfterFailureAndCoalesceAcrossLocationChanges()
+    {
+        WeatherClientStub client;
+        WeatherBackend backend(nullptr, &client);
+        QTRY_COMPARE(client.ipRequests.size(), 1);
+        backend.setManualLocation(10, 20, "A");
+        backend.setManualLocation(30, 40, "B");
+        backend.setManualLocation(10, 20, "A");
+        QCOMPARE(client.normalsRequests.size(), 2);
+        client.normalsRequests.at(1)(false, {}, "Offline");
+        QVERIFY(backend.normalsLoading());
+        client.normalsRequests.at(0)(false, {}, "Offline");
+        QVERIFY(!backend.normalsLoading());
+        client.forecasts.last()(false, {}, "Offline");
+        backend.refresh();
+        QCOMPARE(client.normalsRequests.size(), 3);
+        QVERIFY(backend.normalsLoading());
     }
     void automaticNameSurvivesForecastFailure()
     {

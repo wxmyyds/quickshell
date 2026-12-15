@@ -27,7 +27,30 @@ Item {
     property string artist: (isActive && MediaManager.active.trackArtist) ? MediaManager.active.trackArtist :
                                                                             qsTr("Unknown artist")
 
-    readonly property double currentPos: root.isActive ? MediaManager.currentPosition : 0
+    readonly property MprisPlayer positionPlayer: root.isActive ? MediaManager.active : null
+    property double currentPos: 0
+    onPositionPlayerChanged: root.updatePosition()
+
+    function updatePosition() {
+        root.currentPos = root.positionPlayer ? Math.max(0, Number(root.positionPlayer.position) || 0) : 0;
+    }
+
+    Timer {
+        interval: 250
+        running: root.isActive && root.isPlaying
+        repeat: true
+        onTriggered: root.updatePosition()
+    }
+    Connections {
+        target: root.positionPlayer
+        function onPositionChanged() {
+            root.updatePosition();
+        }
+        function onLengthChanged() {
+            root.updatePosition();
+        }
+    }
+    onIsPlayingChanged: root.updatePosition()
 
     readonly property bool hasDuration: isActive && Number.isFinite(MediaManager.active.length)
                                         && MediaManager.active.length > 0
@@ -111,6 +134,7 @@ Item {
 
             FlippingMediaCover {
                 id: cover
+                onTrackKeyChanged: Qt.callLater(root.updatePalette)
                 trackKey: root.isActive ? MediaManager.active.dbusName + ":" + MediaManager.active.uniqueId :
                                           ""
                 Layout.preferredWidth: 80

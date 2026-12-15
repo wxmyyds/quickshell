@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 
 QString WeatherCache::defaultPath()
 {
@@ -31,11 +32,9 @@ WeatherSnapshot WeatherCache::load(const QString &path)
 
 bool WeatherCache::save(const QString &path, const WeatherSnapshot &snapshot)
 {
-    QFile file(path);
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    QSaveFile file(path);
+    if (!QDir().mkpath(QFileInfo(path).absolutePath()) || !file.open(QIODevice::WriteOnly))
         return false;
-    const QJsonDocument document = QJsonDocument::fromVariant(snapshot.toVariantMap());
-    file.write(document.toJson(QJsonDocument::Compact));
-    return true;
+    const auto bytes = QJsonDocument::fromVariant(snapshot.toVariantMap()).toJson(QJsonDocument::Compact);
+    return file.write(bytes) == bytes.size() && file.commit();
 }

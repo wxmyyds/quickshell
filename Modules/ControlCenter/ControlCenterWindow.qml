@@ -125,6 +125,7 @@ FloatingWindow {
         const leaf = page?.searchLeaf || page;
         return {
             id: routeId,
+            device: routeId === "bluetooth-device" ? root.device : null,
             y: leaf instanceof Flickable ? leaf.contentY : 0
         };
     }
@@ -146,7 +147,9 @@ FloatingWindow {
             searchLeaf = null;
             routeId = id;
         } else if (!ControlCenterService.applyingSearch && root.page) {
-            if (nested)
+            if (id === "keystone.horizontal-clock")
+                root.page.openSection("horizontal-clock");
+            else if (nested)
                 root.closeNested();
             root.restoreScroll();
         }
@@ -183,11 +186,12 @@ FloatingWindow {
     function goBack() {
         if (ControlCenterService.searchTarget)
             ControlCenterService.cancelSearch();
-        if (nested) {
-            if (root.routeId === "keystone.horizontal-clock")
-                root.navigate("keystone", false, 0);
-            else
-                closeNested();
+        if (nested && root.routeId !== "keystone.horizontal-clock") {
+            closeNested();
+            return;
+        }
+        if (nested && history[history.length - 1]?.id !== "keystone") {
+            root.navigate("keystone", false, 0);
             return;
         }
         if (page && typeof page.goBack === "function" && page.goBack() === true)
@@ -197,6 +201,8 @@ FloatingWindow {
                                               y: 0
                                           };
         history = history.slice(0, -1);
+        if (previous.device)
+            root.device = previous.device;
         navigate(previous.id, false, previous.y);
     }
 
@@ -379,6 +385,14 @@ FloatingWindow {
                     tone: "error"
                     message: ControlCenterService.searchError
                 }
+                InlineStatusBanner {
+                    Layout.fillWidth: true
+                    readonly property string reason: PersonalizationConfig.storeError
+                                                     || UiPreferences.storeError
+                    visible: reason !== ""
+                    tone: "error"
+                    message: qsTr("Settings file error: %1").arg(reason)
+                }
                 SettingsPageHost {
                     id: pageLoader
                     Layout.fillWidth: true
@@ -417,9 +431,15 @@ FloatingWindow {
                         if (route === "keystone.horizontal-clock" && !ControlCenterService.searchTarget
                                 && PersonalizationConfig.keystoneEnabled)
                             itemPage.openSection("horizontal-clock");
-                        if (!ControlCenterService.searchTarget)
+                    }
+                    // Cancelling a pending load can make the old layer ready again without a loaded signal.
+                    onReadyChanged: {
+                        if (!ready)
+                            return;
+                        if (ControlCenterService.searchTarget)
+                            ControlCenterService.retrySearch();
+                        else
                             Qt.callLater(root.restoreScroll);
-                        ControlCenterService.retrySearch();
                     }
                 }
                 Connections {

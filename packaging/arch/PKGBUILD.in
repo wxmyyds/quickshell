@@ -22,7 +22,8 @@ build() {
 }
 
 check() {
-    ctest --test-dir build --output-on-failure --no-tests=error
+    ctest --test-dir build -L '^fast$' --output-on-failure --no-tests=error
+    ctest --test-dir build -LE '^fast$' --output-on-failure --no-tests=error
     python "clavis-shell-${pkgver}/scripts/release.py" verify-resources
 }
 

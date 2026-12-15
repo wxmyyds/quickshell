@@ -446,6 +446,57 @@ class NiriMinimizeTest : public QObject {
         QTRY_COMPARE(niri.windows()->rowCount(), 0);
         QVERIFY(!niri.restoreWindow(42, "DP-2"));
     }
+    void workspaceSelectionIsNotGlobalFocus()
+    {
+        server([](auto *peer) {
+            peer->windows = {QJsonObject{{"id", 1}, {"workspace_id", 7}, {"is_focused", true}},
+                             QJsonObject{{"id", 2}, {"workspace_id", 8}}};
+        });
+        NiriPlugin niri;
+        QTRY_COMPARE(niri.focusedWindow().value("id").toInt(), 1);
+        server([](auto *peer) {
+            const QJsonArray workspaces{QJsonObject{{"id", 7}}, QJsonObject{{"id", 8}}};
+            peer->send({{"WorkspacesChanged", QJsonObject{{"workspaces", workspaces}}}});
+            const QJsonObject selection{{"workspace_id", 8}, {"active_window_id", 2}};
+            peer->send({{"WorkspaceActiveWindowChanged", selection}});
+        });
+        QTRY_COMPARE(niri.workspaceById(8).value("activeWindowId").toInt(), 2);
+        QVERIFY(!niri.windowById(2).value("isFocused").toBool());
+        QCOMPARE(niri.focusedWindow().value("id").toInt(), 1);
+        server([](auto *peer) {
+            const QJsonObject cleared{{"id", 8}, {"active_window_id", QJsonValue()}};
+            const QJsonArray workspaces{QJsonObject{{"id", 7}}, cleared};
+            peer->send({{"WorkspacesChanged", QJsonObject{{"workspaces", workspaces}}}});
+        });
+        QTRY_COMPARE(niri.workspaceById(8).value("activeWindowId").toInt(), 0);
+        server([](auto *peer) {
+            const QJsonObject focused{{"id", 2}, {"workspace_id", 8}, {"is_focused", true}};
+            peer->send({{"WindowOpenedOrChanged", QJsonObject{{"window", focused}}}});
+        });
+        QTRY_COMPARE(niri.focusedWindow().value("id").toInt(), 2);
+        QVERIFY(!niri.windowById(1).value("isFocused").toBool());
+    }
+    void disconnectClearsSessionState()
+    {
+        NiriPlugin niri;
+        QTRY_VERIFY(niri.supportsMinimize());
+        server([](auto *peer) {
+            peer->send({{"OverviewOpenedOrClosed", QJsonObject{{"is_open", true}}}});
+            const QJsonObject layouts{{"names", QJsonArray{"us", "de"}}, {"current_idx", 1}};
+            peer->send({{"KeyboardLayoutsChanged", QJsonObject{{"keyboard_layouts", layouts}}}});
+        });
+        QTRY_COMPARE(niri.currentKeyboardLayoutName(), QString("de"));
+        QVERIFY(niri.inOverview());
+        QSignalSpy overview(&niri, &NiriPlugin::overviewChanged);
+        QSignalSpy keyboard(&niri, &NiriPlugin::keyboardLayoutChanged);
+        server([](auto *peer) { peer->events->abort(); });
+        QTRY_VERIFY(!niri.connected());
+        QVERIFY(!niri.inOverview());
+        QVERIFY(niri.keyboardLayoutNames().isEmpty());
+        QVERIFY(niri.currentKeyboardLayoutName().isEmpty());
+        QCOMPARE(overview.count(), 1);
+        QCOMPARE(keyboard.count(), 1);
+    }
     void legacyCapabilityIsQuietAndDoesNotProbeWithActions()
     {
         server([](auto *peer) { peer->capabilityReply = {{"Err", "unknown variant Capabilities"}}; });

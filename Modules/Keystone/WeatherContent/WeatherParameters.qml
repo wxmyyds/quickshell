@@ -48,7 +48,7 @@ Item {
 
     Connections {
         function onWeatherTemperatureUnitChanged() {
-            root.syncData();
+            root.syncParams();
         }
 
         target: UiPreferences

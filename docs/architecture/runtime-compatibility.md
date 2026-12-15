@@ -5,7 +5,13 @@ Shell 的原生 module 与 QML 源码由同一次 CMake 构建产生，所有自
 
 系统监测协议由 `key sysmon stream --format jsonl` 提供，Shell 校验
 `schemaVersion`、时间戳、序列号和模块字段；失联时显示明确的 stale/error 状态。
-录屏、录音和剪贴板协议由 `key-cli` 提供，Shell 只消费参数数组和机器 JSON。
+当前外部命令由 `CLAVIS_KEY` 指定绝对路径，未指定时使用 `key`。录屏、录音、键盘锁
+状态及剪贴板仍由外部后端提供；录制客户端 `Clavis.Runtime.RecordingClients` 校验命令
+和事件，界面不持有录制 PID，也不处理临时文件或执行编码。订阅仅在会话活动或状态查询
+遇忙时开启，重连快照不重复通知历史保存结果。设备授权不交给 Shell 进程管理。
+
+文件搜索和打开由 `Clavis.Files.DesktopFiles` 提供，分别使用 fd 和 GIO；定位文件先请求
+FileManager1 选中原路径。源码热重载不能替换已加载的原生插件。
 
 天气、Cava、歌词和 Niri 状态在 Shell 进程内提供响应式模型，避免高频数据经过 CLI
 或 Python 中转。

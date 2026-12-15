@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets.common
@@ -13,15 +12,10 @@ SettingsListPage {
     readonly property real pageContentWidth: width
     property string selectedDigit: "h0"
     property string customColorDraft: ""
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
+    HorizontalClockPreview {
+        id: preview
+        Layout.fillWidth: true
     }
-    readonly property string hourDigits: String(UiPreferences.useTwelveHourClock ? (clock.date.getHours()
-                                                                                    % 12 || 12) :
-                                                                                   clock.date.getHours(
-                                                                                       )).padStart(2, "0")
-    readonly property string minuteDigits: String(clock.date.getMinutes()).padStart(2, "0")
 
     function selectedDigitData() {
         return PersonalizationConfig.horizontalClockDigit(root.selectedDigit);
@@ -149,12 +143,12 @@ SettingsListPage {
                 model: [
                     {
                         value: "h0",
-                        label: root.hourDigits[0],
+                        label: String(preview.h0),
                         tooltip: qsTr("Hour tens")
                     },
                     {
                         value: "h1",
-                        label: root.hourDigits[1],
+                        label: String(preview.h1),
                         tooltip: qsTr("Hour ones")
                     },
                     {
@@ -163,17 +157,17 @@ SettingsListPage {
                     },
                     {
                         value: "m0",
-                        label: root.minuteDigits[0],
+                        label: String(preview.m0),
                         tooltip: qsTr("Minute tens")
                     },
                     {
                         value: "m1",
-                        label: root.minuteDigits[1],
+                        label: String(preview.m1),
                         tooltip: qsTr("Minute ones")
                     },
                     {
                         value: "ap",
-                        label: clock.date.getHours() >= 12 ? "P" : "A"
+                        label: preview.periodLead
                     },
                     {
                         value: "periodM",

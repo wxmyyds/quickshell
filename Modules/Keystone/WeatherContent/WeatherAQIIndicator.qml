@@ -10,11 +10,12 @@ Item {
     implicitHeight: layout.implicitHeight
     implicitWidth: 300
 
-    property int aqi: 0
+    readonly property real aqi: root.calculateAQI(WeatherPlugin.currentAirQuality?.pm25)
+    readonly property bool hasAqi: WeatherPlugin.hasValidData && Number.isFinite(root.aqi)
 
     function calculateAQI(pm25) {
-        if (pm25 === undefined || pm25 === null)
-            return 0;
+        if (!Number.isFinite(pm25) || pm25 < 0)
+            return NaN;
         const c = pm25;
         let index;
         if (c <= 12.0) {
@@ -49,21 +50,8 @@ Item {
         return qsTr("Hazardous");
     }
 
-    Connections {
-        target: WeatherPlugin
-        function onDataChanged() {
-            if (WeatherPlugin.hasValidData && WeatherPlugin.currentAirQuality) {
-                root.aqi = calculateAQI(WeatherPlugin.currentAirQuality.pm25 || 0);
-            }
-            canvas.requestPaint();
-        }
-    }
-
-    Component.onCompleted: {
-        if (WeatherPlugin.hasValidData && WeatherPlugin.currentAirQuality) {
-            root.aqi = calculateAQI(WeatherPlugin.currentAirQuality.pm25 || 0);
-        }
-    }
+    onAqiChanged: if (canvas.visible)
+                      canvas.requestPaint()
 
     ColumnLayout {
         id: layout
@@ -86,7 +74,7 @@ Item {
             }
 
             Text {
-                text: getAqiDescription(root.aqi) + " " + root.aqi
+                text: root.hasAqi ? getAqiDescription(root.aqi) + " " + root.aqi : "--"
                 color: Appearance.colors.colOnSurfaceVariant
                 font.family: Fonts.ui
                 font.pixelSize: 14
@@ -100,6 +88,9 @@ Item {
             Layout.preferredHeight: 12
             Layout.alignment: Qt.AlignBottom
 
+            visible: root.hasAqi
+            onVisibleChanged: if (visible)
+                                  requestPaint()
             onWidthChanged: requestPaint()
 
             onPaint: {

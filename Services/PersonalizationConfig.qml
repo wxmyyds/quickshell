@@ -186,7 +186,8 @@ Singleton {
                                                               "label": qsTr("Right"),
                                                               "icon": "arrow_forward"
                                                           })]
-    property bool storeReady: false
+    readonly property bool storeReady: configFile.writable
+    property var customDirectoryStatus: null
     property bool loading: false
     property bool loaded: false
     readonly property bool ready: root.storeReady && root.loaded && !root.loading
@@ -644,7 +645,7 @@ Singleton {
     readonly property var keystoneHoverActionOptions: [
         {
             value: "peak",
-            label: qsTr("Peak")
+            label: qsTr("Peek")
         }
     ].concat(root.keystoneActionOptions)
 
@@ -2062,42 +2063,10 @@ Singleton {
         return !!(parsed && parsed.interactions !== undefined);
     }
 
-    function needsWallpaperMigration(parsed) {
-        const wallpaper = parsed && parsed.wallpaper;
-        if (!wallpaper || typeof wallpaper !== "object")
-            return true;
-
-        return wallpaper.overview === undefined || wallpaper.parallax === undefined;
-    }
-
-    function needsEffectsMigration(parsed) {
-        const effects = parsed && parsed.effects;
-        if (!effects || typeof effects !== "object" || Array.isArray(effects))
-            return true;
-
-        return effects.shellBackgroundOpacity === undefined || effects.shellBlurEnabled === undefined
-                || effects.shellBlurXray === undefined;
-    }
-
-    function needsThemeMigration(parsed) {
-        const theme = parsed && parsed.theme;
-        return !theme || typeof theme !== "object" || Array.isArray(theme) || theme.themeTemplates
-                === undefined || theme.fonts === undefined;
-    }
-
-    function needsEdgePositionMigration(parsed) {
-        const bar = parsed && parsed.bar;
-        const keystone = parsed && parsed.keystone;
-        return !bar || typeof bar !== "object" || Array.isArray(bar) || bar.position
-                !== root.normalizedEdgePosition(bar.position) || !keystone || typeof keystone !== "object"
-                || Array.isArray(keystone) || keystone.position !== root.normalizedEdgePosition(
-                    keystone.position);
-    }
-
     function commitPalette(scope, source) {
         if (!scope || ["desktop", "overview", "banner"].indexOf(scope.target) < 0 || ["path", "pathLight",
                                                                                       "pathDark"].indexOf(
-                    scope.field) < 0 || !root.storeReady || root.loading || !WallpaperSource.decode(source))
+                    scope.field) < 0 || !root.ready || !WallpaperSource.decode(source))
             return false;
         const candidate = JSON.parse(JSON.stringify(root.toJson()));
         const section = scope.target === "overview" ? candidate.wallpaper.overview : candidate.wallpaper;
@@ -2157,74 +2126,66 @@ Singleton {
     }
 
     function save() {
-        if (!root.storeReady || root.loading)
+        if (!root.ready)
             return;
 
         configFile.setText(JSON.stringify(root.toJson(), null, 2));
     }
 
     Process {
-        id: ensureStoreDir
-
-        command: ["mkdir", "-p", root.configDir]
-        running: true
-        onExited: {
-            root.storeReady = true;
-            configFile.reload();
-        }
+        command: ["mkdir", "-p", "--", root.configDir]
+        running: root.configDir !== Paths.configHome
+        onExited: code => root.customDirectoryStatus = code
     }
+
+    readonly property string storeError: configFile.errorDetails
 
     Timer {
         id: configReloadDebounce
-
         interval: 50
-        repeat: false
         onTriggered: configFile.reload()
     }
 
-    FileView {
+    JsonStore {
         id: configFile
-
-        path: root.filePath
-        blockLoading: true
-        blockWrites: true
-        atomicWrites: true
+        filePath: root.filePath
+        directoryStatus: root.configDir === Paths.configHome ? StoreDirectories.configStatus :
+                                                               root.customDirectoryStatus
         watchChanges: true
         onFileChanged: configReloadDebounce.restart()
-        onLoaded: {
+        validateDocument: parsed => {
+            for (const key of ["wallpaper", "effects", "theme", "bar", "keystone", "desktopCards",
+                               "sidebar"]) {
+                const section = parsed[key];
+                if (section !== undefined && (!section || typeof section !== "object" || Array.isArray(
+                                                  section)))
+
+                    return "Invalid settings section: " + key;
+            }
+            return "";
+        }
+        // Keep the shell visible, but do not migrate or overwrite unreadable settings.
+        onReadFailed: root.loaded = true
+        onDocumentLoaded: parsed => {
             let shouldRepair = false;
-            let parsed = {};
             root.loading = true;
             try {
-                parsed = JSON.parse(configFile.text().trim() || "{}");
-                shouldRepair = root.needsWallpaperMigration(parsed) || root.needsEffectsMigration(parsed)
-                        || root.needsThemeMigration(parsed) || root.needsEdgePositionMigration(parsed)
-                        || root.needsScrollingMigration(parsed);
                 root.loadFromObject(parsed);
-                shouldRepair = shouldRepair || JSON.stringify(parsed.wallpaper || {}) !== JSON.stringify(
-                            root.toJson().wallpaper) || JSON.stringify(parsed.effects || {})
-                        !== JSON.stringify(root.toJson().effects) || JSON.stringify(parsed.theme || {})
-                        !== JSON.stringify(root.toJson().theme) || JSON.stringify(parsed.bar || {}) !== JSON.stringify(
-                            root.toJson().bar) || JSON.stringify(parsed.keystone || {}) !== JSON.stringify(
-                            root.toJson().keystone) || JSON.stringify(parsed.desktopCards || {})
-                        !== JSON.stringify(root.toJson().desktopCards);
+                const normalized = root.toJson();
+                const sections = ["wallpaper", "effects", "theme", "bar", "keystone", "desktopCards"];
+                shouldRepair = root.needsScrollingMigration(parsed) || sections.some(key => {
+                    return JSON.stringify(parsed[key]) !== JSON.stringify(normalized[key]);
+                });
             } catch (error) {
-                console.warn("PersonalizationConfig failed to load:", error);
-                shouldRepair = true;
+                configFile.reject(error);
+                return;
+            } finally {
+                root.loading = false;
             }
-            root.loading = false;
             root.loaded = true;
             root.settingsLoaded();
             if (shouldRepair)
                 root.save();
-        }
-        onLoadFailed: {
-            root.loading = true;
-            root.loadFromObject({});
-            root.loading = false;
-            root.loaded = true;
-            root.settingsLoaded();
-            root.save();
         }
     }
 }

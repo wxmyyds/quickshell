@@ -7,6 +7,7 @@ qt_add_qml_module(ClavisFiles
     SOURCES src/file_metadata.h src/file_metadata.cpp
             src/folder_sort_model.h src/folder_sort_model.cpp
             src/desktop_files.h src/desktop_files.cpp
+            src/file_search.cpp src/file_actions.cpp
     OUTPUT_DIRECTORY ${CLAVIS_QML_BUILD_DIR}/Clavis/Files
 )
 target_link_libraries(ClavisFiles PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Concurrent PkgConfig::Gio)

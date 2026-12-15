@@ -47,22 +47,26 @@ Singleton {
                                                            [key]: value
                                                        }));
         config.setText(JSON.stringify(preferences, null, 2));
-        if (key === "useIP") {
-            locationAttempted = false;
-            locationError = "";
-            if (!value && locationRequest) {
-                locationRequest.abort();
-                locationRequest = null;
-                locating = false;
-            }
-        }
+        if (key === "useIP")
+            resetLocation();
         evaluate();
+    }
+    function resetLocation() {
+        const request = locationRequest;
+        locationRequest = null;
+        locationTimeout.stop();
+        if (request)
+            request.abort();
+        ipLocation = null;
+        locating = false;
+        locationAttempted = false;
+        locationError = "";
     }
     function setDimming(value) {
         setPreference("dimming", value);
     }
     function useWeatherLocation() {
-        if (!WeatherPlugin.hasValidData)
+        if (!ready || !WeatherPlugin.hasValidData)
             return;
         preferences = Schedule.normalize(Object.assign({}, preferences, {
                                                            latitude: WeatherPlugin.latitude,
@@ -145,39 +149,23 @@ Singleton {
         precision: SystemClock.Minutes
         onDateChanged: root.evaluate()
     }
-    Process {
-        command: ["mkdir", "-p", Paths.configHome]
-        running: true
-        onExited: code => {
-            if (code !== 0) {
-                root.error = qsTr("Unable to open display preferences");
-                return;
-            }
-            config.reload();
-        }
-    }
-    FileView {
+    JsonStore {
         id: config
-        path: Paths.configHome + "/display-color.json"
-        atomicWrites: true
+        filePath: Paths.configHome + "/display-color.json"
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: {
-            try {
-                root.preferences = Schedule.normalize(JSON.parse(text()));
-                root.ready = true;
-                root.error = "";
-                root.evaluate();
-            } catch (e) {
-                root.error = qsTr("Invalid display preferences: %1").arg(String(e));
-            }
+        onDocumentLoaded: document => {
+            root.preferences = Schedule.normalize(document);
+            if (!root.preferences.useIP)
+                root.resetLocation();
+            root.ready = true;
+            root.error = "";
+            root.evaluate();
         }
-        onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound) {
-                root.ready = true;
-                root.evaluate();
-            } else
-                root.error = qsTr("Unable to read display preferences");
+        onReadFailed: reason => {
+            root.ready = false;
+            root.resetLocation();
+            root.error = qsTr("Invalid display preferences: %1").arg(reason);
         }
         onSaveFailed: root.error = qsTr("Unable to save display preferences")
     }

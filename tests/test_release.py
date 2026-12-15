@@ -177,9 +177,9 @@ class ReleaseContracts(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as directory,
-            patch.object(release.urllib.request, "urlopen", return_value=io.BytesIO(b"corrupt")),
+            patch("urllib.request.urlopen", new=lambda *a, **kw: io.BytesIO(b"corrupt")),
         ):
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "Resource checksum mismatch: fixture"):
                 release.fetch_resource(
                     {
                         "url": "https://example.invalid/resource",

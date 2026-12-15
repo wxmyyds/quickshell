@@ -1087,42 +1087,6 @@
     }
   },
   {
-    "id": "clavis:spotlight:command:calc",
-    "category": "clavis",
-    "name": "Spotlight: Calculator",
-    "expression": "spawn \"qs\" \"-c\" \"clavis\" \"ipc\" \"call\" \"spotlight\" \"command\" \"calc\"",
-    "parameters": false,
-    "target": "spotlight",
-    "method": "command",
-    "search": {
-      "policy": "alias"
-    }
-  },
-  {
-    "id": "clavis:spotlight:command:fx",
-    "category": "clavis",
-    "name": "Spotlight: Currency",
-    "expression": "spawn \"qs\" \"-c\" \"clavis\" \"ipc\" \"call\" \"spotlight\" \"command\" \"fx\"",
-    "parameters": false,
-    "target": "spotlight",
-    "method": "command",
-    "search": {
-      "policy": "alias"
-    }
-  },
-  {
-    "id": "clavis:spotlight:command:time",
-    "category": "clavis",
-    "name": "Spotlight: Time zone",
-    "expression": "spawn \"qs\" \"-c\" \"clavis\" \"ipc\" \"call\" \"spotlight\" \"command\" \"time\"",
-    "parameters": false,
-    "target": "spotlight",
-    "method": "command",
-    "search": {
-      "policy": "alias"
-    }
-  },
-  {
     "id": "clavis:spotlight:command:light",
     "category": "clavis",
     "name": "Spotlight: Light theme",

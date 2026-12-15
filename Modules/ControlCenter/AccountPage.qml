@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import qs.Common
 import qs.Modules.FilePicker
 import qs.Services
@@ -10,6 +11,19 @@ SettingsListPage {
     property var parentModal: null
     function closeChildWindows() {
         avatarPicker.dismiss();
+        bannerEditor.close();
+    }
+    property ProfileBannerEditor bannerEditor: ProfileBannerEditor {
+        parentModal: root.parentModal
+    }
+    AccountProfileHeader {
+        Layout.fillWidth: true
+        enabled: PersonalizationConfig.ready
+        wallpaperPath: root.bannerEditor.source
+        previewWallpaperPath: root.bannerEditor.previewSource
+        onBannerFileActivated: root.bannerEditor.chooseFile()
+        onBannerColorActivated: root.bannerEditor.chooseColor()
+        onBannerCleared: root.bannerEditor.clear()
     }
     SettingsListGroup {
         SettingsLink {

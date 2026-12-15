@@ -9,6 +9,8 @@ qt_add_qml_module(ClavisRuntime
     SOURCES
         src/process_quit.h
         src/process_quit.cpp
+        src/recording_client.h
+        src/recording_client.cpp
         src/horizontal_wheel_area.h
         src/horizontal_wheel_area.cpp
         src/backlight_state.h

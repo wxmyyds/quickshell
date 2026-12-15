@@ -31,21 +31,7 @@ set_tests_properties(icon_theme_controller_tests PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME="
 )
 
-# These are black-box checks for the shell-owned configuration writers.  They
-# exercise their generated output and validation behavior; source layout is
-# intentionally not part of the CTest suite.
-add_test(
-    NAME niri_cursor_config_tests
-    COMMAND ${BASH_EXECUTABLE}
-        ${CLAVIS_SOURCE_ROOT}/tests/test_niri_cursor_config.sh
-)
-
-add_test(
-    NAME manage_niri_effects_tests
-    COMMAND ${BASH_EXECUTABLE}
-        ${CLAVIS_SOURCE_ROOT}/tests/test_manage_niri_effects.sh
-)
-
+# The cursor and effects wrapper scenarios are already in niri_config_contracts.
 add_test(
     NAME theme_registry_tests
     COMMAND ${BASH_EXECUTABLE}
@@ -88,6 +74,10 @@ target_link_libraries(audio_visual_analyzer_tests PRIVATE
 
 add_test(NAME audio_visual_analyzer_tests COMMAND audio_visual_analyzer_tests)
 
+qt_add_executable(media_palette_tests media_palette_test.cpp)
+target_link_libraries(media_palette_tests PRIVATE ClavisMedia ClavisMediaCore Qt6::Gui Qt6::Qml Qt6::Test)
+add_test(NAME media_palette_tests COMMAND media_palette_tests)
+
 qt_add_executable(lyrics_tests
     lyrics_test.cpp
 )
@@ -95,6 +85,7 @@ qt_add_executable(lyrics_tests
 target_link_libraries(lyrics_tests PRIVATE
     ClavisLyrics
     Qt6::Core
+    Qt6::DBus
     Qt6::Network
     Qt6::Qml
     Qt6::Test
@@ -166,6 +157,10 @@ add_test(NAME i18n_manager_tests COMMAND i18n_manager_tests)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME niri_config_contracts COMMAND ${Python3_EXECUTABLE} ${CLAVIS_SOURCE_ROOT}/tests/test_niri_config.py)
 
+qt_add_executable(recording_state_tests recording_state_test.cpp)
+target_link_libraries(recording_state_tests PRIVATE ClavisRuntimeCore Qt6::Core Qt6::Test)
+add_test(NAME recording_state_tests COMMAND recording_state_tests)
+
 qt_add_executable(device_state_tests device_state_test.cpp)
 target_link_libraries(device_state_tests PRIVATE ClavisRuntimeCore Qt6::Core Qt6::Test)
 add_test(NAME device_state_tests COMMAND device_state_tests)
@@ -231,3 +226,21 @@ qt_add_executable(process_quit_tests process_quit_test.cpp)
 target_include_directories(process_quit_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
 target_link_libraries(process_quit_tests PRIVATE ClavisRuntime Qt6::Core Qt6::Test)
 add_test(NAME process_quit_tests COMMAND process_quit_tests)
+
+# Group by execution cost, not by framework or test pyramid level.
+set_tests_properties(
+    mcu_color_tests icon_theme_controller_tests qml_unit_tests
+    niri_workspace_deriver_tests audio_visual_analyzer_tests media_palette_tests
+    clavis_paths_tests wallpaper_analyzer_tests weather_climate_normals_tests
+    i18n_manager_tests recording_state_tests device_state_tests gamma_curve_tests
+    window_preview_cache_tests weather_location_tests search_catalog_contracts
+    niri_icon_lookup_tests
+    PROPERTIES LABELS fast
+)
+set_tests_properties(
+    theme_registry_tests
+    lyrics_tests niri_config_contracts display_preview_contracts niri_ipc_async_tests
+    niri_minimize_tests window_preview_protocol_tests release_contracts
+    installer_contracts desktop_files_tests process_quit_tests
+    PROPERTIES LABELS slow
+)

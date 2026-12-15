@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-from email.parser import BytesParser
 from datetime import date, datetime, timezone
 import gzip
 import hashlib
@@ -19,7 +18,6 @@ import tarfile
 import tempfile
 import urllib.request
 from zoneinfo import ZoneInfo
-import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -303,9 +301,6 @@ def verify_assets(directory, tag, commit, root=ROOT):
     required = {"PKGBUILD", ".SRCINFO", source_name}
     if data["name"] == "clavis-shell":
         required.add("install-arch.sh")
-    wheel_name = f"key_cli-{release_version}-py3-none-any.whl"
-    if data["name"] == "key-cli":
-        required.add(wheel_name)
     if not required <= records.keys():
         raise ValueError("Release is missing required assets")
     for name, digest in records.items():
@@ -329,19 +324,6 @@ def verify_assets(directory, tag, commit, root=ROOT):
         binaries = {name for name in records if ".pkg.tar." in name}
         if binaries != {binary}:
             raise ValueError("Release must contain exactly the versioned Clavis binary package")
-    if data["name"] == "key-cli":
-        with zipfile.ZipFile(directory / wheel_name) as wheel:
-            metadata_names = [
-                name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")
-            ]
-            if len(metadata_names) != 1:
-                raise ValueError("Ambiguous wheel metadata")
-            wheel_metadata = BytesParser().parsebytes(wheel.read(metadata_names[0]))
-            if (
-                wheel_metadata["Version"] != release_version
-                or wheel.read("key_cli/VERSION").decode().strip() != release_version
-            ):
-                raise ValueError("Release wheel version mismatch")
     with tarfile.open(directory / source_name) as source:
         metadata = json.load(source.extractfile(f"{data['name']}-{release_version}/RELEASE.json"))
         if (

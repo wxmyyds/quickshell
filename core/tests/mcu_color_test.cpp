@@ -97,6 +97,16 @@ class McuColorTest : public QObject {
                                             &error));
         QCOMPARE(out, QStringLiteral("#6750a4"));
 
+        QVERIFY(clavis::mcu::renderTemplate(QStringLiteral("{{colors.primary}}"), roles, &out, &error));
+        QCOMPARE(out, QStringLiteral("#6750a4"));
+        for (const auto &token : {"primary.default.rgb", "primary.hex.extra", "primary | auto_lightness",
+                                  "primary | auto_lightness: nope", "primary | auto_lightness: nan"}) {
+            error.clear();
+            QVERIFY(!clavis::mcu::renderTemplate(QStringLiteral("{{colors.%1}}").arg(token), roles, &out,
+                                                 &error));
+            QVERIFY(!error.isEmpty());
+        }
+
         // Unterminated expression, unknown role and unsupported filter must fail.
         QVERIFY(!clavis::mcu::renderTemplate(QStringLiteral("{{colors.primary.default.hex"), roles, &out,
                                              &error));

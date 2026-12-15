@@ -307,21 +307,32 @@ FocusScope {
             closeDelay.restart();
     }
 
+    // The popup lives under the window, not the page that owns this field.
+    // A permanently hidden field can still be used as a programmatic anchor.
+    onVisibleChanged: if (!visible && expanded)
+                          closeMenu()
+    onEnabledChanged: if (!enabled && expanded)
+                          closeMenu()
+
+    function positionOpenMenu() {
+        if (!root.expanded || !optionsPopup.visible)
+            return;
+        root.updatePopupGeometry();
+        root.ensureHighlightedVisible();
+    }
+
     onExpandedChanged: {
         if (expanded) {
             updatePopupGeometry();
             optionsPopup.open();
-            Qt.callLater(() => {
-                updatePopupGeometry();
-                root.forceActiveFocus();
-                ensureHighlightedVisible();
-            });
+            Qt.callLater(root.positionOpenMenu);
         } else {
             closeDelay.stop();
             hasPendingAccepted = false;
             if (optionsPopup.visible)
                 optionsPopup.close();
-            root.forceActiveFocus();
+            if (root.visible && root.enabled)
+                root.forceActiveFocus();
         }
     }
 
@@ -397,17 +408,7 @@ FocusScope {
             sourceComponent: root.leadingDelegate
             onLoaded: {
                 if (item && "optionData" in item)
-                    item.optionData = root.optionForValue(root.visualSelectedValue);
-            }
-        }
-
-        Connections {
-            target: root
-
-            function onVisualSelectedValueChanged() {
-                if (currentLeadingLoader.item && "optionData" in currentLeadingLoader.item) {
-                    currentLeadingLoader.item.optionData = root.optionForValue(root.visualSelectedValue);
-                }
+                    item.optionData = Qt.binding(() => root.optionForValue(root.visualSelectedValue));
             }
         }
 
@@ -447,10 +448,11 @@ FocusScope {
         clip: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onAboutToShow: root.updatePopupGeometry()
-        onOpened: Qt.callLater(() => {
-            root.updatePopupGeometry();
-            popupContent.forceActiveFocus();
-        })
+        onOpened: {
+            if (root.expanded)
+                popupContent.forceActiveFocus();
+            Qt.callLater(root.positionOpenMenu);
+        }
         onClosed: {
             if (root.expanded)
                 root.expanded = false;
@@ -657,7 +659,7 @@ FocusScope {
                                     }
                                     onLoaded: {
                                         if (item && "optionData" in item)
-                                            item.optionData = optionItem.modelData;
+                                            item.optionData = Qt.binding(() => optionItem.modelData);
                                     }
                                 }
 

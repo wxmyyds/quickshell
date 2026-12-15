@@ -9,26 +9,32 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest import mock
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+MOCK_NIRI = str(ROOT / 'tests/fixtures/mock-niri')
+FRAGMENTS = ('effects', 'cursor', 'layer-rules', 'binds', 'outputs', 'minimize-animation', 'hot-corners')
 sys.path.insert(0, str(ROOT / 'scripts/system'))
-import niri_config as config
+sys.path.insert(0, str(ROOT / 'scripts/system/vendor'))
+import kdl
+from niri_config import run
 
 
 class ConfigurationContracts(unittest.TestCase):
     def setUp(self):
-        environment = mock.patch.dict(os.environ)
+        self.temp = tempfile.TemporaryDirectory(prefix='clavis-config-test-')
+        self.addCleanup(self.temp.cleanup)
+        environment = patch.dict(os.environ, XDG_RUNTIME_DIR=self.temp.name, MOCK_NIRI_FAIL='0')
         environment.start()
         self.addCleanup(environment.stop)
         os.environ.pop('NIRI_SOCKET', None)
-        self.temp = tempfile.TemporaryDirectory(prefix='clavis-config-test-')
-        self.addCleanup(self.temp.cleanup)
+        self.niri = 'niri'
         self.main = Path(self.temp.name) / 'config.kdl'
         self.main.write_text('// User configuration\ninput {}\n')
 
     def run_config(self, operation='status', feature='binds', **kwargs):
-        return config.run(dict(main=str(self.main), operation=operation, feature=feature, **kwargs))
+        kwargs.setdefault('niri', self.niri)
+        return run(dict(main=str(self.main), operation=operation, feature=feature, **kwargs))
 
     def fragment(self, feature='binds'):
         return self.main.parent / 'clavis' / (feature + '.kdl')
@@ -145,9 +151,9 @@ class ConfigurationContracts(unittest.TestCase):
 
     def test_hot_corners_rejected_validation_and_stale_revision_do_not_write(self):
         original = self.main.read_bytes()
-        with mock.patch.object(config.Graph, 'validate', side_effect=ValueError('Unavailable hot corners')):
-            with self.assertRaisesRegex(ValueError, 'Unavailable'):
-                self.run_config('setup', feature='hot-corners')
+        with patch.dict(os.environ, MOCK_NIRI_FAIL='1', MOCK_NIRI_ERROR='Unavailable hot corners'):
+            with self.assertRaisesRegex(ValueError, 'Unavailable hot corners'):
+                self.run_config('setup', feature='hot-corners', niri=MOCK_NIRI)
         self.assertEqual(self.main.read_bytes(), original)
         self.assertFalse(self.fragment('hot-corners').exists())
         state = self.run_config()
@@ -158,8 +164,9 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(self.main.read_bytes(), changed)
         self.assertFalse(self.fragment('hot-corners').exists())
 
-    @mock.patch.object(config.Graph, 'validate')
-    def test_minimize_style_roundtrip_preserves_animation_settings(self, validate):
+    def test_minimize_style_roundtrip_preserves_animation_settings(self):
+        # The animation extension is not available in every niri build.
+        self.niri = MOCK_NIRI
         original = 'animations { off; window-open { duration-ms 90; }; window-minimize { duration-ms 600; }; }\n'
         self.main.write_text(original)
         state = self.run_config('setup', feature='minimize-animation', effect='scale')
@@ -174,40 +181,43 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(self.main.read_text(), connected)
         self.assertIn('// Custom timing stays intact\n', path.read_text())
         self.assertIn('window-close { off; };', path.read_text())
-        self.assertEqual(len(config.parse(path.read_text()).nodes), 1)
+        self.assertEqual(len(kdl.parse(path.read_text()).nodes), 1)
         self.assertEqual(self.run_config()['minimizeAnimation']['effect'], 'genie')
         state = self.run_config('update', feature='minimize-animation', effect='scale')
         self.assertEqual(state['minimizeAnimation']['effect'], 'scale')
-        validate.assert_called()
+        self.assertFalse(state['diagnostics']['invalid'])
+        self.assertEqual(self.run_config()['minimizeAnimation'], dict(effect='scale', disabled=True))
 
-    @mock.patch.object(config.Graph, 'validate')
-    def test_minimize_rejected_candidate_and_stale_revision_do_not_write(self, validate):
+    def test_minimize_rejected_candidate_and_stale_revision_do_not_write(self):
+        self.niri = MOCK_NIRI
         state = self.run_config('setup', feature='minimize-animation')
         before = self.fragment('minimize-animation').read_bytes()
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Unknown window animation effect'):
             self.run_config('update', feature='minimize-animation', effect='unknown')
-        validate.side_effect = ValueError('Unsupported animation option')
-        with self.assertRaises(ValueError):
-            self.run_config('update', feature='minimize-animation', effect='genie')
-        validate.side_effect = None
+        self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
+        with patch.dict(os.environ, MOCK_NIRI_FAIL='1', MOCK_NIRI_ERROR='Unsupported animation option'):
+            with self.assertRaisesRegex(ValueError, 'Unsupported animation option'):
+                self.run_config('update', feature='minimize-animation', effect='genie')
+        self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
+        self.assertEqual(self.run_config()['revision'], state['revision'])
         self.main.write_text(self.main.read_text() + '// external edit\n')
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'changed externally'):
             self.run_config('update', feature='minimize-animation', effect='genie', revision=state['revision'])
         self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
 
-    @mock.patch.object(config.Graph, 'validate')
-    def test_minimize_external_override_is_reported_without_overwriting_it(self, validate):
+    def test_minimize_external_override_is_reported_without_overwriting_it(self):
+        self.niri = MOCK_NIRI
         self.run_config('setup', feature='minimize-animation')
         before = self.fragment('minimize-animation').read_bytes()
         self.main.write_text(self.main.read_text() + 'animations { window-minimize-effect "scale"; }\n')
+        external = self.main.read_bytes()
         with self.assertRaisesRegex(ValueError, 'overrides'):
             self.run_config('update', feature='minimize-animation', effect='genie')
         self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
-
+        self.assertEqual(external, self.main.read_bytes())
 
     def test_files_catalog_action_starts_unbound_and_round_trips(self):
-        with mock.patch.object(config.subprocess, 'run', return_value=mock.Mock(returncode=0, stderr='')):
-            catalog = self.run_config('catalog')['catalog']
+        catalog = self.run_config('catalog', niri=MOCK_NIRI)['catalog']
         action = next(item for item in catalog if item['id'] == 'clavis:spotlight:files')
         self.assertTrue(action['supported'])
         self.assertFalse(action['parameters'])
@@ -221,11 +231,10 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertFalse(any(row['key'] == 'Mod+F12' for row in self.run_config()['bindings']))
 
     def test_palette_shortcuts_remain_available_without_default_bindings(self):
-        with mock.patch.object(config.subprocess, 'run', return_value=mock.Mock(returncode=0, stderr='')):
-            catalog = self.run_config('catalog')['catalog']
+        catalog = self.run_config('catalog', niri=MOCK_NIRI)['catalog']
         ids = ['clavis:spotlight:commands'] + [
             'clavis:spotlight:command:' + name for name in
-            ['calc', 'fx', 'time', 'light', 'dark', 'find-settings', 'actions', 'map']] + [
+            ['light', 'dark', 'find-settings', 'actions', 'map']] + [
             'clavis:sidebar:toggle:weather', 'clavis:sidebar:toggle:drawer']
         actions = {entry['id']: entry for entry in catalog}
         state = self.run_config('setup')
@@ -234,7 +243,7 @@ class ConfigurationContracts(unittest.TestCase):
                 action = actions[action_id]
                 self.assertTrue(action['supported'])
                 self.assertFalse(action['parameters'])
-                argv = config.parse(action['expression']).nodes[0].args
+                argv = kdl.parse(action['expression']).nodes[0].args
                 self.assertEqual(argv[:6], ['qs', '-c', 'clavis', 'ipc', 'call', action['target']])
                 self.assertNotIn('<', action['expression'])
                 self.assertFalse(any(row['action'].rstrip(';') == action['expression'] for row in state['bindings']))
@@ -242,8 +251,7 @@ class ConfigurationContracts(unittest.TestCase):
                 saved = next(row for row in self.run_config()['bindings'] if row['key'] == 'Mod+F12')
                 self.assertEqual(saved['action'].rstrip(';'), action['expression'])
                 self.run_config('delete', id=saved['id'])
-        with mock.patch.object(config.subprocess, 'run', return_value=mock.Mock(returncode=0, stderr='')):
-            remaining = {entry['id'] for entry in self.run_config('catalog')['catalog']}
+        remaining = {entry['id'] for entry in self.run_config('catalog', niri=MOCK_NIRI)['catalog']}
         self.assertTrue(set(ids).issubset(remaining))
 
     def test_mouse_bindings_remain_visible_after_save_and_reload(self):
@@ -261,11 +269,13 @@ class ConfigurationContracts(unittest.TestCase):
     def test_first_setup_defaults_are_unique_direct_ipc_and_not_restored(self):
         state = self.run_config('setup')
         rows = state['bindings']
-        self.assertEqual(len(rows), len(config.DEFAULT_BINDINGS))
+        self.assertCountEqual([row['key'] for row in rows], [
+            'Mod+Space', 'Mod+Slash', 'Mod+BackSpace', 'Mod+Shift+Space', 'Mod+Alt+V', 'Mod+Alt+W',
+            'Mod+N', 'Mod+A', 'Mod+Ctrl+Comma', 'Mod+Shift+W', 'Mod+Shift+T', 'Alt+Shift+L'])
         self.assertEqual(len({row['identity'] for row in rows}), len(rows))
         self.assertTrue(all(not row.get('collision') for row in rows))
         for row in rows:
-            action = config.parse(row['action']).nodes[0]
+            action = kdl.parse(row['action']).nodes[0]
             self.assertEqual(action.name, 'spawn')
             self.assertEqual(action.args[:5], ['qs', '-c', 'clavis', 'ipc', 'call'])
             self.assertIs(row['props']['repeat'], False)
@@ -341,26 +351,54 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(self.main.read_text(), '// edited externally\n')
 
     def test_mod_aliases_nested_mapping_and_typed_identity(self):
-        self.main.write_text('input { mod-key "Alt"; mod-key-nested "Super"; }\nbinds { Mod+Q { close-window; }; }\n')
-        graph = config.Graph(self.main)
-        with mock.patch.object(config, 'session_nested', return_value=True):
-            rows, mod = config.bindings(graph, self.fragment())
-        self.assertEqual(mod, 'Super')
-        self.assertEqual(rows[0]['identity'], config.key_identity('win+q'))
-        self.assertEqual(config.key_identity('Control+Mod5+F1'), config.key_identity('ctrl+ISO_Level3_Shift+F1'))
-        self.assertNotEqual(config.action_identity(config.parse('focus-workspace 1').nodes[0]), config.action_identity(config.parse('focus-workspace "1"').nodes[0]))
+        self.main.write_text(
+            'input { mod-key "Alt"; mod-key-nested "Super"; }\n'
+            'binds {\n'
+            '    Mod+Q { close-window; }\n'
+            '    win+q { quit; }\n'
+            '    Control+Mod5+F1 { focus-workspace 1; }\n'
+            '    ctrl+ISO_Level3_Shift+F1 { focus-workspace "1"; }\n'
+            '}\n')
+        self.niri = MOCK_NIRI
+        self.assertEqual(self.run_config()['modKey'], 'Alt')
+        # Use a live socket peer started with a display, even on headless CI.
+        endpoint = str(self.main.parent / 'niri.sock')
+        peer = """
+import socket, sys
+with socket.socket(socket.AF_UNIX) as server:
+    server.bind(sys.argv[1])
+    server.listen()
+    print('ready', flush=True)
+    sys.stdin.read()
+"""
+        with subprocess.Popen([sys.executable, '-c', peer, endpoint], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True, env=dict(os.environ, WAYLAND_DISPLAY='nested')) as server:
+            self.assertEqual(server.stdout.readline().strip(), 'ready')
+            with patch.dict(os.environ, NIRI_SOCKET=endpoint):
+                state = self.run_config()
+        self.assertEqual(state['error'], '')
+        self.assertEqual(state['modKey'], 'Super')
+        mod, win, number, name = state['bindings']
+        self.assertEqual(mod['identity'], win['identity'])
+        self.assertEqual(number['identity'], name['identity'])
+        self.assertNotEqual(number['group'], name['group'])
 
     def test_sidebar_content_targets_preserve_legacy_shortcuts(self):
+        groups = set()
         for old, role in [('left', 'dashboard'), ('right', 'quicksettings')]:
             for method in ['open', 'close', 'toggle']:
-                modern = f'spawn "qs" "-c" "clavis" "ipc" "call" "sidebar" "{method}" "{role}"'
-                expected = config.action_identity(config.parse(modern).nodes[0])
-                for prefix in ['"qs" "-c" "clavis" "ipc" "call"', '"key" "ipc" "call"']:
-                    legacy = f'spawn {prefix} "sidebar" "{method}" "{old}"'
-                    self.assertEqual(config.action_identity(config.parse(legacy).nodes[0]), expected)
-        self.assertNotEqual(
-            config.action_identity(config.parse('spawn "qs" "-c" "clavis" "ipc" "call" "sidebar" "toggle" "dashboard"').nodes[0]),
-            config.action_identity(config.parse('spawn "qs" "-c" "clavis" "ipc" "call" "sidebar" "toggle" "quicksettings"').nodes[0]))
+                with self.subTest(role=role, method=method):
+                    self.main.write_text(
+                        'binds {\n'
+                        f'    F1 {{ spawn "qs" "-c" "clavis" "ipc" "call" "sidebar" "{method}" "{role}"; }}\n'
+                        f'    F2 {{ spawn "qs" "-c" "clavis" "ipc" "call" "sidebar" "{method}" "{old}"; }}\n'
+                        f'    F3 {{ spawn "key" "ipc" "call" "sidebar" "{method}" "{old}"; }}\n'
+                        '}\n')
+                    modern, legacy, key = self.run_config()['bindings']
+                    self.assertEqual(legacy['group'], modern['group'])
+                    self.assertEqual(key['group'], modern['group'])
+                    groups.add(modern['group'])
+        self.assertEqual(len(groups), 6)
 
     def test_setup_preserves_crlf_and_unrelated_missing_include(self):
         original = b'// user formatting\r\ninput { }\r\n'
@@ -426,8 +464,9 @@ class ConfigurationContracts(unittest.TestCase):
 
     def test_read_does_not_initialize(self):
         before = self.main.read_bytes()
-        for feature in config.FRAGMENTS:
+        for feature in FRAGMENTS:
             result = self.run_config(feature=feature)
+            self.assertCountEqual(result['fragments'], FRAGMENTS)
             self.assertEqual(result['fragments'][feature]['state'], 'not-connected')
             with self.assertRaises(ValueError):
                 self.run_config('update', feature)
@@ -435,7 +474,7 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(before, self.main.read_bytes())
 
     def test_individual_setup_empty_and_deleted_fragment(self):
-        for feature in config.FRAGMENTS:
+        for feature in FRAGMENTS:
             with self.subTest(feature=feature):
                 self.run_config('setup', feature)
                 path = self.fragment(feature)
@@ -515,7 +554,7 @@ class ConfigurationContracts(unittest.TestCase):
             state = self.run_config('save', key='F' + str(index + 1), action=expression)
             row = state['bindings'][-1]
             identities.append(row['group'])
-            self.assertEqual(config.parse(expression).nodes[0], config.parse(row['action']).nodes[0])
+            self.assertEqual(kdl.parse(expression).nodes[0], kdl.parse(row['action']).nodes[0])
         self.assertNotEqual(identities[-2], identities[-1])
         self.assertIn('Mod+WheelScrollDown { focus-workspace-down; };', self.fragment().read_text())
         self.assertIn('switch-events { lid-close { spawn "never-run"; }; }', self.fragment().read_text())
@@ -549,7 +588,7 @@ class ConfigurationContracts(unittest.TestCase):
             request = dict(main=str(self.main), operation='setup', feature=feature)
             return subprocess.run([sys.executable, str(ROOT / 'scripts/system/niri_config.py'), json.dumps(request)], capture_output=True, text=True)
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-            results = list(executor.map(setup, config.FRAGMENTS))
+            results = list(executor.map(setup, FRAGMENTS))
         for result in results:
             self.assertEqual(result.returncode, 0, result.stderr)
         state = self.run_config()

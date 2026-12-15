@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import "../../../Common/functions/DateFormat.js" as DateFormat
@@ -17,8 +18,9 @@ Item {
     property string edge: "top"
     readonly property bool vertical: edge === "left" || edge === "right"
     readonly property bool hideDate: PersonalizationConfig.keystoneHideDate
-    property string dateStr: ""
-    property var verticalDateParts: []
+    readonly property string dateStr: root.formatDate(clock.date)
+    readonly property var verticalDateParts: root.vertical && !root.hideDate ? root.sideDateParts(clock.date) :
+                                                                               []
     readonly property string clockFamily: Fonts.systemClock
     readonly property var horizontalClockAxes: root.safeHorizontalClockAxes(
                                                    PersonalizationConfig.horizontalClockAxes)
@@ -32,12 +34,13 @@ Item {
                                                                                          }) : ({})
     readonly property real horizontalFontSize: root.boundedNumber(
                                                    PersonalizationConfig.horizontalClockFontSize, 22, 16, 28)
-    // 【核心变化1】把时间拆分成 4 个独立的整数型变量，绑定动画目标值
-    property int h0: 0
-    property int h1: 0
-    property int m0: 0
-    property int m1: 0
-    property string periodLead: "A"
+    readonly property int hour24: clock.date.getHours()
+    readonly property int displayHour: UiPreferences.useTwelveHourClock ? ((hour24 + 11) % 12) + 1 : hour24
+    readonly property int h0: Math.floor(displayHour / 10)
+    readonly property int h1: displayHour % 10
+    readonly property int m0: Math.floor(clock.date.getMinutes() / 10)
+    readonly property int m1: clock.date.getMinutes() % 10
+    readonly property string periodLead: hour24 >= 12 ? "P" : "A"
 
     function boundedNumber(value, fallback, minimum, maximum) {
         const numberValue = Number(value);
@@ -107,26 +110,10 @@ Item {
                 date.toLocaleDateString(locale, "MMM").slice(0, 3)];
     }
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            let d = new Date();
-            root.dateStr = root.formatDate(d);
-            root.verticalDateParts = root.sideDateParts(d);
-            const hour24 = d.getHours();
-            const displayHour = UiPreferences.useTwelveHourClock ? ((hour24 + 11) % 12) + 1 : hour24;
-            let hStr = displayHour.toString().padStart(2, '0');
-            let mStr = d.getMinutes().toString().padStart(2, '0');
-            root.periodLead = hour24 >= 12 ? "P" : "A";
-            // 转换为整数，驱动数字翻页动画
-            root.h0 = parseInt(hStr[0]);
-            root.h1 = parseInt(hStr[1]);
-            root.m0 = parseInt(mStr[0]);
-            root.m1 = parseInt(mStr[1]);
-        }
+    // The hidden clock still supplies the compact island's resting geometry.
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
     }
 
     Row {
@@ -396,6 +383,7 @@ Item {
 
             // 弹性动画，带来带有惯性回弹的机械翻页感
             Behavior on y {
+                enabled: digitContainer.visible
                 SpringAnimation {
                     spring: 3.5
                     damping: 0.75

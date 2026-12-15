@@ -570,7 +570,9 @@ var catalog = {
       "title": "Default applications"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "wifi"
+      ],
       "context": "GeneralPage",
       "icon": "wifi",
       "id": "general.network",
@@ -582,7 +584,9 @@ var catalog = {
       "title": "Network"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "Bluetooth"
+      ],
       "context": "GeneralPage",
       "icon": "devices_other",
       "id": "general.connected-devices",
@@ -619,10 +623,7 @@ var catalog = {
       "title": "Display configuration"
     },
     {
-      "aliases": [
-        "night light",
-        "temperature"
-      ],
+      "aliases": [],
       "context": "DisplaysPage",
       "icon": "brightness_6",
       "id": "general.displays.gamma",
@@ -757,7 +758,10 @@ var catalog = {
       "title": "Accounts and backup"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "night light",
+        "temperature"
+      ],
       "context": "SettingsNavigation",
       "icon": "visibility",
       "id": "eye-comfort",
@@ -1047,7 +1051,9 @@ var catalog = {
       "title": "Default applications"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "wifi"
+      ],
       "anchor": false,
       "context": "GeneralPage",
       "icon": "wifi",
@@ -1061,7 +1067,9 @@ var catalog = {
       "title": "Network"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "Bluetooth"
+      ],
       "anchor": false,
       "context": "GeneralPage",
       "icon": "devices_other",
@@ -1104,10 +1112,7 @@ var catalog = {
       "title": "Display configuration"
     },
     {
-      "aliases": [
-        "night light",
-        "temperature"
-      ],
+      "aliases": [],
       "anchor": false,
       "context": "DisplaysPage",
       "icon": "brightness_6",
@@ -1266,7 +1271,10 @@ var catalog = {
       "title": "Accounts and backup"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "night light",
+        "temperature"
+      ],
       "anchor": false,
       "context": "SettingsNavigation",
       "icon": "visibility",

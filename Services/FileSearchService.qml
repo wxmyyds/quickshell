@@ -2,8 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
-import qs.Common
+import Clavis.Files
 
 Singleton {
     id: root
@@ -20,27 +19,18 @@ Singleton {
     property string capabilityError: "fd_unavailable"
     property int generation: 0
     property int searchGeneration: -1
-    property int actionGeneration: -1
-    property string actionName: ""
-    property string actionPath: ""
-    property string searchOutput: ""
-    property string statusOutput: ""
-    property string actionOutput: ""
-    property bool searchFinished: false
-    property bool searchExited: false
-    property bool statusFinished: false
-    property bool statusExited: false
-    property bool actionFinished: false
-    property bool actionExited: false
-    property int searchExitCode: -1
-    property int statusExitCode: -1
-    property int actionExitCode: -1
+    readonly property var backend: DesktopFiles
+    readonly property bool supported: !!backend && typeof backend.fileStatus === "function"
+                                      && typeof backend.searchFiles === "function"
+                                      && typeof backend.cancelFileSearch === "function"
+                                      && typeof backend.fileSearchFinished === "function"
+                                      && FileActionService.supported
     signal activated
 
     function failure(code) {
         const messages = {
             fd_unavailable: qsTr("Install fd to search files"),
-            file_capability_missing: qsTr("Update key-cli to enable file search"),
+            file_capability_missing: qsTr("Restart Clavis with the updated file service"),
             invalid_file_response: qsTr("The file service returned invalid data"),
             file_missing: qsTr("The file or link target no longer exists"),
             directory_missing: qsTr("The containing folder no longer exists"),
@@ -56,40 +46,22 @@ Singleton {
         };
     }
 
-    function parse(text, command) {
-        try {
-            const value = JSON.parse(text);
-            return value && !Array.isArray(value) && value.schemaVersion === 1 && value.command === command
-                    && typeof value.ok === "boolean" && (value.ok ? value.error === null : value.error
-                                                                    && typeof value.error.code === "string")
-                    ? value : null;
-        } catch (e) {
-            return null;
-        }
-    }
-
     function refresh() {
         generation += 1;
         debounce.stop();
+        if (supported)
+            backend.cancelFileSearch();
         entries = [];
         limited = false;
         error = null;
-        if (searchProcess.running)
-            searchProcess.signal(15);
         if (!active) {
             state = "idle";
             return;
         }
         if (!capabilityKnown) {
-            state = "loading";
-            if (!statusProcess.running) {
-                statusFinished = false;
-                statusExited = false;
-                statusOutput = "";
-                statusProcess.command = [Paths.stableKey, "file", "status", "--format", "json"];
-                statusProcess.running = true;
-            }
-            return;
+            capabilityKnown = true;
+            available = supported && backend.fileStatus().canSearch === true;
+            capabilityError = supported ? "fd_unavailable" : "file_capability_missing";
         }
         if (!available) {
             state = "unavailable";
@@ -101,74 +73,11 @@ Singleton {
             debounce.restart();
     }
 
-    function finishStatus() {
-        if (!statusExited || !statusFinished)
-            return;
-        const value = parse(statusOutput, "file.status");
-        capabilityKnown = true;
-        available = !!(value && statusExitCode === 0 && value.ok && value.capabilities
-                       && value.capabilities.search === true && value.canSearch === true);
-        if (!active)
-            return;
-        if (!value || !value.capabilities || value.capabilities.search !== true) {
-            capabilityError = "file_capability_missing";
-            state = "unavailable";
-            error = failure(capabilityError);
-            return;
-        }
-        capabilityError = "fd_unavailable";
-        refresh();
-    }
-
     function startSearch() {
-        if (!active || !available || query.trim() === "" || searchProcess.running || (!searchExited ||
-                                                                                      !searchFinished)
-                && searchGeneration >= 0)
+        if (!active || !available || query.trim() === "")
             return;
         searchGeneration = generation;
-        searchFinished = false;
-        searchExited = false;
-        searchOutput = "";
-        searchProcess.command = [Paths.stableKey, "file", "search", "--format", "json", "--limit", "50", "--",
-                                 query];
-        searchProcess.running = true;
-    }
-
-    function validEntry(e) {
-        return e && typeof e.name === "string" && typeof e.path === "string" && e.path.startsWith("/") && typeof e.parentPath
-                === "string" && e.parentPath.startsWith("/") && typeof e.parentName === "string" && ["file", "directory",
-                                                                                                     "symlink"].indexOf(
-                    e.kind) >= 0 && typeof e.mimeType === "string" && typeof e.extension === "string" && (
-                    e.size === null || typeof e.size === "number" && isFinite(e.size) && e.size >= 0) && (e.modifiedTime === null
-                                                                                                          || typeof e.modifiedTime
-                                                                                                          === "number"
-                                                                                                          && isFinite(
-                                                                                                              e.modifiedTime))
-                && typeof e.isDirectory === "boolean" && typeof e.isSymlink === "boolean"
-                && typeof e.isExecutable === "boolean" && typeof e.icon === "string" && !
-                /[\u0000\uD800-\uDFFF]/u.test(e.path);
-    }
-
-    function finishSearch() {
-        if (!searchExited || !searchFinished)
-            return;
-        if (searchGeneration !== generation || !active) {
-            if (active && !debounce.running)
-                Qt.callLater(root.startSearch);
-            return;
-        }
-        const value = parse(searchOutput, "file.search");
-        if (!value || searchExitCode !== 0 || !value.ok || value.query !== query || !Array.isArray(
-                    value.entries) || value.entries.length > 50 || !value.entries.every(root.validEntry)
-                || typeof value.complete !== "boolean" || typeof value.limited !== "boolean"
-                || value.complete === value.limited) {
-            state = "error";
-            error = failure(value && value.error ? value.error.code : "invalid_file_response");
-            return;
-        }
-        entries = value.entries;
-        limited = value.limited;
-        state = limited ? "limited" : entries.length ? "results" : "empty";
+        backend.searchFiles(query, generation);
     }
 
     function execute(path, reveal) {
@@ -176,32 +85,18 @@ Singleton {
                     e => e.path === path))
             return false;
         actionRunning = true;
-        actionGeneration = generation;
-        actionName = reveal ? "reveal" : "open";
-        actionPath = path;
-        actionFinished = false;
-        actionExited = false;
-        actionOutput = "";
+        const actionGeneration = generation;
         error = null;
-        actionProcess.command = [Paths.stableKey, "file", actionName, "--format", "json", "--", path];
-        actionProcess.running = true;
+        FileActionService.request(reveal ? "reveal" : "open", path, response => {
+            root.actionRunning = false;
+            if (!root.active || actionGeneration !== root.generation)
+                return;
+            if (response.ok)
+                root.activated();
+            else
+                root.error = root.failure(response.error.code);
+        });
         return true;
-    }
-
-    function finishAction() {
-        if (!actionFinished || !actionExited)
-            return;
-        actionRunning = false;
-        if (!active || actionGeneration !== generation)
-            return;
-        const value = parse(actionOutput, "file." + actionName);
-        if (value && value.ok && actionExitCode === 0 && value.path === actionPath && typeof value.fileExists
-                === "boolean" && (actionName === "open" ? value.mode === "open" : ["reveal",
-                                                                                   "directory"].indexOf(
-                                                              value.mode) >= 0))
-            activated();
-        else
-            error = failure(value && value.error ? value.error.code : "file_action_failed");
     }
 
     onActiveChanged: {
@@ -210,55 +105,29 @@ Singleton {
         refresh();
     }
     onQueryChanged: refresh()
+    Component.onDestruction: {
+        if (supported && backend)
+            backend.cancelFileSearch();
+    }
 
     Timer {
         id: debounce
         interval: 180
         onTriggered: root.startSearch()
     }
-    Process {
-        id: statusProcess
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.statusOutput = text;
-                root.statusFinished = true;
-                root.finishStatus();
+    Connections {
+        target: root.supported ? root.backend : null
+        function onFileSearchFinished(generation, result) {
+            if (!root.active || generation !== root.generation)
+                return;
+            if (result.error || !result.entries || typeof result.limited !== "boolean") {
+                root.state = "error";
+                root.error = root.failure(result.error || "invalid_file_response");
+                return;
             }
-        }
-        onExited: code => {
-            root.statusExitCode = code;
-            root.statusExited = true;
-            root.finishStatus();
-        }
-    }
-    Process {
-        id: searchProcess
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.searchOutput = text;
-                root.searchFinished = true;
-                root.finishSearch();
-            }
-        }
-        onExited: code => {
-            root.searchExitCode = code;
-            root.searchExited = true;
-            root.finishSearch();
-        }
-    }
-    Process {
-        id: actionProcess
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.actionOutput = text;
-                root.actionFinished = true;
-                root.finishAction();
-            }
-        }
-        onExited: code => {
-            root.actionExitCode = code;
-            root.actionExited = true;
-            root.finishAction();
+            root.entries = result.entries;
+            root.limited = result.limited;
+            root.state = root.limited ? "limited" : root.entries.length ? "results" : "empty";
         }
     }
 }

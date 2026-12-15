@@ -93,7 +93,7 @@ Singleton {
     property bool ready: false
     property bool writable: false
     property string configError: ""
-    property bool _storeReady: false
+    readonly property bool _storeReady: StoreDirectories.configStatus === 0
     property var _options: DockModel.defaults()
     property var _pinned: [
         {
@@ -465,16 +465,11 @@ Singleton {
                             "\n");
         }
     }
-    Process {
-        command: ["mkdir", "-p", Paths.configHome]
-        running: true
-        onExited: exitCode => {
-            if (exitCode === 0)
-                root._storeReady = true;
-            else
-                root.loaded(null, false, qsTr(
-                                "Dock settings cannot be saved because the configuration directory is unavailable."));
-        }
+    readonly property var directoryStatus: StoreDirectories.configStatus
+    onDirectoryStatusChanged: {
+        if (directoryStatus !== null && directoryStatus !== 0)
+            root.loaded(null, false, qsTr(
+                            "Dock settings cannot be saved because the configuration directory is unavailable."));
     }
 
     FileView {

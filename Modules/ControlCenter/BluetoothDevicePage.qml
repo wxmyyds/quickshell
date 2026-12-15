@@ -48,7 +48,8 @@ SettingsListPage {
     onDeviceChanged: root.ensureDeviceAvailable()
     Component.onCompleted: {
         root.pageReady = true;
-        root.ensureDeviceAvailable();
+        // The host connects returnRequested after the asynchronous Loader finishes.
+        Qt.callLater(root.ensureDeviceAvailable);
     }
 
     Connections {

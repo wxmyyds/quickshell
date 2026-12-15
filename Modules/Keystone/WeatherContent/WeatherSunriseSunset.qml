@@ -8,7 +8,7 @@ import qs.Components
 Item {
     id: root
 
-    implicitHeight: childrenRect.height
+    implicitHeight: content.childrenRect.height + 2 * content.anchors.margins
     implicitWidth: 300
 
     property var sunriseTime: 0
@@ -27,46 +27,33 @@ Item {
         root.progress = Math.max(0, Math.min(1, p));
     }
 
+    function syncTimes() {
+        const current = WeatherPlugin.hasValidData ? WeatherPlugin.current() : null;
+        const today = WeatherPlugin.dailyForecast.count() > 0 ? WeatherPlugin.dailyForecast.get(0) : null;
+        root.sunriseTime = current?.sunrise ?? today?.sunrise ?? 0;
+        root.sunsetTime = current?.sunset ?? today?.sunset ?? 0;
+        root.updateProgress();
+    }
+
     Connections {
         target: WeatherPlugin
         function onDataChanged() {
-            if (WeatherPlugin.hasValidData && WeatherPlugin.current) {
-                root.sunriseTime = WeatherPlugin.current().sunrise || 0;
-                root.sunsetTime = WeatherPlugin.current().sunset || 0;
-            } else {
-                const today = WeatherPlugin.dailyForecast.count() > 0 ? WeatherPlugin.dailyForecast.get(0) :
-                                                                        null;
-                if (today) {
-                    root.sunriseTime = today.sunrise || 0;
-                    root.sunsetTime = today.sunset || 0;
-                }
-            }
-            updateProgress();
+            root.syncTimes();
         }
     }
 
-    Component.onCompleted: {
-        if (WeatherPlugin.hasValidData && WeatherPlugin.current) {
-            root.sunriseTime = WeatherPlugin.current().sunrise || 0;
-            root.sunsetTime = WeatherPlugin.current().sunset || 0;
-        } else {
-            const today = WeatherPlugin.dailyForecast.count() > 0 ? WeatherPlugin.dailyForecast.get(0) : null;
-            if (today) {
-                root.sunriseTime = today.sunrise || 0;
-                root.sunsetTime = today.sunset || 0;
-            }
-        }
-        updateProgress();
-    }
+    Component.onCompleted: root.syncTimes()
 
     Timer {
         interval: 60000
-        running: true
+        running: root.visible
         repeat: true
-        onTriggered: updateProgress()
+        triggeredOnStart: true
+        onTriggered: root.updateProgress()
     }
 
     Item {
+        id: content
         anchors.fill: parent
         anchors.margins: 4
 

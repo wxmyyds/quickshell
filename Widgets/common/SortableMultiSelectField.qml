@@ -320,6 +320,10 @@ FocusScope {
     Keys.onPressed: event => {
         return root.handleKey(event);
     }
+    onVisibleChanged: if (!visible && expanded)
+                          closeMenu()
+    onEnabledChanged: if (!enabled && expanded)
+                          closeMenu()
     onExpandedChanged: {
         if (expanded) {
             updatePopupGeometry();

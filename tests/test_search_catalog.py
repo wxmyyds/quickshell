@@ -3,6 +3,8 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -23,15 +25,29 @@ class CatalogTests(unittest.TestCase):
     def compile(self, sections=None, actions=None):
         return compiler.compile_catalog(self.routes, sections if sections is not None else [('GeneralOverviewPage.qml', self.section)], actions if actions is not None else [self.action])
 
-    def test_deterministic_public_output(self):
-        result = self.compile()
-        self.assertEqual(result['settings'][1]['path'], ['general'])
-        self.assertEqual(result['actions'][0]['args'], ['clipboard'])
-        self.assertEqual(compiler.render(result), compiler.render(copy.deepcopy(result)))
+    def test_language_result_routes_to_general_and_clipboard_has_fixed_arguments(self):
+        catalog = self.compile()
+        settings = {entry['id']: entry for entry in catalog['settings']}
+        self.assertEqual(settings['general.section.language']['path'], ['general'])
+        self.assertTrue(settings['general.section.language']['anchor'])
+        self.assertEqual([(a['target'], a['method'], a['args']) for a in catalog['actions']],
+                         [('spotlight', 'openMode', ['clipboard'])])
+
+    def test_check_rejects_stale_output_without_rewriting_it(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory)/'catalog.js'
-            path.write_text(compiler.render(result))
-            self.assertEqual(path.read_text(), compiler.render(result))
+            path = Path(directory) / 'catalog.js'
+            command = [sys.executable, str(ROOT / 'scripts/dev/generate-search-catalog.py'),
+                       '--root', str(ROOT), '--output', str(path)]
+            subprocess.run(command, check=True)
+            expected = path.read_bytes()
+            subprocess.run([*command, '--check'], check=True)
+            path.write_bytes(b'stale')
+            result = subprocess.run([*command, '--check'], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn('Search catalog is stale', result.stderr)
+            self.assertEqual(path.read_bytes(), b'stale')
+            subprocess.run(command, check=True)
+            self.assertEqual(path.read_bytes(), expected)
 
     def test_duplicate_missing_and_misdirected_declarations_rejected(self):
         with self.assertRaises(ValueError): self.compile([('GeneralOverviewPage.qml', self.section)]*2)
@@ -59,9 +75,11 @@ class CatalogTests(unittest.TestCase):
         action = copy.deepcopy(self.action)
         action.update(target='power-menu', method='open', expression='spawn "qs" "-c" "clavis" "ipc" "call" "power-menu" "open"')
         action['search']['args'] = []
-        with self.assertRaises(ValueError): self.compile(actions=[action])
+        with self.assertRaisesRegex(ValueError, 'confirmation UI'):
+            self.compile(actions=[action])
         action['search']['confirmation'] = 'power-menu'
-        self.assertEqual(len(self.compile(actions=[action])['actions']), 1)
+        self.assertEqual([a['confirmation'] for a in self.compile(actions=[action])['actions']],
+                         ['power-menu'])
 
     def test_explicit_exclusions_and_non_clavis_actions(self):
         for policy in ['parameters', 'internal', 'alias', 'settings', 'unsafe']:

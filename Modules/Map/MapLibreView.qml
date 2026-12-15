@@ -80,8 +80,11 @@ Item {
 
     function unload() {
         if (root.styleRequest) {
-            root.styleRequest.abort();
+            // abort() can synchronously notify DONE. Invalidate the request first
+            // so cancellation cannot trigger the provider's error fallback.
+            const request = root.styleRequest;
             root.styleRequest = null;
+            request.abort();
         }
         mapLoader.active = false;
         mapLoader.source = "";
@@ -133,18 +136,31 @@ Item {
             if (status === Loader.Error) {
                 root.fail(qsTr("Unable to create map"));
             } else if (status === Loader.Ready && item) {
-                item.mapReady.connect(function () {
-                    root.mapState = "ready";
-                });
-                item.mapFailed.connect(root.fail);
-                item.coordinateTapped.connect(root.coordinateTapped);
-                item.markerMoved.connect(root.markerMoved);
-                item.cameraMoved.connect(root.cameraMoved);
                 if (item.ready)
                     root.mapState = "ready";
                 else if (item.errorString.length > 0)
                     root.fail(item.errorString);
             }
+        }
+    }
+
+    // Loader can detach an old renderer before its deferred destruction.
+    Connections {
+        target: mapLoader.item
+        function onMapReady() {
+            root.mapState = "ready";
+        }
+        function onMapFailed(message) {
+            root.fail(message);
+        }
+        function onCoordinateTapped(latitude, longitude) {
+            root.coordinateTapped(latitude, longitude);
+        }
+        function onMarkerMoved(latitude, longitude) {
+            root.markerMoved(latitude, longitude);
+        }
+        function onCameraMoved(latitude, longitude, zoom, bearing, tilt) {
+            root.cameraMoved(latitude, longitude, zoom, bearing, tilt);
         }
     }
 

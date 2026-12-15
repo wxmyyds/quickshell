@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 
 #include <QByteArray>
@@ -7,6 +8,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 #include <QString>
 #include <QStringList>
 
@@ -75,11 +77,16 @@ bool parseArgs(const QStringList &args, Options *opt)
             if (!next(&v))
                 return false;
             opt->spec = v.toInt();
+            if (opt->spec != 2021 && opt->spec != 2025)
+                return false;
         } else if (a == "--contrast") {
             QString v;
             if (!next(&v))
                 return false;
-            opt->contrast = v.toDouble();
+            bool ok = false;
+            opt->contrast = v.toDouble(&ok);
+            if (!ok || !std::isfinite(opt->contrast) || std::abs(opt->contrast) > 1.0)
+                return false;
         } else if (a == "--output-prefix") {
             if (!next(&opt->outputPrefix))
                 return false;
@@ -107,13 +114,9 @@ bool writeFile(const QString &path, const QByteArray &bytes, QString *error)
         *error = QStringLiteral("cannot create directory for %1").arg(path);
         return false;
     }
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
         *error = QStringLiteral("cannot write %1: %2").arg(path, file.errorString());
-        return false;
-    }
-    if (file.write(bytes) < 0) {
-        *error = QStringLiteral("cannot write %1").arg(path);
         return false;
     }
     return true;
@@ -179,6 +182,10 @@ int main(int argc, char **argv)
             return 1;
         }
         renderTemplateText = QString::fromUtf8(in.readAll());
+        if (in.error() != QFileDevice::NoError) {
+            std::fprintf(stderr, "%s\n", in.errorString().toUtf8().constData());
+            return 1;
+        }
     }
 
     for (const bool dark : {true, false}) {

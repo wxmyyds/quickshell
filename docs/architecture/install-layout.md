@@ -6,13 +6,14 @@ Clavis Shell 使用标准 CMake 安装，不维护应用内版本管理器：
 /etc/xdg/quickshell/clavis/       QML 源码、assets、scripts、themes
 /usr/lib/qt6/qml/Clavis/          Clavis 原生 QML modules（含 M3Shapes）
 /usr/lib/systemd/user/            Clavis 自己的 clavis-shell.service
+/usr/bin/clavis-mcu               原生配色工具
 ```
 
 内置 M3Shapes 由 `third-party/m3shapes/` 固定源码构建为 `Clavis.M3Shapes`，
 库、plugin、qmldir 和 qmltypes 随 Clavis 安装至 `Clavis/M3Shapes/` 并纳入
 DESTDIR staging；它不覆盖外部包的 `M3Shapes/` 目录。
 
-路径通过 `CMAKE_INSTALL_PREFIX`、`CMAKE_INSTALL_LIBDIR`、
+路径通过 `CMAKE_INSTALL_PREFIX`、`CMAKE_INSTALL_BINDIR`、`CMAKE_INSTALL_LIBDIR`、
 `CLAVIS_QML_BUILD_DIR`、`CLAVIS_QML_INSTALL_DIR`、
 `CLAVIS_CONFIG_INSTALL_DIR` 和 `CLAVIS_SYSTEMD_USER_INSTALL_DIR` 覆盖；安装支持
 `DESTDIR`，CMake 文件不调用 sudo。`clavis-clipboard.service` 不属于这个仓库，

@@ -23,7 +23,7 @@ Item {
             const item = WeatherPlugin.dailyForecast.get(i);
             const dayPart = item.day || {};
             const minTemp = Number(item.temperatureMinC || 0);
-            const maxTemp = Number(item.temperatureMaxC || dayPart.temperatureC || 0);
+            const maxTemp = Number(item.temperatureMaxC ?? dayPart.temperatureC ?? 0);
             if (minTemp < globalMin)
                 globalMin = minTemp;
 

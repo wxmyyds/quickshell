@@ -257,7 +257,7 @@ Item {
         Loader {
             Layout.fillWidth: true
             active: root.category === "apps"
-            visible: active && !!item?.visible
+            visible: active && !!item?.message
             sourceComponent: DefaultAppsStatus {}
         }
         Item {

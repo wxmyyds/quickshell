@@ -27,42 +27,46 @@ for base in "${aur[@]}"; do
     runuser -u builder -- git clone --depth 1 -- "https://aur.archlinux.org/$base.git" ".packaging/ci-deps/$base"
     (
         cd ".packaging/ci-deps/$base"
-        runuser -u builder -- makepkg --syncdeps --noconfirm
-        mapfile -t packages < <(runuser -u builder -- makepkg --packagelist)
-        pacman -U --noconfirm --needed "${packages[@]}"
+        # makepkg --install handles optional debug archives that --packagelist
+        # predicts even when the package contains no debug symbols.
+        runuser -u builder -- makepkg --syncdeps --install --needed --noconfirm
     )
 done
 actionlint
+# check.sh compares the work tree to HEAD. On a clean runner also check the
+# committed diff, without imposing a format migration on untouched legacy QML.
+if [[ -n ${CLAVIS_DIFF_BASE:-} && ! $CLAVIS_DIFF_BASE =~ ^0+$ ]]; then
+    git diff --check "$CLAVIS_DIFF_BASE" HEAD --
+    git diff --name-only --diff-filter=ACMRT -z "$CLAVIS_DIFF_BASE" HEAD -- '*.qml' |
+        while IFS= read -r -d '' file; do
+            case $file in
+                build/*|generated/*|third-party/*|vendor/*) continue ;;
+            esac
+            runuser -u builder -- /usr/lib/qt6/bin/qmlformat "./$file" </dev/null | diff -u -- "$file" -
+        done
+fi
 name=$(python3 -c 'import json; print(json.load(open("packaging/dependencies.json"))["name"])')
 export QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=
 export XDG_RUNTIME_DIR=/tmp/clavis-ci-runtime
 install -d -m 700 -o builder -g builder "$XDG_RUNTIME_DIR"
-runuser -u builder -- python3 scripts/release.py bundle-resources --cache .packaging/resource-cache
-case $name in
-    clavis-shell) runuser -u builder -- scripts/dev/check.sh --full ;;
-    key-cli) runuser -u builder -- scripts/check.sh --build ;;
-    *) exit 2 ;;
-esac
+# source_archive rechecks the same pinned downloads in its output cache.
+runuser -u builder -- python3 scripts/release.py bundle-resources --cache .packaging/release/resource-cache
+runuser -u builder -- scripts/dev/check.sh --full
 # This archive is built and tested independently of the checkout and sibling repos.
 runuser -u builder -- python3 scripts/release.py source --output .packaging/release
 archive="$root/.packaging/release/$name-$(python3 scripts/release.py version).tar.gz"
 runuser -u builder -- python3 scripts/release.py render --archive "$archive" --output .packaging/release
+packages_dir=$root/.packaging/packages
+runuser -u builder -- mkdir "$packages_dir"
 (
     cd .packaging/release
-    runuser -u builder -- makepkg --cleanbuild --force --noconfirm
-    mapfile -t packages < <(runuser -u builder -- makepkg --packagelist)
-    runuser -u builder -- python3 "$root/scripts/check-package.py" "${packages[@]}"
+    runuser -u builder -- env PKGDEST="$packages_dir" PKGEXT=.pkg.tar.zst \
+        makepkg --cleanbuild --force --noconfirm
+    shopt -s nullglob
+    runuser -u builder -- python3 "$root/scripts/check-package.py" "$packages_dir"/*.pkg.tar.zst
 )
-if [[ $name == key-cli ]]; then
-    runuser -u builder -- python3 -m build --wheel --no-isolation --outdir .packaging/release
-elif [[ $name == clavis-shell ]]; then
-    runuser -u builder -- python3 scripts/release.py installer --output .packaging/release/install-arch.sh
-fi
-# Keep all pacman outputs for Check diagnostics. Formal releases also ship the
-# tested non-debug packages, covered by the same SHA256SUMS as the source assets.
-packages_dir=$root/.packaging/packages
-install -d "$packages_dir"
-find .packaging/release -maxdepth 1 -name '*.pkg.tar.*' -exec mv -t "$packages_dir" -- {} +
+runuser -u builder -- python3 scripts/release.py installer --output .packaging/release/install-arch.sh
+# Formal releases ship only the checked non-debug packages alongside the sources.
 if [[ ${CLAVIS_RELEASE_BINARIES:-0} == 1 ]]; then
     find "$packages_dir" -maxdepth 1 -name '*.pkg.tar.zst' ! -name '*-debug-*.pkg.tar.zst' \
         -exec cp -t .packaging/release -- {} +

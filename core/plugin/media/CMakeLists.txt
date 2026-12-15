@@ -1,3 +1,5 @@
+find_package(Qt6 REQUIRED COMPONENTS Concurrent)
+
 qt_add_library(ClavisMedia SHARED)
 
 set_target_properties(ClavisMedia PROPERTIES
@@ -17,6 +19,7 @@ target_include_directories(ClavisMedia PUBLIC src)
 target_link_libraries(ClavisMedia PRIVATE
     ClavisMediaCore
     Qt6::Core
+    Qt6::Concurrent
     Qt6::Gui
     Qt6::Qml
 )

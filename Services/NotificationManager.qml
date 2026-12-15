@@ -19,6 +19,7 @@ Singleton {
     readonly property bool hasNotifs: popupList.length > 0
 
     property bool historyReady: false
+    property bool historyDirty: false
     property var pendingSavedFiles: []
     property int unread: 0
     property int idOffset: 0
@@ -94,10 +95,12 @@ Singleton {
         NotifTimer {}
     }
 
-    Component.onCompleted: ensureStoreDir.running = true
+    property var directoryStatus: null
 
     onInitDone: {
         root.historyReady = true;
+        if (root.historyDirty)
+            root.saveNotifications();
         const pending = root.pendingSavedFiles;
         root.pendingSavedFiles = [];
         pending.forEach(item => root.fileSaved(item.title, item.path));
@@ -161,7 +164,7 @@ Singleton {
     }
 
     onListChanged: {
-        const nextLatest = {};
+        const nextLatest = Object.create(null);
         root.list.forEach(notif => {
             if (!nextLatest[notif.appName] || notif.receivedAt > nextLatest[notif.appName])
                 nextLatest[notif.appName] = notif.receivedAt;
@@ -170,10 +173,9 @@ Singleton {
     }
 
     Process {
-        id: ensureStoreDir
-        command: ["mkdir", "-p", root.notificationsDir]
-        running: false
-        onExited: root.refresh()
+        command: ["mkdir", "-p", "--", root.notificationsDir]
+        running: true
+        onExited: code => root.directoryStatus = code
     }
 
     NotificationServer {
@@ -243,66 +245,52 @@ Singleton {
         }
     }
 
-    FileView {
+    JsonStore {
         id: notifFileView
-        path: root.filePath
-
-        onLoaded: {
-            try {
-                const fileContents = notifFileView.text();
-                const loaded = JSON.parse(fileContents && fileContents.trim() !== "" ? fileContents : "[]");
-                if (!Array.isArray(loaded)) {
-                    root.list = [];
-                    root.initDone();
-                    return;
+        filePath: root.filePath
+        directoryStatus: root.directoryStatus
+        arrayRoot: true
+        blockWrites: false
+        onReadFailed: root.initDone()
+        onDocumentLoaded: loaded => {
+            if (loaded.some(item => !item || typeof item !== "object" || Array.isArray(item))) {
+                reject("Invalid notification history");
+                return;
+            }
+            // Live notifications may already have timers and action bindings.
+            // Allocate IDs for restored snapshots without renumbering live ones.
+            const used = new Set(root.list.map(item => item.notificationId));
+            const restored = loaded.map(notif => {
+                let notificationId = Number(notif.notificationId || notif.id);
+                if (!Number.isInteger(notificationId) || notificationId <= 0 || notificationId > 2147483646
+                        || used.has(notificationId)) {
+                    notificationId = ++root.idOffset;
                 }
-
-                let maxId = 0;
-                root.list = loaded.map(notif => {
-                    const notificationId = Number(notif.notificationId || notif.id || 0);
-                    maxId = Math.max(maxId, notificationId);
-                    return notifComponent.createObject(root, {
-                                                           "notificationId": notificationId,
-                                                           "localKind": notif.localKind === "file-saved"
-                                                                        ? "file-saved" : "",
-                                                           "filePath": notif.localKind === "file-saved"
-                                                                       && typeof notif.filePath === "string"
-                                                                       && notif.filePath.startsWith("/")
-                                                                       && notif.filePath.indexOf("\u0000")
-                                                                       === -1 ? notif.filePath : "",
-                                                           "appIcon": root.durableHistorySource(notif.appIcon),
-                                                           "appName": notif.appName || qsTr("System"),
-                                                           "body": notif.body || "",
-                                                           "desktopEntry": notif.desktopEntry || "",
-                                                           "image": root.durableHistorySource(notif.image),
-                                                           "summary": notif.summary || notif.appName || qsTr(
-                                                                          "Notification"),
-                                                           "receivedAt": Number(notif.receivedAt
-                                                                                || notif.time) || Date.now(),
-                                                           "urgency": notif.urgency
-                                                                      ?? NotificationUrgency.Normal
-                                                       });
-                });
-                root.idOffset = maxId;
-                root.saveNotifications();
-                root.initDone();
-            } catch (error) {
-                console.warn("NotificationManager failed to load history:", error);
-                root.list = [];
-                root.idOffset = 0;
-                root.initDone();
-            }
-        }
-
-        onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound) {
-                root.list = [];
-                root.saveNotifications();
-                root.initDone();
-            } else {
-                console.warn("NotificationManager failed to load notification file:", error);
-                root.initDone();
-            }
+                used.add(notificationId);
+                root.idOffset = Math.max(root.idOffset, notificationId);
+                return notifComponent.createObject(root, {
+                                                       "notificationId": notificationId,
+                                                       "localKind": notif.localKind === "file-saved"
+                                                                    ? "file-saved" : "",
+                                                       "filePath": notif.localKind === "file-saved"
+                                                                   && typeof notif.filePath === "string"
+                                                                   && notif.filePath.startsWith("/")
+                                                                   && notif.filePath.indexOf("\u0000") === -1
+                                                                   ? notif.filePath : "",
+                                                       "appIcon": root.durableHistorySource(notif.appIcon),
+                                                       "appName": notif.appName || qsTr("System"),
+                                                       "body": notif.body || "",
+                                                       "desktopEntry": notif.desktopEntry || "",
+                                                       "image": root.durableHistorySource(notif.image),
+                                                       "summary": notif.summary || notif.appName || qsTr(
+                                                                      "Notification"),
+                                                       "receivedAt": Number(notif.receivedAt || notif.time)
+                                                                     || Date.now(),
+                                                       "urgency": notif.urgency ?? NotificationUrgency.Normal
+                                                   });
+            });
+            root.list = [...restored, ...root.list];
+            root.initDone();
         }
     }
 
@@ -378,11 +366,14 @@ Singleton {
                               2);
     }
 
-    function refresh() {
-        notifFileView.reload();
-    }
-
     function saveNotifications() {
+        if (!root.historyReady) {
+            root.historyDirty = true;
+            return;
+        }
+        if (!notifFileView.writable)
+            return;
+        root.historyDirty = false;
         notifFileView.setText(root.stringifyList(root.list));
     }
 
@@ -391,7 +382,7 @@ Singleton {
     }
 
     function groupsForList(notifications) {
-        const groups = {};
+        const groups = Object.create(null);
         notifications.forEach(notif => {
             const appName = notif.appName || qsTr("System");
             if (!groups[appName]) {

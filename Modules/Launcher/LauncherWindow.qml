@@ -35,14 +35,12 @@ PanelWindow {
     property var pendingSearchActivation: null
     property bool queryUpdating: false
     property bool commandSelectionExplicit: false
-    property int toolCandidateIndex: 0
     property string pendingWebUrl: ""
     property string windowPhase: "hidden"
     property bool closeAfterDrag: false
     readonly property string mode: session.viewMode
     // Keep the content query while the input is used for a slash command.
     property string contentQuery: ""
-    readonly property bool toolMode: ["calculator", "currency", "time"].includes(mode)
     property bool modeRailExpanded: false
     property int modeFocusIndex: -1
     property alias query: session.query
@@ -182,55 +180,6 @@ PanelWindow {
                            tool: session.tool
                        })
     }
-    Connections {
-        target: SpotlightToolService
-        function onResultChanged() {
-            root.toolCandidateIndex = 0;
-        }
-    }
-    Binding {
-        target: SpotlightToolService
-        property: "active"
-        value: root.showing && root.windowPhase !== "closing" && root.toolMode
-    }
-    Binding {
-        target: SpotlightToolService
-        property: "tool"
-        value: root.toolMode ? root.mode : ""
-    }
-    Binding {
-        target: SpotlightToolService
-        property: "query"
-        value: root.mode === "currency" ? currency.expression : templates.active ? templates.expression :
-                                                                                   root.toolMode ? root.query :
-                                                                                                   ""
-    }
-    Binding {
-        target: SpotlightToolService
-        property: "instance"
-        value: session.state.serial
-    }
-
-    SpotlightTemplateController {
-        id: templates
-        mode: root.mode
-        onTemplateSelectionRequested: {
-            root.query = "";
-            root.focusSpotlight();
-        }
-    }
-    SpotlightCurrencyController {
-        id: currency
-        active: root.showing && root.windowPhase !== "closing" && root.mode === "currency"
-    }
-    onModeChanged: Qt.callLater(() => {
-        templates.reset();
-        if (root.mode === "currency") {
-            currency.reset(root.query);
-            root.query = "";
-        }
-    })
-
     SpotlightStyle {
         id: style
     }
@@ -551,15 +500,6 @@ PanelWindow {
     }
 
     function moveSelectionByOffset(offset) {
-        if (root.mode === "currency" && currency.move(offset))
-            return;
-        if (templates.active && templates.move(offset))
-            return;
-        if (root.toolMode && SpotlightToolService.state === "ambiguous" && SpotlightToolService.result) {
-            root.toolCandidateIndex = Math.max(0, Math.min(SpotlightToolService.result.candidates.length - 1,
-                                                           root.toolCandidateIndex + offset));
-            return;
-        }
         if (session.slashDraft)
             root.commandSelectionExplicit = true;
         if (root.mode === "web" || root.activeResults.length === 0)
@@ -740,22 +680,6 @@ PanelWindow {
             return session.executeSlash();
         if (root.mode === "commands")
             return session.activate(root.selectedResultId, "", false);
-        if (root.toolMode) {
-            if (root.mode === "currency") {
-                if (currency.choosing)
-                    return currency.choose(currency.selected);
-                return currency.copyAnswer();
-            }
-            if (templates.active && templates.choices.length)
-                return templates.choose(templates.selected);
-            if (SpotlightToolService.state === "ambiguous" && SpotlightToolService.result) {
-                const candidate = SpotlightToolService.result.candidates[root.toolCandidateIndex];
-                if (candidate)
-                    SpotlightToolService.confirmFold(candidate.fold);
-                return !!candidate;
-            }
-            return SpotlightToolService.copy();
-        }
         if (root.mode === "web")
             return root.openWebQuery();
         if (root.selectedResultIndex < 0)
@@ -820,10 +744,6 @@ PanelWindow {
             return;
         if (root.modeRailExpanded || root.railProgress > 0.001) {
             root.setRailExpanded(false);
-        } else if (root.mode === "currency" && currency.dismiss()) {
-            return;
-        } else if (root.mode === "time" && templates.dismiss()) {
-            return;
         } else if (session.tool || (root.mode === "commands" && session.state.parent)) {
             session.pop();
         } else if (root.query !== "") {
@@ -892,14 +812,15 @@ PanelWindow {
             event.accepted = true;
             return;
         }
-        if (root.mode !== "currency" && !templates.editing && fromSearch && !control && !shift && event.key
-                === Qt.Key_Backspace && session.canBackspace({
-                                                                 selection: searchBar.hasSelection,
-                                                                 preedit: searchBar.inputComposing,
-                                                                 modal: root.spotlightModalActive,
-                                                                 repeat: event.isAutoRepeat,
-                                                                 searchFocus: root.searchHasFocus
-                                                             })) {
+        if (fromSearch && !control && !shift && event.key === Qt.Key_Backspace && session.canBackspace({
+                                                                                                           selection:
+                                                                                                           searchBar.hasSelection,
+                                                                                                           preedit: searchBar.inputComposing,
+                                                                                                           modal: root.spotlightModalActive,
+                                                                                                           repeat: event.isAutoRepeat,
+                                                                                                           searchFocus:
+                                                                                                           root.searchHasFocus
+                                                                                                       })) {
             session.pop();
             event.accepted = true;
             return;
@@ -1061,8 +982,7 @@ PanelWindow {
         targetWindow: root
         backgroundItem: searchBar.blurRegionItems[0]
         additionalBackgroundItems: searchBar.blurRegionItems.slice(1).concat([resultsPanel.blurRegionItem,
-                                                                              resultsPanel.modalBlurRegionItem,
-                                                                              toolPanel])
+                                                                              resultsPanel.modalBlurRegionItem])
         blurEnabled: root.showing
     }
 
@@ -1098,7 +1018,7 @@ PanelWindow {
                                                                                                          style.windowHorizontalMargin,
                                                                                                          Metrics.popupMargin)
                                                                                                      * 2))
-        height: searchBar.height + style.resultGap + Math.max(resultsPanel.height, toolPanel.height)
+        height: searchBar.height + style.resultGap + resultsPanel.height
         anchors.horizontalCenter: parent.horizontalCenter
         y: baseY + style.initialYOffset * (1 - root.windowProgress)
         opacity: root.windowProgress
@@ -1116,9 +1036,6 @@ PanelWindow {
             width: parent.width
             anchors.top: parent.top
             style: style
-            currencyController: currency
-            templateController: templates
-            onCurrencyExitRequested: session.pop()
             mode: root.mode
             modeRailExpanded: root.modeRailExpanded
             modeFocusIndex: root.modeFocusIndex
@@ -1153,21 +1070,6 @@ PanelWindow {
             }
         }
 
-        SpotlightToolPanel {
-            id: toolPanel
-            selectedCandidate: root.toolCandidateIndex
-            templateController: templates
-            currencyController: currency
-            onInputFocusRequested: root.focusSpotlight()
-            style: style
-            visible: root.toolMode
-            width: searchBar.requestedMainWidth
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: searchBar.bottom
-            anchors.topMargin: style.resultGap
-            availableHeight: Math.max(0, root.height - spotlightRoot.baseY - searchBar.height
-                                      - style.resultGap - style.windowBottomMargin)
-        }
         TapHandler {
             acceptedButtons: Qt.AllButtons
             onPressedChanged: {
@@ -1207,8 +1109,7 @@ PanelWindow {
             enabled: !session.slashDraft
             appsLayout: session.appsLayout
             clipboardLayout: session.clipboardLayout
-            expanded: !root.toolMode && root.mode !== "web" && (root.mode !== "search"
-                                                                || root.contentQuery.trim() !== "")
+            expanded: root.mode !== "web" && (root.mode !== "search" || root.contentQuery.trim() !== "")
 
             searchError: searchProvider.error
             results: root.activeResults

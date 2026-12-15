@@ -13,11 +13,9 @@ Singleton {
     property string generationError: ""
     property string externalGenerationError: ""
     property string generationTemplateId: ""
-    property string pendingGenerationTemplateId: ""
     property var pendingGeneration: null
     property bool coreReloaded: false
     property bool generating: false
-    property string lastSource: ""
     readonly property bool cursorIntegrationReady: NiriConfigService.ready("cursor")
     readonly property string cursorLastError: NiriConfigService.error
     readonly property bool cursorSyncBusy: NiriConfigService.busy && NiriConfigService.activeFeature
@@ -189,53 +187,49 @@ Singleton {
     function applyCursorSettings() {
         if (!root.isNiriSession || !PersonalizationConfig.ready)
             return;
-        root.generateNiriCursorConfig();
-    }
-
-    function generateNiriCursorConfig() {
-        if (PersonalizationConfig.ready)
-            NiriConfigService.update("cursor");
+        NiriConfigService.update("cursor");
     }
 
     function generateFromWallpaper(path, templateId) {
-        if (!path || path === "")
+        if (path)
+            root.requestGeneration("--image", path, templateId);
+    }
+
+    function generateFromColor(value, templateId) {
+        if (value)
+            root.requestGeneration("--color", root.opaqueHexFromColor(value), templateId);
+    }
+
+    // Only the latest source matters. Resolve all settings together at dispatch,
+    // after the registry and user configuration have both loaded.
+    function requestGeneration(option, source, templateId) {
+        root.pendingGeneration = {
+            option,
+            source,
+            templateId: templateId || ""
+        };
+        root.resumeGeneration();
+    }
+
+    function resumeGeneration() {
+        const request = root.pendingGeneration;
+        if (!request || root.generating || !ThemeTemplateService.ready || !PersonalizationConfig.ready)
             return;
 
         root.applyConfigToAppearance();
-        root.lastSource = path;
-        const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--image", path, "--scheme",
-                         PersonalizationConfig.themeScheme, "--spec", PersonalizationConfig.effectiveColorSpec(
-                             PersonalizationConfig.themeScheme), "--mode", PersonalizationConfig.themeMode,
-                         "--templates", root.enabledThemeTemplates().join(",")];
-        root.startGeneration(command, templateId);
-    }
-
-    function startGeneration(command, templateId) {
-        if (generateColorsProcess.running || !ThemeTemplateService.ready || !PersonalizationConfig.ready) {
-            root.pendingGenerationTemplateId = templateId || "";
-            root.pendingGeneration = command;
-            return;
-        }
-        root.generationTemplateId = templateId || "";
-        root.pendingGenerationTemplateId = "";
+        root.generationTemplateId = request.templateId;
         root.pendingGeneration = null;
         root.generationError = "";
         root.externalGenerationError = "";
         root.coreReloaded = false;
-        generateColorsProcess.command = command;
+        const scheme = PersonalizationConfig.themeScheme;
+        generateColorsProcess.command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"),
+                                         request.option, request.source, "--scheme", scheme, "--spec",
+                                         PersonalizationConfig.effectiveColorSpec(scheme), "--mode",
+                                         PersonalizationConfig.themeMode, "--templates",
+                                         root.enabledThemeTemplates().join(",")];
+        root.generating = true;
         generateColorsProcess.running = true;
-    }
-
-    function resumeGeneration() {
-        if (!root.pendingGeneration)
-            return;
-        const command = root.pendingGeneration.slice();
-        command[command.indexOf("--templates") + 1] = root.enabledThemeTemplates().join(",");
-        command[command.indexOf("--scheme") + 1] = PersonalizationConfig.themeScheme;
-        command[command.indexOf("--spec") + 1] = PersonalizationConfig.effectiveColorSpec(
-                    PersonalizationConfig.themeScheme);
-        command[command.indexOf("--mode") + 1] = PersonalizationConfig.themeMode;
-        root.startGeneration(command, root.pendingGenerationTemplateId);
     }
 
     Connections {
@@ -254,21 +248,6 @@ Singleton {
         return "#" + r + g + b;
     }
 
-    function generateFromColor(value, templateId) {
-        if (!value || value === "")
-            return;
-
-        const sourceColor = root.opaqueHexFromColor(value);
-        root.applyConfigToAppearance();
-        root.lastSource = value;
-        const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--color", sourceColor,
-                         "--scheme", PersonalizationConfig.themeScheme, "--spec",
-                         PersonalizationConfig.effectiveColorSpec(PersonalizationConfig.themeScheme), "--mode",
-                         PersonalizationConfig.themeMode, "--templates", root.enabledThemeTemplates().join(
-                             ",")];
-        root.startGeneration(command, templateId);
-    }
-
     function regenerateFromCurrentWallpaper(templateId) {
         const path = WallpaperService.currentWallpaper || PersonalizationConfig.wallpaperPath;
         if (path && path !== "" && WallpaperService.isImagePath(path))
@@ -282,6 +261,8 @@ Singleton {
         root.applyConfigToAppearance();
         root.detectAvailableThemes();
         root.applyCursorSettings();
+        if (PersonalizationConfig.ready)
+            root.ensureModePalettes();
         // UiPreferences reads the system scheme on startup. The theme mode
         // is generation configuration, not a request to change the system theme.
     }
@@ -396,13 +377,6 @@ Singleton {
 
     Process {
         id: generateColorsProcess
-        // External terminal templates render in the active appearance mode; the
-        // core palette files are both regenerated regardless.
-        environment: ({
-                          "CLAVIS_THEME_MODE": PersonalizationConfig.themeMode
-                      })
-        onRunningChanged: if (running)
-                              root.generating = true
         stderr: StdioCollector {
             id: generationStderr
         }
@@ -429,9 +403,7 @@ Singleton {
         onExited: exitCode => {
             root.generating = false;
             root.generationTemplateId = "";
-            if ((exitCode === 0 || exitCode === 3) && !root.coreReloaded)
-                Appearance.reloadColors();
-            if (exitCode !== 0 && exitCode !== 3)
+            if (!root.coreReloaded || (exitCode !== 0 && exitCode !== 3))
                 root.generationError = root.generationError || generationStderr.text.trim() || qsTr(
                             "Failed to generate theme colors");
             if (exitCode === 3 && !root.externalGenerationError)

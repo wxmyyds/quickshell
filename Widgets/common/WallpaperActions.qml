@@ -4,7 +4,6 @@ import qs.Common
 Item {
     id: root
     property bool actionsEnabled: true
-    property bool paletteEnabled: true
     property real topRadius: Appearance.rounding.normal
     property real bottomRadius: topRadius
     property string fileTooltip: qsTranslate("WallpaperPage", "Choose folder")
@@ -41,12 +40,13 @@ Item {
         bottomLeftRadius: root.bottomRadius
         bottomRightRadius: root.bottomRadius
         color: Appearance.applyAlpha(Appearance.m3colors.m3scrim, 0.7)
-        opacity: overlayHover.hovered ? 1 : 0
+        opacity: overlayHover.hovered || activeFocus ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 160
-                easing.type: Easing.OutSine
+                duration: Appearance.animation.expressiveFastEffects.duration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
             }
         }
 
@@ -64,12 +64,9 @@ Item {
 
             HoverActionButton {
                 iconName: "palette"
-                tooltipText: root.paletteEnabled ? qsTranslate("WallpaperPage", "Choose color") : qsTranslate(
-                                                       "WallpaperPage",
-                                                       "Color and gradient wallpapers require the Quickshell backend")
+                tooltipText: qsTranslate("WallpaperPage", "Choose color")
                 darkOverlay: true
-                enabled: root.actionsEnabled && root.paletteEnabled
-                disabledHoverFeedback: !root.paletteEnabled
+                enabled: root.actionsEnabled
                 onClicked: root.chooseColor()
             }
 

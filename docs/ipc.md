@@ -1,14 +1,14 @@
 # IPC
 
-Shell 生命周期可使用 `key-cli`；新增快捷键直接调用 Quickshell IPC：
+Shell 用户服务和新增快捷键直接使用 Quickshell：
 
 ```bash
-key shell
+qs -c clavis -n
 qs -c clavis ipc show
 qs -c clavis ipc call TARGET METHOD [ARGUMENTS...]
 ```
 
-对应的 Quickshell 调用为：
+使用旧版 `key` 命令的外部脚本可按下表迁移：
 
 ```text
 key shell                 → qs -c clavis -n
@@ -90,9 +90,8 @@ the folder; Ctrl+Enter requests selection in a file manager. Holding Ctrl immedi
 the selected result's containing path; the right-click menu also exposes Open
 and Show in file manager. Clipboard retains Shift+Enter.
 
-Search uses the public `key file` capability through `${CLAVIS_KEY:-key}`. Install
-fd plus key-cli supporting `file.status`/`file.search`; there is no invented
-minimum release version. HOME is the default root, with fd's normal ignore/hidden
+Search runs through `Clavis.Files.DesktopFiles` with `fd` or `fdfind`.
+HOME is the search root, with fd’s normal ignore/hidden
 rules and no directory-symlink traversal. Queries are literal and case-insensitive;
 slash-containing queries match paths. A 180 ms debounce feeds at most 50 results
 from 400 candidates with a 3-second search budget. Limited searches are identified
@@ -153,16 +152,16 @@ See [search catalog maintenance](architecture/spotlight-search.md).
 entries. Explicit IPC mode navigation clears temporary tools/overrides through
 the same session controller as local navigation; it does not change user keys.
 
-All 16 command-palette actions are also callable as
+All 13 command-palette actions are also callable as
 `qs -c clavis ipc call spotlight command NAME`, using the slash name without `/`
-(e.g. `calc`, `fx`, `time`, `light`, `dark`, `find-settings`, `actions`, `map`).
+(e.g. `light`, `dark`, `find-settings`, `actions`, `map`).
 This returns `OK` or `INVALID_COMMAND`; scoped layout/order overrides are rejected.
 Tools open a fresh session; theme, Settings and map actions also work while
 Spotlight is closed. Existing dedicated IPC entry points remain compatible.
 Every palette action has a permanent row in Settings → Shortcuts, reusing existing
 rows where available. The new rows start unassigned and add no default bindings.
 
-Type `>` to enter the command palette immediately (`>calc` filters Calculator).
+Type `>` to enter the command palette immediately (`>web` filters Web search).
 Slash drafts stay in their base mode. Enter executes an exact command; slash input has no suggestion list. Unknown commands
 never fall through to content activation. `\/etc` and `\>hello` are literal
 searches. Tool parameters are not reparsed as top-level commands.
@@ -171,15 +170,13 @@ searches. Tool parameters are not reparsed as top-level commands.
 | --- | --- |
 | `/default`, `/apps`, `/wallpaper` (`/wallpapers`), `/clipboard`, `/files`, `/commands` | Base mode navigation |
 | `/search` (`/web`) | Web tool, not default Search |
-| `/calc`, `/fx` (`/currency`), `/time` (`/tz`) | Calculator, currency, time zone |
 | `/find-settings`, `/actions` | Settings-only / IPC action-only search |
 | `/light`, `/dark`, `/settings`, `/map` | Apply theme, open Settings, open standalone location map |
 | `/list`, `/grid`, `/smart`, `/most-used`, `/recent` (`/recently-used`), `/name` | Apps-only temporary presentation |
 | `/compact`, `/detail` (`/details`) | Clipboard-only temporary presentation |
 
-Tool commands accept trailing input, e.g. `/calc (120 + 80) * 0.85` or
-`/fx 100 USD to CNY`. The first Enter only enters the tool. A later Enter copies
-its valid result (Web submits); it does not close calculation tools.
+Search commands accept trailing input, e.g. `/web Qt Quick` or `/find-settings font`.
+The first Enter opens the search; a second Enter submits or activates a result.
 
 Empty-input Backspace removes the current tool, then the most recent presentation
 override. It requires a fresh press in the search input, no selection/preedit or
@@ -188,32 +185,6 @@ and other completed actions are never undone. Closing clears temporary state.
 
 Tab and Shift+Tab always navigate the mode rail; they never complete input.
 Ctrl editing shortcuts and Files Ctrl+Enter retain their previous behavior.
-
-Currency opens with four independent slots: amount, currency, amount, currency,
-separated by ≈. Left/Right select adjacent slots without wrapping. Clicking a
-slot activates it; typing replaces the selected value. The last edited amount
-is the driver; currency changes preserve that side. `/fx 100 USD to CNY` seeds
-the slots, while `/fx` defaults to 1 USD → EUR.
-
-Only active currency slots show locally filtered candidates. Up/Down select and
-Enter confirms without copying. Tab/Shift+Tab retain mode-rail navigation.
-Ctrl+C copies the current slot (an explicit text selection takes priority).
-Ctrl+A highlights the whole four-slot expression; Ctrl+C then copies that expression.
-With candidates closed, Enter copies the derived amount without its currency.
-A fresh Backspace in an empty amount slot leaves Currency.
-
-Only the confirmed pair requests `key tool currency --expression="1 USD to EUR"`.
-Amount edits and direction changes reuse that rate locally, using decimal-string
-arithmetic. Reverse conversion rounds half-even to 24 decimal places. Pending or
-invalid dependent amounts cannot be copied. Existing generation checks reject
-old pair results, and current driver state determines which amount is derived.
-
-Time opens a searchable list of templates from local time to every available
-time zone. “Change source” chooses a different source zone. Select a template
-with Enter, then type a time (`0930`, `9`, `09:30`, or a date and time). Clearing
-the input and pressing Backspace again returns to template selection. Another
-fresh Backspace on the empty selector leaves the tool. DST ambiguity and invalid
-times still use the existing explicit result/error flow.
 
 ### Sidebar weather and drawer
 

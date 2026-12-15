@@ -28,8 +28,10 @@ void ConfigFileWatch::rearm()
         if (file.isFile())
             wanted.insert(file.absoluteFilePath());
         QDir parent = file.absoluteDir();
-        while (!parent.exists() && parent.cdUp()) {
-        }
+        // cdUp() can fail when more than one component is missing. Walk
+        // lexically until the nearest existing ancestor can be watched.
+        while (!parent.exists() && !parent.isRoot())
+            parent = QFileInfo(parent.absolutePath()).absoluteDir();
         if (parent.exists())
             wanted.insert(parent.absolutePath());
     }

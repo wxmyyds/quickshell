@@ -89,6 +89,6 @@ bool WeatherNormalsCache::save(const QString &path, const WeatherClimateNormals 
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return false;
-    file.write(QJsonDocument::fromVariant(root).toJson(QJsonDocument::Compact));
-    return file.commit();
+    const auto bytes = QJsonDocument::fromVariant(root).toJson(QJsonDocument::Compact);
+    return file.write(bytes) == bytes.size() && file.commit();
 }

@@ -1,10 +1,13 @@
 #include "lyrics.h"
 
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -133,8 +136,8 @@ QJsonObject hello(const QJsonObject &request)
                                    {"allClientBytes", 16777216},
                                    {"slowMs", 5000}}}};
 }
-// Real local socket fixture, independent of Cirrus, D-Bus, network, caches and
-// checkout paths. The protocol values above are literal v1 public-contract data.
+
+// Real local socket fixture with literal v1 public-contract data.
 struct Export {
     QTemporaryDir runtime;
     QByteArray oldRuntime = qgetenv("XDG_RUNTIME_DIR");
@@ -155,14 +158,16 @@ struct Export {
     int maximumOutstanding = 0;
     bool valid = false;
 
-    explicit Export(QMap<QString, QJsonArray> tracks) : data(std::move(tracks)), snap(snapshot(data))
+    explicit Export(QMap<QString, QJsonArray> tracks, const QString &id = instance,
+                    const QString &sharedSpace = {})
+        : space(sharedSpace), instanceId(id), data(std::move(tracks)), snap(snapshot(data))
     {
         if (!runtime.isValid())
             return;
-        qputenv("XDG_RUNTIME_DIR", QFile::encodeName(runtime.path()));
-        space = runtime.path() + QStringLiteral("/com.guang233.Cirrus");
-        leaf = space + QStringLiteral("/i-") + instance;
-        endpoint = leaf + QStringLiteral("/s");
+        if (space.isEmpty()) {
+            qputenv("XDG_RUNTIME_DIR", QFile::encodeName(runtime.path()));
+            space = runtime.path() + QStringLiteral("/com.guang233.Cirrus");
+        }
         clock.start();
         QObject::connect(&server, &QLocalServer::newConnection, &server, [this] {
             peer = server.nextPendingConnection();
@@ -263,32 +268,16 @@ struct Export {
 };
 } // namespace
 
-class LyricsTest : public QObject {
+class LyricsBehaviorTest : public QObject {
     Q_OBJECT
-    static void attach(Lyrics &lyrics)
+    QProcess daemon;
+    const QString playerConnection = QStringLiteral("lyrics-test-player");
+    const QByteArray oldAddress = qgetenv("DBUS_SESSION_BUS_ADDRESS");
+
+    static void attach(Lyrics &lyrics, const QString &service = cirrus)
     {
-        lyrics.setMetadata(cirrus, {{"xesam:asText", QStringLiteral("Never expose Cirrus metadata")}},
+        lyrics.setMetadata(service, {{"xesam:asText", QStringLiteral("Never expose Cirrus metadata")}},
                            QStringLiteral("selected"));
-        lyrics.m_owner = QStringLiteral(":unit.1");
-        lyrics.m_ownerPid = ::getpid();
-        lyrics.m_instance = instance;
-    }
-    static void load(Lyrics &lyrics, const QJsonObject &snap, const QMap<QString, QJsonArray> &data)
-    {
-        lyrics.acceptSnapshot(snap);
-        for (const auto &name : P::trackNames()) {
-            const auto lines = data.value(name);
-            for (int from = 0; from < lines.size(); from += 128) {
-                const Lyrics::Request r{QStringLiteral("getLyricsSlice"),
-                                        lyrics.m_binding,
-                                        lyrics.m_documentEpoch,
-                                        name,
-                                        from,
-                                        0};
-                lyrics.acceptPage(
-                    r, page({{"track", name}, {"fromLine", from}, {"maxLines", 128}}, lines, snap));
-            }
-        }
     }
     static QMap<QString, QJsonArray> twoLines()
     {
@@ -298,6 +287,37 @@ class LyricsTest : public QObject {
     }
 
   private slots:
+    void initTestCase()
+    {
+        // Set the address before the first Lyrics instance opens Qt's shared session bus.
+        const QStringList options{QStringLiteral("--session"), QStringLiteral("--nofork"),
+                                  QStringLiteral("--address=unix:tmpdir=/tmp"),
+                                  QStringLiteral("--print-address=1")};
+        daemon.start(QStringLiteral("dbus-daemon"), options);
+        QVERIFY2(daemon.waitForStarted(), qPrintable(daemon.errorString()));
+        QTRY_VERIFY(daemon.canReadLine());
+        const auto address = daemon.readLine().trimmed();
+        QVERIFY(address.startsWith("unix:"));
+        QVERIFY(qputenv("DBUS_SESSION_BUS_ADDRESS", address));
+        auto player = QDBusConnection::connectToBus(QString::fromUtf8(address), playerConnection);
+        QVERIFY2(player.isConnected(), qPrintable(player.lastError().message()));
+        QVERIFY2(player.registerService(cirrus), qPrintable(player.lastError().message()));
+        const auto session = QDBusConnection::sessionBus();
+        QVERIFY(session.isConnected());
+        QCOMPARE(session.interface()->serviceOwner(cirrus).value(), player.baseService());
+    }
+    void cleanupTestCase()
+    {
+        QDBusConnection::disconnectFromBus(playerConnection);
+        if (oldAddress.isNull())
+            qunsetenv("DBUS_SESSION_BUS_ADDRESS");
+        else
+            qputenv("DBUS_SESSION_BUS_ADDRESS", oldAddress);
+        if (daemon.state() != QProcess::NotRunning) {
+            daemon.terminate();
+            QVERIFY(daemon.waitForFinished());
+        }
+    }
     void standardMetadataRemainsPlainText()
     {
         Lyrics lyrics(nullptr, false);
@@ -400,10 +420,12 @@ class LyricsTest : public QObject {
         data["translation.enhanced"] = {};
         data["romanization.standard"] = {line(0, QStringLiteral("R standard"), 1000)};
         data["romanization.enhanced"] = {line(0, QStringLiteral("R enhanced"), 1000)};
-        Lyrics lyrics(nullptr, false);
+        Export server(data);
+        QVERIFY(server.valid);
+        server.snap = snapshot(data, 1100);
+        Lyrics lyrics;
         attach(lyrics);
-        load(lyrics, snapshot(data, 1100), data);
-        QCOMPARE(lyrics.status(), QStringLiteral("ready"));
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QCOMPARE(lyrics.currentText(), QStringLiteral("Enhanced"));
         QCOMPARE(lyrics.document()["displayTrack"].toString(), QStringLiteral("original.enhanced"));
         QCOMPARE(lyrics.document()["tracks"].toMap().size(), 6);
@@ -416,30 +438,47 @@ class LyricsTest : public QObject {
     void localClockProgressionLeadInGapSeekAndStaleness()
     {
         const auto data = twoLines();
-        auto s = snapshot(data, 900);
-        s["playback"] = QJsonObject{{"state", "playing"}, {"intent", "play"}};
-        Lyrics lyrics(nullptr, false);
+        Export server(data);
+        QVERIFY(server.valid);
+        server.snap = snapshot(data, 900);
+        QList<int> playingLines;
+        Lyrics lyrics;
         attach(lyrics);
-        load(lyrics, s, data);
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QSignalSpy changed(&lyrics, &Lyrics::lyricsChanged);
         const auto document = lyrics.document();
-        lyrics.updateCursor(0);
         QCOMPARE(lyrics.currentLine(), -1);
         QVERIFY(lyrics.currentText().isEmpty());
-        lyrics.updateCursor(100);
-        QCOMPARE(lyrics.currentLine(), 0);
-        lyrics.updateCursor(600); // endMs was 1200; retain the last started line
-        QCOMPARE(lyrics.currentText(), QStringLiteral("First"));
-        lyrics.updateCursor(900);
+
+        // Record even short-lived states instead of polling inside the 100 ms lead-in.
+        connect(&lyrics, &Lyrics::synchronizationChanged, &lyrics, [&] {
+            if (lyrics.state()["playbackStatus"].toString() == QStringLiteral("playing"))
+                playingLines.append(lyrics.currentLine());
+        });
+        server.snap = snapshot(data, 900, song, 2);
+        server.snap["playback"] = QJsonObject{{"state", "playing"}, {"intent", "play"}};
+        server.event();
+        QTRY_VERIFY(lyrics.state()["stale"].toBool());
+        QVERIFY(!playingLines.isEmpty());
+        QCOMPARE(playingLines.first(), -1);
+        QVERIFY(playingLines.contains(0));
         QCOMPARE(lyrics.currentText(), QStringLiteral("Second"));
-        lyrics.updateCursor(9000);
+        QTest::qWait(200); // The stale clock must stay capped, not just cross 1900 once.
         QCOMPARE(lyrics.state()["songPositionMs"].toLongLong(), 1900);
         QVERIFY(lyrics.state()["stale"].toBool());
         QCOMPARE(lyrics.document(), document);
         QCOMPARE(changed.count(), 0);
-        auto seek = snapshot(data, 500, song, 2);
-        lyrics.acceptSnapshot(seek);
-        lyrics.updateCursor(1000); // paused clock does not advance
+
+        // Seek into the gap: endMs was 1200, but the last started line still applies.
+        server.snap = snapshot(data, 1500, song, 3);
+        server.event();
+        QTRY_COMPARE(lyrics.state()["songPositionMs"].toLongLong(), 1500);
+        QCOMPARE(lyrics.currentText(), QStringLiteral("First"));
+        server.snap = snapshot(data, 500, song, 4);
+        server.event();
+        QTRY_COMPARE(lyrics.state()["songPositionMs"].toLongLong(), 500);
+        QTest::qWait(1000); // A paused seek must not advance across the first boundary.
+        QCOMPARE(lyrics.state()["songPositionMs"].toLongLong(), 500);
         QCOMPARE(lyrics.currentLine(), -1);
     }
     void previewAndOffsetsApplyExactlyOnce()
@@ -459,26 +498,31 @@ class LyricsTest : public QObject {
         l["tracks"] = tracks;
         s["lyrics"] = l;
         QVERIFY(P::snapshot(s));
-        Lyrics lyrics(nullptr, false);
+        Export server(data);
+        QVERIFY(server.valid);
+        server.snap = s;
+        Lyrics lyrics;
         attach(lyrics);
-        load(lyrics, s, data);
-        lyrics.updateCursor(0);
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QCOMPARE(lyrics.currentText(), QStringLiteral("First")); // 1400 - 250 - 150 = 1000
         timing["songPositionMs"] = 1399;
         timing["positionMs"] = 399;
         s["timing"] = timing;
         s["sequence"] = "2";
-        lyrics.acceptSnapshot(s);
-        lyrics.updateCursor(0);
+        server.snap = s;
+        server.event();
+        QTRY_COMPARE(lyrics.state()["songPositionMs"].toLongLong(), 1399);
         QCOMPARE(lyrics.currentLine(), -1);
     }
     void plainTextShowsFirstNonemptyLine()
     {
         const QMap<QString, QJsonArray> data{
             {"original.standard", {line(0, QStringLiteral("  ")), line(1, QStringLiteral("Untimed"))}}};
-        Lyrics lyrics(nullptr, false);
+        Export server(data);
+        QVERIFY(server.valid);
+        Lyrics lyrics;
         attach(lyrics);
-        load(lyrics, snapshot(data), data);
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QCOMPARE(lyrics.currentLine(), 1);
         QCOMPARE(lyrics.currentText(), QStringLiteral("Untimed"));
         QVERIFY(!lyrics.isSynchronized());
@@ -486,49 +530,77 @@ class LyricsTest : public QObject {
     void stalePagesRevisionsAndPlayerCallbacksCannotReviveText()
     {
         const auto data = twoLines();
-        Lyrics lyrics(nullptr, false);
+        Export server(data);
+        QVERIFY(server.valid);
+        server.snap = snapshot(data, 1000);
+        Lyrics lyrics;
         attach(lyrics);
-        load(lyrics, snapshot(data, 1000), data);
-        const auto oldContext = lyrics.context();
-        const Lyrics::Request old{QStringLiteral("getLyricsSlice"),
-                                  lyrics.m_binding,
-                                  lyrics.m_documentEpoch,
-                                  QStringLiteral("original.standard"),
-                                  0,
-                                  0};
-        auto next = snapshot(data, 0, otherSong, 2, 2);
-        lyrics.acceptSnapshot(next);
+        QTRY_COMPARE(lyrics.currentText(), QStringLiteral("First"));
+
+        // Revoke and re-export the same binding to obtain a genuine outstanding page.
+        server.holdPages = true;
+        server.snap = snapshot(data, 1000, song, 2);
+        server.snap["availability"] = "unavailable";
+        server.event();
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("empty"));
+        server.snap = snapshot(data, 1000, song, 3);
+        server.event();
+        QTRY_COMPARE(server.held.size(), 1);
+        auto retired = data.first();
+        retired[0] = line(0, QStringLiteral("Retired"), 1000, 1200);
+        const auto old = page(server.held.takeFirst(), retired, server.snap);
+        server.snap = snapshot(data, 0, otherSong, 4, 2);
+        server.event();
+        QTRY_COMPARE(server.held.size(), 1);
         QVERIFY(!lyrics.hasLyrics());
-        lyrics.acceptPage(
-            old, page({{"track", "original.standard"}, {"fromLine", 0}}, data.first(), snapshot(data)));
-        QVERIFY(!lyrics.hasLyrics());
-        load(lyrics, next, data);
-        auto stale = next;
-        stale["lyricsRevision"] = "1";
-        stale["sequence"] = "3";
-        lyrics.acceptSnapshot(stale);
+        QSignalSpy changed(&lyrics, &Lyrics::lyricsChanged);
+        server.send(old);
+        server.send(page(server.held.takeFirst(), data.first(), server.snap));
+        QTRY_COMPARE(lyrics.document()["trackId"].toString(), otherSong);
+        QCOMPARE(changed.count(), 1); // No intermediate publication of the retired page.
+        QCOMPARE(lyrics.lyrics().first().toMap()["text"].toString(), QStringLiteral("First"));
+
+        server.snap = snapshot(data, 0, otherSong, 5, 1);
+        server.event();
+        server.snap = snapshot(data, 1800, otherSong, 6, 2);
+        server.event();
+        QTRY_COMPARE(lyrics.currentText(), QStringLiteral("Second"));
         QCOMPARE(lyrics.document()["revision"].toString(), QStringLiteral("2"));
+        QCOMPARE(changed.count(), 1);
+        QVERIFY(server.held.isEmpty());
+
+        // Put a real old-player event in flight before synchronously changing selection.
+        server.snap = snapshot(data, 0, otherSong, 7, 2);
+        server.event();
+        QVERIFY(server.peer->bytesToWrite() == 0 || server.peer->flush());
         lyrics.setMetadata(QStringLiteral("other"), {{"xesam:asText", QStringLiteral("Other player")}});
-        lyrics.receive(oldContext, {{"v", 1}, {"kind", "event"}, {"topic", "snapshot"}, {"snapshot", next}});
+        QTRY_COMPARE(server.peer->state(), QLocalSocket::UnconnectedState);
         QCOMPARE(lyrics.currentText(), QStringLiteral("Other player"));
         lyrics.clearTrack();
         QVERIFY(!lyrics.hasLyrics());
     }
     void unavailableAndDisabledCirrusNeverUseMetadata()
     {
-        const auto data = twoLines();
-        Lyrics lyrics(nullptr, false);
-        attach(lyrics);
-        load(lyrics, snapshot(data, 1000), data);
-        auto revoked = snapshot(data, 1000, song, 2);
-        revoked["availability"] = "unavailable";
-        lyrics.acceptSnapshot(revoked);
+        const auto service = cirrus + QStringLiteral(".revocable");
+        QDBusConnection player(playerConnection);
+        QVERIFY(player.registerService(service));
+        Export server(twoLines());
+        QVERIFY(server.valid);
+        server.snap = snapshot(server.data, 1000);
+        Lyrics lyrics;
+        attach(lyrics, service);
+        QTRY_COMPARE(lyrics.currentText(), QStringLiteral("First"));
+        server.snap = snapshot(server.data, 1000, song, 2);
+        server.snap["availability"] = "unavailable";
+        server.event();
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("empty"));
         QVERIFY(!lyrics.hasLyrics());
         QVERIFY(lyrics.document().isEmpty());
-        lyrics.setMetadata(cirrus, {{"xesam:asText", QStringLiteral("Stale text")}},
+        lyrics.setMetadata(service, {{"xesam:asText", QStringLiteral("Stale text")}},
                            QStringLiteral("selected"));
         QVERIFY(!lyrics.hasLyrics());
-        lyrics.selectOwner({});
+        QVERIFY(player.unregisterService(service));
+        QTRY_COMPARE(lyrics.status(), QStringLiteral("idle"));
         QVERIFY(!lyrics.hasLyrics());
         QCOMPARE(lyrics.currentLine(), -1);
     }
@@ -536,27 +608,26 @@ class LyricsTest : public QObject {
     {
         const auto data = twoLines();
         for (int mode = 0; mode < 3; ++mode) {
-            Lyrics lyrics(nullptr, false);
+            Export server(data);
+            QVERIFY(server.valid);
+            server.snap = snapshot(data, 1000);
+            Lyrics lyrics;
             attach(lyrics);
-            load(lyrics, snapshot(data, 1000), data);
+            QTRY_COMPARE(lyrics.currentText(), QStringLiteral("First"));
             if (mode == 0)
-                lyrics.receive(lyrics.context(), {{"v", 2}, {"kind", "event"}});
+                server.send({{"v", 2}, {"kind", "event"}, {"topic", "snapshot"}, {"snapshot", server.snap}});
             else if (mode == 1)
-                lyrics.receive(lyrics.context(),
-                               {{"v", 1}, {"kind", "response"}, {"id", "unknown"}, {"ok", true}});
+                server.send({{"v", 1}, {"kind", "response"}, {"id", "unknown"}, {"ok", true}});
             else {
-                const Lyrics::Request r{QStringLiteral("getLyricsSlice"),
-                                        lyrics.m_binding,
-                                        lyrics.m_documentEpoch,
-                                        QStringLiteral("original.standard"),
-                                        0,
-                                        0};
-                auto p =
-                    page({{"track", "original.standard"}, {"fromLine", 0}}, data.first(), snapshot(data));
+                server.holdPages = true;
+                server.snap = snapshot(data, 1000, song, 2, 2);
+                server.event();
+                QTRY_COMPARE(server.held.size(), 1);
+                auto p = page(server.held.takeFirst(), data.first(), server.snap);
                 p["trackId"] = otherSong;
-                lyrics.acceptPage(r, p);
+                server.send(p);
             }
-            QCOMPARE(lyrics.status(), QStringLiteral("error"));
+            QTRY_COMPARE(lyrics.status(), QStringLiteral("error"));
             QVERIFY(!lyrics.hasLyrics());
         }
     }
@@ -572,9 +643,8 @@ class LyricsTest : public QObject {
         server.eventBeforeSubscribeReply = true;
         server.snap = snapshot(data, 0);
         server.snap["playback"] = QJsonObject{{"state", "playing"}, {"intent", "play"}};
-        Lyrics lyrics(nullptr, false);
+        Lyrics lyrics;
         attach(lyrics);
-        lyrics.discover();
         QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QCOMPARE(server.requests.first()["method"].toString(), QStringLiteral("hello"));
         QCOMPARE(server.requests[1]["method"].toString(), QStringLiteral("subscribe"));
@@ -597,21 +667,22 @@ class LyricsTest : public QObject {
         Export server(twoLines());
         QVERIFY(server.valid);
         server.holdPages = true;
-        Lyrics lyrics(nullptr, false);
+        Lyrics lyrics;
         attach(lyrics);
-        lyrics.discover();
         QTRY_COMPARE(server.held.size(), 1);
         const auto oldRequest = server.held.takeFirst();
         const auto oldSnap = server.snap;
         server.snap = snapshot(server.data, 0, otherSong, 2, 2);
         server.event();
         QTRY_COMPARE(server.held.size(), 1);
+        QSignalSpy changed(&lyrics, &Lyrics::lyricsChanged);
         server.send(page(oldRequest, server.data["original.standard"], oldSnap));
         QVERIFY(!lyrics.hasLyrics());
         const auto currentRequest = server.held.takeFirst();
         server.send(page(currentRequest, server.data["original.standard"], server.snap));
         QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QCOMPARE(lyrics.document()["trackId"].toString(), otherSong);
+        QCOMPARE(changed.count(), 1);
         QVERIFY(server.maximumOutstanding <= 4);
         lyrics.setMetadata(QStringLiteral("other"), {{"xesam:asText", QStringLiteral("Other")}});
         QCOMPARE(lyrics.currentText(), QStringLiteral("Other"));
@@ -620,9 +691,8 @@ class LyricsTest : public QObject {
     {
         Export server(twoLines());
         QVERIFY(server.valid);
-        Lyrics lyrics(nullptr, false);
+        Lyrics lyrics;
         attach(lyrics);
-        lyrics.discover();
         QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         server.disable();
         QTRY_VERIFY(!lyrics.hasLyrics());
@@ -640,29 +710,46 @@ class LyricsTest : public QObject {
     {
         Export server(twoLines());
         QVERIFY(server.valid);
-        Lyrics lyrics(nullptr, false);
-        attach(lyrics);
+        // A later valid candidate proves discovery completed without fixed sleeps.
+        Export fallback(twoLines(), otherSong, server.space);
+        QVERIFY(fallback.valid);
         QVERIFY(QFile::setPermissions(server.leaf, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner |
                                                        QFile::ReadOther));
-        lyrics.discover();
-        QVERIFY(!lyrics.m_socket);
+        Lyrics lyrics;
+        attach(lyrics);
+        QTRY_COMPARE(lyrics.document()["instanceId"].toString(), fallback.instanceId);
+        QCOMPARE(server.connections, 0);
+        lyrics.clearTrack();
         QVERIFY(QFile::setPermissions(server.leaf, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
         const auto path = server.leaf + QStringLiteral("/observation-v1.json");
         const auto renamed = server.runtime.path() + QStringLiteral("/private-manifest");
         QVERIFY(QFile::rename(path, renamed));
         QVERIFY(QFile::link(renamed, path));
-        lyrics.discover();
-        QVERIFY(!lyrics.m_socket);
+        attach(lyrics);
+        QTRY_COMPARE(lyrics.document()["instanceId"].toString(), fallback.instanceId);
+        QCOMPARE(server.connections, 0);
+        lyrics.clearTrack();
+        fallback.disable();
         QVERIFY(QFile::remove(path));
         QVERIFY(QFile::rename(renamed, path));
-        // The manifest claims our PID, but peer authentication uses SO_PEERCRED
-        // compared with the selected bus owner's PID, never this hint.
-        lyrics.m_ownerPid = ::getpid() + 1;
-        lyrics.discover();
+        // The manifest claims our PID, but this selected bus owner has a different PID.
+        const auto service = cirrus + QStringLiteral(".foreign");
+        QProcess foreign;
+        foreign.start(QStringLiteral("dbus-test-tool"),
+                      {QStringLiteral("black-hole"), QStringLiteral("--name=") + service});
+        QVERIFY2(foreign.waitForStarted(), qPrintable(foreign.errorString()));
+        const auto pid = uint(foreign.processId());
+        QVERIFY(pid != 0);
+        auto *bus = QDBusConnection::sessionBus().interface();
+        QVERIFY(bus);
+        QTRY_COMPARE(bus->servicePid(service).value(), pid);
+        attach(lyrics, service);
         QTRY_COMPARE(server.connections, 1);
-        QTRY_VERIFY(!lyrics.m_socket);
+        QTRY_COMPARE(server.peer->state(), QLocalSocket::UnconnectedState);
         QVERIFY(server.requests.isEmpty());
         QVERIFY(!lyrics.hasLyrics());
+        foreign.terminate();
+        QVERIFY(foreign.waitForFinished());
     }
     void manyPagesRespectTokenBucketWithoutReconnect()
     {
@@ -675,9 +762,8 @@ class LyricsTest : public QObject {
         }
         Export server(data);
         QVERIFY(server.valid);
-        Lyrics lyrics(nullptr, false);
+        Lyrics lyrics;
         attach(lyrics);
-        lyrics.discover();
         QTRY_COMPARE(lyrics.status(), QStringLiteral("ready"));
         QCOMPARE(server.requests.size(), 26); // hello, subscribe, 6 * 4 pages
         QCOMPARE(server.connections, 1);
@@ -692,5 +778,5 @@ class LyricsTest : public QObject {
     }
 };
 
-QTEST_GUILESS_MAIN(LyricsTest)
+QTEST_GUILESS_MAIN(LyricsBehaviorTest)
 #include "lyrics_test.moc"

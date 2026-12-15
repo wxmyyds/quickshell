@@ -138,7 +138,8 @@ centralised as `Appearance.menu`:
   其余风格固定回退 Spec 2021，与 InstallerX 一致）生成全部角色，结果与
   InstallerX/Android 动态色一致。不再依赖 `matugen`、Python
   或网络。生成脚本为 `scripts/theme/generate_theme_colors.sh`；种子与方案逻辑见
-  `core/mcutool/`。
+  `core/mcutool/`。核心明暗配色直接由引擎写入；外部模板复用同一次取色结果，
+  模板失败独立报告，不重新读取壁纸或覆盖核心状态。
 - **例外（固定叠加色）**：内容叠加在地图/壁纸/锁屏图像上的颜色、主题预览稿的
   模拟取色，需与图像保持稳定对比，不随主题变化。此类字面色应集中在该组件的
   `readonly property color` 中，不散落；新增前先确认确属该例外。

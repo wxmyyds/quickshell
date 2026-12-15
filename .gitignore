@@ -2,6 +2,7 @@
 *.md
 !README.md
 !AGENTS.md
+!.github/pull_request_template.md
 !docs/*.md
 !docs/**/*.md
 

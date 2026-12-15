@@ -13,6 +13,8 @@ tests independently of other Clavis repositories. CI installs only build, check 
 | --- | --- | --- |
 | `cmake` | Native configuration | Yes |
 | `ninja` | Native build | Yes |
+| `python` | Search catalog generation and script contract tests | Yes |
+| `glib2` | GIO Unix headers and pkg-config metadata for Clavis.Files | Yes |
 | `pkgconf` | Native dependency discovery | Yes |
 | `qt6-base>=6.8` | Native Qt Core, GUI and DBus | Yes |
 | `qt6-declarative` | Native QML modules | Yes |
@@ -24,13 +26,15 @@ tests independently of other Clavis repositories. CI installs only build, check 
 | `libcava` (AUR) | Cava headers and shared library | Yes |
 | `systemd-libs` | libudev headers | Yes |
 | `libxkbcommon` | Keyboard headers | Yes |
+| `wayland` | Single-window capture client and protocol scanner | Yes |
+| `wayland-protocols>=1.41` | Single-window capture protocol definitions | Yes |
 
 ## Tests
 
 | Arch package | Purpose | Full install |
 | --- | --- | --- |
+| `dbus` | Private session bus for lyrics contract tests | Yes |
 | `niri` | Configuration validation and display preview contract tests | Yes |
-| `python` | Script contract tests | Yes |
 | `jq` | Theme template registry tests | Yes |
 | `git` | Isolated source archive contract fixtures | Yes |
 
@@ -43,7 +47,6 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `actionlint` | GitHub Actions workflow validation | CI only |
 | `clang` | C++ formatting | Yes |
 | `shellcheck` | Shell quality checks | Yes |
-| `python` | Release tooling | Yes |
 | `git` | Source version and diff checks | Yes |
 | `quickshell` | QML shell runtime; validated baseline 0.3.1 | Yes |
 | `qt6-base>=6.8` | Core, GUI, network and DBus | Yes |
@@ -62,7 +65,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `libxkbcommon` | Shortcut key names | Yes |
 | `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
 | `bash` | Runtime shell scripts | Yes |
-| `python` | Niri configuration tools; vendored kdl parser | Yes |
+| `python` | Release tooling and Niri configuration tools; vendored kdl parser | Yes |
 | `coreutils` | File operations and timeout | Yes |
 | `findutils` | Wallpaper discovery | Yes |
 | `util-linux` | flock for the theme template registry | Yes |
@@ -70,6 +73,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `jq` | Theme template registry JSON | Yes |
 | `xdg-utils` | Application defaults and opening URLs | Yes |
 | `glib2` | GSettings and gio | Yes |
+| `gvfs` | System trash backend for the Dock | Yes |
 | `libnotify` | Desktop notifications | Yes |
 
 ## clavis-shell runtime
@@ -78,7 +82,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | --- | --- | --- |
 | `quickshell` | QML shell runtime; validated baseline 0.3.1 | Yes |
 | `niri` | Wayland compositor and session lifecycle | Yes |
-| `key-cli>=2026.9.25` (GitHub Release) | Shell lifecycle and JSON/JSONL system metrics protocol v1 | Yes |
+| `key-cli>=2026.9.25` (GitHub Release) | System metrics, keyboard LEDs, recording and clipboard backends | Yes |
 | `qt6-base>=6.8` | Core, GUI, network and DBus | Yes |
 | `qt6-declarative` | Qt Quick and QML | Yes |
 | `qt6-svg` | SVG icons | Yes |
@@ -103,12 +107,15 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `jq` | Theme template registry JSON | Yes |
 | `xdg-utils` | Application defaults and opening URLs | Yes |
 | `glib2` | GSettings and gio | Yes |
+| `gvfs` | System trash backend for the Dock | Yes |
 | `libnotify` | Desktop notifications | Yes |
 | `systemd` | User service and application scopes | Yes |
 | `pam` | Lock screen authentication | Yes |
 | `sed` | Theme name normalization | Yes |
 | `grep` | Theme filtering | Yes |
 | `wl-clipboard` | Copy editor curves and clipboard integration | Yes |
+| `fd` | Spotlight literal file search | Yes |
+| `wayland` | Single-window capture client | Yes |
 
 ## clavis-shell optional
 

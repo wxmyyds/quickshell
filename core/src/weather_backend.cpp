@@ -64,7 +64,7 @@ WeatherBackend::WeatherBackend(QObject *parent, OpenMeteoClient *client)
         emit snapshotChanged();
 
     connect(&m_forecastTimer, &QTimer::timeout, this, &WeatherBackend::refresh);
-    connect(&m_airTimer, &QTimer::timeout, this, &WeatherBackend::refresh);
+    // Each refresh already requests both forecast and air quality.
     scheduleTimers();
     QTimer::singleShot(0, this, &WeatherBackend::refresh);
 }
@@ -160,28 +160,25 @@ void WeatherBackend::ensureClimateNormals(const WeatherLocation &location)
         WeatherNormalsCache::load(m_normalsCachePath, location.latitude, location.longitude);
     if (cached.valid) {
         setNormalsLoading(false);
-        const bool changed =
-            !m_climateNormals.valid ||
-            WeatherNormalsCache::key(m_climateNormals.latitude, m_climateNormals.longitude,
-                                     m_climateNormals.periodStartYear, m_climateNormals.periodEndYear,
-                                     m_climateNormals.model) != requestKey;
         m_climateNormals = cached;
-        if (changed)
-            emit normalsChanged();
+        emit normalsChanged();
         return;
     }
 
-    if (m_attemptedNormalsKeys.contains(requestKey))
-        return;
-    m_attemptedNormalsKeys.insert(requestKey);
     if (m_climateNormals.valid) {
         m_climateNormals = {};
         emit normalsChanged();
     }
     setNormalsLoading(true);
+    // Returning to a location should reuse an in-flight request, but a
+    // failed response must not suppress all subsequent refreshes.
+    if (m_pendingNormalsKeys.contains(requestKey))
+        return;
+    m_pendingNormalsKeys.insert(requestKey);
     m_client->requestClimateNormals(
         location.latitude, location.longitude,
         [this, location, requestKey](bool ok, const QJsonObject &response, const QString &) {
+            m_pendingNormalsKeys.remove(requestKey);
             WeatherClimateNormals normals;
             if (ok)
                 normals = WeatherClimateNormalsAggregator::aggregate(response, location.latitude,
@@ -446,7 +443,6 @@ void WeatherBackend::applyForecast(const WeatherLocation &location, const QJsonO
 void WeatherBackend::scheduleTimers()
 {
     m_forecastTimer.start(30 * 60 * 1000);
-    m_airTimer.start(60 * 60 * 1000);
 }
 
 void WeatherBackend::loadSettings()

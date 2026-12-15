@@ -57,7 +57,6 @@ class Lyrics : public QObject {
     void synchronizationChanged();
 
   private:
-    friend class LyricsTest;
     struct Context {
         quint64 player = 0;
         quint64 socket = 0;

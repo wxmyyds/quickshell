@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Clavis.Runtime
 import qs.Common
 import qs.Services
 
@@ -23,7 +24,6 @@ Singleton {
     property string operationId: ""
     readonly property string script: Paths.scriptPath("theme", "manage_theme_templates.sh")
 
-    signal validated(bool valid)
     signal added(string templateId)
     signal removed(string templateId)
 
@@ -58,9 +58,6 @@ Singleton {
         mutation.running = true;
         return true;
     }
-    function validate(templateId, source, output, hook) {
-        return root.runOperation("validate", [templateId, source, output, hook]);
-    }
     function add(templateId, source, output, hook) {
         return root.runOperation("add", [templateId, source, output, hook]);
     }
@@ -87,23 +84,15 @@ Singleton {
 
     Component.onCompleted: root.refresh()
 
-    FileView {
-        path: Paths.userThemeDir + "/config.toml"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: refreshDebounce.restart()
+    // Watch parent directories too: registries and inputs may not exist yet,
+    // and editors commonly replace files by renaming a new inode over them.
+    ConfigFileWatch {
+        paths: [Paths.userThemeDir + "/config.toml", ...root.templates.map(t => t.inputPath).filter(Boolean)]
+        onChanged: refreshDebounce.restart()
     }
     Timer {
         id: refreshDebounce
         interval: 150
-        onTriggered: root.refresh()
-    }
-    // Also discovers a previously absent config and missing/restored inputs.
-    // No writable registry directory is created for watching.
-    Timer {
-        interval: 5000
-        repeat: true
-        running: true
         onTriggered: root.refresh()
     }
     Process {
@@ -159,9 +148,7 @@ Singleton {
             } catch (e) {
                 root.operationError = mutationError.text.trim() || String(e);
             }
-            if (root.operation === "validate") {
-                root.validated(ok);
-            } else if (ok && root.operation === "add") {
+            if (ok && root.operation === "add") {
                 // Existing saved choices are respected, including a restored ID.
                 root.added(root.operationId);
             } else if (ok && root.operation === "remove") {

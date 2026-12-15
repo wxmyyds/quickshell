@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Common
 
 Singleton {
@@ -11,7 +10,7 @@ Singleton {
     readonly property string stateDir: Paths.stateHome
     readonly property string filePath: stateDir + "/clavis-info-drawer.json"
 
-    property bool storeReady: false
+    readonly property bool storeReady: stateFile.writable
     property bool ready: false
     property bool pendingSave: false
 
@@ -31,18 +30,16 @@ Singleton {
 
     function clampTab(value) {
         const numberValue = Number(value);
-        return Number.isFinite(numberValue)
-            ? Math.max(0, Math.min(2, Math.floor(numberValue)))
-            : 0;
+        return Number.isFinite(numberValue) ? Math.max(0, Math.min(2, Math.floor(numberValue))) : 0;
     }
 
     function normalizedLaps(value) {
         if (!Array.isArray(value))
             return [];
 
-        return value
-            .map(lap => Math.max(0, Math.floor(Number(lap) || 0)))
-            .filter(lap => Number.isFinite(lap));
+        return value.map(lap => Math.max(0, Math.floor(Number(lap) || 0))).filter(lap => Number.isFinite(
+                                                                                             lap));
+
     }
 
     function setCollapsed(value) {
@@ -83,29 +80,28 @@ Singleton {
             return;
 
         stateFile.setText(JSON.stringify({
-            "drawer": {
-                "collapsed": root.collapsed,
-                "selectedTab": root.selectedTab
-            },
-            "pomodoro": {
-                "running": root.pomodoroRunning,
-                "isBreak": root.pomodoroBreak,
-                "cycle": root.pomodoroCycle,
-                "start": root.pomodoroStart,
-                "secondsLeft": root.pomodoroSecondsLeft
-            },
-            "stopwatch": {
-                "running": root.stopwatchRunning,
-                "start": root.stopwatchStart,
-                "elapsed": root.stopwatchElapsed,
-                "laps": root.stopwatchLaps
-            }
-        }, null, 2));
+                                             "drawer": {
+                                                 "collapsed": root.collapsed,
+                                                 "selectedTab": root.selectedTab
+                                             },
+                                             "pomodoro": {
+                                                 "running": root.pomodoroRunning,
+                                                 "isBreak": root.pomodoroBreak,
+                                                 "cycle": root.pomodoroCycle,
+                                                 "start": root.pomodoroStart,
+                                                 "secondsLeft": root.pomodoroSecondsLeft
+                                             },
+                                             "stopwatch": {
+                                                 "running": root.stopwatchRunning,
+                                                 "start": root.stopwatchStart,
+                                                 "elapsed": root.stopwatchElapsed,
+                                                 "laps": root.stopwatchLaps
+                                             }
+                                         }, null, 2));
         root.pendingSave = false;
     }
 
-    function loadState(text) {
-        const parsed = JSON.parse(text && text.trim().length > 0 ? text : "{}");
+    function loadState(parsed) {
         const drawer = parsed.drawer || {};
         const pomodoro = parsed.pomodoro || {};
         const stopwatch = parsed.stopwatch || {};
@@ -118,67 +114,35 @@ Singleton {
         const loadedPomodoroCycle = Number(pomodoro.cycle);
         const loadedPomodoroStart = Number(pomodoro.start);
         const loadedPomodoroSecondsLeft = Number(pomodoro.secondsLeft);
-        root.pomodoroCycle = Number.isFinite(loadedPomodoroCycle)
-            ? Math.max(0, Math.floor(loadedPomodoroCycle)) % 4
-            : 0;
-        root.pomodoroStart = Number.isFinite(loadedPomodoroStart)
-            ? Math.max(0, Math.floor(loadedPomodoroStart))
-            : 0;
-        root.pomodoroSecondsLeft = Number.isFinite(loadedPomodoroSecondsLeft)
-            ? Math.max(0, Math.floor(loadedPomodoroSecondsLeft))
-            : 1500;
+        root.pomodoroCycle = Number.isFinite(loadedPomodoroCycle) ? Math.max(0, Math.floor(
+                                                                                 loadedPomodoroCycle)) % 4 :
+                                                                    0;
+        root.pomodoroStart = Number.isFinite(loadedPomodoroStart) ? Math.max(0, Math.floor(
+                                                                                 loadedPomodoroStart)) : 0;
+        root.pomodoroSecondsLeft = Number.isFinite(loadedPomodoroSecondsLeft) ? Math.max(0, Math.floor(
+                                                                                             loadedPomodoroSecondsLeft)) :
+                                                                                1500;
 
         const loadedStopwatchStart = Number(stopwatch.start);
         const loadedStopwatchElapsed = Number(stopwatch.elapsed);
         const validStopwatchStart = Number.isFinite(loadedStopwatchStart) && loadedStopwatchStart > 0;
         root.stopwatchRunning = stopwatch.running === true && validStopwatchStart;
         root.stopwatchStart = validStopwatchStart ? Math.floor(loadedStopwatchStart) : 0;
-        root.stopwatchElapsed = Number.isFinite(loadedStopwatchElapsed)
-            ? Math.max(0, Math.floor(loadedStopwatchElapsed))
-            : 0;
+        root.stopwatchElapsed = Number.isFinite(loadedStopwatchElapsed) ? Math.max(0, Math.floor(
+                                                                                       loadedStopwatchElapsed)) :
+                                                                          0;
         root.stopwatchLaps = root.normalizedLaps(stopwatch.laps);
     }
 
-    Process {
-        id: ensureStateDir
-
-        command: ["mkdir", "-p", root.stateDir]
-        running: true
-
-        onExited: {
-            root.storeReady = true;
-            stateFile.reload();
-        }
-    }
-
-    FileView {
+    JsonStore {
         id: stateFile
-
-        path: root.filePath
-        blockLoading: true
-        blockWrites: true
-        atomicWrites: true
-
-        onLoaded: {
-            try {
-                root.loadState(stateFile.text());
-            } catch (error) {
-                console.warn("InfoDrawerState failed to load:", error);
-            }
-
+        directoryStatus: StoreDirectories.stateStatus
+        filePath: root.filePath
+        onDocumentLoaded: document => {
+            root.loadState(document);
             root.ready = true;
-            root.scheduleSave();
-        }
-
-        onLoadFailed: error => {
-            if (!root.storeReady)
-                return;
-
-            if (error !== FileViewError.FileNotFound)
-                console.warn("InfoDrawerState failed to open:", error);
-
-            root.ready = true;
-            root.scheduleSave();
+            if (root.pendingSave)
+                root.scheduleSave();
         }
     }
 

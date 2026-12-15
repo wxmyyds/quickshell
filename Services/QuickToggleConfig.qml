@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Common
 
 Singleton {
@@ -11,7 +10,7 @@ Singleton {
     readonly property string configDir: Paths.configHome
     readonly property string filePath: configDir + "/quick-toggles.json"
 
-    property bool storeReady: false
+    readonly property bool storeReady: configFile.writable
     property var toggles: defaultToggles()
 
     function defaultToggles() {
@@ -139,34 +138,17 @@ Singleton {
                                           }, null, 2));
     }
 
-    Process {
-        id: ensureStoreDir
-        command: ["mkdir", "-p", root.configDir]
-        running: true
-        onExited: {
-            root.storeReady = true;
-            configFile.reload();
-        }
-    }
-
-    FileView {
+    JsonStore {
         id: configFile
-        path: root.filePath
-
-        onLoaded: {
-            try {
-                const parsed = JSON.parse(configFile.text().trim() || "{}");
-                root.toggles = root.normalizeToggles(parsed.toggles);
-            } catch (error) {
-                console.warn("QuickToggleConfig failed to load:", error);
-                root.toggles = root.defaultToggles();
-                root.save();
+        filePath: root.filePath
+        onDocumentLoaded: (document, missing) => {
+            if (!missing && !Array.isArray(document.toggles)) {
+                reject("Invalid quick toggle layout");
+                return;
             }
-        }
-
-        onLoadFailed: {
-            root.toggles = root.defaultToggles();
-            root.save();
+            root.toggles = root.normalizeToggles(document.toggles);
+            if (missing)
+                root.save();
         }
     }
 }

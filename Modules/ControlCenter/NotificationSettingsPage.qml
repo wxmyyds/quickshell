@@ -8,8 +8,9 @@ import qs.Widgets.common
 import qs.Services
 
 SettingsListPage {
-    master: SettingMasterSwitch {
+    SettingMasterSwitch {
         id: dnd
+        Layout.fillWidth: true
         title: qsTr("Do not disturb")
         checked: UiPreferences.dndEnabled
         onToggled: value => UiPreferences.setDndEnabled(value)
@@ -21,15 +22,6 @@ SettingsListPage {
     }
     SettingsListGroup {
         title: qsTr("General")
-        Repeater {
-            model: [qsTr("Show on lock screen"), qsTr("Show avatar banner"), qsTr("Notification history")]
-            delegate: SettingsToggle {
-                required property string modelData
-                title: modelData
-                enabled: false
-                supportingText: qsTr("Currently unavailable")
-            }
-        }
         SettingsSlider {
             title: qsTr("Popup timeout (seconds)")
             supportingText: qsTr(

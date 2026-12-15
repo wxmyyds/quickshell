@@ -4,300 +4,8 @@
 <context>
     <name>AccountPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="170"/>
-        <source>Account</source>
-        <translation>账号</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="212"/>
-        <source>Choose banner color</source>
-        <translation>选择横幅颜色</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="78"/>
-        <source>Unknown</source>
-        <translation>未知</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>B</source>
-        <translation>B</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>KB</source>
-        <translation>KB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>MB</source>
-        <translation>MB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>GB</source>
-        <translation>GB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>TB</source>
-        <translation>TB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="79"/>
-        <source>PB</source>
-        <translation>PB</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="92"/>
-        <source>Not connected to cloud storage</source>
-        <translation>未连接云存储</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="115"/>
-        <source>Other cloud storage</source>
-        <translation>其他云存储</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="134"/>
-        <source>Connected</source>
-        <translation>已连接</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="135"/>
-        <source>Paired</source>
-        <translation>已配对</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="147"/>
-        <source>Disconnect</source>
-        <translation>断开</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="148"/>
-        <source>Connect</source>
-        <translation>连接</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="167"/>
-        <source>Network unavailable</source>
-        <translation>网络不可用</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="169"/>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="177"/>
-        <source>Connecting</source>
-        <translation>正在连接</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="172"/>
-        <source>Not connected</source>
-        <translation>未连接</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="181"/>
-        <source>Connected, wired</source>
-        <translation>已连接，有线</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="182"/>
-        <source>Connected, secure</source>
-        <translation>已连接，安全</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="183"/>
-        <source>Connected, open</source>
-        <translation>已连接，开放</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1983"/>
-        <source>Language</source>
-        <translation>语言</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="258"/>
-        <source>Display language</source>
-        <translation>显示语言</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="269"/>
-        <source>Choose language</source>
-        <translation>选择语言</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1984"/>
-        <source>Bluetooth devices</source>
-        <translation>蓝牙设备</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="299"/>
-        <source>Bluetooth</source>
-        <translation>蓝牙</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="299"/>
-        <source>Turn on Bluetooth to connect devices</source>
-        <translation>开启蓝牙以连接设备</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="309"/>
-        <source>Bluetooth switch</source>
-        <translation>蓝牙开关</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="363"/>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="398"/>
-        <source>Unnamed device</source>
-        <translation>未命名设备</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="397"/>
-        <source>More options for %1</source>
-        <translation>%1 的更多选项</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="413"/>
-        <source>Forget device</source>
-        <translation>遗忘设备</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="428"/>
-        <source>No paired devices</source>
-        <translation>暂无已配对设备</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="437"/>
-        <source>More Bluetooth settings</source>
-        <translation>更多蓝牙设置</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1985"/>
-        <source>Keyboard shortcuts</source>
-        <translation>快捷键</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="459"/>
-        <source>Configure shortcuts</source>
-        <translation>配置快捷键</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="465"/>
-        <source>Shortcut map</source>
-        <translation>快捷键配置图</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1986"/>
-        <source>Cloud storage</source>
-        <translation>云存储</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="512"/>
-        <source>Refresh cloud storage information</source>
-        <translation>刷新云存储信息</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="525"/>
-        <source>Storage: Used %1 of %2 (%3%)</source>
-        <translation>容量：已使用 %1，共 %2（%3%）</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="532"/>
-        <source>Reading capacity…</source>
-        <translation>正在读取容量…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="543"/>
-        <source>Cloud storage used capacity</source>
-        <translation>云存储已使用容量</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="571"/>
-        <source>Backing up</source>
-        <translation>正在备份</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="576"/>
-        <source>Stopping backup…</source>
-        <translation>正在停止备份…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="580"/>
-        <source>%1: current folder %2%</source>
-        <translation>%1：当前文件夹 %2%</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="588"/>
-        <source>Checking files…</source>
-        <translation>正在检查文件…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="591"/>
-        <source>%1 items scanned</source>
-        <translation>已扫描 %1 个项目</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="594"/>
-        <source>Scanning files…</source>
-        <translation>正在扫描文件…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="595"/>
-        <source>Preparing backup</source>
-        <translation>正在准备备份</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="610"/>
-        <source>Computer backup</source>
-        <translation>电脑备份</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="619"/>
-        <source>Manage cloud storage</source>
-        <translation>管理云存储</translation>
-    </message>
-    <message>
-        <location filename="../Common/generated/SearchCatalog.js" line="1987"/>
-        <source>Personalization</source>
-        <translation>个性化</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="668"/>
-        <source>Use wallpaper %1</source>
-        <translation>使用壁纸 %1</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="747"/>
-        <source>Color mode</source>
-        <translation>色彩模式</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="757"/>
-        <source>Light</source>
-        <translation>浅色</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="760"/>
-        <source>Dark</source>
-        <translation>深色</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="764"/>
-        <source>Choose color mode</source>
-        <translation>选择色彩模式</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="776"/>
-        <source>Wallpaper</source>
-        <translation>壁纸</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="784"/>
-        <source>Theme</source>
-        <translation>主题</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AccountPage.qml" line="805"/>
-        <location filename="../Modules/Sidebars/Dashboard/DashboardSidebar.qml" line="133"/>
+        <location filename="../Modules/ControlCenter/AccountPage.qml" line="30"/>
+        <location filename="../Modules/ControlCenter/AccountPage.qml" line="56"/>
         <source>Choose avatar</source>
         <translation>选择头像</translation>
     </message>
@@ -306,25 +14,14 @@
     <name>AccountProfileHeader</name>
     <message>
         <location filename="../Modules/ControlCenter/ProfileBannerEditor.qml" line="30"/>
-        <location filename="../Modules/Sidebars/Dashboard/DashboardSidebar.qml" line="133"/>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="156"/>
+        <location filename="../Widgets/common/AccountProfileHeader.qml" line="53"/>
         <source>Choose banner image</source>
         <translation>选择横幅图片</translation>
     </message>
     <message>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="27"/>
-        <source>Change avatar</source>
-        <translation>更改头像</translation>
-    </message>
-    <message>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="157"/>
+        <location filename="../Widgets/common/AccountProfileHeader.qml" line="54"/>
         <source>Reset to desktop wallpaper</source>
         <translation>恢复跟随桌面壁纸</translation>
-    </message>
-    <message>
-        <location filename="../Widgets/common/AccountProfileHeader.qml" line="322"/>
-        <source>Up for %1</source>
-        <translation>已运行 %1</translation>
     </message>
 </context>
 <context>
@@ -585,34 +282,6 @@
     </message>
 </context>
 <context>
-    <name>AppBrowserPopup</name>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="186"/>
-        <source>Select application</source>
-        <translation>选择应用</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="195"/>
-        <source>Select an installed application to add to user autostart</source>
-        <translation>选择一个已安装应用加入用户级开机启动</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="204"/>
-        <source>Close</source>
-        <translation>关闭</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="223"/>
-        <source>Search by application name, ID, or description</source>
-        <translation>搜索应用名称、ID 或描述</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppBrowserPopup.qml" line="336"/>
-        <source>No matching applications</source>
-        <translation>没有匹配的应用</translation>
-    </message>
-</context>
-<context>
     <name>ApplicationService</name>
     <message>
         <location filename="../Services/ApplicationService.qml" line="32"/>
@@ -717,33 +386,14 @@
 <context>
     <name>AudioRecordingService</name>
     <message>
-        <location filename="../Services/AudioRecordingService.qml" line="53"/>
-        <location filename="../Services/AudioRecordingService.qml" line="87"/>
-        <location filename="../Services/AudioRecordingService.qml" line="109"/>
-        <location filename="../Services/AudioRecordingService.qml" line="193"/>
-        <location filename="../Services/AudioRecordingService.qml" line="217"/>
-        <source>Recording command failed</source>
-        <translation>录音命令执行失败</translation>
-    </message>
-    <message>
-        <location filename="../Services/AudioRecordingService.qml" line="60"/>
-        <source>Recording failed</source>
-        <translation>录音失败</translation>
-    </message>
-    <message>
-        <location filename="../Services/AudioRecordingService.qml" line="144"/>
+        <location filename="../Services/AudioRecordingService.qml" line="14"/>
         <source>System audio recording saved</source>
         <translation>系统音频已保存</translation>
     </message>
     <message>
-        <location filename="../Services/AudioRecordingService.qml" line="145"/>
+        <location filename="../Services/AudioRecordingService.qml" line="14"/>
         <source>Microphone recording saved</source>
         <translation>麦克风录音已保存</translation>
-    </message>
-    <message>
-        <location filename="../Services/AudioRecordingService.qml" line="242"/>
-        <source>Could not query recording status through key</source>
-        <translation>无法通过 key 查询录音状态</translation>
     </message>
 </context>
 <context>
@@ -1001,7 +651,7 @@
     <message>
         <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="45"/>
         <source>Computer backup location</source>
-        <translation>计算机备份位置</translation>
+        <translation>电脑备份位置</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="48"/>
@@ -1552,7 +1202,7 @@ Bluetooth</source>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="247"/>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="294"/>
         <source>Searching for nearby devices</source>
-        <translation>正在查找附近设备</translation>
+        <translation>正在搜索附近设备</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="284"/>
@@ -1667,7 +1317,7 @@ Bluetooth</source>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="525"/>
         <source>Disconnect</source>
-        <translation>断开</translation>
+        <translation>断开连接</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="526"/>
@@ -1687,7 +1337,7 @@ Bluetooth</source>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="559"/>
         <source>Forget device</source>
-        <translation>遗忘设备</translation>
+        <translation>忘记设备</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/QuickSettings/BluetoothContent.qml" line="380"/>
@@ -1705,7 +1355,7 @@ Bluetooth</source>
     <message>
         <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="37"/>
         <source>Computer</source>
-        <translation>计算机</translation>
+        <translation>电脑</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="95"/>
@@ -1795,7 +1445,7 @@ Bluetooth</source>
     <message>
         <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="120"/>
         <source>Forget device</source>
-        <translation>遗忘设备</translation>
+        <translation>忘记设备</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="128"/>
@@ -2680,12 +2330,12 @@ Bluetooth</source>
     <message>
         <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="65"/>
         <source>Bluetooth</source>
-        <translation>Bluetooth</translation>
+        <translation>蓝牙</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="70"/>
         <source>Bluetooth switch</source>
-        <translation>Bluetooth 开关</translation>
+        <translation>蓝牙开关</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1994"/>
@@ -2807,6 +2457,11 @@ Bluetooth</source>
         <location filename="../Services/ControlCenterService.qml" line="44"/>
         <source>Settings</source>
         <translation>设置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="393"/>
+        <source>Settings file error: %1</source>
+        <translation>设置文件错误：%1</translation>
     </message>
 </context>
 <context>
@@ -3738,58 +3393,14 @@ Bluetooth</source>
         <translation>定位超时。使用手动位置或固定夜间色温。</translation>
     </message>
     <message>
-        <location filename="../Services/DisplayColor.qml" line="153"/>
-        <source>Unable to open display preferences</source>
-        <translation>无法打开显示偏好设置</translation>
-    </message>
-    <message>
         <location filename="../Services/DisplayColor.qml" line="172"/>
         <source>Invalid display preferences: %1</source>
         <translation>显示偏好设置无效：%1</translation>
     </message>
     <message>
-        <location filename="../Services/DisplayColor.qml" line="180"/>
-        <source>Unable to read display preferences</source>
-        <translation>无法读取显示偏好设置</translation>
-    </message>
-    <message>
         <location filename="../Services/DisplayColor.qml" line="182"/>
         <source>Unable to save display preferences</source>
         <translation>无法保存显示偏好设置</translation>
-    </message>
-</context>
-<context>
-    <name>DisplayColumnWidths</name>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="32"/>
-        <source>Proportion</source>
-        <translation>比例</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="36"/>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="53"/>
-        <source>Pixels</source>
-        <translation>像素</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="53"/>
-        <source>Proportion (1 = full width)</source>
-        <translation>比例（1 = 全宽）</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="72"/>
-        <source>Remove column width</source>
-        <translation>移除列宽</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="80"/>
-        <source>Set custom width</source>
-        <translation>设置自定义宽度</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/DisplayColumnWidths.qml" line="80"/>
-        <source>Add column width</source>
-        <translation>添加列宽</translation>
     </message>
 </context>
 <context>
@@ -4161,7 +3772,7 @@ Bluetooth</source>
     <message>
         <location filename="../Modules/Dock/DockFilePopup.qml" line="412"/>
         <source>Remove from Dock</source>
-        <translation>从 Dock 移除</translation>
+        <translation>从程序坞移除</translation>
     </message>
     <message>
         <location filename="../Modules/Dock/DockFilePopup.qml" line="441"/>
@@ -4659,57 +4270,58 @@ Bluetooth</source>
 <context>
     <name>FileSearchService</name>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="42"/>
+        <location filename="../Services/FileSearchService.qml" line="32"/>
         <source>Install fd to search files</source>
         <translation>请安装 fd 以搜索文件</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="43"/>
-        <source>Update key-cli to enable file search</source>
-        <translation>请更新 key-cli 以启用文件搜索</translation>
+        <location filename="../Services/FileSearchService.qml" line="33"/>
+        <location filename="../Services/FileActionService.qml" line="32"/>
+        <source>Restart Clavis with the updated file service</source>
+        <translation>请更新文件服务并重启 Clavis</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="44"/>
+        <location filename="../Services/FileSearchService.qml" line="34"/>
         <source>The file service returned invalid data</source>
         <translation>文件服务返回了无效数据</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="45"/>
+        <location filename="../Services/FileSearchService.qml" line="35"/>
         <source>The file or link target no longer exists</source>
         <translation>文件或链接目标已不存在</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="46"/>
+        <location filename="../Services/FileSearchService.qml" line="36"/>
         <source>The containing folder no longer exists</source>
         <translation>所在文件夹已不存在</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="47"/>
+        <location filename="../Services/FileSearchService.qml" line="37"/>
         <source>Use Apps to launch this item, or show it in the file manager</source>
         <translation>请在应用模式中启动此项目，或在文件管理器中显示</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="48"/>
+        <location filename="../Services/FileSearchService.qml" line="38"/>
         <source>The system file opener is unavailable</source>
         <translation>系统文件打开程序不可用</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="49"/>
+        <location filename="../Services/FileSearchService.qml" line="39"/>
         <source>The system did not confirm the request in time</source>
         <translation>系统未及时确认请求</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="50"/>
+        <location filename="../Services/FileSearchService.qml" line="40"/>
         <source>File search failed</source>
         <translation>文件搜索失败</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="51"/>
+        <location filename="../Services/FileSearchService.qml" line="41"/>
         <source>Unable to open or show this item</source>
         <translation>无法打开或显示此项目</translation>
     </message>
     <message>
-        <location filename="../Services/FileSearchService.qml" line="55"/>
+        <location filename="../Services/FileSearchService.qml" line="45"/>
         <source>File operation failed</source>
         <translation>文件操作失败</translation>
     </message>
@@ -4912,7 +4524,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="63"/>
         <source>Gamma</source>
-        <translation>Gamma</translation>
+        <translation>伽玛</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="72"/>
@@ -5309,7 +4921,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1968"/>
         <source>Bar</source>
-        <translation>条栏</translation>
+        <translation>顶栏</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1969"/>
@@ -5359,7 +4971,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1978"/>
         <source>Connected devices</source>
-        <translation>连接的设备</translation>
+        <translation>已连接设备</translation>
     </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1979"/>
@@ -5426,7 +5038,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2017"/>
         <source>Sidebars</source>
-        <translation type="unfinished">侧边栏</translation>
+        <translation>侧边栏</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="135"/>
@@ -5437,13 +5049,13 @@ Temperature: %4</source>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="140"/>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="159"/>
         <source>Left</source>
-        <translation type="unfinished">左侧</translation>
+        <translation>左侧</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="144"/>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="163"/>
         <source>Right</source>
-        <translation type="unfinished">右侧</translation>
+        <translation>右侧</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="154"/>
@@ -5721,14 +5333,6 @@ Temperature: %4</source>
     </message>
 </context>
 <context>
-    <name>GeneralSubpageHeader</name>
-    <message>
-        <location filename="../Modules/ControlCenter/GeneralSubpageHeader.qml" line="12"/>
-        <source>Back to General settings</source>
-        <translation>返回通用设置</translation>
-    </message>
-</context>
-<context>
     <name>HorizontalClockPage</name>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="147"/>
@@ -5789,7 +5393,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="158"/>
         <source>Grade</source>
-        <translation>Grade</translation>
+        <translation>笔画粗细</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="173"/>
@@ -6253,23 +5857,33 @@ Temperature: %4</source>
     <name>IdleService</name>
     <message>
         <location filename="../Services/IdleService.qml" line="130"/>
-        <source>Unknown idle stage: </source>
-        <translation>未知 Idle 阶段: </translation>
+        <source>Unknown idle stage: %1</source>
+        <translation>未知空闲阶段：%1</translation>
     </message>
     <message>
         <location filename="../Services/IdleService.qml" line="285"/>
-        <source>Lock-screen request failed: </source>
-        <translation>锁屏请求失败: </translation>
+        <source>Lock-screen request failed: %1</source>
+        <translation>锁屏请求失败：%1</translation>
     </message>
     <message>
         <location filename="../Services/IdleService.qml" line="412"/>
-        <source>niri display power action failed, exit code </source>
-        <translation>niri 显示器电源动作失败，退出码 </translation>
+        <source>Niri display power action failed, exit code %1</source>
+        <translation>Niri 显示器电源操作失败，退出码 %1</translation>
     </message>
     <message>
         <location filename="../Services/IdleService.qml" line="429"/>
-        <source>systemd-logind suspend action failed, exit code </source>
-        <translation>systemd-logind 挂起动作失败，退出码 </translation>
+        <source>Suspend failed, exit code %1</source>
+        <translation>挂起失败，退出码 %1</translation>
+    </message>
+    <message>
+        <location filename="../Services/IdleService.qml" line="448"/>
+        <source>Could not load idle settings: %1</source>
+        <translation>无法加载空闲设置：%1</translation>
+    </message>
+    <message>
+        <location filename="../Services/IdleService.qml" line="244"/>
+        <source>Could not save idle settings: %1</source>
+        <translation>无法保存空闲设置：%1</translation>
     </message>
 </context>
 <context>
@@ -6956,7 +6570,7 @@ Temperature: %4</source>
     <message>
         <location filename="../Widgets/common/MaterialSlider.qml" line="14"/>
         <source>Slider</source>
-        <translation>Slider</translation>
+        <translation>滑块</translation>
     </message>
 </context>
 <context>
@@ -7522,7 +7136,7 @@ Network</source>
     <message>
         <location filename="../Modules/ControlCenter/NetworkPage.qml" line="235"/>
         <source>Disconnect</source>
-        <translation>断开</translation>
+        <translation>断开连接</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/NetworkPage.qml" line="227"/>
@@ -7678,7 +7292,7 @@ Network</source>
     <message>
         <location filename="../Modules/ControlCenter/NetworkPage.qml" line="591"/>
         <source>Gateway</source>
-        <translation>Gateway</translation>
+        <translation>网关</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/NetworkPage.qml" line="597"/>
@@ -7806,7 +7420,7 @@ Network</source>
     <message>
         <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="202"/>
         <source>Disconnect</source>
-        <translation>断开</translation>
+        <translation>断开连接</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="210"/>
@@ -7886,7 +7500,7 @@ Network</source>
     <message>
         <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="352"/>
         <source>Gateway</source>
-        <translation>Gateway</translation>
+        <translation>网关</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="354"/>
@@ -9079,21 +8693,6 @@ Network</source>
         <translation>Spotlight：命令</translation>
     </message>
     <message>
-        <location filename="../Common/NiriActionNames.js" line="7"/>
-        <source>Spotlight: Calculator</source>
-        <translation>Spotlight：计算器</translation>
-    </message>
-    <message>
-        <location filename="../Common/NiriActionNames.js" line="8"/>
-        <source>Spotlight: Currency</source>
-        <translation>Spotlight：汇率换算</translation>
-    </message>
-    <message>
-        <location filename="../Common/NiriActionNames.js" line="9"/>
-        <source>Spotlight: Time zone</source>
-        <translation>Spotlight：时区换算</translation>
-    </message>
-    <message>
         <location filename="../Common/NiriActionNames.js" line="10"/>
         <source>Spotlight: Light theme</source>
         <translation>Spotlight：浅色主题</translation>
@@ -9779,8 +9378,8 @@ Network</source>
     </message>
     <message>
         <location filename="../Services/PersonalizationConfig.qml" line="684"/>
-        <source>Peak</source>
-        <translation>Peak</translation>
+        <source>Peek</source>
+        <translation>预览</translation>
     </message>
 </context>
 <context>
@@ -10287,32 +9886,42 @@ Right-click to change shape; scroll to reorder</source>
 <context>
     <name>RecordingService</name>
     <message>
-        <location filename="../Services/RecordingService.qml" line="73"/>
-        <location filename="../Services/RecordingService.qml" line="97"/>
-        <location filename="../Services/RecordingService.qml" line="228"/>
-        <location filename="../Services/RecordingService.qml" line="247"/>
-        <source>key command failed</source>
-        <translation>key 命令执行失败</translation>
-    </message>
-    <message>
-        <location filename="../Services/RecordingService.qml" line="128"/>
+        <location filename="../Services/RecordingService.qml" line="12"/>
         <source>GIF saved</source>
         <translation>GIF 已保存</translation>
     </message>
     <message>
-        <location filename="../Services/RecordingService.qml" line="128"/>
+        <location filename="../Services/RecordingService.qml" line="12"/>
         <source>Screen recording saved</source>
         <translation>录屏已保存</translation>
     </message>
     <message>
-        <location filename="../Services/RecordingService.qml" line="202"/>
+        <location filename="../Services/RecordingService.qml" line="42"/>
         <source>Could not start the recording command</source>
         <translation>无法启动录制命令</translation>
     </message>
+</context>
+<context>
+    <name>RecordingSession</name>
     <message>
-        <location filename="../Services/RecordingService.qml" line="266"/>
-        <source>Could not query recording status through key</source>
-        <translation>无法通过 key 查询录制状态</translation>
+        <location filename="../Services/RecordingSession.qml" line="55"/>
+        <source>Could not monitor the recording</source>
+        <translation>无法监控录制状态</translation>
+    </message>
+    <message>
+        <location filename="../Services/RecordingSession.qml" line="57"/>
+        <source>Recording command failed</source>
+        <translation>录制命令执行失败</translation>
+    </message>
+    <message>
+        <location filename="../Services/RecordingSession.qml" line="69"/>
+        <source>Restart Clavis with the updated recording service</source>
+        <translation>请更新录制服务并重启 Clavis</translation>
+    </message>
+    <message>
+        <location filename="../Services/RecordingSession.qml" line="77"/>
+        <source>Recording failed</source>
+        <translation>录制失败</translation>
     </message>
 </context>
 <context>
@@ -10357,41 +9966,6 @@ Right-click to change shape; scroll to reorder</source>
 Settings</source>
         <translation>快捷设置
 设置</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsSearch</name>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="149"/>
-        <source>Back</source>
-        <translation>返回</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="149"/>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="195"/>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="209"/>
-        <source>Search settings</source>
-        <translation>搜索设置</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="228"/>
-        <source>Clear search</source>
-        <translation>清空搜索</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="260"/>
-        <source>Results</source>
-        <translation>搜索结果</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="260"/>
-        <source>Browse settings</source>
-        <translation>浏览设置</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsSearch.qml" line="342"/>
-        <source>No settings found</source>
-        <translation>未找到设置</translation>
     </message>
 </context>
 <context>
@@ -11173,21 +10747,6 @@ Settings</source>
         <translation>网页搜索</translation>
     </message>
     <message>
-        <location filename="../Common/functions/SpotlightCommands.js" line="66"/>
-        <source>Calculator</source>
-        <translation>计算器</translation>
-    </message>
-    <message>
-        <location filename="../Common/functions/SpotlightCommands.js" line="67"/>
-        <source>Currency</source>
-        <translation>汇率</translation>
-    </message>
-    <message>
-        <location filename="../Common/functions/SpotlightCommands.js" line="68"/>
-        <source>Time zone</source>
-        <translation>时区</translation>
-    </message>
-    <message>
         <location filename="../Common/functions/SpotlightCommands.js" line="69"/>
         <source>Light theme</source>
         <translation>浅色主题</translation>
@@ -11256,57 +10815,6 @@ Settings</source>
         <location filename="../Common/functions/SpotlightCommands.js" line="82"/>
         <source>Details</source>
         <translation>详情</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightConversionEditor</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="128"/>
-        <source>Source time</source>
-        <translation>来源时间</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="129"/>
-        <source>Source time zone</source>
-        <translation>来源时区</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="130"/>
-        <source>Target time</source>
-        <translation>目标时间</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="132"/>
-        <source>Target time zone</source>
-        <translation>目标时区</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="133"/>
-        <source>Source amount</source>
-        <translation>来源金额</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="134"/>
-        <source>Source currency</source>
-        <translation>来源货币</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="137"/>
-        <source>Target amount</source>
-        <translation>目标金额</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightConversionEditor.qml" line="139"/>
-        <source>Target currency</source>
-        <translation>目标货币</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightCurrencyController</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightCurrencyController.qml" line="30"/>
-        <source>Enter a valid amount</source>
-        <translation>请输入有效金额</translation>
     </message>
 </context>
 <context>
@@ -11590,21 +11098,6 @@ Settings</source>
         <translation>搜索壁纸</translation>
     </message>
     <message>
-        <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="330"/>
-        <source>Enter an expression</source>
-        <translation>输入表达式</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="331"/>
-        <source>Amount and currency</source>
-        <translation>金额与货币</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="331"/>
-        <source>Choose a time conversion template</source>
-        <translation>选择时区换算模板</translation>
-    </message>
-    <message>
         <location filename="../Modules/Launcher/SpotlightSearchBar.qml" line="335"/>
         <source>Search settings</source>
         <translation>搜索设置</translation>
@@ -11744,166 +11237,6 @@ Settings</source>
         <location filename="../Modules/Launcher/SpotlightSessionController.qml" line="111"/>
         <source>Unknown command. Open Commands to browse available commands.</source>
         <translation>未知命令。请打开命令界面查看可用命令。</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightTemplateController</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightTemplateController.qml" line="42"/>
-        <source>Now to a time zone</source>
-        <translation>当前时间转换到其他时区</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightTemplateController.qml" line="47"/>
-        <source>Convert between two time zones</source>
-        <translation>两个时区之间换算</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightTemplateController.qml" line="81"/>
-        <source>Local time</source>
-        <translation>本地时间</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightToolPanel</name>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="117"/>
-        <source>No matching currencies</source>
-        <translation>没有匹配的货币</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="120"/>
-        <source>No matching time zones</source>
-        <translation>没有匹配的时区</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="124"/>
-        <source>Calculating…</source>
-        <translation>正在计算…</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="129"/>
-        <source>Enter an expression to begin</source>
-        <translation>输入表达式以开始</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="132"/>
-        <source>This time occurs twice. Choose a UTC offset.</source>
-        <translation>此时间出现两次，请选择 UTC 偏移。</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="43"/>
-        <source>Approximate · ECB · %1 · %2</source>
-        <translation>参考换算 · ECB · %1 · %2</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="39"/>
-        <source>UTC%1 → UTC%2 · Day difference: %3</source>
-        <translation>UTC%1 → UTC%2 · 相差天数：%3</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="43"/>
-        <source>Older cached rate</source>
-        <translation>较早的缓存汇率</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="45"/>
-        <source>Reference rate</source>
-        <translation>参考汇率</translation>
-    </message>
-    <message>
-        <location filename="../Modules/Launcher/SpotlightToolPanel.qml" line="173"/>
-        <source>Enter to copy</source>
-        <translation>按 Enter 复制</translation>
-    </message>
-</context>
-<context>
-    <name>SpotlightToolService</name>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="39"/>
-        <source>qalc is unavailable</source>
-        <translation>qalc 不可用</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="40"/>
-        <source>Enter a supported expression</source>
-        <translation>请输入支持的表达式</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="41"/>
-        <source>The expression could not be calculated</source>
-        <translation>无法计算此表达式</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="42"/>
-        <source>Calculation timed out</source>
-        <translation>计算超时</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="43"/>
-        <source>Calculation cancelled</source>
-        <translation>计算已取消</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="44"/>
-        <source>Choose an ECB reference currency</source>
-        <translation>请选择 ECB 参考币种</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="45"/>
-        <source>Exchange rate unavailable; try again later</source>
-        <translation>无法获取汇率，请稍后重试</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="46"/>
-        <source>This local time does not exist</source>
-        <translation>此当地时间不存在</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="47"/>
-        <source>Time zone data is unavailable for this zone</source>
-        <translation>此时区的数据不可用</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="48"/>
-        <source>Enter a valid date and an unambiguous IANA time zone</source>
-        <translation>请输入有效日期和明确的 IANA 时区</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="50"/>
-        <source>Tool request failed</source>
-        <translation>工具请求失败</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="84"/>
-        <source>This tool&apos;s dependency is unavailable</source>
-        <translation>此工具的依赖不可用</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="84"/>
-        <source>Update key-cli to enable this tool</source>
-        <translation>请更新 key-cli 以启用此工具</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="142"/>
-        <source>Tool request timed out</source>
-        <translation>工具请求超时</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="142"/>
-        <location filename="../Services/SpotlightToolService.qml" line="158"/>
-        <source>The tool returned invalid data</source>
-        <translation>工具返回了无效数据</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="228"/>
-        <source>Copied</source>
-        <translation>已复制</translation>
-    </message>
-    <message>
-        <location filename="../Services/SpotlightToolService.qml" line="228"/>
-        <source>Could not copy the result</source>
-        <translation>无法复制结果</translation>
     </message>
 </context>
 <context>
@@ -13217,20 +12550,26 @@ detected</source>
 </context>
 <context>
     <name>TimerService</name>
-    <message>
+    <message numerus="yes">
         <location filename="../Services/TimerService.qml" line="81"/>
-        <source>🌿 Long break: %1 minutes</source>
-        <translation>🌿 长休息：%1 分钟</translation>
+        <source>🌿 Long break: %n minute(s)</source>
+        <translation>
+            <numerusform>🌿 长休息：%n 分钟</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../Services/TimerService.qml" line="83"/>
-        <source>☕ Break: %1 minutes</source>
-        <translation>☕ 休息：%1 分钟</translation>
+        <source>☕ Break: %n minute(s)</source>
+        <translation>
+            <numerusform>☕ 休息：%n 分钟</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../Services/TimerService.qml" line="85"/>
-        <source>🔴 Focus: %1 minutes</source>
-        <translation>🔴 专注：%1 分钟</translation>
+        <source>🔴 Focus: %n minute(s)</source>
+        <translation>
+            <numerusform>🔴 专注：%n 分钟</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../Services/TimerService.qml" line="87"/>
@@ -13572,11 +12911,6 @@ detected</source>
         <location filename="../Widgets/common/WallpaperActions.qml" line="67"/>
         <source>Choose color</source>
         <translation>选择颜色</translation>
-    </message>
-    <message>
-        <location filename="../Widgets/common/WallpaperActions.qml" line="67"/>
-        <source>Color and gradient wallpapers require the Quickshell backend</source>
-        <translation>纯色和渐变壁纸需要 Quickshell 后端</translation>
     </message>
     <message>
         <location filename="../Widgets/common/WallpaperActions.qml" line="11"/>
@@ -15009,7 +14343,7 @@ Windows: </source>
     <message>
         <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="41"/>
         <source>Computer</source>
-        <translation>计算机</translation>
+        <translation>电脑</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="101"/>
@@ -15055,42 +14389,22 @@ Windows: </source>
 <context>
     <name>NotificationSettingsPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="50"/>
-        <source>Currently unavailable</source>
-        <translation>暂不可用</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="20"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="14"/>
         <source>Do not disturb</source>
         <translation>勿扰模式</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="37"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="24"/>
         <source>General</source>
         <translation>常规</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
-        <source>Notification history</source>
-        <translation>通知历史</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="57"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="26"/>
         <source>Popup timeout (seconds)</source>
         <translation>通知弹窗显示时长（秒）</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
-        <source>Show avatar banner</source>
-        <translation>显示头像横幅</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
-        <source>Show on lock screen</source>
-        <translation>在锁屏显示</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="58"/>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="27"/>
         <source>Used when notifications are allowed and the app does not specify a timeout.</source>
         <translation>允许弹出通知且应用未指定显示时长时使用。</translation>
     </message>
@@ -15168,12 +14482,12 @@ Windows: </source>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="129"/>
         <source>Resolution and refresh rate</source>
-        <translation>分辨率和刷新率</translation>
+        <translation>分辨率与刷新率</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="140"/>
         <source>Rotation and reflection</source>
-        <translation>旋转和镜像</translation>
+        <translation>旋转与翻转</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="133"/>

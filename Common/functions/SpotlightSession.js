@@ -1,26 +1,25 @@
 // Session-only navigation. These functions never mutate preferences or execute actions.
 var modes = ["search", "apps", "wallpapers", "clipboard", "files", "commands"];
-var tools = ["web", "settings", "actions", "calculator", "currency", "time"];
+var tools = ["web", "settings", "actions"];
 var overrideValues = {
     appsLayout: ["list", "grid"],
     appsOrder: ["smart", "most-used", "recently-used", "name"],
     clipboardLayout: ["default", "details"]
 };
 
-function create(mode, serial) {
+function create(mode) {
     return { mode: modes.indexOf(mode) >= 0 ? mode : "search", tool: "",
-        query: "", literal: false, selectionId: "", overrides: [], parent: null,
-        completion: null, serial: serial || 0 };
+        query: "", literal: false, selectionId: "", overrides: [], parent: null };
 }
 
 function input(state, text, literal, selectionId) {
     return Object.assign({}, state, { query: String(text), literal: !!literal,
-        selectionId: selectionId || "", completion: null });
+        selectionId: selectionId || "" });
 }
 
 function switchMode(state, mode, preserveQuery) {
     if (modes.indexOf(mode) < 0) return state;
-    const next = create(mode, state.serial + 1);
+    const next = create(mode);
     // Tool parameters and command drafts never escape into a content provider.
     if (preserveQuery && !state.tool && (state.literal || !/^[/>]/.test(state.query))
             && state.mode !== "commands") {
@@ -32,7 +31,7 @@ function switchMode(state, mode, preserveQuery) {
 
 function enterCommands(state, query) {
     const next = input(switchMode(state, "commands", false), query, false);
-    next.parent = Object.assign({}, state, { completion: null });
+    next.parent = state;
     return next;
 }
 
@@ -40,11 +39,10 @@ function enterTool(state, tool, query, consumeCommand) {
     if (tools.indexOf(tool) < 0) return state;
     // Replacing a tool reuses its one parent, bounding depth independently of input.
     let parent = state.tool ? (state.parent || state) : state;
-    parent = Object.assign({}, parent, { completion: null });
     if (consumeCommand && !state.tool)
         parent = input(parent, "", false, parent.selectionId);
     return Object.assign({}, parent, { tool: tool, query: query || "", literal: false,
-        selectionId: "", completion: null, parent: parent, serial: state.serial + 1 });
+        selectionId: "", parent: parent });
 }
 
 function effective(state, key, saved) {
@@ -67,15 +65,14 @@ function setOverride(state, key, value, saved) {
 
 function pop(state) {
     if (state.parent)
-        return Object.assign({}, state.parent, { serial: state.serial + 1, completion: null });
+        return state.parent;
     if (!state.overrides.length) return state;
-    return Object.assign({}, state, { overrides: state.overrides.slice(0, -1),
-        completion: null, serial: state.serial + 1 });
+    return Object.assign({}, state, { overrides: state.overrides.slice(0, -1) });
 }
 
 function canBackspace(state, event) {
     return state.query.length === 0 && !event.selection && !event.preedit
-        && !event.modal && !state.completion && !event.repeat && event.searchFocus
+        && !event.modal && !event.repeat && event.searchFocus
         && (!!state.parent || state.overrides.length > 0);
 }
 

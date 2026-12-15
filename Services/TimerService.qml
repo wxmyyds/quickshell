@@ -78,11 +78,11 @@ Singleton {
     function notifyPomodoroStage() {
         let message = "";
         if (root.pomodoroLongBreak)
-            message = qsTr("🌿 Long break: %1 minutes").arg(Math.floor(root.longBreakTime / 60));
+            message = qsTr("🌿 Long break: %n minute(s)", "", Math.floor(root.longBreakTime / 60));
         else if (root.pomodoroBreak)
-            message = qsTr("☕ Break: %1 minutes").arg(Math.floor(root.breakTime / 60));
+            message = qsTr("☕ Break: %n minute(s)", "", Math.floor(root.breakTime / 60));
         else
-            message = qsTr("🔴 Focus: %1 minutes").arg(Math.floor(root.focusTime / 60));
+            message = qsTr("🔴 Focus: %n minute(s)", "", Math.floor(root.focusTime / 60));
 
         Quickshell.execDetached(["notify-send", qsTr("Pomodoro"), message, "-a", "Clavis"]);
     }

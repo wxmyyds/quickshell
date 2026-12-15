@@ -43,11 +43,94 @@ class Terminal:
         pass
 
 
+class ArchCommands:
+    """Isolated process boundary for the package, service and device contracts."""
+
+    def __init__(self):
+        self.installed = set()
+        self.transactions = []
+        self.built = []
+        self.missing_artifact = False
+        self.active = set()
+        self.enabled = set()
+        self.activations = []
+        self.reloads = 0
+        self.clones = []
+
+    def __call__(self, argv, **options):
+        program, *args = argv
+        status, output = 0, ""
+        if program == "pacman" and args[0] in ("-T", "-Q"):
+            name = args[1].split(">=")[0]
+            status = 0 if name in self.installed else (127 if args[0] == "-T" else 1)
+            if not status and args[0] == "-Q":
+                output = f"{name} 2026.9.12-1"
+        elif program == "pacman" and args[0] == "-Qqp":
+            output = Path(args[1]).read_text()
+        elif program == "vercmp":
+            # This fixture only offers numeric date versions with an optional pkgrel.
+            left, right = [tuple(map(int, v.replace("-", ".").split("."))) for v in args]
+            if len(right) == 3:
+                left = left[:3]
+            output = str((left > right) - (left < right))
+        elif program == "makepkg":
+            destination = Path(options["env"]["PKGDEST"])
+            packages = ["key-cli", "key-cli-keyboard-access", "key-cli-cpu-power-access"]
+            paths = [destination / f"{name}-2026.9.12-1-any.pkg.tar.zst" for name in packages]
+            if "--packagelist" in args:
+                # A predicted debug package need not contain any symbols or be written.
+                paths.append(destination / "key-cli-debug-2026.9.12-1-any.pkg.tar.zst")
+                output = "\n".join(map(str, paths))
+            else:
+                self.built.append(destination)
+                for name, path in zip(packages, paths):
+                    if not self.missing_artifact or name != "key-cli-cpu-power-access":
+                        path.write_text(name)
+        elif program == "sudo" and args[:2] == ["pacman", "-U"]:
+            for path in args[2:]:
+                if not path.startswith("-"):
+                    name = Path(path).read_text()
+                    self.transactions.append(name)
+                    self.installed.add(name)
+        elif program == "git" and args[0] == "clone":
+            remote, destination = args[-2:]
+            self.clones.append(remote)
+            Path(destination).mkdir()
+            (Path(destination) / ".SRCINFO").write_text("pkgbase = libcava\n")
+        elif program == "systemctl":
+            user = "--user" in args
+            action, *rest = [arg for arg in args if not arg.startswith("-")]
+            if action == "is-enabled":
+                status = int(not user or rest[0] not in self.enabled)
+            elif action == "is-active":
+                status = int(not user or rest[0] not in self.active)
+            elif user and action == "enable":
+                self.enabled.update(rest)
+            elif user and action == "start":
+                self.activations.extend(rest)
+                self.active.update(rest)
+            elif user and action == "daemon-reload":
+                self.reloads += 1
+            elif action != "show":
+                raise AssertionError(f"Unexpected service change: {argv}")
+        elif program == "/usr/bin/key":
+            output = "[]"  # JSON, but not a valid doctor or metrics document.
+        elif program == "ddcutil":
+            raise subprocess.TimeoutExpired(argv, options["timeout"])
+        elif program not in ("brightnessctl", "gsettings"):
+            raise AssertionError(f"Unexpected external command: {argv}")
+        result = subprocess.CompletedProcess(argv, status, output, "")
+        if options.get("check"):
+            result.check_returncode()
+        return result
+
+
 class InstallerContracts(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
+        self.host = ArchCommands()
         self.environment = {
             **os.environ,
             "HOME": str(self.root),
@@ -62,73 +145,54 @@ class InstallerContracts(unittest.TestCase):
         self.assertTrue(installer.ask("Grant access?", Terminal(["\n"])))
         self.assertFalse(installer.ask("Grant access?", Terminal(["n\n"])))
         self.assertTrue(installer.ask("Grant access?", Terminal(["invalid\n", "yes\n"])))
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "Terminal closed"):
             installer.ask("Grant access?", Terminal([]))
 
     def test_noninteractive_requires_every_explicit_choice(self):
         operation = installer.Installer(args(power_access=None), DATA)
-        with patch.object(installer, "run") as commands, self.assertRaises(ValueError):
+        with patch("subprocess.run", new=self.host), self.assertRaisesRegex(
+            ValueError, "requires all five explicit choices"
+        ):
             operation.select_choices()
-        commands.assert_not_called()
+        self.assertEqual(self.host.transactions, [])
+        self.assertFalse((self.root / "state").exists())
 
     def test_previous_denials_are_retained_without_prompts(self):
         state = self.root / "state/clavis/installer/choices.json"
         state.parent.mkdir(parents=True)
-        state.write_text(
-            json.dumps({"schemaVersion": 1, "choices": dict.fromkeys(installer.CHOICES, False)})
-        )
+        denials = dict.fromkeys(installer.CHOICES, False)
+        state.write_text(json.dumps({"schemaVersion": 1, "choices": denials}))
         operation = installer.Installer(
             args(non_interactive=False, **dict.fromkeys(installer.CHOICES)), DATA
         )
-        with (
-            patch.object(installer, "open_terminal", return_value=Terminal([])),
-            patch.object(operation, "installed", return_value=False),
-            patch.object(installer, "run", return_value=subprocess.CompletedProcess([], 1, "", "")),
-        ):
+        # An empty terminal would give EOF if the installer prompted again.
+        with patch("io.FileIO", return_value=io.BytesIO()), patch("subprocess.run", new=self.host):
             operation.select_choices()
-        self.assertFalse(any(operation.choices.values()))
+        self.assertEqual(operation.choices, denials)
+        self.assertEqual(json.loads(state.read_text())["choices"], denials)
 
-    def test_split_build_installs_only_selected_package(self):
+    def resolve_release(self, requirement, repeats=1):
         operation = installer.Installer(args(), DATA)
-        path = self.root / "aur"
-        path.mkdir()
-        (path / ".SRCINFO").write_text(
-            "pkgbase = key-cli\npkgver = 2026.9.12\npkgrel = 1\npkgname = key-cli\ndepends = python\npkgname = key-cli-keyboard-access\ndepends = systemd\n"
-        )
-        outputs = [
-            path / f"{name}-2026.9.12-1-any.pkg.tar.zst"
-            for name in ("key-cli", "key-cli-keyboard-access")
-        ]
-        installed, transactions = {"python"}, []
-
-        def command(argv, **options):
-            stdout, status = "", 0
-            if argv[:2] == ["pacman", "-T"]:
-                status = 0 if installer.package_name(argv[2]) in installed else 127
-            elif argv[:2] in (["pacman", "-Si"], ["pacman", "-Q"]):
-                status = 1
-            elif argv[:2] == ["makepkg", "--packagelist"]:
-                stdout = "\n".join(map(str, outputs)) + "\n"
-            elif argv[0] == "makepkg":
-                for output in outputs:
-                    output.write_bytes(b"package fixture")
-            elif argv[:2] == ["pacman", "-Qqp"] and len(argv) == 3:
-                stdout = Path(argv[-1]).name.split("-2026")[0]
-            elif argv[:3] == ["sudo", "pacman", "-U"]:
-                name = Path(argv[-1]).name.split("-2026")[0]
-                transactions.append(name)
-                installed.add(name)
-            else:
-                self.fail(f"Unexpected command: {argv}")
-            return subprocess.CompletedProcess(argv, status, stdout, "")
-
+        operation.work = self.root
+        responses, _ = self.release_fixture()
         with (
-            patch.object(installer, "run", side_effect=command),
-            patch.object(operation, "checkout", return_value=("key-cli", path)),
+            patch("subprocess.run", new=self.host),
+            patch("urllib.request.urlopen", new=lambda url, **kw: io.BytesIO(responses[url])),
         ):
-            operation.resolve("key-cli")
-        self.assertEqual(transactions, ["key-cli"])
-        self.assertNotIn("key-cli-keyboard-access", installed)
+            for _ in range(repeats):
+                operation.resolve(requirement)
+
+    def test_split_build_installs_only_selected_package_once(self):
+        self.resolve_release("key-cli", repeats=2)
+        self.assertEqual(self.host.transactions, ["key-cli"])
+        self.assertEqual(self.host.installed, {"key-cli"})
+        self.assertEqual(self.host.built, [self.root / "key-cli"])
+
+    def test_missing_non_debug_artifact_prevents_installation(self):
+        self.host.missing_artifact = True
+        with self.assertRaisesRegex(ValueError, "Missing package artifact"):
+            self.resolve_release("key-cli")
+        self.assertEqual(self.host.transactions, [])
 
     def release_fixture(self, base="key-cli", version="2026.9.12"):
         repository = DATA["releaseSources"][base]["repository"]
@@ -171,7 +235,7 @@ class InstallerContracts(unittest.TestCase):
             calls.append(address)
             return io.BytesIO(responses[address])
 
-        with patch.object(installer.urllib.request, "urlopen", side_effect=download):
+        with patch("urllib.request.urlopen", new=download):
             base, path = operation.checkout("key-cli")
             self.assertEqual(operation.checkout("key-cli-cpu-power-access"), (base, path))
         self.assertEqual(len(calls), len(set(calls)))
@@ -226,34 +290,38 @@ class InstallerContracts(unittest.TestCase):
                         raise OSError("download failed")
                     return io.BytesIO(responses[address])
 
+                reasons = {
+                    "download": (OSError, "download failed"),
+                    "checksum": (ValueError, "SHA-256 mismatch"),
+                    "missing": (ValueError, "missing build assets"),
+                    "unsafe": (ValueError, "Invalid checksum record"),
+                    "version": (ValueError, "metadata disagree"),
+                    "prerelease": (ValueError, "non-final release"),
+                    "install": (ValueError, "Missing checksummed install script"),
+                }
                 with (
-                    patch.object(operation, "satisfied", return_value=False),
-                    patch.object(installer.urllib.request, "urlopen", side_effect=download),
-                    patch.object(installer, "run") as command,
+                    patch("urllib.request.urlopen", new=download),
+                    patch("subprocess.run", new=self.host),
+                    self.assertRaisesRegex(*reasons[failure]),
                 ):
-                    with self.assertRaises((ValueError, OSError)):
-                        operation.resolve("key-cli")
-                    command.assert_not_called()
-                self.assertNotIn("key-cli", operation.checkouts)
+                    operation.resolve("key-cli")
+                self.assertEqual(self.host.clones, [])
+                self.assertEqual(self.host.built, [])
+                self.assertEqual(self.host.transactions, [])
 
-    def test_release_minimum_version_checked_before_build(self):
-        operation = installer.Installer(args(), DATA)
-        operation.work = self.root
-        responses, _ = self.release_fixture()
-        with (
-            patch.object(operation, "satisfied", return_value=False),
-            patch.object(
-                installer.urllib.request,
-                "urlopen",
-                side_effect=lambda url, **kw: io.BytesIO(responses[url]),
-            ),
-            patch.object(
-                installer, "run", return_value=subprocess.CompletedProcess([], 0, "-1", "")
-            ) as command,
-        ):
-            with self.assertRaisesRegex(ValueError, "does not satisfy"):
-                operation.resolve("key-cli>=2026.9.13")
-            command.assert_called_once_with(["vercmp", "2026.9.12-1", "2026.9.13"], capture=True)
+    def test_release_below_minimum_is_rejected_before_build(self):
+        with self.assertRaisesRegex(ValueError, "does not satisfy"):
+            self.resolve_release("key-cli>=2026.9.13")
+        self.assertEqual(self.host.built, [])
+        self.assertEqual(self.host.transactions, [])
+
+    def test_release_at_minimum_is_installable(self):
+        self.resolve_release("key-cli>=2026.9.12-1")
+        self.assertEqual(self.host.transactions, ["key-cli"])
+
+    def test_release_above_minimum_is_installable(self):
+        self.resolve_release("key-cli>=2026.9.11")
+        self.assertEqual(self.host.transactions, ["key-cli"])
 
     def test_clavis_release_is_pinned_and_third_party_still_uses_aur(self):
         operation = installer.Installer(args(), {**DATA, "installerRelease": "v2026.9.12"})
@@ -261,18 +329,14 @@ class InstallerContracts(unittest.TestCase):
         responses, _ = self.release_fixture("clavis-shell")
         repository = DATA["releaseSources"]["clavis-shell"]["repository"]
         del responses[f"https://api.github.com/repos/{repository}/releases/latest"]
-        with patch.object(
-            installer.urllib.request,
-            "urlopen",
-            side_effect=lambda url, **kw: io.BytesIO(responses[url]),
-        ):
-            operation.checkout("clavis-shell")
+        with patch("urllib.request.urlopen", new=lambda url, **kw: io.BytesIO(responses[url])):
+            base, path = operation.checkout("clavis-shell")
+        self.assertEqual(base, "clavis-shell")
+        self.assertEqual((path / "clavis-shell-2026.9.12.tar.gz").read_bytes(), b"release source")
         aur_path = self.root / "libcava"
-        aur_path.mkdir()
-        (aur_path / ".SRCINFO").write_text("pkgbase = libcava\n")
-        with patch.object(installer, "run") as command:
+        with patch("subprocess.run", new=self.host):
             self.assertEqual(operation.checkout("libcava"), ("libcava", aur_path))
-        self.assertIn("https://aur.archlinux.org/libcava.git", command.call_args.args[0])
+        self.assertEqual(self.host.clones, ["https://aur.archlinux.org/libcava.git"])
 
     def test_generated_installer_embeds_its_release_version(self):
         target = self.root / "install-arch.sh"
@@ -300,49 +364,36 @@ class InstallerContracts(unittest.TestCase):
         )
         self.assertIn("Clavis v" + (ROOT / "VERSION").read_text().strip(), result.stdout)
 
-    def test_services_never_restart_and_require_niri(self):
-        operation = installer.Installer(args(), DATA)
-        operation.choices = {
-            **dict.fromkeys(installer.CHOICES, False),
-            "enable_shell": True,
-            "start_now": True,
-        }
-        calls = []
-
-        def command(argv, **options):
-            calls.append(argv)
-            return subprocess.CompletedProcess(argv, 0, "", "")
-
-        with patch.object(installer, "run", side_effect=command):
+    def test_active_services_are_not_restarted(self):
+        operation = installer.Installer(args(enable_shell="yes", start_now="yes"), DATA)
+        operation.select_choices()
+        self.host.active = {"niri.service", "clavis-shell.service", "clavis-clipboard.service"}
+        with patch("subprocess.run", new=self.host):
             operation.services(True)
-        self.assertFalse(any("restart" in call or "start" in call for call in calls))
-        self.assertIn(["systemctl", "--user", "enable", "clavis-shell.service"], calls)
-        calls.clear()
-        with patch.object(installer, "run", side_effect=command):
-            operation.services(False)
-        self.assertEqual(calls, [])
+        self.assertEqual(self.host.activations, [])
+        self.assertEqual(self.host.enabled, {"clavis-shell.service"})
 
-    def test_immediate_start_is_independent_of_autostart(self):
-        operation = installer.Installer(args(), DATA)
-        operation.choices = {**dict.fromkeys(installer.CHOICES, False), "start_now": True}
-        calls = []
+    def test_conflicts_and_denials_leave_services_untouched(self):
+        for safe, choice in [(False, "yes"), (True, "no")]:
+            with self.subTest(safe=safe, choice=choice), patch("subprocess.run", new=self.host):
+                operation = installer.Installer(args(enable_shell=choice, start_now=choice), DATA)
+                operation.select_choices()
+                operation.services(safe)
+                self.assertEqual(self.host.reloads, 0)
+                self.assertEqual(self.host.enabled, set())
+                self.assertEqual(self.host.activations, [])
 
-        def command(argv, **options):
-            calls.append(argv)
-            inactive = "is-active" in argv and argv[-1] != "niri.service"
-            return subprocess.CompletedProcess(argv, int(inactive), "", "")
-
-        with patch.object(installer, "run", side_effect=command):
+    def test_immediate_start_requires_niri_but_not_autostart(self):
+        operation = installer.Installer(args(start_now="yes"), DATA)
+        operation.select_choices()
+        with patch("subprocess.run", new=self.host):
             operation.services(True)
-        self.assertFalse(any("enable" in call for call in calls))
-        for unit in ("clavis-shell.service", "clavis-clipboard.service"):
-            self.assertIn(["systemctl", "--user", "start", unit], calls)
-        calls.clear()
-        with patch.object(
-            installer, "run", return_value=subprocess.CompletedProcess([], 1, "", "")
-        ) as commands:
+            self.assertEqual(self.host.activations, [])
+            self.host.active.add("niri.service")
             operation.services(True)
-        self.assertFalse(any("start" in call.args[0] for call in commands.call_args_list))
+            operation.services(True)
+        self.assertCountEqual(self.host.activations, ["clavis-shell.service", "clavis-clipboard.service"])
+        self.assertEqual(self.host.enabled, set())
 
     def test_diagnostics_preserve_overrides_and_report_invalid_protocols(self):
         existing = self.root / "config/quickshell/clavis/shell.qml"
@@ -350,19 +401,8 @@ class InstallerContracts(unittest.TestCase):
         existing.write_text("user configuration")
         operation = installer.Installer(args(), DATA)
 
-        def command(argv, **options):
-            if argv[0] == "ddcutil":
-                raise subprocess.TimeoutExpired(argv, options["timeout"])
-            self.assertIn(
-                argv[0],
-                ("systemctl", "/usr/bin/key", "brightnessctl", "gsettings"),
-            )
-            output = "[]" if argv[0] in ("/usr/bin/key") else ""
-            return subprocess.CompletedProcess(argv, 0, output, "")
-
         with (
-            patch.object(installer, "run", side_effect=command),
-            patch.object(operation, "installed", return_value=False),
+            patch("subprocess.run", new=self.host),
             patch("sys.stdout", new_callable=io.StringIO) as output,
         ):
             self.assertFalse(operation.diagnostics())

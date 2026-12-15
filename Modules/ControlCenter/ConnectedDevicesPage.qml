@@ -97,7 +97,7 @@ SettingsListPage {
         visible: BluetoothService.pairedDevices.length > 0 || !BluetoothService.connected
         title: qsTr("Paired devices")
         SettingsSearchAnchor {
-            target: !root.contentEnabled ? masterSwitch : BluetoothService.connected ? connected : saved
+            target: !root.contentEnabled ? masterSwitch : saved.visible ? saved : connected
             declaration:
                 '{"id":"general.connected-devices.section.saved-devices","route":"general.connected-devices","title":"Saved devices","context":"ConnectedDevicesPage","icon":"devices_other","aliases":[]}'
         }

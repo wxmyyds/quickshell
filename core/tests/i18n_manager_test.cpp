@@ -61,7 +61,7 @@ void I18nManagerTest::switchesCatalogsWithoutChangingRegionalSettings()
         return QCoreApplication::translate(context, source, nullptr, n);
     };
     QVERIFY(manager.setLanguage(QStringLiteral("zh_CN")));
-    QCOMPARE(translate("AccountPage", "Unknown"), QStringLiteral("未知"));
+    QCOMPARE(translate("AccountPage", "Choose avatar"), QStringLiteral("选择头像"));
     QCOMPARE(translate("TimeUtils", "%n minute(s) ago", 2), QStringLiteral("2 分钟以前"));
     QCOMPARE(translate("DashboardPomodoroCard", "Round %1 / %2").arg(1).arg(4),
              QStringLiteral("第 1 / 4 轮"));
@@ -69,14 +69,14 @@ void I18nManagerTest::switchesCatalogsWithoutChangingRegionalSettings()
 
     QVERIFY(manager.setLanguage(QStringLiteral("zh-Hant")));
     QCOMPARE(manager.language(), QStringLiteral("zh_TW"));
-    QCOMPARE(translate("AccountPage", "Unknown"), QStringLiteral("未知"));
+    QCOMPARE(translate("AccountPage", "Choose avatar"), QStringLiteral("選擇頭像"));
     QCOMPARE(translate("TimeUtils", "%n minute(s) ago", 2), QStringLiteral("2 分鐘以前"));
     QCOMPARE(translate("DashboardPomodoroCard", "Round %1 / %2").arg(1).arg(4),
              QStringLiteral("第 1 / 4 輪"));
 
     QVERIFY(manager.setLanguage(QStringLiteral("en-GB")));
     QCOMPARE(manager.language(), QStringLiteral("en_US"));
-    QCOMPARE(translate("AccountPage", "Unknown"), QStringLiteral("Unknown"));
+    QCOMPARE(translate("AccountPage", "Choose avatar"), QStringLiteral("Choose avatar"));
     QCOMPARE(translate("TimeUtils", "%n minute(s) ago", 1), QStringLiteral("1 minute ago"));
     QCOMPARE(translate("TimeUtils", "%n minute(s) ago", 2), QStringLiteral("2 minutes ago"));
     QCOMPARE(
