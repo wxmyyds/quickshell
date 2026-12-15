@@ -2,6 +2,10 @@
 
 修改 UI 文案、设置页布局或交互时阅读相关章节；仅审查本次改动及直接相邻的状态表达。
 
+表面的 tonal 填充与描边规则见
+[MD3E 设计规范](../docs/md3e-guidelines.md#surfaces-and-outlines)：列表项/卡片默认只用
+背景色、不加描边；新增描边须先获得用户明确同意。
+
 ## UI copy and information density
 
 - 设置页面默认不写 supporting text。只有标题、图标、控件状态无法表达的新信息才可
@@ -29,7 +33,6 @@
   是否暴露无用户价值的实现术语。不扩展为整个设置中心清理，不额外生成审计报告。
 
 ## Settings 等待反馈
-
 Settings Center 的短暂异步等待默认复用 `BrailleSpinner`，优先通过
 `Widgets/common/InlineBusyIndicator.qml` 在触发控件附近的已有空白区域中作为不参与布局的
 覆盖层显示。不得为等待指示器新增布局占位，也不得因 busy 状态插入/删除整行或改变按钮、
