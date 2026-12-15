@@ -101,7 +101,8 @@ esac
             process.start(QCoreApplication::applicationFilePath(), {"boundedFileSearch"});
             QVERIFY(process.waitForFinished());
             const auto output = process.readAllStandardOutput() + process.readAllStandardError();
-            QVERIFY2(process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0, output.constData());
+            QVERIFY2(process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0,
+                     output.constData());
             return;
         }
         DesktopFiles files;

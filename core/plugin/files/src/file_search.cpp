@@ -48,7 +48,9 @@ QVariantMap entryForPath(const QString &path, const QMimeDatabase &database)
             {"path", path},
             {"parentPath", parent},
             {"parentName", parent == "/" ? parent : QFileInfo(parent).fileName()},
-            {"kind", link ? "symlink" : directory ? "directory" : "file"},
+            {"kind", link        ? "symlink"
+                     : directory ? "directory"
+                                 : "file"},
             {"mimeType", mime},
             {"extension", directory ? QString() : file.suffix().toLower()},
             {"size", size},
@@ -96,8 +98,12 @@ struct Candidates {
 
 bool collect(QPromise<QVariantMap> &promise, const QString &program, const QString &query, Candidates &out)
 {
-    QStringList args{"--fixed-strings", "--ignore-case", "--absolute-path", "--print0", "--color", "never",
-                     "--type", "f", "--type", "d", "--type", "l"};
+    QStringList args{"--fixed-strings", "--ignore-case",
+                     "--absolute-path", "--print0",
+                     "--color",         "never",
+                     "--type",          "f",
+                     "--type",          "d",
+                     "--type",          "l"};
     if (query.contains('/'))
         args.append("--full-path");
     args << "--" << query << QDir::homePath();
@@ -196,7 +202,6 @@ void DesktopFiles::searchFiles(const QString &query, int generation)
         m_search = nullptr;
         emit fileSearchFinished(generation, watcher->result());
     });
-    watcher->setFuture(QtConcurrent::run([query](QPromise<QVariantMap> &promise) {
-        promise.addResult(search(promise, query));
-    }));
+    watcher->setFuture(QtConcurrent::run(
+        [query](QPromise<QVariantMap> &promise) { promise.addResult(search(promise, query)); }));
 }

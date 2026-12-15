@@ -7,10 +7,20 @@ using Clavis::Runtime::RecordingState;
 namespace {
 QJsonObject session(const QString &command, const QString &state, int timestamp)
 {
-    QJsonObject data{{"schemaVersion", 1}, {"command", command}, {"ok", true}, {"error", QJsonValue::Null},
-                     {"state", state}, {"sessionId", "one"}, {"updatedAtMs", timestamp}, {"startedAtMs", 1},
-                     {"completedAtMs", 0}, {"processStartedAtMs", 1}, {"pid", 0},
-                     {"processStartTicks", QJsonValue::Null}, {"temporaryPath", ""}, {"outputPath", "/out"}};
+    QJsonObject data{{"schemaVersion", 1},
+                     {"command", command},
+                     {"ok", true},
+                     {"error", QJsonValue::Null},
+                     {"state", state},
+                     {"sessionId", "one"},
+                     {"updatedAtMs", timestamp},
+                     {"startedAtMs", 1},
+                     {"completedAtMs", 0},
+                     {"processStartedAtMs", 1},
+                     {"pid", 0},
+                     {"processStartTicks", QJsonValue::Null},
+                     {"temporaryPath", ""},
+                     {"outputPath", "/out"}};
     if (command.endsWith(".watch"))
         data.insert("event", "changed");
     if (state == "error") {
@@ -30,11 +40,13 @@ class RecordingStateTest : public QObject {
     {
         RecordingState state;
         const auto busy = state.consume("record.status", R"({"schemaVersion":1,"command":"record.status",
-            "ok":false,"error":{"code":"recording_busy","message":"Busy"}})", 4);
+            "ok":false,"error":{"code":"recording_busy","message":"Busy"}})",
+                                        4);
         QVERIFY(!busy.ok);
         QCOMPARE(busy.error.value("code").toString(), "recording_busy");
         const auto cancelled = state.consume("record.start", R"({"schemaVersion":1,"command":"record.start",
-            "ok":false,"cancelled":true,"error":{"code":"selection_cancelled","message":"Cancelled"}})", 1);
+            "ok":false,"cancelled":true,"error":{"code":"selection_cancelled","message":"Cancelled"}})",
+                                             1);
         QVERIFY(cancelled.cancelled);
         QVERIFY(!cancelled.ok);
         QVERIFY(state.current().isEmpty());

@@ -33,10 +33,10 @@ bool showItem(const QString &path)
     const auto uri = QUrl::fromLocalFile(path).toEncoded();
     const char *uris[] = {uri.constData(), nullptr};
     constexpr auto manager = "org.freedesktop.FileManager1";
-    auto *reply = g_dbus_connection_call_sync(bus, manager, "/org/freedesktop/FileManager1", manager,
-                                              "ShowItems", g_variant_new("(^ass)", uris, ""),
-                                              G_VARIANT_TYPE_UNIT, G_DBUS_CALL_FLAGS_NONE, RevealTimeoutMs,
-                                              nullptr, nullptr);
+    auto *reply =
+        g_dbus_connection_call_sync(bus, manager, "/org/freedesktop/FileManager1", manager, "ShowItems",
+                                    g_variant_new("(^ass)", uris, ""), G_VARIANT_TYPE_UNIT,
+                                    G_DBUS_CALL_FLAGS_NONE, RevealTimeoutMs, nullptr, nullptr);
     g_object_unref(bus);
     if (!reply)
         return false;
@@ -68,7 +68,8 @@ QVariantMap perform(const QString &action, const QString &path, QDeadlineTimer d
     const QFileInfo file(path);
     const bool exists = file.exists();
     const auto success = [exists](const QString &mode) -> QVariantMap {
-        return {{"ok", true}, {"error", QVariant::fromValue(nullptr)}, {"mode", mode}, {"fileExists", exists}};
+        return {
+            {"ok", true}, {"error", QVariant::fromValue(nullptr)}, {"mode", mode}, {"fileExists", exists}};
     };
     QString target = path;
     if (action == "open") {

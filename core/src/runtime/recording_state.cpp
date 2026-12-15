@@ -64,8 +64,8 @@ RecordingUpdate RecordingState::consume(const QString &command, const QByteArray
     if (timestamp < previous || (timestamp == previous && value["sessionId"] != m_current.value("sessionId")))
         return invalid("stale_recording_state");
     // Each write advances updatedAtMs, even when two writes share a wall-clock millisecond.
-    if (timestamp == previous && (value["state"] != m_current.value("state") ||
-                                  value["outputPath"] != m_current.value("outputPath")))
+    if (timestamp == previous &&
+        (value["state"] != m_current.value("state") || value["outputPath"] != m_current.value("outputPath")))
         return invalid("invalid_key_state");
     const bool completed = value["state"] == "completed";
     if (success && ((command.endsWith(".stop") && !completed) ||
@@ -79,8 +79,8 @@ RecordingUpdate RecordingState::consume(const QString &command, const QByteArray
     // A snapshot restores state silently. An explicit command still gets its own result
     // if the snapshot happened to arrive before the command acknowledgement.
     const bool notify = !result.snapshot && (!watching || result.changed);
-    if (!success && value["state"] == "error" && (watching || result.snapshot || result.changed ||
-                                                  error == m_current.value("error").toObject())) {
+    if (!success && value["state"] == "error" &&
+        (watching || result.snapshot || result.changed || error == m_current.value("error").toObject())) {
         result.sessionError = true;
         if (notify && m_reportedErrorAt != timestamp)
             m_reportedErrorAt = timestamp;

@@ -440,10 +440,7 @@ void WeatherBackend::applyForecast(const WeatherLocation &location, const QJsonO
     emit snapshotChanged();
 }
 
-void WeatherBackend::scheduleTimers()
-{
-    m_forecastTimer.start(30 * 60 * 1000);
-}
+void WeatherBackend::scheduleTimers() { m_forecastTimer.start(30 * 60 * 1000); }
 
 void WeatherBackend::loadSettings()
 {

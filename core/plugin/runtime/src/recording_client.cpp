@@ -61,9 +61,10 @@ void RecordingClient::submit(const QString &action, const QStringList &arguments
         if (error == QProcess::FailedToStart)
             handle(action, {}, -1);
     });
-    connect(process, &QProcess::finished, this, [this, process, action](int code, QProcess::ExitStatus status) {
-        handle(action, process->readAllStandardOutput(), status == QProcess::NormalExit ? code : -1);
-    });
+    connect(process, &QProcess::finished, this,
+            [this, process, action](int code, QProcess::ExitStatus status) {
+                handle(action, process->readAllStandardOutput(), status == QProcess::NormalExit ? code : -1);
+            });
     process->start(m_program, QStringList{m_kind, action} + arguments + QStringList{"--json"},
                    QIODevice::ReadOnly);
 }
