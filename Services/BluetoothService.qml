@@ -117,7 +117,10 @@ Singleton {
             const key = descriptor.address.length > 0 ? descriptor.address : descriptor.adapterId + "|"
                                                         + descriptor.name;
             const current = byAddress[key];
-            if (!current || (descriptor.connected && !current.connected) || (descriptor.paired &&
+            // An offline pairing on a second adapter must not replace a live connection.
+            if (!current || (descriptor.connected && !current.connected) || (descriptor.connected
+                                                                             === current.connected
+                                                                             && descriptor.paired &&
                                                                              !current.paired))
                 byAddress[key] = descriptor;
         }

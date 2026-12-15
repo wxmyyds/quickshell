@@ -1,252 +1,238 @@
 import QtQuick
 import QtQuick.Layouts
-import Clavis.WeatherMap
 import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+Item {
     id: root
 
     property var parentModal: null
     property bool presentationActive: false
 
-    signal navigateRequested(string pageId)
-
-    function closeChildWindows() {
+    property bool locationOpen: false
+    readonly property string subpageTitle: locationOpen ? qsTr("Location") : ""
+    readonly property Item searchLeaf: locationOpen ? locationPage.searchLeaf : mainScroll.searchLeaf
+    readonly property var units: [
+        {
+            value: "celsius",
+            label: "°C"
+        },
+        {
+            value: "fahrenheit",
+            label: "°F"
+        }
+    ]
+    readonly property bool mapTilerSelected: UiPreferences.weatherMapBaseProvider === "maptiler"
+    readonly property bool openWeatherSelected: UiPreferences.weatherMapOverlayProvider === "openweather"
+    function goBack() {
+        if (!locationOpen)
+            return false;
         locationPicker.closeChildWindows();
+        locationOpen = false;
+        return true;
+    }
+    function openSearchPath(path, serial) {
+        const entry = ControlCenterService.searchTarget;
+        if (entry?.id === "general.language-region.section.region-weather-location") {
+            locationOpen = true;
+            return "ready";
+        }
+        goBack();
+        if ((entry?.id === "general.language-region.maptiler" || entry?.id
+             === "general.language-region.openweather") && !SpotlightCatalog.available(entry))
+            return "cancelled";
+        return "ready";
     }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
+    SettingsSearchAnchor {
+        target: mapTilerField
+        declaration:
+            '{"id":"general.language-region.maptiler","route":"general.language-region","title":"MapTiler API key","context":"LanguageAndRegionPage","icon":"key","aliases":[]}'
+    }
+    SettingsSearchAnchor {
+        target: openWeatherField
+        declaration:
+            '{"id":"general.language-region.openweather","route":"general.language-region","title":"OpenWeather API key","context":"LanguageAndRegionPage","icon":"key","aliases":[]}'
+    }
 
-    ColumnLayout {
-        id: contentColumn
+    function closeChildWindows() {
+        goBack();
+    }
 
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingXL
+    onPresentationActiveChanged: {
+        if (!presentationActive)
+            goBack();
+    }
 
-        SettingsSection {
-            id: searchSection0
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor0.title
+    SettingsListPage {
+        id: locationPage
+        anchors.fill: parent
+        active: root.locationOpen
+        SettingsListGroup {
+            id: locationGroup
+            title: qsTr("Weather location")
             SettingsSearchAnchor {
-                id: searchAnchor0
-                target: searchSection0
-                declaration:
-                    '{"id":"general.language-region.section.language","route":"general.language-region","title":"Language","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
-            }
-            iconName: "translate"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Interface language")
-
-                trailing: SearchSelectMenuField {
-                    Layout.preferredWidth: 190
-                    options: I18nService.supportedLanguages
-                    value: UiPreferences.language
-                    placeholder: qsTr("Select language")
-                    textRole: "label"
-                    valueRole: "code"
-                    closeOnAccept: true
-                    onAccepted: value => {
-                        return UiPreferences.setLanguage(value);
-                    }
-                }
-            }
-        }
-
-        SettingsSection {
-            id: searchSection1
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor1.title
-            SettingsSearchAnchor {
-                id: searchAnchor1
-                target: searchSection1
+                target: locationGroup
                 declaration:
                     '{"id":"general.language-region.section.region-weather-location","route":"general.language-region","title":"Region & weather location","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
             }
-            iconName: "map"
-
             LocationPicker {
                 id: locationPicker
-
                 Layout.fillWidth: true
+                settingsField: true
                 parentModal: root.parentModal
-                active: root.presentationActive && root.visible
+                active: root.presentationActive && root.locationOpen
             }
         }
-
-        SettingsSection {
-            id: searchSection2
+    }
+    SettingsListPage {
+        id: mainScroll
+        anchors.fill: parent
+        hubPage: true
+        active: !root.locationOpen
+        InlineStatusBanner {
             Layout.fillWidth: true
-            flat: true
-            title: searchAnchor2.title
+            visible: I18nService.lastError !== ""
+            message: I18nService.lastError
+            tone: "error"
+        }
+        SettingsListGroup {
+            id: languageGroup
+            title: qsTr("Language")
             SettingsSearchAnchor {
-                id: searchAnchor2
-                target: searchSection2
+                target: languageGroup
                 declaration:
-                    '{"id":"general.language-region.section.weather-map","route":"general.language-region","title":"Weather map","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
+                    '{"id":"general.language-region.section.language","route":"general.language-region","title":"Language","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
             }
-            iconName: "layers"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Base map service")
-
-                trailing: StyledButtonGroup {
-                    model: [
-                        {
-                            "value": "openfreemap",
-                            "label": "OpenFreeMap"
-                        },
-                        {
-                            "value": "maptiler",
-                            "label": "MapTiler"
-                        }
-                    ]
-                    currentValue: UiPreferences.weatherMapBaseProvider
-                    buttonMinWidth: 104
-                    onValueSelected: value => {
-                        return UiPreferences.setWeatherMapBaseProvider(value);
-                    }
-                }
+            SettingsChoice {
+                title: qsTr("Interface language")
+                options: I18nService.supportedLanguages.map(language => ({
+                    label: language.label,
+                    value: language.code
+                }))
+                value: UiPreferences.language
+                placeholder: qsTr("Select language")
+                onAccepted: value => UiPreferences.setLanguage(value)
             }
-
-            SettingsActionRow {
-                Layout.fillWidth: true
-                visible: UiPreferences.weatherMapBaseProvider === "maptiler"
-                         && WeatherMapPlugin.credentialsReady && !WeatherMapPlugin.mapTilerConfigured
-                text: qsTr("MapTiler is not configured; using OpenFreeMap")
-                iconName: "key_off"
-                trailingIconName: "arrow_forward"
-                onClicked: root.navigateRequested("advanced")
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Weather layer service")
-
-                trailing: StyledButtonGroup {
-                    model: [
-                        {
-                            "value": "rainviewer",
-                            "label": "RainViewer"
-                        },
-                        {
-                            "value": "openweather",
-                            "label": "OpenWeather"
-                        }
-                    ]
-                    currentValue: UiPreferences.weatherMapOverlayProvider
-                    buttonMinWidth: 104
-                    onValueSelected: value => {
-                        return UiPreferences.setWeatherMapOverlayProvider(value);
-                    }
-                }
-            }
-
-            SettingsActionRow {
-                Layout.fillWidth: true
-                visible: UiPreferences.weatherMapOverlayProvider === "openweather"
-                         && WeatherMapPlugin.credentialsReady && !WeatherMapPlugin.apiConfigured
-                text: qsTr("OpenWeather is not configured; using RainViewer")
-                iconName: "key_off"
-                trailingIconName: "arrow_forward"
-                onClicked: root.navigateRequested("advanced")
-            }
-        }
-
-        SettingsSection {
-            id: searchSection3
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor3.title
             SettingsSearchAnchor {
-                id: searchAnchor3
-                target: searchSection3
-                declaration:
-                    '{"id":"general.language-region.section.units","route":"general.language-region","title":"Units","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
-            }
-            iconName: "thermostat"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Weather temperature")
-
-                trailing: StyledButtonGroup {
-                    model: [({
-                                 "value": "celsius",
-                                 "label": "°C"
-                             }), ({
-                                      "value": "fahrenheit",
-                                      "label": "°F"
-                                  })]
-                    currentValue: UiPreferences.weatherTemperatureUnit
-                    buttonMinWidth: 56
-                    onValueSelected: value => {
-                        return UiPreferences.setWeatherTemperatureUnit(value);
-                    }
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Hardware temperature")
-
-                trailing: StyledButtonGroup {
-                    model: [({
-                                 "value": "celsius",
-                                 "label": "°C"
-                             }), ({
-                                      "value": "fahrenheit",
-                                      "label": "°F"
-                                  })]
-                    currentValue: UiPreferences.systemTemperatureUnit
-                    buttonMinWidth: 56
-                    onValueSelected: value => {
-                        return UiPreferences.setSystemTemperatureUnit(value);
-                    }
-                }
-            }
-        }
-
-        SettingsSection {
-            id: searchSection4
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor4.title
-            SettingsSearchAnchor {
-                id: searchAnchor4
-                target: searchSection4
+                target: clockFormat
                 declaration:
                     '{"id":"general.language-region.section.time-date","route":"general.language-region","title":"Time & date","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
             }
-            iconName: "schedule"
-
             SettingsRow {
+                id: clockFormat
                 Layout.fillWidth: true
                 title: qsTr("Clock format")
-
                 trailing: StyledButtonGroup {
-                    model: [({
-                                 "value": "24",
-                                 "label": qsTr("24-hour")
-                             }), ({
-                                      "value": "12",
-                                      "label": qsTr("12-hour")
-                                  })]
+                    model: [
+                        {
+                            value: "24",
+                            label: qsTr("24-hour")
+                        },
+                        {
+                            value: "12",
+                            label: qsTr("12-hour")
+                        }
+                    ]
                     currentValue: UiPreferences.useTwelveHourClock ? "12" : "24"
                     buttonMinWidth: 78
-                    onValueSelected: value => {
-                        return UiPreferences.setUseTwelveHourClock(value === "12");
+                    onValueSelected: value => UiPreferences.setUseTwelveHourClock(value === "12")
+                }
+            }
+        }
+        SettingsListGroup {
+            title: qsTr("Region")
+            SettingsLink {
+                title: qsTr("Location")
+                iconName: "location_on"
+                stateText: WeatherPlugin.locationName
+                onClicked: root.locationOpen = true
+            }
+        }
+        SettingsListGroup {
+            id: unitGroup
+            title: qsTr("Units")
+            SettingsSearchAnchor {
+                target: unitGroup
+                declaration:
+                    '{"id":"general.language-region.section.units","route":"general.language-region","title":"Units","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
+            }
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Weather temperature")
+                trailing: StyledButtonGroup {
+                    model: root.units
+                    currentValue: UiPreferences.weatherTemperatureUnit
+                    buttonMinWidth: 56
+                    onValueSelected: value => UiPreferences.setWeatherTemperatureUnit(value)
+                }
+            }
+            SettingsRow {
+                Layout.fillWidth: true
+                title: qsTr("Hardware temperature")
+                trailing: StyledButtonGroup {
+                    model: root.units
+                    currentValue: UiPreferences.systemTemperatureUnit
+                    buttonMinWidth: 56
+                    onValueSelected: value => UiPreferences.setSystemTemperatureUnit(value)
+                }
+            }
+        }
+        SettingsListGroup {
+            id: services
+            title: qsTr("Services")
+            SettingsSearchAnchor {
+                target: services
+                declaration:
+                    '{"id":"general.language-region.section.weather-map","route":"general.language-region","title":"Weather map","context":"LanguageAndRegionPage","icon":"language","aliases":[]}'
+            }
+            SettingsChoice {
+                title: qsTr("Base map service")
+                options: [
+                    {
+                        value: "openfreemap",
+                        label: "OpenFreeMap"
+                    },
+                    {
+                        value: "maptiler",
+                        label: "MapTiler"
                     }
+                ]
+                value: UiPreferences.weatherMapBaseProvider
+                onAccepted: value => UiPreferences.setWeatherMapBaseProvider(value)
+            }
+            CollapseArea {
+                expanded: root.mapTilerSelected
+                MapTilerApiSettingsCard {
+                    id: mapTilerField
+                    labelText: qsTr("MapTiler API key")
+                    fallbackText: qsTr("MapTiler is not configured; using OpenFreeMap")
+                    editing: root.presentationActive && !root.locationOpen && root.mapTilerSelected
+                }
+            }
+            SettingsChoice {
+                title: qsTr("Weather layer service")
+                options: [
+                    {
+                        value: "rainviewer",
+                        label: "RainViewer"
+                    },
+                    {
+                        value: "openweather",
+                        label: "OpenWeather"
+                    }
+                ]
+                value: UiPreferences.weatherMapOverlayProvider
+                onAccepted: value => UiPreferences.setWeatherMapOverlayProvider(value)
+            }
+            CollapseArea {
+                expanded: root.openWeatherSelected
+                OpenWeatherApiSettingsCard {
+                    id: openWeatherField
+                    labelText: qsTr("OpenWeather API key")
+                    fallbackText: qsTr("OpenWeather is not configured; using RainViewer")
+                    editing: root.presentationActive && !root.locationOpen && root.openWeatherSelected
                 }
             }
         }

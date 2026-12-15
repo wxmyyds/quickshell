@@ -52,12 +52,10 @@ FloatingWindow {
     Material.accent: Appearance.colors.colPrimary
     onClosed: root.dismiss()
 
-    Rectangle {
+    FilledCardSurface {
         id: mapFrame
 
         anchors.fill: parent
-        radius: Appearance.rounding.extraLarge
-        color: Appearance.colors.colLayer0Base
         clip: true
         layer.enabled: true
         layer.samples: 4
@@ -86,88 +84,60 @@ FloatingWindow {
             }
         }
 
-        RowLayout {
-            anchors.right: parent.right
+        LocationPickerToolbar {
+            expanded: true
             anchors.top: parent.top
+            anchors.right: parent.right
             anchors.margins: Metrics.spacingL
-
-            IconButton {
-                iconName: "my_location"
-                accessibleName: qsTr("Center current marker")
-                iconColor: "#FF111111"
-                normalHoverStateLayerColor: "#14111111"
-                normalPressedStateLayerColor: "#1F111111"
-                onClicked: map.recenter(root.markerLatitude, root.markerLongitude, root.zoomLevel)
-            }
-
-            IconButton {
-                iconName: "restore"
-                accessibleName: qsTr("Return to saved location and initial view")
-                iconColor: "#FF111111"
-                normalHoverStateLayerColor: "#14111111"
-                normalPressedStateLayerColor: "#1F111111"
-                onClicked: root.restoreRequested()
-            }
-
-            IconButton {
-                iconName: "close"
-                accessibleName: qsTr("Close")
-                iconColor: "#FF111111"
-                normalHoverStateLayerColor: "#14111111"
-                normalPressedStateLayerColor: "#1F111111"
-                onClicked: root.dismiss()
-            }
+            onCenterRequested: map.recenter(root.markerLatitude, root.markerLongitude, root.zoomLevel)
+            onRestoreRequested: root.restoreRequested()
+            onResizeRequested: root.dismiss()
         }
-
-        RowLayout {
+        Rectangle {
             id: mapActions
+            anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: Metrics.spacingL
-            InlineBusyIndicator {
-                busy: root.locationLoading
-            }
-            ActionButton {
-                text: qsTranslate("LocationPicker", "Use automatic location")
-                iconName: "my_location"
-                enabled: !root.locationLoading
-                contentColor: "#FF111111"
-                rippleColor: "#FF111111"
-                stateLayerColor: "#FF111111"
-                hoverStateLayerColor: "#FF111111"
-                pressedStateLayerColor: "#FF111111"
-                onClicked: root.automaticLocationRequested()
-            }
-            ActionButton {
-                text: qsTr("Save location")
-                iconName: "save"
-                contentColor: "#FF111111"
-                rippleColor: "#FF111111"
-                stateLayerColor: "#FF111111"
-                hoverStateLayerColor: "#FF111111"
-                pressedStateLayerColor: "#FF111111"
-                onClicked: root.saveRequested()
+            anchors.margins: Metrics.spacingM
+            implicitHeight: footer.implicitHeight + Metrics.spacingM * 2
+            radius: Appearance.rounding.large
+            color: Appearance.colors.colSurfaceContainerHigh
+            RowLayout {
+                id: footer
+                anchors.fill: parent
+                anchors.margins: Metrics.spacingM
+                spacing: Metrics.spacingS
+                Text {
+                    Layout.fillWidth: true
+                    text: Number(root.markerLatitude).toFixed(6) + ", " + Number(root.markerLongitude).toFixed(
+                              6)
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    color: Appearance.colors.colOnSurface
+                    font.family: Fonts.numeric
+                    font.pixelSize: Typography.bodyMedium.pixelSize
+                }
+                InlineBusyIndicator {
+                    busy: root.locationLoading
+                }
+                ActionButton {
+                    text: qsTranslate("LocationPicker", "Use automatic location")
+                    iconName: "my_location"
+                    enabled: !root.locationLoading
+                    onClicked: root.automaticLocationRequested()
+                }
+                ActionButton {
+                    text: qsTr("Save location")
+                    iconName: "save"
+                    filled: true
+                    enabled: !root.locationLoading
+                    onClicked: root.saveRequested()
+                }
             }
         }
-
-        Text {
-            id: coordinateLabel
-            anchors.left: parent.left
-            anchors.bottom: parent.bottom
-            anchors.margins: Metrics.spacingL
-            width: Math.max(0, mapActions.x - x - Metrics.spacingM)
-            text: Number(root.markerLatitude).toFixed(6) + ", " + Number(root.markerLongitude).toFixed(6)
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: "#FF111111"
-            font.family: Typography.labelMedium.family
-            font.pixelSize: Typography.labelMedium.pixelSize
-            font.weight: Typography.labelMedium.weight
-        }
-
         LocationMapAttribution {
             anchors.left: parent.left
-            anchors.bottom: coordinateLabel.top
+            anchors.bottom: mapActions.top
             anchors.leftMargin: Metrics.spacingL
             anchors.bottomMargin: Metrics.spacingS
             width: Math.min(implicitWidth, parent.width - 2 * Metrics.spacingL)

@@ -122,6 +122,7 @@ install(
     FILES
         "${CLAVIS_SOURCE_ROOT}/shell.qml"
         "${CLAVIS_SOURCE_ROOT}/AppShell.qml"
+        "${CLAVIS_SOURCE_ROOT}/VERSION"
     DESTINATION "${CLAVIS_CONFIG_INSTALL_DIR}"
 )
 install(

@@ -83,12 +83,10 @@ FloatingWindow {
         onTriggered: root.transientMessage = ""
     }
 
-    Rectangle {
+    FilledCardSurface {
         id: windowBackground
 
         anchors.fill: parent
-        radius: Appearance.rounding.extraLarge
-        color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerHigh)
     }
 
     CompositorBlurRegion {
@@ -107,7 +105,7 @@ FloatingWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Metrics.spacingXL
+            anchors.margins: Metrics.spacingL
             spacing: Metrics.spacingM
 
             WizardHeader {
@@ -116,121 +114,79 @@ FloatingWindow {
                 onCloseRequested: root.dismiss()
             }
 
-            ListView {
-                id: remoteList
-
+            SettingsListPage {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                spacing: Metrics.spacingXS
-                model: RcloneService.remotes
-
-                delegate: SettingsRow {
-                    id: remoteRow
-
-                    required property var modelData
-
-                    width: ListView.view.width
-                    title: RcloneService.providerDisplayName(modelData.type, modelData.name) + " — "
-                           + modelData.name
-                    highlighted: RcloneService.selectedRemoteName === modelData.name
-                    leading: Component {
-                        CloudProviderIcon {
-                            remoteName: remoteRow.modelData.name
-                            remoteType: remoteRow.modelData.type
-                            iconSize: Metrics.iconM
-                        }
+                InlineStatusBanner {
+                    Layout.fillWidth: true
+                    visible: root.transientMessage !== "" || RcloneService.remotesError !== ""
+                    tone: root.transientMessage ? root.transientTone : "error"
+                    message: root.transientMessage || RcloneService.remotesError
+                }
+                SettingsListGroup {
+                    SettingsRow {
+                        Layout.fillWidth: true
+                        visible: RcloneService.remotes.length === 0
+                        iconName: "cloud_off"
+                        title: qsTr("No cloud storage configured")
                     }
+                    Repeater {
+                        model: RcloneService.remotes
+                        delegate: SettingsRow {
+                            id: remoteRow
+                            required property int index
+                            required property var modelData
+                            Layout.fillWidth: true
+                            segmentIndex: index
+                            segmentCount: RcloneService.remotes.length
+                            title: modelData.name
+                            supportingText: RcloneService.isReadOnly(modelData) ? qsTr("%1 (read-only)").arg(
+                                                                                      RcloneService.providerDisplayName(
+                                                                                          modelData.type,
+                                                                                          modelData.name)) :
+                                                                                  RcloneService.providerDisplayName(
+                                                                                      modelData.type,
+                                                                                      modelData.name)
+                            highlighted: RcloneService.selectedRemoteName === modelData.name
+                            leading: Component {
+                                CloudProviderIcon {
+                                    remoteName: remoteRow.modelData.name
+                                    remoteType: remoteRow.modelData.type
+                                    iconSize: Metrics.iconM
+                                }
+                            }
 
-                    trailing: RowLayout {
-                        spacing: Metrics.spacingXS
-                        opacity: rowHover.hovered || setDefaultButton.visualFocus || deleteButton.visualFocus
-                                 ? 1 : 0
+                            trailing: RowLayout {
+                                spacing: Metrics.spacingXS
+                                IconButton {
+                                    id: setDefaultButton
 
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Appearance.animation.expressiveFastEffects.duration
-                                easing.type: Appearance.animation.expressiveFastEffects.type
-                                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+                                    iconName: RcloneService.selectedRemoteName === remoteRow.modelData.name
+                                              ? "check_circle" : "cloud_done"
+                                    iconFill: RcloneService.selectedRemoteName === remoteRow.modelData.name
+                                              ? 1 : 0
+                                    tooltipText: RcloneService.selectedRemoteName
+                                                 === remoteRow.modelData.name ? qsTr(
+                                                                                    "Current default cloud storage") :
+                                                                                qsTr("Set as default")
+                                    enabled: RcloneService.selectedRemoteName !== remoteRow.modelData.name &&
+                                             !RcloneService.isReadOnly(remoteRow.modelData) &&
+                                             !RcloneService.configBusy
+                                    onClicked: RcloneService.setDefaultRemote(remoteRow.modelData.name)
+                                }
+
+                                IconButton {
+                                    id: deleteButton
+
+                                    iconName: "delete"
+                                    tooltipText: qsTr("Delete")
+                                    iconColor: Appearance.colors.colError
+                                    enabled: !RcloneService.backupActive && !RcloneService.configBusy
+                                    onClicked: root.requestDelete(remoteRow.modelData)
+                                }
                             }
                         }
-
-                        IconButton {
-                            id: setDefaultButton
-
-                            iconName: RcloneService.selectedRemoteName === remoteRow.modelData.name
-                                      ? "check_circle" : "cloud_done"
-                            iconFill: RcloneService.selectedRemoteName === remoteRow.modelData.name ? 1 : 0
-                            accessibleName: RcloneService.selectedRemoteName === remoteRow.modelData.name
-                                            ? qsTr("Current default cloud storage") : qsTr("Set as default")
-                            enabled: RcloneService.selectedRemoteName !== remoteRow.modelData.name &&
-                                     !RcloneService.isReadOnly(remoteRow.modelData) &&
-                                     !RcloneService.configBusy
-                            onClicked: RcloneService.setDefaultRemote(remoteRow.modelData.name)
-                        }
-
-                        IconButton {
-                            id: deleteButton
-
-                            iconName: "delete"
-                            accessibleName: qsTr("Delete")
-                            iconColor: Appearance.colors.colError
-                            enabled: !RcloneService.backupActive && !RcloneService.configBusy
-                            onClicked: root.requestDelete(remoteRow.modelData)
-                        }
                     }
-
-                    HoverHandler {
-                        id: rowHover
-                    }
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: RcloneService.remotes.length === 0
-                spacing: Metrics.spacingS
-
-                Item {
-                    Layout.fillHeight: true
-                }
-                MaterialSymbol {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "cloud_off"
-                    iconSize: Metrics.touchTarget
-                    color: Appearance.colors.colOnSurfaceVariant
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: qsTr("No cloud storage configured")
-                    color: Appearance.colors.colOnSurfaceVariant
-                    font.family: Typography.bodyLarge.family
-                    font.pixelSize: Typography.bodyLarge.pixelSize
-                    horizontalAlignment: Text.AlignHCenter
-                }
-                Item {
-                    Layout.fillHeight: true
-                }
-            }
-        }
-
-        InlineStatusBanner {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: Metrics.spacingXL
-            visible: opacity > 0
-            opacity: root.transientMessage !== "" ? 1 : 0
-            tone: root.transientTone
-            message: root.transientMessage
-            z: 10
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.animation.expressiveFastEffects.duration
-                    easing.type: Appearance.animation.expressiveFastEffects.type
-                    easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
                 }
             }
         }

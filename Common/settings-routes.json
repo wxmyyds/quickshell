@@ -263,6 +263,182 @@
         "horizontal-clock"
       ],
       "aliases": []
+    },
+    {
+      "id": "network-internet",
+      "title": "Network & internet",
+      "context": "SettingsNavigation",
+      "icon": "wifi",
+      "source": "SettingsCategoryPage.qml",
+      "path": [
+        "network-internet"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "devices",
+      "title": "Connected devices",
+      "context": "SettingsNavigation",
+      "icon": "devices",
+      "source": "SettingsCategoryPage.qml",
+      "path": [
+        "devices"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "apps",
+      "title": "Apps",
+      "context": "SettingsNavigation",
+      "icon": "apps",
+      "source": "SettingsCategoryPage.qml",
+      "path": [
+        "apps"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "context": "SettingsNavigation",
+      "icon": "notifications",
+      "source": "NotificationSettingsPage.qml",
+      "path": [
+        "notifications"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "sound",
+      "title": "Sound & vibration",
+      "context": "SettingsNavigation",
+      "icon": "volume_up",
+      "source": "SoundSettingsPage.qml",
+      "path": [
+        "sound"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "display",
+      "title": "Display",
+      "context": "SettingsNavigation",
+      "icon": "brightness_6",
+      "source": "SettingsCategoryPage.qml",
+      "path": [
+        "display"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "system",
+      "title": "System",
+      "context": "SettingsNavigation",
+      "icon": "settings",
+      "source": "SettingsCategoryPage.qml",
+      "path": [
+        "system"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "about",
+      "title": "About this computer",
+      "context": "SettingsNavigation",
+      "icon": "info",
+      "source": "ComputerInfoPage.qml",
+      "path": [
+        "about"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "context": "SettingsNavigation",
+      "icon": "security",
+      "source": "SecuritySettingsPage.qml",
+      "path": [
+        "security"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "accounts",
+      "title": "Accounts and backup",
+      "context": "SettingsNavigation",
+      "icon": "account_circle",
+      "source": "SettingsCategoryPage.qml",
+      "path": [
+        "accounts"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "eye-comfort",
+      "title": "Eye comfort",
+      "context": "SettingsNavigation",
+      "icon": "visibility",
+      "source": "GammaControlPage.qml",
+      "path": [
+        "eye-comfort"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "desktop-layout",
+      "title": "Desktop card layout",
+      "context": "SettingsNavigation",
+      "icon": "dashboard_customize",
+      "source": "GeneralSidebarPage.qml",
+      "path": [
+        "desktop-layout"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "templates",
+      "title": "Theme template generation",
+      "context": "SettingsNavigation",
+      "icon": "palette",
+      "source": "ThemeTemplatesPage.qml",
+      "path": [
+        "templates"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud storage",
+      "context": "SettingsNavigation",
+      "icon": "cloud",
+      "source": "CloudStoragePage.qml",
+      "path": [
+        "cloud"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "backup",
+      "title": "Computer backup",
+      "context": "SettingsCategoryPage",
+      "icon": "backup",
+      "source": "ComputerBackupPage.qml",
+      "path": [
+        "backup"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "wired",
+      "title": "Wired network",
+      "context": "SettingsNavigation",
+      "icon": "settings_ethernet",
+      "source": "WiredNetworkPage.qml",
+      "path": [
+        "wired"
+      ],
+      "aliases": []
     }
   ]
 }

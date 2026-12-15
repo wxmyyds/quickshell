@@ -57,7 +57,19 @@ Item {
     readonly property int gridColumns: Math.max(1, Math.floor(grid.width / 106))
     readonly property int gridRows: Math.max(1, Math.min(4, Math.ceil((count + 1) / gridColumns)))
     signal dismissed
-    width: fan ? fanView.implicitWidth : Math.min(maximumWidth, contextMenu ? 300 : 360)
+    MenuLabelMetrics {
+        id: menuMetrics
+    }
+    readonly property real contextWidth: menuMetrics.preferredWidth(choices.map(choice => choice.label
+                                                                                          || choice.heading
+                                                                                          || ""), 28, edge
+                                                                    === "bottom" ? 0 : 10)
+    width: fan ? fanView.implicitWidth : list ? Math.min(maximumWidth, nativeList.item?.width
+                                                         ?? Appearance.menu.minimumWidth) : contextMenu
+                                                ? Math.min(maximumWidth, Appearance.menu.maximumWidth,
+                                                           Math.max(Appearance.menu.minimumWidth,
+                                                                    contextWidth)) : Math.min(maximumWidth,
+                                                                                              360)
     height: fan ? fanView.implicitHeight : list ? Math.min(480, maximumHeight, (Math.max(1, count) + 1) * 34
                                                            + 28 + (edge === "bottom" ? 10 : 0)) : contextMenu
                                                   ? Math.min(maximumHeight, menuColumn.height + 26) : Math.min(
@@ -190,7 +202,7 @@ Item {
             parent: root
             x: 0
             y: 0
-            width: root.width
+            width: Math.min(root.maximumWidth, preferredMenuWidth)
             edge: root.edge
             anchorOffset: root.anchorOffset
             sharedModel: directory.item
@@ -505,16 +517,9 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
                         }
-                        background: Rectangle {
-                            radius: Appearance.menu.itemRadius
-                            color: Appearance.applyAlpha(choiceItem.foreground, choiceItem.down
-                                                         ? Appearance.interaction.pressedStateLayerOpacity :
-                                                           choiceItem.highlighted || choiceItem.activeFocus
-                                                           ? Appearance.interaction.focusStateLayerOpacity :
-                                                             choiceItem.hovered
-                                                             ? Appearance.interaction.hoverStateLayerOpacity :
-                                                               0)
-                        }
+                        firstInGroup: parent.index === 0 || !!root.choices[parent.index - 1]?.heading
+                        lastInGroup: parent.index === root.choices.length - 1 || !!root.choices[parent.index
+                                                                                                + 1]?.heading
                         destructive: !!choice.destructive
                         enabled: choice.action !== "confirm" && choice.action !== "empty"
                                  || DesktopFiles.trashAvailable && DesktopFiles.trashCount > 0 &&

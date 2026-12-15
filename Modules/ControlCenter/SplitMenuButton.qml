@@ -15,12 +15,11 @@ Item {
     property int buttonHeight: 36
     property int minimumWidth: 112
     property int maximumWidth: 172
-    property int menuMinimumWidth: 190
-    property int menuMaximumWidth: 260
+    property int menuMinimumWidth: Appearance.menu.minimumWidth
+    property int menuMaximumWidth: Appearance.menu.maximumWidth
     property string leadingIcon: ""
     readonly property int gap: 2
     readonly property int menuMargin: 12
-    readonly property int menuPadding: 8
     readonly property int menuVerticalGap: 6
     readonly property int leadingLeftPadding: 10
     readonly property int leadingRightPadding: 8
@@ -35,9 +34,17 @@ Item {
     property real popupHeight: menuPreferredHeight
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
     property var registeredPopupWindow: null
-    readonly property real menuPreferredWidth: Math.min(menuMaximumWidth, Math.max(menuMinimumWidth,
-                                                                                   menuLabelMetrics.advanceWidth
-                                                                                   + 64))
+    readonly property real menuPreferredWidth: Math.min(menuMaximumWidth, Math.max(0, (popupParentItem?.width
+                                                                                       ?? menuMaximumWidth)
+                                                                                   - menuMargin * 2), Math.max(
+                                                            menuMinimumWidth, menuLabelMetrics.preferredWidth(
+                                                                model.map(item => item.label || item.value
+                                                                                  || ""), Appearance.menu.iconSize
+                                                                + Appearance.menu.iconTextSpacing)))
+    onMenuPreferredHeightChanged: if (optionsPopup.visible)
+                                      updatePopupGeometry()
+    onMenuPreferredWidthChanged: if (optionsPopup.visible)
+                                     updatePopupGeometry()
     readonly property real menuPreferredHeight: Math.max(Appearance.menu.itemMinHeight
                                                          + Appearance.menu.itemOuterMargin * 2, model.length
                                                          * Appearance.menu.itemMinHeight
@@ -51,16 +58,6 @@ Item {
                 return model[i].label;
         }
         return value;
-    }
-
-    function longestLabel() {
-        let longest = "";
-        for (let i = 0; i < model.length; i += 1) {
-            const label = model[i].label || model[i].value || "";
-            if (String(label).length > longest.length)
-                longest = String(label);
-        }
-        return longest;
     }
 
     function clamp(value, minValue, maxValue) {
@@ -147,13 +144,8 @@ Item {
         text: root.labelFor(root.currentValue)
     }
 
-    TextMetrics {
+    MenuLabelMetrics {
         id: menuLabelMetrics
-
-        font.family: Fonts.ui
-        font.pixelSize: 14
-        font.weight: Font.Normal
-        text: root.longestLabel()
     }
 
     Connections {
@@ -357,7 +349,7 @@ Item {
         modal: true
         dim: false
         focus: true
-        clip: true
+        clip: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onAboutToShow: root.updatePopupGeometry()
         onOpened: Qt.callLater(root.updatePopupGeometry)
@@ -401,8 +393,7 @@ Item {
             }
         }
 
-        background: Rectangle {
-            radius: Appearance.menu.outerRadius
+        background: MenuSurface {
             color: root.menuSurfaceColor
         }
 
@@ -423,23 +414,17 @@ Item {
 
                 required property var modelData
                 property bool selected: root.currentValue === modelData.value
-                property bool pressed: optionMouse.pressed
-                property bool hovered: optionMouse.containsMouse
-                property color itemColor: selected ? Appearance.menu.selectedContainerColor : pressed
-                                                     ? Appearance.mix(root.menuSurfaceColor,
-                                                                      Appearance.m3colors.m3onSurface, 0.82) :
-                                                       hovered ? Appearance.mix(root.menuSurfaceColor,
-                                                                                Appearance.m3colors.m3onSurface,
-                                                                                0.92) : root.menuSurfaceColor
-
+                required property int index
                 width: ListView.view.width
                 height: Appearance.menu.itemMinHeight
 
-                Rectangle {
+                MenuRowSurface {
                     anchors.fill: parent
-                    radius: option.selected ? Appearance.menu.selectedItemRadius : Appearance.menu.itemRadius
-                    color: option.itemColor
-
+                    first: option.index === 0
+                    last: option.index === menuList.count - 1
+                    selected: option.selected
+                    pressed: optionMouse.pressed
+                    highlighted: optionMouse.containsMouse
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 12
@@ -464,14 +449,6 @@ Item {
                             font.weight: option.selected ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
-                        }
-                    }
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Appearance.animation.expressiveEffects.duration
-                            easing.type: Appearance.animation.expressiveEffects.type
-                            easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                         }
                     }
                 }

@@ -48,7 +48,7 @@ ColumnLayout {
                     root.edited(next);
                 }
             }
-            OutlinedTextField {
+            SettingsFormField {
                 Layout.fillWidth: true
                 labelText: modelData.kind === "fixed" ? qsTr("Pixels") : qsTr("Proportion (1 = full width)")
                 text: String(modelData.value)

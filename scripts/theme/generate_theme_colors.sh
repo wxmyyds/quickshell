@@ -6,6 +6,7 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source "$script_dir/../lib/theme-registry.sh"
 theme_registry_init
 scheme="scheme-tonal-spot"
+spec="2025"
 image_path=""
 source_color=""
 dry_run=false
@@ -13,7 +14,7 @@ templates_requested=false
 templates_csv=""
 
 usage() {
-    printf 'Usage: %s (--image PATH | --color HEX) [--scheme SCHEME] [--templates ID,...] [--dry-run]\n' "$0" >&2
+    printf 'Usage: %s (--image PATH | --color HEX) [--scheme SCHEME] [--spec 2021|2025] [--templates ID,...] [--dry-run]\n' "$0" >&2
 }
 
 while [[ $# -gt 0 ]]; do
@@ -37,6 +38,11 @@ while [[ $# -gt 0 ]]; do
         --scheme)
             [[ $# -ge 2 ]] || { usage; exit 2; }
             scheme=$2
+            shift 2
+            ;;
+        --spec)
+            [[ $# -ge 2 ]] || { usage; exit 2; }
+            spec=$2
             shift 2
             ;;
         --templates)
@@ -120,14 +126,14 @@ else
 fi
 generate_core() {
     if [[ "$dry_run" == true ]]; then
-        printf 'dry-run: %s %s --scheme %s --output-prefix %s\n' \
-            "$mcu" "${source_args[*]}" "$scheme" "$output_prefix"
+        printf 'dry-run: %s %s --scheme %s --spec %s --output-prefix %s\n' \
+            "$mcu" "${source_args[*]}" "$scheme" "$spec" "$output_prefix"
         return 0
     fi
     mkdir -p -- "$(dirname -- "$output_prefix")" || return
     local event_args=()
     if [[ "$dry_run" == false ]]; then event_args=(--event core-ready); fi
-    "$mcu" "${source_args[@]}" --scheme "$scheme" \
+    "$mcu" "${source_args[@]}" --scheme "$scheme" --spec "$spec" \
         --output-prefix "$output_prefix" "${event_args[@]}"
 }
 if ! generate_core > "$runtime_dir/log" 2>&1; then
@@ -156,7 +162,7 @@ render_entry() {
     if [[ "$dry_run" == false ]]; then
         mkdir -p -- "$(dirname -- "$output")" || return
     fi
-    local args=("${source_args[@]}" --scheme "$scheme" --render-input "$(jq -r '.inputPath' <<< "$entry")")
+    local args=("${source_args[@]}" --scheme "$scheme" --spec "$spec" --render-input "$(jq -r '.inputPath' <<< "$entry")")
     if [[ "$dry_run" == true ]]; then
         printf 'dry-run: %s %s --render-output %s\n' "$mcu" "${args[*]}" "$output"
         return 0

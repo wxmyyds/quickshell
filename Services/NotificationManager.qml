@@ -10,7 +10,7 @@ import qs.Common
 Singleton {
     id: root
 
-    readonly property int defaultPopupTimeoutMs: 7000
+    readonly property int defaultPopupTimeoutMs: UiPreferences.notificationTimeoutMs
     readonly property string notificationsDir: Paths.stateHome + "/notifications"
     readonly property string filePath: notificationsDir + "/notifications.json"
     readonly property bool silent: UiPreferences.dndEnabled

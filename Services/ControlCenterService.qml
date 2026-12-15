@@ -136,7 +136,7 @@ Singleton {
         root.applyingSearch = true;
         const page = root._pendingPage;
         root._pendingPage = "";
-        if (page !== "" && window.openPage)
+        if (!root.searchTarget && page !== "" && window.openPage)
             window.openPage(page);
 
         if (window.showWindow)

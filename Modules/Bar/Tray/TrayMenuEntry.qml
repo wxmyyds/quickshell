@@ -16,23 +16,32 @@ RippleButton {
     readonly property bool isSeparator: !root.entryAvailable || root.menuEntry.isSeparator === true
     readonly property string entryIcon: root.entryAvailable ? (root.menuEntry.icon || "") : ""
     readonly property bool hasIcon: entryIcon.length > 0
-    readonly property int entryButtonType: root.entryAvailable && root.menuEntry.buttonType !== undefined ? root.menuEntry.buttonType : QsMenuButtonType.None
+    readonly property int entryButtonType: root.entryAvailable && root.menuEntry.buttonType !== undefined
+                                           ? root.menuEntry.buttonType : QsMenuButtonType.None
     readonly property bool hasSpecialInteraction: entryButtonType !== QsMenuButtonType.None
     readonly property int entryCheckState: root.entryAvailable ? root.menuEntry.checkState : Qt.Unchecked
     readonly property bool hasChildren: root.entryAvailable && root.menuEntry.hasChildren === true
-    readonly property color entryForeground: root.pointerHovered ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer0
-    readonly property color entrySubtleForeground: root.pointerHovered ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurfaceVariant
+    property bool first: false
+    property bool last: false
+    readonly property color entryForeground: Appearance.colors.colOnSurface
+    readonly property color entrySubtleForeground: Appearance.colors.colOnSurfaceVariant
 
-    signal dismiss()
+    signal dismiss
     signal openSubmenu(var handle)
 
     containerColor: isSeparator ? Appearance.m3colors.m3outlineVariant : "transparent"
-    stateLayerColor: Appearance.colors.colSecondaryContainer
-    pressedStateLayerColor: Appearance.colors.colSecondaryContainerActive
-    rippleColor: Appearance.colors.colOnSecondaryContainer
+    stateLayerEnabled: false
+    rippleColor: Appearance.colors.colOnSurface
+    backgroundContent: MenuRowSurface {
+        anchors.fill: parent
+        first: root.first
+        last: root.last
+        highlighted: root.enabled && (root.pointerHovered || root.visualFocus)
+        pressed: root.enabled && (root.down || root.pointerPressActive)
+    }
     enabled: root.entryAvailable && !isSeparator && root.menuEntry.enabled !== false
     opacity: isSeparator ? 1 : (enabled ? 1 : 0.4)
-    buttonRadius: 14
+    buttonRadius: Appearance.menu.itemRadius
     implicitWidth: isSeparator ? 96 : contentRow.implicitWidth + 24
     implicitHeight: isSeparator ? 1 : 36
     Layout.topMargin: isSeparator ? 4 : 0
@@ -40,16 +49,16 @@ RippleButton {
     Layout.fillWidth: true
     releaseAction: () => {
         if (!root.entryAvailable)
-            return ;
+            return;
 
         if (root.hasChildren) {
             root.openSubmenu(root.menuEntry);
-            return ;
+            return;
         }
         root.menuEntry.triggered();
         root.dismiss();
     }
-    altAction: (event) => {
+    altAction: event => {
         event.accepted = false;
     }
 
@@ -85,7 +94,8 @@ RippleButton {
                         radius: Appearance.rounding.full
                         color: "transparent"
                         border.width: 2
-                        border.color: root.entryCheckState === Qt.Checked ? Appearance.colors.colPrimary : root.entrySubtleForeground
+                        border.color: root.entryCheckState === Qt.Checked ? Appearance.colors.colPrimary :
+                                                                            root.entrySubtleForeground
 
                         Rectangle {
                             anchors.centerIn: parent
@@ -99,18 +109,18 @@ RippleButton {
                                 NumberAnimation {
                                     duration: Appearance.animation.expressiveDefaultSpatial.duration
                                     easing.type: Appearance.animation.expressiveDefaultSpatial.type
-                                    easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
+                                    easing.bezierCurve:
+                                        Appearance.animation.expressiveDefaultSpatial.bezierCurve
                                 }
-
                             }
 
                             Behavior on height {
                                 NumberAnimation {
                                     duration: Appearance.animation.expressiveDefaultSpatial.duration
                                     easing.type: Appearance.animation.expressiveDefaultSpatial.type
-                                    easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
+                                    easing.bezierCurve:
+                                        Appearance.animation.expressiveDefaultSpatial.bezierCurve
                                 }
-
                             }
 
                             Behavior on opacity {
@@ -119,20 +129,16 @@ RippleButton {
                                     easing.type: Appearance.animation.expressiveEffects.type
                                     easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                                 }
-
                             }
-
                         }
-
                     }
-
                 }
-
             }
 
             Loader {
                 anchors.fill: parent
-                active: root.entryButtonType === QsMenuButtonType.CheckBox && root.entryCheckState !== Qt.Unchecked
+                active: root.entryButtonType === QsMenuButtonType.CheckBox && root.entryCheckState
+                        !== Qt.Unchecked
 
                 sourceComponent: MaterialSymbol {
                     anchors.centerIn: parent
@@ -140,9 +146,7 @@ RippleButton {
                     iconSize: 20
                     color: root.entryForeground
                 }
-
             }
-
         }
 
         Item {
@@ -163,14 +167,14 @@ RippleButton {
                     height: 20
                     mipmap: true
                 }
-
             }
-
         }
 
         Text {
             text: root.entryAvailable ? (root.menuEntry.text || "") : ""
             color: root.entryForeground
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
             font.family: Fonts.ui
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -186,9 +190,6 @@ RippleButton {
                 iconSize: 20
                 color: root.entryForeground
             }
-
         }
-
     }
-
 }

@@ -1,72 +1,49 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import qs.Common
-import qs.Components
+import QtQuick.Layouts
 import qs.Services
 import qs.Widgets.common
 
-Item {
+SettingsListPage {
     id: root
-
+    property bool populated: false
     signal detailRequested(var target)
 
-    Rectangle {
-        anchors.fill: parent
-        radius: Appearance.rounding.large
-        color: Appearance.colors.colSurfaceContainerHigh
+    readonly property var profiles: {
+        if (!populated)
+            return [];
+        const scanned = NetworkService.savedWifiProfiles;
+        const merged = WifiProfiles.records.map(record => scanned.find(p => p.uuid === record.uuid)
+                                                          || record);
+        for (const profile of scanned) {
+            if (!merged.some(p => p.uuid === profile.uuid))
+                merged.push(profile);
+        }
+        return merged.sort((a, b) => a.name.localeCompare(b.name));
     }
-
-    InlineStatusBanner {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: Metrics.cardPadding
-        radius: Appearance.rounding.normal
-        visible: NetworkService.savedWifiProfiles.length === 0
-        message: qsTr("No saved networks")
+    banner: InlineStatusBanner {
+        visible: !!message
+        message: WifiProfiles.errorMessage
+        tone: "error"
     }
-
-    StyledListView {
-        id: savedList
-
-        anchors.fill: parent
-        anchors.margins: Metrics.spacingS
-        visible: NetworkService.savedWifiProfiles.length > 0
-        model: NetworkService.savedWifiProfiles
-        spacing: Metrics.spacingXS
-        boundsBehavior: Flickable.StopAtBounds
-        fasterTouchpadScroll: true
-        showVerticalScrollBar: true
-        animateMovement: true
-
-        delegate: SettingsRow {
-            id: savedRow
-
-            required property var modelData
-            readonly property string profileName: String(savedRow.modelData.name || "")
-            readonly property string networkName: String(savedRow.modelData.ssid || savedRow.profileName)
-            readonly property string secondaryText: {
-                const details = [];
-                if (savedRow.profileName.length > 0 && savedRow.profileName !== savedRow.networkName)
-                    details.push(savedRow.profileName);
-
-                if (savedRow.modelData.autoconnect)
-                    details.push(qsTr("Connect automatically"));
-
-                return details.join(" · ");
-            }
-
-            width: ListView.view.width
-            iconName: "bookmark"
-            title: savedRow.networkName
-            supportingText: savedRow.secondaryText
-            interactive: true
-            highlighted: false
-            onClicked: root.detailRequested(savedRow.modelData)
-
-            trailing: MaterialSymbol {
-                text: "chevron_right"
-                iconSize: Metrics.iconS
-                color: Appearance.colors.colOnSurfaceVariant
+    SettingsListGroup {
+        title: qsTr("Saved networks")
+        SettingsRow {
+            Layout.fillWidth: true
+            visible: !WifiProfiles.refreshing && !WifiProfiles.errorMessage && root.profiles.length === 0
+            title: qsTr("No saved networks")
+            iconName: "bookmark_border"
+        }
+        Repeater {
+            model: root.profiles
+            NetworkWifiRow {
+                required property int index
+                required property var modelData
+                network: modelData
+                segmentIndex: index
+                segmentCount: root.profiles.length
+                onClicked: root.detailRequested(modelData)
             }
         }
     }

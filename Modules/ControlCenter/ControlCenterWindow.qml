@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -10,44 +12,78 @@ import qs.Services
 import qs.Components
 import qs.Widgets.common
 
+import "SettingsNavigation.js" as Navigation
+import "../../Common/functions/SpotlightLocalSearch.js" as LocalSearch
+
 FloatingWindow {
     id: root
 
     property bool _wasShown: false
-    property real contentPadding: 8
-    property int currentPage: 0
-    property bool navExpanded: width > 900
-    property string pendingPageSection: ""
-    readonly property var pages: SpotlightCatalog.routes.filter(entry => entry.path.length === 1).map(entry
-                                                                                                      => Object.assign(
-                                                                                                             {}, entry,
-                                                                                                             {
-                                                                                                                 title: SpotlightCatalog.title(
-                                                                                                                            entry.id)
-                                                                                                             }))
+    property string routeId: "network-internet"
+    property var history: []
+    property var device: ({})
+    property real restoreY: 0
     property int searchRequestSerial: -1
     property var searchLeaf: null
     readonly property var searchPageAnchor: pageSearchAnchor
-    function toggleMaximize() {
-        root.maximized = !root.maximized;
+    readonly property string category: Navigation.category(routeId)
+    readonly property var route: SpotlightCatalog.route(routeId)
+    readonly property var page: pageLoader.ready ? pageLoader.item : null
+    readonly property bool nested: !!page && "subpageTitle" in page && !!page.subpageTitle
+    readonly property bool canReturn: history.length > 0 || routeId !== category || nested
+    readonly property bool recordingShortcut: !!page && "recording" in page && page.recording
+
+    function suggestion(entry) {
+        const label = entry.title;
+        const path = entry.anchor || entry.path.length > 1 ? entry.breadcrumb : "";
+        return {
+            label,
+            supportingText: path,
+            icon: entry.icon,
+            payload: entry.id
+        };
+    }
+
+    function pageProperties() {
+        switch (routeId) {
+        case "bluetooth-device":
+            return {
+                deviceAddress: device.address,
+                deviceAdapterId: device.adapterId
+            };
+        case "desktop-layout":
+            return {
+                layoutOnly: true
+            };
+        case "eye-comfort":
+            return {
+                eyeComfortOnly: true
+            };
+        case "general.displays.configuration":
+        case "general.displays.gamma":
+            return {
+                section: route.path[2]
+            };
+        default:
+            return route?.source === "SettingsCategoryPage.qml" ? {
+                                                                      category: routeId
+                                                                  } : {};
+        }
     }
 
     function prepareSearchTarget(entry, serial) {
         searchRequestSerial = serial;
-        root.openPage(entry.path[0]);
+        root.navigate(entry.route, root.visible && pageLoader.ready, 0);
         root.advanceSearchTarget(entry, serial);
     }
 
     function advanceSearchTarget(entry, serial) {
-        if (searchRequestSerial !== serial)
+        if (searchRequestSerial !== serial || root.routeId !== entry.route)
             return "cancelled";
-        if (pages[currentPage].id !== entry.path[0])
-            return "cancelled";
-        if (!pageLoader.ready || !pageLoader.item)
+        if (!root.page)
             return "loading";
-        const page = pageLoader.item;
-        const state = typeof page.openSearchPath === "function" ? page.openSearchPath(entry.path.slice(1),
-                                                                                      serial) : "ready";
+        const path = entry.path[0] === "keystone" ? entry.path.slice(1) : entry.path.slice(2);
+        const state = typeof page.openSearchPath === "function" ? page.openSearchPath(path, serial) : "ready";
         searchLeaf = page.searchLeaf || page;
         return state;
     }
@@ -72,7 +108,7 @@ FloatingWindow {
 
     function hideWindow() {
         if (root.visible) {
-            settingsSearch.close();
+            settingsSearch.dismiss();
             root.closeChildWindows();
             root.visible = false;
         }
@@ -85,48 +121,83 @@ FloatingWindow {
             root.showWindow();
     }
 
-    function pageSource(index) {
-        if (index < 0 || index >= pages.length)
-            return Qt.resolvedUrl("AccountPage.qml");
-
-        return Qt.resolvedUrl(pages[index].source);
+    function remember() {
+        const leaf = page?.searchLeaf || page;
+        return {
+            id: routeId,
+            y: leaf instanceof Flickable ? leaf.contentY : 0
+        };
     }
 
-    function openPage(pageId) {
-        if (pageId === "language-region")
-            return root.openPageSection("general", "language-region");
-
-        for (let index = 0; index < pages.length; ++index) {
-            if (pages[index].id === pageId) {
-                currentPage = index;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    function openPageSection(pageId, section) {
-        root.pendingPageSection = section;
-        if (!root.openPage(pageId)) {
-            root.pendingPageSection = "";
+    function navigate(id, push, y) {
+        id = Navigation.legacy(id);
+        if (id !== "bluetooth-device" && !SpotlightCatalog.route(id))
             return false;
+        if (!ControlCenterService.applyingSearch) {
+            ControlCenterService.cancelSearch();
+            ControlCenterService.searchError = "";
         }
-        root.applyPendingPageSection();
+        settingsSearch.dismiss();
+        if (push && id !== routeId)
+            history = history.concat([remember()]).slice(-32);
+        restoreY = y || 0;
+        if (routeId !== id) {
+            closeChildWindows();
+            searchLeaf = null;
+            routeId = id;
+        } else if (!ControlCenterService.applyingSearch && root.page) {
+            if (nested)
+                root.closeNested();
+            root.restoreScroll();
+        }
         return true;
     }
 
-    function applyPendingPageSection() {
-        if (!root.pendingPageSection || !pageLoader.item)
+    function restoreScroll() {
+        const leaf = page?.searchLeaf || page;
+        if (!(leaf instanceof Flickable) || ControlCenterService.searchTarget)
             return;
+        leaf.ensurePolished();
+        leaf.contentY = Math.max(leaf.originY, Math.min(restoreY, leaf.originY + leaf.contentHeight
+                                                        - leaf.height));
 
-        if (root.pages[root.currentPage].id !== "general" || typeof pageLoader.item.openSection
-                !== "function")
+    }
 
+    function openPage(id) {
+        const target = Navigation.legacy(id);
+        if (!SpotlightCatalog.route(target))
+            return false;
+        history = [];
+        return navigate(target, false, 0);
+    }
+    function openPageSection(pageId, section) {
+        return openPage(section === "overview" ? pageId : pageId + "." + section);
+    }
+    function closeNested() {
+        if (typeof page.showOverview === "function")
+            page.showOverview();
+        else if (typeof page.goBack === "function")
+            page.goBack();
+    }
+
+    function goBack() {
+        if (ControlCenterService.searchTarget)
+            ControlCenterService.cancelSearch();
+        if (nested) {
+            if (root.routeId === "keystone.horizontal-clock")
+                root.navigate("keystone", false, 0);
+            else
+                closeNested();
             return;
-
-        const section = root.pendingPageSection;
-        root.pendingPageSection = "";
-        pageLoader.item.openSection(section);
+        }
+        if (page && typeof page.goBack === "function" && page.goBack() === true)
+            return;
+        const previous = history.length ? history[history.length - 1] : {
+                                              id: category,
+                                              y: 0
+                                          };
+        history = history.slice(0, -1);
+        navigate(previous.id, false, previous.y);
     }
 
     function closeChildWindows() {
@@ -135,21 +206,12 @@ FloatingWindow {
             page.closeChildWindows();
     }
 
-    function openConfig() {
-        ApplicationService.openUrl(Paths.fileUrl(PersonalizationConfig.filePath));
-    }
-
-    function copyConfigPath() {
-        Quickshell.clipboardText = PersonalizationConfig.filePath;
-        copiedTimer.restart();
-    }
-
     visible: false
     title: "clavis-control-center"
     implicitWidth: 1100
     implicitHeight: 750
     minimumSize: Qt.size(760, 520)
-    color: Appearance.m3colors.m3surfaceContainer
+    color: Appearance.colors.colLayer0Base
     Material.theme: PersonalizationConfig.themeMode === "light" ? Material.Light : Material.Dark
     Material.accent: Appearance.colors.colPrimary
     onVisibleChanged: {
@@ -160,37 +222,26 @@ FloatingWindow {
             root.popoutClosed();
         }
     }
-    onCurrentPageChanged: {
-        if (ControlCenterService.searchTarget && !ControlCenterService.applyingSearch && searchRequestSerial
-                === ControlCenterService.searchSerial)
-            ControlCenterService.cancelSearch();
-        root.closeChildWindows();
-        ControlCenterService.retrySearch();
-    }
-
-    Timer {
-        id: copiedTimer
-
-        interval: 1400
-    }
-
     Item {
         id: focusBoundary
         anchors.fill: parent
 
         Shortcut {
             sequence: "Ctrl+F"
-            enabled: root.visible && focusBoundary.Window.active
-            onActivated: settingsSearch.open()
+            enabled: root.visible && focusBoundary.Window.active && !root.recordingShortcut
+            onActivated: settingsSearch.focusSearch()
         }
-
         Shortcut {
-            sequence: "Escape"
-            enabled: root.visible && settingsSearch.expanded
-            onActivated: settingsSearch.close()
+            sequence: "Alt+Left"
+            enabled: root.canReturn && focusBoundary.Window.active && !settingsSearch.expanded &&
+                     !root.recordingShortcut
+            onActivated: root.goBack()
         }
 
         function releaseInputFocus(position) {
+            if (settingsSearch.expanded && settingsSearch.containsSearchPoint(settingsSearch.mapFromItem(
+                                                                                  focusBoundary, position)))
+                return;
             const input = focusBoundary.Window.activeFocusItem;
             if (!(input instanceof TextInput) && !(input instanceof TextEdit))
                 return;
@@ -215,178 +266,183 @@ FloatingWindow {
             onWheel: wheel => wheel.accepted = false
         }
 
-        ColumnLayout {
+        RowLayout {
             anchors.fill: parent
-            anchors.margins: root.contentPadding
-            spacing: root.contentPadding
-
-            Item {
-                id: titlebar
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40
-
-                Item {
-                    id: searchBarSlot
-                    anchors.centerIn: parent
-                    width: Math.min(360, parent.width - Metrics.spacingL * 2)
-                    height: 36
-                }
-
-                DragHandler {
-                    target: null
-                    acceptedButtons: Qt.LeftButton
-                    onActiveChanged: {
-                        if (active)
-                            root.startSystemMove();
-                    }
-                }
-
-                TapHandler {
-                    acceptedButtons: Qt.LeftButton
-                    onDoubleTapped: root.toggleMaximize()
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
+            spacing: 0
+            ColumnLayout {
                 Layout.fillHeight: true
-                spacing: root.contentPadding
-
-                Item {
-                    id: navRailWrapper
-
-                    Layout.fillHeight: true
-                    Layout.margins: 5
-                    implicitWidth: root.navExpanded ? 150 : configButton.baseSize
-
-                    ColumnLayout {
-                        id: navRail
-
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        spacing: 10
-
-                        NavigationRailExpandButton {
-                            expanded: root.navExpanded
-                            onClicked: root.navExpanded = !root.navExpanded
+                Layout.margins: Metrics.spacingM
+                Layout.preferredWidth: Math.max(190, Math.min(300, root.width * 0.32)) - Metrics.spacingM * 2
+                Layout.maximumWidth: Layout.preferredWidth
+                spacing: Metrics.spacingS
+                z: 2
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Metrics.controlHeightXL
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Metrics.spacingM
+                        text: qsTr("Settings")
+                        color: Appearance.colors.colOnSurface
+                        font.family: Fonts.ui
+                        font.pixelSize: 24
+                        font.weight: Font.Bold
+                        elide: Text.ElideRight
+                        DragHandler {
+                            target: null
+                            onActiveChanged: if (active)
+                                                 root.startSystemMove()
                         }
-
-                        FloatingActionButton {
-                            id: configButton
-
-                            property bool justCopied: copiedTimer.running
-
-                            iconText: justCopied ? "check" : "edit"
-                            buttonText: justCopied ? qsTr("Path copied") : qsTr("config file")
-                            expanded: root.navExpanded
-                            onClicked: root.openConfig()
-                            onAltClicked: root.copyConfigPath()
-                        }
-
-                        NavigationRailTabArray {
-                            currentIndex: root.currentPage
-                            expanded: root.navExpanded
-
-                            Repeater {
-                                model: root.pages
-
-                                NavigationRailButton {
-                                    required property int index
-                                    required property var modelData
-
-                                    active: root.currentPage === index
-                                    expanded: root.navExpanded
-                                    buttonIcon: modelData.icon
-                                    buttonText: modelData.title
-                                    showToggledHighlight: false
-                                    onPressed: root.currentPage = index
-                                }
-                            }
-                        }
-
-                        Item {
-                            Layout.fillHeight: true
-                        }
-                    }
-
-                    Behavior on implicitWidth {
-                        NumberAnimation {
-                            duration: Appearance.animation.elementMoveFast.duration
-                            easing.type: Appearance.animation.elementMoveFast.type
-                            easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
+                        TapHandler {
+                            onDoubleTapped: root.maximized = !root.maximized
                         }
                     }
                 }
-
-                Rectangle {
-                    id: bodyBackground
-
+                SettingsSearchBar {
+                    id: settingsSearch
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Appearance.rounding.extraSmall
+                    Layout.rightMargin: Appearance.rounding.extraSmall
+                    Layout.preferredHeight: fieldHeight
+                    z: 3
+                    placeholder: qsTr("Search settings")
+                    suggestions: {
+                        const entries = SpotlightCatalog.settings.filter(e => SpotlightCatalog.available(e));
+                        const results = value.trim() ? LocalSearch.matchCatalog(entries, value) :
+                                                       entries.filter(e => !e.anchor);
+                        return results.map(root.suggestion);
+                    }
+                    onAccepted: item => ControlCenterService.openSearch(item.payload)
+                }
+                SettingsCategoryRail {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: Math.max(0, Appearance.rounding.large - root.contentPadding)
-                    color: "transparent"
-                    clip: true
-
-                    InlineStatusBanner {
-                        z: 200
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        anchors.margins: Metrics.spacingM
-                        visible: ControlCenterService.searchError !== ""
-                        tone: "error"
-                        message: ControlCenterService.searchError
-                    }
-
-                    SettingsPageHost {
-                        id: pageLoader
-
-                        property var parentModal: root
-
-                        anchors.fill: parent
-                        source: root.pageSource(root.currentPage)
-                        presentationActive: root.visible
-                        onLoaded: {
-                            if (item && "parentModal" in item)
-                                item.parentModal = parentModal;
-
-                            const page = item;
-                            if (page && "presentationActive" in page)
-                                page.presentationActive = Qt.binding(function () {
-                                    return root.visible && pageLoader.item === page;
-                                });
-
-                            root.applyPendingPageSection();
-                            ControlCenterService.retrySearch();
-                        }
-                    }
-
-                    Connections {
-                        function onNavigateRequested(pageId) {
-                            if (pageId === "connected-devices" || pageId === "network" || pageId
-                                    === "shortcuts") {
-                                root.openPageSection("general", pageId);
-                                return;
+                    category: root.category
+                    onSelected: id => root.openPage(id)
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: Metrics.pageMargin
+                spacing: Metrics.spacingL
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: false
+                    spacing: Metrics.spacingS
+                    IconButton {
+                        visible: opacity > 0
+                        enabled: root.canReturn
+                        opacity: root.canReturn ? 1 : 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Appearance.animation.expressiveFastEffects.duration
+                                easing.type: Appearance.animation.expressiveFastEffects.type
+                                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
                             }
-                            root.openPage(pageId);
                         }
-
-                        target: pageLoader.item
-                        ignoreUnknownSignals: true
+                        iconName: "arrow_back"
+                        accessibleName: qsTr("Back")
+                        onClicked: root.goBack()
+                    }
+                    Text {
+                        id: pageHeading
+                        Layout.fillWidth: true
+                        verticalAlignment: Text.AlignVCenter
+                        ContentFade {
+                            id: titleFade
+                            target: pageHeading
+                        }
+                        onTextChanged: if (root.visible && pageLoader.ready)
+                                           titleFade.restart()
+                        text: root.nested ? root.page.subpageTitle : root.page?.pageTitle || SpotlightCatalog.title(
+                                                root.routeId)
+                        textFormat: Text.PlainText
+                        color: Appearance.colors.colOnSurface
+                        font.family: Typography.titleLarge.family
+                        font.pixelSize: 28
+                        font.weight: Font.Bold
+                        elide: Text.ElideRight
+                        DragHandler {
+                            target: null
+                            onActiveChanged: if (active)
+                                                 root.startSystemMove()
+                        }
+                        TapHandler {
+                            onDoubleTapped: root.maximized = !root.maximized
+                        }
+                    }
+                }
+                InlineStatusBanner {
+                    Layout.fillWidth: true
+                    visible: ControlCenterService.searchError !== ""
+                    tone: "error"
+                    message: ControlCenterService.searchError
+                }
+                SettingsPageHost {
+                    id: pageLoader
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    route: root.routeId
+                    source: {
+                        if (route === "bluetooth-device")
+                            return Qt.resolvedUrl("BluetoothDevicePage.qml");
+                        if (route.startsWith("general.displays."))
+                            return Qt.resolvedUrl("DisplaysPage.qml");
+                        if (route === "keystone.horizontal-clock")
+                            return Qt.resolvedUrl("KeystonePage.qml");
+                        return root.route ? Qt.resolvedUrl(root.route.source) : "";
+                    }
+                    navigationDepth: root.history.length + (root.routeId === root.category ? 0 : 1)
+                    initialProperties: root.pageProperties()
+                    presentationActive: root.visible
+                    onLoadFailed: failedRoute => {
+                        ControlCenterService.cancelSearch();
+                        const fallback = pageLoader.currentLayer?.route;
+                        if (fallback) {
+                            root.routeId = fallback;
+                            if (root.history[root.history.length - 1]?.id === fallback)
+                                root.history = root.history.slice(0, -1);
+                        }
+                        ControlCenterService.reportSearchError(qsTr("Could not load %1").arg(
+                                                                   SpotlightCatalog.title(failedRoute)));
+                    }
+                    onLoaded: {
+                        const itemPage = item;
+                        if ("parentModal" in itemPage)
+                            itemPage.parentModal = root;
+                        if ("presentationActive" in itemPage)
+                            itemPage.presentationActive = Qt.binding(() => root.visible && pageLoader.item
+                                                                           === itemPage);
+                        if (route === "keystone.horizontal-clock" && !ControlCenterService.searchTarget
+                                && PersonalizationConfig.keystoneEnabled)
+                            itemPage.openSection("horizontal-clock");
+                        if (!ControlCenterService.searchTarget)
+                            Qt.callLater(root.restoreScroll);
+                        ControlCenterService.retrySearch();
+                    }
+                }
+                Connections {
+                    target: root.page
+                    ignoreUnknownSignals: true
+                    function onNavigateRequested(id) {
+                        root.navigate(id, true);
+                    }
+                    function onPairingRequested() {
+                        root.navigate("general.bluetooth-pairing", true);
+                    }
+                    function onDeviceRequested(address, adapterId) {
+                        root.device = {
+                            address,
+                            adapterId
+                        };
+                        root.navigate("bluetooth-device", true);
+                    }
+                    function onReturnRequested() {
+                        root.goBack();
                     }
                 }
             }
-        }
-
-        SettingsSearch {
-            id: settingsSearch
-            anchors.fill: parent
-            z: 500
-            barSlot: searchBarSlot
-            sideMargin: root.contentPadding + Metrics.spacingXL
-            onCollapsed: focusBoundary.forceActiveFocus(Qt.OtherFocusReason)
         }
     }
 }

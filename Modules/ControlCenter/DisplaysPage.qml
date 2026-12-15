@@ -1,12 +1,13 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Services
 import qs.Common
-import qs.Widgets.common
 
-ColumnLayout {
+Item {
     id: root
 
+    readonly property string subpageTitle: pageLoader.item?.subpageTitle || ""
+    readonly property string pageTitle: section === "gamma" ? qsTr("Gamma") : SpotlightCatalog.title(
+                                                                  "general.displays.configuration")
     property int searchRequestSerial: -1
     readonly property var searchLeaf: pageLoader.item ? (pageLoader.item.searchLeaf || pageLoader.item) : root
     function openSearchPath(path, serial) {
@@ -25,6 +26,10 @@ ColumnLayout {
     property string section: "configuration"
     property bool presentationActive: false
     property var parentModal: null
+    function goBack() {
+        const page = pageLoader.item;
+        return !!page && typeof page.goBack === "function" && page.goBack();
+    }
     function closeChildWindows() {
         if (pageLoader.item && typeof pageLoader.item.closeChildWindows === "function")
             pageLoader.item.closeChildWindows();
@@ -48,23 +53,6 @@ ColumnLayout {
             DisplayConfigService.clearCompletionNotice();
     }
     Component.onDestruction: DisplayConfigService.clearCompletionNotice()
-    spacing: 0
-    StyledButtonGroup {
-        Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: Metrics.pageMargin
-        currentValue: root.section
-        model: [
-            {
-                value: "configuration",
-                label: SpotlightCatalog.title("general.displays.configuration")
-            },
-            {
-                value: "gamma",
-                label: SpotlightCatalog.title("general.displays.gamma")
-            }
-        ]
-        onValueSelected: value => root.section = value
-    }
     Loader {
         id: pageLoader
         onLoaded: {
@@ -72,8 +60,7 @@ ColumnLayout {
             if (item && "parentModal" in item)
                 item.parentModal = Qt.binding(() => root.parentModal);
         }
-        Layout.fillWidth: true
-        Layout.fillHeight: true
+        anchors.fill: parent
         source: {
             const route = SpotlightCatalog.route("general.displays." + root.section);
             return route ? Qt.resolvedUrl(route.source) : "";

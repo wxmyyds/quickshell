@@ -47,11 +47,16 @@ Singleton {
         root.regenerateFromCurrentWallpaper();
     }
 
+    function setColorSpec(value) {
+        PersonalizationConfig.setColorSpec(value);
+        root.regenerateFromCurrentWallpaper();
+    }
+
     function enabledThemeTemplates() {
         const enabled = [];
         for (const template of ThemeTemplateService.templates) {
-            if (template.valid && PersonalizationConfig.isThemeTemplateEnabled(template.id)
-                    && enabled.indexOf(template.id) === -1)
+            if (template.valid && PersonalizationConfig.isThemeTemplateEnabled(template.id) && enabled.indexOf(
+                        template.id) === -1)
                 enabled.push(template.id);
         }
         return enabled;
@@ -199,7 +204,8 @@ Singleton {
         root.applyConfigToAppearance();
         root.lastSource = path;
         const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--image", path, "--scheme",
-                         PersonalizationConfig.themeScheme, "--mode", PersonalizationConfig.themeMode,
+                         PersonalizationConfig.themeScheme, "--spec", PersonalizationConfig.effectiveColorSpec(
+                             PersonalizationConfig.themeScheme), "--mode", PersonalizationConfig.themeMode,
                          "--templates", root.enabledThemeTemplates().join(",")];
         root.startGeneration(command, templateId);
     }
@@ -226,6 +232,8 @@ Singleton {
         const command = root.pendingGeneration.slice();
         command[command.indexOf("--templates") + 1] = root.enabledThemeTemplates().join(",");
         command[command.indexOf("--scheme") + 1] = PersonalizationConfig.themeScheme;
+        command[command.indexOf("--spec") + 1] = PersonalizationConfig.effectiveColorSpec(
+                    PersonalizationConfig.themeScheme);
         command[command.indexOf("--mode") + 1] = PersonalizationConfig.themeMode;
         root.startGeneration(command, root.pendingGenerationTemplateId);
     }
@@ -253,8 +261,9 @@ Singleton {
         const sourceColor = root.opaqueHexFromColor(value);
         root.applyConfigToAppearance();
         root.lastSource = value;
-        const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--color",
-                         sourceColor, "--scheme", PersonalizationConfig.themeScheme, "--mode",
+        const command = ["bash", Paths.scriptPath("theme", "generate_theme_colors.sh"), "--color", sourceColor,
+                         "--scheme", PersonalizationConfig.themeScheme, "--spec",
+                         PersonalizationConfig.effectiveColorSpec(PersonalizationConfig.themeScheme), "--mode",
                          PersonalizationConfig.themeMode, "--templates", root.enabledThemeTemplates().join(
                              ",")];
         root.startGeneration(command, templateId);
@@ -390,8 +399,8 @@ Singleton {
         // External terminal templates render in the active appearance mode; the
         // core palette files are both regenerated regardless.
         environment: ({
-            "CLAVIS_THEME_MODE": PersonalizationConfig.themeMode
-        })
+                          "CLAVIS_THEME_MODE": PersonalizationConfig.themeMode
+                      })
         onRunningChanged: if (running)
                               root.generating = true
         stderr: StdioCollector {

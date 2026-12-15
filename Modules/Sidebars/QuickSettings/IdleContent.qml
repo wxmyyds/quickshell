@@ -58,12 +58,14 @@ WidgetPanel {
         width: parent.width
         spacing: Metrics.spacingL
 
-        InlineStatusBanner {
+        CollapseArea {
         Layout.topMargin: sidebarScroll.gapFor(0, 1)
+        expanded: IdleService.lastError.length > 0
+        InlineStatusBanner {
         Layout.fillWidth: true
-        visible: IdleService.lastError.length > 0
         tone: "error"
         message: IdleService.lastError
+    }
     }
 
         SettingsSection {

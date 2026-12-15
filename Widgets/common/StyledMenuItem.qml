@@ -9,16 +9,18 @@ MenuItem {
 
     property string iconName: ""
     property bool destructive: false
+    property bool firstInGroup: root.menu?.rowGeometry?.first === root
+    property bool lastInGroup: root.menu?.rowGeometry?.last === root
     readonly property color foreground: !enabled ? Appearance.applyAlpha(Appearance.colors.colOnSurface, 0.38) :
                                                    destructive ? Appearance.m3colors.m3error : root.checked
                                                                  ? Appearance.menu.selectedContentColor :
                                                                    Appearance.colors.colOnSurface
 
-    // MD3E selectable row (androidx SelectableDropdownMenuItem): min height
-    // 44dp, 12dp content padding, inset 4dp from the group edge. Unselected
-    // rows carry the extraSmall (4dp) corner; selected rows morph to the
-    // 12dp selected shape with a tertiaryContainer fill.
-    implicitHeight: visible ? Appearance.menu.itemMinHeight : 0
+    implicitWidth: Math.ceil(implicitContentWidth + leftPadding + rightPadding)
+    // Popup visibility is inherited. Measure available actions even before opening.
+    property bool included: true
+    visible: included
+    implicitHeight: included ? Appearance.menu.itemMinHeight : 0
     leftPadding: Appearance.menu.itemHorizontalPadding
     rightPadding: Appearance.menu.itemHorizontalPadding
     topPadding: 0
@@ -29,22 +31,12 @@ MenuItem {
 
     // The 4dp inset from the group edge is provided by the Menu's horizontal
     // padding (itemOuterMargin); the row surface fills the item rect.
-    background: Item {
-        Rectangle {
-            anchors.fill: parent
-            radius: root.checked ? Appearance.menu.selectedItemRadius : Appearance.menu.itemRadius
-            color: root.checked ? Appearance.menu.selectedContainerColor : "transparent"
-
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: root.foreground
-                opacity: root.down ? Appearance.interaction.pressedStateLayerOpacity : root.highlighted
-                                     || root.activeFocus ? Appearance.interaction.focusStateLayerOpacity :
-                                                           root.hovered
-                                                           ? Appearance.interaction.hoverStateLayerOpacity : 0
-            }
-        }
+    background: MenuRowSurface {
+        first: root.firstInGroup
+        last: root.lastInGroup
+        selected: root.checked
+        pressed: root.down
+        highlighted: root.enabled && (root.hovered || root.highlighted || root.visualFocus)
     }
 
     contentItem: RowLayout {

@@ -9,9 +9,12 @@ Rectangle {
     property string iconName: ""
     property string title: ""
     property string supportingText: ""
+    property bool expandSupportingText: false
     property bool interactive: false
     property bool highlighted: false
     property real iconFill: 1
+    property color iconColor: highlighted && !accented ? Appearance.colors.colOnPrimaryContainer :
+                                                         Appearance.colors.colOnSurfaceVariant
     property bool iconContainer: true
     property bool accented: false
     property int segmentedIndex: -1
@@ -105,6 +108,13 @@ Rectangle {
         return Appearance.colors.colLayer3;
     }
     opacity: enabled ? 1 : 0.38
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Appearance.animation.expressiveFastEffects.duration
+            easing.type: Appearance.animation.expressiveFastEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+        }
+    }
 
     Behavior on topLeftRadius {
         NumberAnimation {
@@ -172,8 +182,14 @@ Rectangle {
                 text: root.iconName
                 iconSize: Appearance.list.leadingIconSize
                 fill: root.iconFill
-                color: root.highlighted && !root.accented ? Appearance.colors.colOnPrimaryContainer :
-                                                            Appearance.colors.colOnSurfaceVariant
+                color: root.iconColor
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Appearance.animation.expressiveFastEffects.duration
+                        easing.type: Appearance.animation.expressiveFastEffects.type
+                        easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+                    }
+                }
             }
         }
 
@@ -198,13 +214,17 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: root.supportingText.length > 0
                 text: root.supportingText
+                textFormat: Text.PlainText
                 color: root.highlighted || root.accented ? Appearance.colors.colOnPrimaryContainer :
                                                            Appearance.colors.colOnSurfaceVariant
                 font.family: Fonts.ui
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
                 elide: Text.ElideRight
-                maximumLineCount: 2
+                Binding on maximumLineCount {
+                    when: !root.expandSupportingText
+                    value: 2
+                }
             }
         }
 

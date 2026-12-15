@@ -186,8 +186,6 @@ Item {
                 buttonHeight: 36
                 minimumWidth: parent.width
                 maximumWidth: parent.width
-                menuMinimumWidth: Math.max(190, width)
-                menuMaximumWidth: Math.max(260, width)
                 model: root.diskOptions
                 currentValue: root.selectedDevice
                 leadingIcon: "hard_drive"

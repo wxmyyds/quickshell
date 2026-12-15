@@ -4,11 +4,11 @@ import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+SettingsListPage {
     id: root
 
     property var target: null
-    readonly property bool isWired: target && target.type === "wired"
+    readonly property bool isWired: target?.type === "wired"
     property bool profileRemoved: false
     readonly property var profile: {
         if (!target || profileRemoved)
@@ -38,7 +38,13 @@ StyledFlickable {
     }
     readonly property var nativeNetwork: target && target.nativeNetwork ? target.nativeNetwork : profile
                                                                           ? profile.nativeNetwork : null
-    readonly property bool connectionIsActive: !!(nativeNetwork && nativeNetwork.connected)
+    readonly property bool connectionIsActive: {
+        if (!nativeNetwork?.connected)
+            return false;
+        const details = NetworkService.runtimeDetails;
+        return !profile || details.interfaceName !== profile.deviceName || !details.connectionUuid
+                || details.connectionUuid === profile.uuid;
+    }
     readonly property var wiredDevice: isWired && profile ? NetworkService.wiredDevices.find(device => {
         return device.deviceName === profile.deviceName;
     }) || null : null
@@ -48,28 +54,35 @@ StyledFlickable {
     property string address: ""
     property string gateway: ""
     property string dns: ""
-    property bool autoconnect: true
+
+    property bool customDns: false
+    readonly property string effectiveDns: root.customDns ? root.normalizeDns(root.dns) : ""
+    readonly property bool manual: mode === "manual"
+    readonly property bool modeSupported: manual || mode === "auto" || mode === "auto-dns"
+    readonly property string method: !manual && customDns && modeSupported ? "auto-dns" : mode === "auto-dns"
+                                                                             ? "auto" : mode
     property bool addressTouched: false
     property bool gatewayTouched: false
     property bool dnsTouched: false
     property bool saving: false
     property string errorMessage: ""
     property string successMessage: ""
-    readonly property bool dirty: original && (mode !== original.method || address.trim()
-                                               !== original.address || gateway.trim() !== original.gateway
-                                               || normalizeDns(dns) !== normalizeDns(original.dns)
-                                               || autoconnect !== original.autoconnect)
-    readonly property bool addressValid: mode !== "manual" || validCidr(address)
-    readonly property bool gatewayValid: mode !== "manual" || gateway.trim() === "" || validIpv4(gateway.trim(
-                                                                                                     ))
 
-    readonly property bool dnsValid: mode === "auto" || (mode === "manual" && normalizeDns(dns).length === 0)
-                                     || (normalizeDns(dns).length > 0 && normalizeDns(dns).split(",").every(
-                                             value => {
-                                                 return validIpv4(value);
-                                             }))
-    readonly property bool formValid: addressValid && gatewayValid && dnsValid
-
+    readonly property bool dirty: !!original && (method !== original.method || (manual && (address.trim()
+                                                                                           !== original.address
+                                                                                           || gateway.trim()
+                                                                                           !== original.gateway))
+                                                 || (method !== "auto" && effectiveDns !== normalizeDns(
+                                                         original.dns)))
+    readonly property bool addressValid: !manual || validCidr(address)
+    readonly property bool gatewayValid: !manual || gateway.trim() === "" || validIpv4(gateway.trim())
+    readonly property bool dnsValid: !customDns || (manual && !effectiveDns) || (!!effectiveDns
+                                                                                 && effectiveDns.split(
+                                                                                     ",").every(value
+                                                                                                => root.validIpv4(
+                                                                                                       value)))
+    readonly property bool formValid: modeSupported && addressValid && gatewayValid && dnsValid
+    signal connectRequested(var profile)
     signal profileForgotten
 
     function validIpv4(value) {
@@ -107,10 +120,11 @@ StyledFlickable {
         root.loadedProfileUuid = String(root.profile.uuid || "");
         root.original = snapshot;
         root.mode = snapshot.method;
+        root.customDns = snapshot.method === "auto-dns" || (snapshot.method === "manual"
+                                                            && snapshot.dns.length > 0);
         root.address = snapshot.address;
         root.gateway = snapshot.gateway;
         root.dns = snapshot.dns;
-        root.autoconnect = snapshot.autoconnect;
     }
 
     function resetEditor() {
@@ -121,9 +135,25 @@ StyledFlickable {
         root.loadProfile();
     }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
+    function apply() {
+        if (!root.formValid || !root.profile || !root.dirty || NetworkService.busy || root.saving)
+            return;
+        root.errorMessage = "";
+        root.successMessage = "";
+        // writeProfile can also complete synchronously for normalized values.
+        root.saving = true;
+        NetworkService.writeProfile(root.profile, {
+                                        method: root.method,
+                                        address: root.address.trim(),
+                                        gateway: root.gateway.trim(),
+                                        dns: root.effectiveDns,
+                                        autoconnect: NetworkService.profileSnapshot(root.profile)
+                                                     ?.autoconnect ?? root.original.autoconnect
+                                    });
+    }
+
+    onDirtyChanged: if (dirty)
+                        root.successMessage = ""
     Component.onCompleted: root.resetEditor()
     onTargetChanged: root.resetEditor()
     onProfileChanged: {
@@ -152,10 +182,10 @@ StyledFlickable {
 
             root.saving = false;
             root.errorMessage = "";
-            root.successMessage = root.nativeNetwork && root.nativeNetwork.connected ? qsTr(
-                                                                                           "Profile saved; reconnect to fully apply the new IPv4 settings") :
-                                                                                       qsTr("Profile saved");
             root.loadProfile();
+            root.successMessage = root.connectionIsActive ? qsTr(
+                                                                "Profile saved; reconnect to fully apply the new IPv4 settings") :
+                                                            qsTr("Profile saved");
         }
 
         function onProfileWriteFailed(uuid, message) {
@@ -185,229 +215,187 @@ StyledFlickable {
         target: NetworkService
     }
 
-    ColumnLayout {
-        id: contentColumn
-
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingL
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Metrics.spacingS
-
-            ActionButton {
-                visible: root.connectionIsActive
-                text: qsTr("Disconnect")
-                iconName: "link_off"
-                enabled: !NetworkService.busy
-                onClicked: NetworkService.disconnectNetwork(root.target)
-            }
-
-            ActionButton {
-                visible: root.nativeNetwork && !root.connectionIsActive
-                text: qsTr("Connect")
-                iconName: "link"
-                enabled: !NetworkService.busy && (!root.isWired || root.wiredDevice
-                                                  && root.wiredDevice.hasLink)
-                onClicked: {
-                    if (root.profile)
-                        NetworkService.connectProfile(root.profile);
-                    else
-                        NetworkService.connectNetwork(root.target, null);
-                }
-            }
-
-            ActionButton {
-                visible: root.profile !== null && !root.isWired
-                text: qsTr("Forget")
-                iconName: "delete"
-                enabled: !NetworkService.busy && !root.saving
-                onClicked: {
-                    root.errorMessage = "";
-                    NetworkService.forgetProfile(root.profile);
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
+    banner: InlineStatusBanner {
+        visible: message.length > 0
+        tone: root.successMessage && !root.errorMessage ? "info" : "error"
+        message: root.errorMessage || root.successMessage || NetworkService.lastError
+    }
+    SettingsListGroup {
+        title: qsTr("Basic information")
+        SettingsValue {
+            title: qsTr("Profile name")
+            value: root.profile?.name || qsTr("No editable profile")
+        }
+        SettingsValue {
+            visible: !root.isWired
+            title: qsTr("SSID")
+            value: root.profile?.ssid || "—"
+        }
+        SettingsValue {
+            title: qsTr("Interface")
+            value: root.profile?.deviceName || root.target?.deviceName || "—"
+        }
+    }
+    RowLayout {
+        Layout.alignment: Qt.AlignRight
+        spacing: Metrics.spacingS
+        enabled: !NetworkService.busy && !root.saving
+        InlineBusyIndicator {
+            busy: NetworkService.wifiConnecting && NetworkService.connectTargetSsid === root.target?.ssid
+        }
+        ActionButton {
+            visible: root.profile !== null && !root.isWired
+            text: qsTr("Forget")
+            iconName: "delete"
+            onClicked: {
+                root.errorMessage = "";
+                root.successMessage = "";
+                NetworkService.forgetProfile(root.profile);
             }
         }
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            radius: Appearance.rounding.normal
-            visible: root.errorMessage.length > 0
-            tone: "error"
-            message: root.errorMessage
-        }
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            radius: Appearance.rounding.normal
-            visible: root.successMessage.length > 0
-            tone: "info"
-            iconName: "check_circle"
-            message: root.successMessage
-        }
-
-        SettingsSection {
-            Layout.fillWidth: true
-            title: qsTr("Basic information")
-            iconName: "info"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Profile name")
-                supportingText: root.profile ? root.profile.name : qsTr("No editable profile")
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                visible: !root.isWired
-                title: qsTr("SSID")
-                supportingText: root.profile ? root.profile.ssid : "—"
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Interface")
-                supportingText: root.profile ? root.profile.deviceName : root.target ? root.target.deviceName
-                                                                                       || root.target.name :
-                                                                                       "—"
+        ActionButton {
+            visible: !!root.nativeNetwork
+            text: root.connectionIsActive ? qsTr("Disconnect") : qsTr("Connect")
+            iconName: root.connectionIsActive ? "link_off" : "link"
+            enabled: root.connectionIsActive || !root.isWired || !!root.wiredDevice?.hasLink
+            onClicked: {
+                root.errorMessage = "";
+                root.successMessage = "";
+                if (root.connectionIsActive)
+                    NetworkService.disconnectNetwork(root.target);
+                else
+                    root.connectRequested(root.profile || root.target);
             }
         }
-
-        SettingsSection {
+    }
+    SettingsListGroup {
+        visible: !!root.profile
+        enabled: !root.saving
+        title: qsTr("IPv4")
+        SettingsRow {
             Layout.fillWidth: true
-            visible: root.profile !== null
-            title: qsTr("IPv4")
-            iconName: "network_manage"
-            contentSpacing: Metrics.spacingL
-
+            title: qsTr("IP settings")
+            supportingText: root.modeSupported ? qsTr(
+                                                     "DHCP obtains an address automatically; static uses the fields below") :
+                                                 root.mode
+            trailing: StyledButtonGroup {
+                model: [
+                    {
+                        value: "auto",
+                        label: qsTr("DHCP")
+                    },
+                    {
+                        value: "manual",
+                        label: qsTr("Static")
+                    }
+                ]
+                currentValue: root.mode === "auto-dns" ? "auto" : root.mode
+                onValueSelected: value => root.mode = value
+            }
+        }
+        CollapseArea {
+            expanded: root.manual
             SettingsRow {
                 Layout.fillWidth: true
-                title: qsTr("Connect automatically")
-
-                trailing: StyledSwitch {
-                    checked: root.autoconnect
-                    onToggled: root.autoconnect = checked
+                title: qsTr("IP address / prefix")
+                supportingText: root.addressTouched && !root.addressValid ? qsTr(
+                                                                                "Enter a valid IPv4 CIDR, such as 192.168.1.50/24") :
+                                                                            qsTr("For example 192.168.1.50/24")
+                trailing: SettingsInlineField {
+                    Layout.preferredWidth: Math.min(200, root.width * 0.48)
+                    Accessible.name: qsTr("IPv4 address / CIDR")
+                    text: root.address
+                    error: root.addressTouched && !root.addressValid
+                    onTextEdited: {
+                        root.address = text;
+                        root.addressTouched = true;
+                    }
+                    onEditingFinished: root.addressTouched = true
                 }
             }
-
-            ColumnLayout {
+            SettingsRow {
                 Layout.fillWidth: true
-                spacing: Metrics.spacingXS
-
-                Text {
-                    text: qsTr("IP assignment")
-                    color: Appearance.colors.colOnSurfaceVariant
-                    font.family: Typography.labelLarge.family
-                    font.pixelSize: Typography.labelLarge.pixelSize
-                    font.weight: Typography.labelLarge.weight
-                }
-
-                StyledButtonGroup {
-                    Layout.fillWidth: true
-                    model: [
-                        {
-                            "value": "auto",
-                            "label": qsTr("Automatic (DHCP)")
-                        },
-                        {
-                            "value": "auto-dns",
-                            "label": qsTr("DHCP + custom DNS")
-                        },
-                        {
-                            "value": "manual",
-                            "label": qsTr("Manual")
-                        }
-                    ]
-                    currentValue: root.mode
-                    onValueSelected: value => {
-                        return root.mode = value;
+                title: qsTr("Gateway")
+                supportingText: root.gatewayTouched && !root.gatewayValid ? qsTr(
+                                                                                "Enter a valid IPv4 gateway") :
+                                                                            ""
+                trailing: SettingsInlineField {
+                    Layout.preferredWidth: Math.min(200, root.width * 0.48)
+                    Accessible.name: qsTr("Gateway")
+                    text: root.gateway
+                    error: root.gatewayTouched && !root.gatewayValid
+                    onTextEdited: {
+                        root.gateway = text;
+                        root.gatewayTouched = true;
                     }
                 }
             }
-
-            ColumnLayout {
+        }
+    }
+    SettingsListGroup {
+        title: qsTr("IPv6")
+        visible: !!root.profile
+        SettingsValue {
+            title: qsTr("IP settings")
+            value: qsTr("Currently unavailable")
+            enabled: false
+        }
+    }
+    SettingsListGroup {
+        visible: !!root.profile
+        enabled: !root.saving && root.modeSupported
+        title: qsTr("DNS")
+        SettingsToggle {
+            title: qsTr("Custom DNS servers")
+            checked: root.customDns
+            onToggled: value => root.customDns = value
+        }
+        CollapseArea {
+            expanded: root.customDns
+            SettingsRow {
                 Layout.fillWidth: true
-                visible: root.mode === "manual"
-                spacing: Metrics.spacingM
-
-                OutlinedTextField {
-                    Layout.fillWidth: true
-                    labelText: qsTr("IPv4 address / CIDR")
-                    text: root.address
-                    errorText: root.addressTouched && !root.addressValid ? qsTr(
-                                                                               "Enter a valid IPv4 CIDR, such as 192.168.1.50/24") :
-                                                                           ""
-                    onTextChanged: root.address = text
-                    onEditingFinished: root.addressTouched = true
-                }
-
-                OutlinedTextField {
-                    Layout.fillWidth: true
-                    labelText: qsTr("Gateway")
-                    text: root.gateway
-                    errorText: root.gatewayTouched && !root.gatewayValid ? qsTr("Enter a valid IPv4 gateway") :
-                                                                           ""
-                    onTextChanged: root.gateway = text
-                    onEditingFinished: root.gatewayTouched = true
+                title: qsTr("IPv4 DNS")
+                supportingText: !root.dnsValid ? qsTr("Enter at least one valid IPv4 DNS address") : qsTr(
+                                                     "Separate addresses with commas")
+                trailing: SettingsInlineField {
+                    Layout.preferredWidth: Math.min(240, root.width * 0.48)
+                    Accessible.name: qsTr("IPv4 DNS")
+                    text: root.dns
+                    error: root.dnsTouched && !root.dnsValid
+                    onTextEdited: {
+                        root.dns = text;
+                        root.dnsTouched = true;
+                    }
                 }
             }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.mode !== "auto"
-                spacing: Metrics.spacingM
-
-                OutlinedTextField {
-                    Layout.fillWidth: true
-                    labelText: qsTr("DNS")
-                    text: root.dns
-                    errorText: root.dnsTouched && !root.dnsValid ? qsTr(
-                                                                       "Enter at least one valid IPv4 DNS address") :
-                                                                   ""
-                    onTextChanged: root.dns = text
-                    onEditingFinished: root.dnsTouched = true
-                }
+            SettingsValue {
+                title: qsTr("IPv6 DNS")
+                value: qsTr("Currently unavailable")
+                enabled: false
             }
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-            visible: root.profile && (root.dirty || root.saving)
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            MaterialLoadingIndicator {
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
-                contained: false
-                visible: root.saving
-            }
-
-            ActionButton {
-                text: qsTr("Apply")
-                iconName: "save"
-                filled: true
-                enabled: root.dirty && root.formValid && !root.saving
-                onClicked: {
-                    root.errorMessage = "";
-                    root.successMessage = "";
-                    root.saving = NetworkService.writeProfile(root.profile, {
-                                                                  "method": root.mode,
-                                                                  "address": root.address.trim(),
-                                                                  "gateway": root.gateway.trim(),
-                                                                  "dns": root.normalizeDns(root.dns),
-                                                                  "autoconnect": root.autoconnect
-                                                              });
-                }
-            }
+    }
+    SettingsListGroup {
+        title: qsTr("MAC address")
+        visible: !!root.profile
+        SettingsValue {
+            title: qsTr("Randomized MAC address")
+            value: qsTr("Currently unavailable")
+            enabled: false
+        }
+    }
+    RowLayout {
+        Layout.alignment: Qt.AlignRight
+        visible: !!root.profile
+        InlineBusyIndicator {
+            busy: root.saving
+        }
+        ActionButton {
+            text: qsTr("Apply")
+            iconName: "save"
+            filled: true
+            enabled: root.dirty && root.formValid && !root.saving && !NetworkService.busy
+            onClicked: root.apply()
         }
     }
 }

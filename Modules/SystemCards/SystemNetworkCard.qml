@@ -219,8 +219,6 @@ Item {
                 buttonHeight: 36
                 minimumWidth: parent.width
                 maximumWidth: parent.width
-                menuMinimumWidth: Math.max(190, width)
-                menuMaximumWidth: Math.max(260, width)
                 model: root.interfaceOptions
                 currentValue: root.preferredInterface
                 leadingIcon: "lan"

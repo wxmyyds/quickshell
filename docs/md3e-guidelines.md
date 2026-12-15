@@ -55,6 +55,15 @@
   `Appearance.elevation`（`blur`、`spread`、`lowOffset`/`elevatedOffset`、
   `low/elevated/strongShadowBlur`），不得在调用点硬编码新的阴影常数簇。
 
+## Surfaces and outlines
+
+- 列表项、设置行和卡片类表面的默认形态是**纯 tonal 填充**，颜色取列表项背景角色
+  （`Appearance.colors.colLayer3` 及其 `colLayer3Hover` / `colLayer3Active` 状态层），
+  **不绘制描边（border）**。层级和边界由填充色与留白表达，而不是边框线。
+- 新增描边（`border.width > 0` / `border.color`）属于视觉决策，**必须先获得用户明确同意**
+  才能加入；未经同意不得为“让轮廓更清楚”而给卡片、列表项或按钮加边框。
+- 需要更强分隔时，优先调整 tonal 层级（`colLayer1..colLayer4`）或间距，而不是描边或投影。
+
 ## Menus (dropdowns)
 
 All dropdown menus follow the KernelSU Material 3 Expressive menu contract
@@ -65,10 +74,12 @@ centralised as `Appearance.menu`:
 - **Container**: the popup itself is chromeless; a single menu group is the
   visible surface — `m3surfaceContainerLow`, outer corner
   `Appearance.rounding.group` (16dp), group vertical padding 2dp, no outline
-  border. Depth comes from the tonal `surfaceContainerLow` layer only.
+  border. Keep the soft `Appearance.menu` shadow outside the clipped list.
+  Measure the widest label with its icon/check slot and padding, then clamp
+  the result to the available bounds.
 - **Items**: min height 44dp, 12dp horizontal content padding, inset 4dp from
-  the group edge (the `Menu` horizontal padding). Unselected rows use the
-  `extraSmall` (4dp) corner; selected rows morph to the 12dp selected corner and
+  the group edge (the `Menu` horizontal padding). First and last rows use
+  12dp outer corners, with 4dp inner seams. Selected rows use 12dp corners and
   fill `tertiaryContainer` / `onTertiaryContainer` (not `secondaryContainer`).
   The selected row shows a leading check; an unselected row shows its leading
   icon in the same slot so text stays aligned.
@@ -122,8 +133,10 @@ centralised as `Appearance.menu`:
   `surfaceContainerHigh` 即恢复旧视觉，无需逐个组件改。
 - **配色生成（spec 2025）**：核心配色由内建原生引擎 `clavis-mcu` 生成，源码
   为 `third-party/material-color-utilities/`（官方 C++ 库 + 从官方 TypeScript 移植
-  的 2021/2025 动态色规范）。图片解码后用量化+官方评分取种子，再以 **Spec 2025**
-  生成全部角色，结果与 InstallerX/Android 动态色一致。不再依赖 `matugen`、Python
+  的 2021/2025 动态色规范）。图片解码后用量化+官方评分取种子，再按所选
+  「色彩标准」（默认 **Spec 2025**，仅 TonalSpot/Neutral/Vibrant/Expressive 可用，
+  其余风格固定回退 Spec 2021，与 InstallerX 一致）生成全部角色，结果与
+  InstallerX/Android 动态色一致。不再依赖 `matugen`、Python
   或网络。生成脚本为 `scripts/theme/generate_theme_colors.sh`；种子与方案逻辑见
   `core/mcutool/`。
 - **例外（固定叠加色）**：内容叠加在地图/壁纸/锁屏图像上的颜色、主题预览稿的

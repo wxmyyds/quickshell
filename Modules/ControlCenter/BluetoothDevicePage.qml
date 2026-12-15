@@ -5,7 +5,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets.common
 
-StyledFlickable {
+SettingsListPage {
     id: root
 
     property string deviceAddress: ""
@@ -16,30 +16,28 @@ StyledFlickable {
                                                             || candidate.adapterId === root.deviceAdapterId);
     }) || null
     readonly property string pageTitle: root.device ? root.device.name : qsTr("Bluetooth device")
-    readonly property bool deviceChanging: root.device && (root.device.connecting
-                                                           || root.device.disconnecting
-                                                           || root.device.pairing)
+    readonly property bool deviceChanging: !!root.device && (root.device.connecting || root.device.disconnecting
+                                                             || root.device.pairing)
 
     signal returnRequested
 
-    function statusText() {
-        if (!root.device)
-            return "";
-
-        if (root.device.blocked)
-            return qsTr("Blocked");
-
-        if (root.device.connecting)
-            return qsTr("Connecting…");
-
-        if (root.device.disconnecting)
-            return qsTr("Disconnecting…");
-
-        if (root.device.connected)
-            return root.device.batteryAvailable ? qsTr("Connected · %1%").arg(root.device.batteryLevel) : qsTr(
-                                                      "Connected");
-
-        return qsTr("Saved");
+    readonly property string deviceType: {
+        switch (BluetoothDeviceIcon.iconName(root.device)) {
+        case "headphones":
+            return qsTr("Headphones");
+        case "speaker":
+            return qsTr("Audio");
+        case "keyboard":
+            return qsTr("Keyboard");
+        case "mouse":
+            return qsTr("Input");
+        case "smartphone":
+            return qsTr("Phone");
+        case "computer":
+            return qsTr("Computer");
+        default:
+            return qsTr("Unknown");
+        }
     }
 
     function ensureDeviceAvailable() {
@@ -47,9 +45,6 @@ StyledFlickable {
             root.returnRequested();
     }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
     onDeviceChanged: root.ensureDeviceAvailable()
     Component.onCompleted: {
         root.pageReady = true;
@@ -70,143 +65,73 @@ StyledFlickable {
         target: BluetoothService
     }
 
-    ColumnLayout {
-        id: contentColumn
-
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingL
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            visible: BluetoothService.lastError.length > 0
-            tone: "error"
-            message: BluetoothService.lastError
+    banner: InlineStatusBanner {
+        visible: BluetoothService.lastError.length > 0
+        tone: "error"
+        message: BluetoothService.lastError
+    }
+    SettingsListGroup {
+        title: qsTr("Device")
+        SettingsValue {
+            title: qsTr("Address")
+            value: root.device?.address || "—"
         }
+        SettingsValue {
+            title: qsTr("Type")
+            value: root.deviceType
+        }
+        SettingsValue {
+            title: qsTr("Battery")
+            value: root.device?.batteryAvailable ? qsTr("%1%").arg(root.device.batteryLevel) : qsTr(
+                                                       "Unavailable")
 
-        SettingsSection {
-            Layout.fillWidth: true
-
-            SettingsRow {
-                Layout.fillWidth: true
-                iconName: BluetoothDeviceIcon.iconName(root.device)
-                title: root.statusText()
-                highlighted: root.device ? root.device.connected : false
-
-                trailing: ActionButton {
-                    visible: root.device !== null
-                    enabled: root.device && BluetoothService.enabled && !BluetoothService.busy &&
-                             !root.deviceChanging && (!root.device.blocked || root.device.connected)
-                    filled: root.device ? !root.device.connected : false
-                    iconName: root.device && root.device.connected ? "link_off" : "link"
-                    text: root.device && root.device.connected ? qsTr("Disconnect") : qsTr("Connect")
-                    onClicked: {
-                        if (!root.device)
-                            return;
-
-                        if (root.device.connected)
-                            BluetoothService.disconnectDevice(root.device);
-                        else
-                            BluetoothService.connectDevice(root.device);
-                    }
-                }
-            }
-
-            SettingsActionRow {
-                Layout.fillWidth: true
-                enabled: root.device !== null && !BluetoothService.busy
-                iconName: "delete"
-                text: qsTr("Forget device")
-                trailingIconName: ""
-                onClicked: forgetDialog.open()
+        }
+        SettingsValue {
+            title: qsTr("Adapter")
+            value: root.device?.adapterId || "—"
+        }
+    }
+    SettingsListGroup {
+        title: qsTr("Connection", "Bluetooth settings section")
+        enabled: root.device !== null && BluetoothService.enabled && !BluetoothService.busy
+        SettingsToggle {
+            title: qsTr("Connected")
+            checked: !!root.device?.connected
+            supportingText: root.device?.connecting ? qsTr("Connecting…") : root.device?.disconnecting ? qsTr(
+                                                                                                             "Disconnecting…") :
+                                                                                                         root.device
+                                                                                                         ?.blocked
+                                                                                                         ? qsTr("Blocked") :
+                                                                                                           ""
+            enabled: !root.deviceChanging && (!root.device?.blocked || checked)
+            onToggled: value => {
+                if (value)
+                    BluetoothService.connectDevice(root.device);
+                else
+                    BluetoothService.disconnectDevice(root.device);
             }
         }
-
-        SettingsSection {
-            Layout.fillWidth: true
-            title: qsTr("Connection", "Bluetooth settings section")
-            iconName: "link"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Trusted device")
-
-                trailing: StyledSwitch {
-                    checked: root.device ? root.device.trusted : false
-                    enabled: root.device !== null && !BluetoothService.busy
-                    Accessible.name: qsTr("Trusted device")
-                    onToggled: {
-                        if (root.device)
-                            BluetoothService.setDeviceTrusted(root.device, checked);
-                    }
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Block device")
-
-                trailing: StyledSwitch {
-                    checked: root.device ? root.device.blocked : false
-                    enabled: root.device !== null && !BluetoothService.busy
-                    Accessible.name: qsTr("Block device")
-                    onToggled: {
-                        if (root.device)
-                            BluetoothService.setDeviceBlocked(root.device, checked);
-                    }
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Allow wake")
-
-                trailing: StyledSwitch {
-                    checked: root.device ? root.device.wakeAllowed : false
-                    enabled: root.device !== null && !BluetoothService.busy
-                    Accessible.name: qsTr("Allow device to wake the system")
-                    onToggled: {
-                        if (root.device)
-                            BluetoothService.setDeviceWakeAllowed(root.device, checked);
-                    }
-                }
-            }
+        SettingsToggle {
+            title: qsTr("Trusted device")
+            checked: !!root.device?.trusted
+            onToggled: value => BluetoothService.setDeviceTrusted(root.device, value)
         }
-
-        SettingsSection {
+        SettingsToggle {
+            title: qsTr("Block device")
+            checked: !!root.device?.blocked
+            onToggled: value => BluetoothService.setDeviceBlocked(root.device, value)
+        }
+        SettingsToggle {
+            title: qsTr("Allow wake")
+            checked: !!root.device?.wakeAllowed
+            onToggled: value => BluetoothService.setDeviceWakeAllowed(root.device, value)
+        }
+        SettingsRow {
             Layout.fillWidth: true
-            title: qsTr("Device information")
-            iconName: "info"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Battery")
-                supportingText: root.device && root.device.batteryAvailable ? qsTr("%1%").arg(root.device.batteryLevel) :
-                                                                              qsTr("Unavailable")
-
-                trailing: ThinReadOnlySlider {
-                    visible: root.device && root.device.batteryAvailable
-                    Layout.preferredWidth: visible ? Math.min(180, Math.max(80, root.width * 0.28)) : 0
-                    value: root.device && root.device.batteryAvailable ? root.device.battery : 0
-                    Accessible.name: root.device && root.device.batteryAvailable ? qsTr(
-                                                                                       "Device battery %1%").arg(
-                                                                                       root.device.batteryLevel) :
-                                                                                   qsTr("Device battery unavailable")
-                }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Address")
-                supportingText: root.device ? root.device.address : ""
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Adapter")
-                supportingText: root.device ? root.device.adapterId : ""
-            }
+            iconName: "delete"
+            title: qsTr("Forget device")
+            interactive: true
+            onClicked: forgetDialog.open()
         }
     }
 

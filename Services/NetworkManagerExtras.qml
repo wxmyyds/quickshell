@@ -65,7 +65,7 @@ Singleton {
         frequencyProcess.command = [];
     }
 
-    function createHiddenWifi(ssid, hidden, secure, password, callback) {
+    function createHiddenWifi(ssid, hidden, secure, password, callback, options) {
         if (root.busy) {
             if (callback)
                 callback(false, null, qsTr("Another supplementary network operation is already in progress"));
@@ -73,17 +73,19 @@ Singleton {
             return false;
         }
         root.lastError = "";
-        root._ssid = String(ssid || "").trim();
+        root._ssid = options ? String(ssid || "") : String(ssid || "").trim();
         root._connectionName = "Clavis Wi-Fi " + Date.now();
         root._secure = !!secure;
         root._password = root._secure ? String(password || "") : "";
         root._addCallback = callback;
         root._addStarted = false;
         const args = ["nmcli", "--wait", "30", "connection", "add", "type", "wifi", "con-name", root._connectionName,
-                      "ifname", "*", "ssid", root._ssid, "--", "802-11-wireless.hidden", hidden ? "yes" :
-                                                                                                  "no"];
-        if (root._secure)
-            args.push("802-11-wireless-security.key-mgmt", "wpa-psk");
+                      "ifname", options?.deviceName || "*", "ssid", root._ssid, "--", "802-11-wireless.hidden",
+                      hidden ? "yes" : "no"];
+        if (root._secure || options?.keyMgmt)
+            args.push("802-11-wireless-security.key-mgmt", options?.keyMgmt || "wpa-psk");
+        if (options?.changes)
+            args.push(...options.changes);
 
         addProcess.command = args;
         addProcess.running = true;

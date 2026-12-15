@@ -1,209 +1,151 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
-import qs.Services
 import qs.Widgets.common
+import qs.Services
 
-StyledFlickable {
-    id: root
-
+SettingsListPage {
+    Component.onCompleted: ClipboardService.loadHistoryConfig()
     function closeChildWindows() {
         appStylePicker.closeMenu();
         appOrderPicker.closeMenu();
         clipboardStylePicker.closeMenu();
         enginePicker.closeMenu();
     }
+    SettingsListGroup {
+        id: searchSection0
+        Layout.fillWidth: true
 
-    Component.onCompleted: ClipboardService.loadHistoryConfig()
+        title: searchAnchor0.title
+        SettingsSearchAnchor {
+            id: searchAnchor0
+            target: searchSection0
+            declaration:
+                '{"id":"general.spotlight.section.applications","route":"general.spotlight","title":"Applications","context":"SpotlightPage","icon":"search","aliases":[]}'
+        }
 
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin * 2
-
-    ColumnLayout {
-        id: contentColumn
-
-        width: Math.min(640, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-
-        SettingsSection {
-            id: searchSection0
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor0.title
-            SettingsSearchAnchor {
-                id: searchAnchor0
-                target: searchSection0
-                declaration:
-                    '{"id":"general.spotlight.section.applications","route":"general.spotlight","title":"Applications","context":"SpotlightPage","icon":"search","aliases":[]}'
-            }
-            iconName: "apps"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Layout")
-
-                trailing: SearchSelectMenuField {
-                    id: appStylePicker
-
-                    Layout.preferredWidth: 220
-                    options: [
-                        {
-                            value: "list",
-                            label: qsTr("List")
-                        },
-                        {
-                            value: "grid",
-                            label: qsTr("Grid")
-                        }
-                    ]
-                    value: UiPreferences.spotlightAppStyle
-                    closeOnAccept: true
-                    Accessible.name: qsTr("Application layout")
-                    onAccepted: value => UiPreferences.setSpotlightAppStyle(value)
+        SettingsChoice {
+            id: appStylePicker
+            title: qsTr("Layout")
+            options: [
+                {
+                    value: "list",
+                    label: qsTr("List")
+                },
+                {
+                    value: "grid",
+                    label: qsTr("Grid")
                 }
+            ]
+            value: UiPreferences.spotlightAppStyle
+            onAccepted: value => UiPreferences.setSpotlightAppStyle(value)
+        }
+        SettingsChoice {
+            id: appOrderPicker
+            title: qsTr("Application order")
+            options: [
+                {
+                    value: "smart",
+                    label: qsTr("Smart")
+                },
+                {
+                    value: "most-used",
+                    label: qsTr("Most used")
+                },
+                {
+                    value: "recently-used",
+                    label: qsTr("Recently used")
+                },
+                {
+                    value: "name",
+                    label: qsTr("Name")
+                }
+            ]
+            value: UiPreferences.spotlightAppOrder
+            onAccepted: value => UiPreferences.setSpotlightAppOrder(value)
+        }
+    }
+
+    SettingsListGroup {
+        id: searchSection1
+        Layout.fillWidth: true
+
+        title: searchAnchor1.title
+        SettingsSearchAnchor {
+            id: searchAnchor1
+            target: searchSection1
+            declaration:
+                '{"id":"general.spotlight.section.web-search","route":"general.spotlight","title":"Web search","context":"SpotlightPage","icon":"search","aliases":[]}'
+        }
+
+        SettingsChoice {
+            id: enginePicker
+            title: qsTr("Search engine")
+            options: SpotlightSearchService.searchEngines
+            value: UiPreferences.spotlightSearchEngine
+            valueRole: "id"
+            onAccepted: value => {
+                return UiPreferences.setSpotlightSearchEngine(value);
             }
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Application order")
-                trailing: SearchSelectMenuField {
-                    id: appOrderPicker
-                    Layout.preferredWidth: 220
-                    options: [
-                        {
-                            value: "smart",
-                            label: qsTr("Smart")
-                        },
-                        {
-                            value: "most-used",
-                            label: qsTr("Most used")
-                        },
-                        {
-                            value: "recently-used",
-                            label: qsTr("Recently used")
-                        },
-                        {
-                            value: "name",
-                            label: qsTr("Name")
-                        }
-                    ]
-                    value: UiPreferences.spotlightAppOrder
-                    closeOnAccept: true
-                    Accessible.name: qsTr("Application order")
-                    onAccepted: value => UiPreferences.setSpotlightAppOrder(value)
+            leadingDelegate: Component {
+                Image {
+                    property var optionData: null
+                    source: optionData ? Qt.resolvedUrl("../../assets/icons/search-engines/"
+                                                        + optionData.icon) : ""
+                    sourceSize.width: Metrics.iconM * 2
+                    sourceSize.height: Metrics.iconM * 2
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
                 }
             }
         }
+    }
 
-        SettingsSection {
-            id: searchSection1
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor1.title
-            SettingsSearchAnchor {
-                id: searchAnchor1
-                target: searchSection1
-                declaration:
-                    '{"id":"general.spotlight.section.web-search","route":"general.spotlight","title":"Web search","context":"SpotlightPage","icon":"search","aliases":[]}'
-            }
-            iconName: "language"
+    SettingsListGroup {
+        id: searchSection2
+        Layout.fillWidth: true
 
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Search engine")
-
-                trailing: SearchSelectMenuField {
-                    id: enginePicker
-
-                    Layout.preferredWidth: 220
-                    options: SpotlightSearchService.searchEngines
-                    value: UiPreferences.spotlightSearchEngine
-                    textRole: "label"
-                    valueRole: "id"
-                    closeOnAccept: true
-                    leadingWidth: Metrics.iconM
-                    Accessible.name: qsTr("Search engine")
-                    onAccepted: value => {
-                        return UiPreferences.setSpotlightSearchEngine(value);
-                    }
-
-                    leadingDelegate: Component {
-                        Image {
-                            property var optionData: null
-
-                            source: optionData ? Qt.resolvedUrl("../../assets/icons/search-engines/"
-                                                                + optionData.icon) : ""
-                            sourceSize.width: Metrics.iconM * 2
-                            sourceSize.height: Metrics.iconM * 2
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                        }
-                    }
-                }
-            }
+        title: searchAnchor2.title
+        SettingsSearchAnchor {
+            id: searchAnchor2
+            target: searchSection2
+            declaration:
+                '{"id":"general.spotlight.section.clipboard","route":"general.spotlight","title":"Clipboard","context":"SpotlightPage","icon":"search","aliases":[]}'
         }
 
-        SettingsSection {
-            id: searchSection2
-            Layout.fillWidth: true
-            flat: true
-            title: searchAnchor2.title
-            SettingsSearchAnchor {
-                id: searchAnchor2
-                target: searchSection2
-                declaration:
-                    '{"id":"general.spotlight.section.clipboard","route":"general.spotlight","title":"Clipboard","context":"SpotlightPage","icon":"search","aliases":[]}'
-            }
-            iconName: "content_paste"
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("Layout")
-                trailing: SearchSelectMenuField {
-                    id: clipboardStylePicker
-                    Layout.preferredWidth: 220
-                    options: [
-                        {
-                            value: "default",
-                            label: qsTr("Default")
-                        },
-                        {
-                            value: "details",
-                            label: qsTr("Details")
-                        }
-                    ]
-                    value: UiPreferences.spotlightClipboardStyle
-                    closeOnAccept: true
-                    Accessible.name: qsTr("Clipboard layout")
-                    onAccepted: value => UiPreferences.setSpotlightClipboardStyle(value)
+        SettingsChoice {
+            id: clipboardStylePicker
+            title: qsTr("Layout")
+            options: [
+                {
+                    value: "default",
+                    label: qsTr("Default")
+                },
+                {
+                    value: "details",
+                    label: qsTr("Details")
                 }
-            }
-
-            SettingsRow {
-                Layout.fillWidth: true
-                title: qsTr("History limit")
-                supportingText: qsTr("Oldest items are removed when new content is saved.")
-
-                trailing: MaterialStepper {
-                    from: 50
-                    to: 750
-                    stepSize: 50
-                    value: ClipboardService.historyLimit
-                    enabled: ClipboardService.historyConfigLoaded
-                    busy: ClipboardService.historyConfigBusy
-                    Accessible.name: qsTr("History limit")
-                    onValueModified: value => ClipboardService.setHistoryLimit(value)
-                }
-            }
-
-            InlineStatusBanner {
-                Layout.fillWidth: true
-                visible: ClipboardService.historyConfigError !== null
-                tone: "error"
-                message: ClipboardService.historyConfigError ? ClipboardService.historyConfigError.message :
-                                                               ""
-            }
+            ]
+            value: UiPreferences.spotlightClipboardStyle
+            onAccepted: value => UiPreferences.setSpotlightClipboardStyle(value)
         }
+
+        SettingsSlider {
+            title: qsTr("History limit")
+            from: 50
+            to: 750
+            stepSize: 50
+            value: ClipboardService.historyLimit
+            enabled: ClipboardService.historyConfigLoaded && !ClipboardService.historyConfigBusy
+            onCommitted: value => ClipboardService.setHistoryLimit(value)
+        }
+    }
+    InlineStatusBanner {
+        Layout.fillWidth: true
+        visible: !!ClipboardService.historyConfigError
+        tone: "error"
+        message: ClipboardService.historyConfigError?.message || ""
     }
 }

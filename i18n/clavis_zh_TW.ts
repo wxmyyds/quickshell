@@ -4,6 +4,16 @@
 <context>
     <name>AccountPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/AccountPage.qml" line="170"/>
+        <source>Account</source>
+        <translation>賬號</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AccountPage.qml" line="212"/>
+        <source>Choose banner color</source>
+        <translation>選擇橫幅顏色</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/AccountPage.qml" line="78"/>
         <source>Unknown</source>
         <translation>未知</translation>
@@ -386,6 +396,46 @@
 </context>
 <context>
     <name>AdvancedPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="228"/>
+        <source>%1 / %2 (%3%)</source>
+        <translation>%1 / %2 (%3%)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="339"/>
+        <source>Add template</source>
+        <translation>新增模板</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="260"/>
+        <source>Backup</source>
+        <translation>備份</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="163"/>
+        <source>Default cloud storage</source>
+        <translation>預設雲端儲存</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="207"/>
+        <source>Manage cloud storage</source>
+        <translation>管理雲端儲存</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="237"/>
+        <source>Refresh cloud storage information</source>
+        <translation>重新整理雲端儲存資訊</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="225"/>
+        <source>Storage used</source>
+        <translation>已用空間</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="141"/>
+        <source>Theme templates</source>
+        <translation>主題模板</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="25"/>
         <source>This cloud storage is read-only and cannot be set as default</source>
@@ -796,6 +846,11 @@
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AutostartPage.qml" line="15"/>
+        <source>Add application</source>
+        <translation>新增應用程式</translation>
+    </message>
 </context>
 <context>
     <name>AutostartService</name>
@@ -939,6 +994,21 @@
 <context>
     <name>BackupSetupPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="70"/>
+        <source>Backup folders</source>
+        <translation>備份資料夾</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="45"/>
+        <source>Computer backup location</source>
+        <translation>計算機備份位置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="48"/>
+        <source>No writable cloud storage configured</source>
+        <translation>尚未設定可寫入的雲端儲存</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/BackupSetupPage.qml" line="53"/>
         <source>Computer backup</source>
         <translation>電腦備份</translation>
@@ -997,6 +1067,16 @@
 </context>
 <context>
     <name>BackupTaskPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupTaskPage.qml" line="137"/>
+        <source>Backup progress</source>
+        <translation>備份進度</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupTaskPage.qml" line="218"/>
+        <source>Elapsed time</source>
+        <translation>經過時間</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/BackupTaskPage.qml" line="34"/>
         <source>Folder %1 / %2</source>
@@ -1618,6 +1698,56 @@ Bluetooth</source>
 <context>
     <name>BluetoothDevicePage</name>
     <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="29"/>
+        <source>Audio</source>
+        <translation>音訊</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="37"/>
+        <source>Computer</source>
+        <translation>計算機</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="95"/>
+        <source>Connection</source>
+        <translation>連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="74"/>
+        <source>Device</source>
+        <translation>裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="27"/>
+        <source>Headphones</source>
+        <translation>耳機</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="33"/>
+        <source>Input</source>
+        <translation>輸入</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="31"/>
+        <source>Keyboard</source>
+        <translation>鍵盤</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="35"/>
+        <source>Phone</source>
+        <translation>手機</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="80"/>
+        <source>Type</source>
+        <translation>型別</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="39"/>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/BluetoothDevicePage.qml" line="18"/>
         <source>Bluetooth device</source>
         <translation>藍牙裝置</translation>
@@ -1763,6 +1893,11 @@ Bluetooth</source>
 </context>
 <context>
     <name>BluetoothPairingPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/BluetoothPairingPage.qml" line="25"/>
+        <source>Bluetooth is off</source>
+        <translation>藍牙已關閉</translation>
+    </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1993"/>
         <source>Nearby devices</source>
@@ -2038,6 +2173,11 @@ Bluetooth</source>
 <context>
     <name>CloudRemoteManagerWindow</name>
     <message>
+        <location filename="../Modules/ControlCenter/CloudRemoteManagerWindow.qml" line="145"/>
+        <source>%1 (read-only)</source>
+        <translation>%1（唯讀）</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/CloudRemoteManagerWindow.qml" line="47"/>
         <source>Could not start deleting the cloud storage configuration</source>
         <translation>無法開始刪除雲端儲存設定</translation>
@@ -2096,6 +2236,16 @@ Bluetooth</source>
 </context>
 <context>
     <name>CloudRemoteWizard</name>
+    <message>
+        <location filename="../Modules/ControlCenter/CloudRemoteWizard.qml" line="192"/>
+        <source>Could not submit the configuration answer</source>
+        <translation>無法提交設定回覆</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/CloudRemoteWizard.qml" line="385"/>
+        <source>No matching services</source>
+        <translation>沒有相符的服務</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/CloudRemoteWizard.qml" line="99"/>
         <source>Name cannot be empty</source>
@@ -2410,6 +2560,16 @@ Bluetooth</source>
 <context>
     <name>ComputerBackupWindow</name>
     <message>
+        <location filename="../Modules/ControlCenter/ComputerBackupWindow.qml" line="266"/>
+        <source>Could not restart backup. Check your cloud storage and selected folders.</source>
+        <translation>無法重新啟動備份。請檢查雲端儲存空間和所選資料夾。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerBackupWindow.qml" line="252"/>
+        <source>Could not start backup. Check your cloud storage and selected folders.</source>
+        <translation>無法啟動備份。請檢查雲端儲存空間和所選資料夾。</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/ComputerBackupWindow.qml" line="37"/>
         <source>Desktop</source>
         <translation>桌面</translation>
@@ -2472,6 +2632,26 @@ Bluetooth</source>
 </context>
 <context>
     <name>ConnectedDevicesPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="80"/>
+        <source>Accept pairing requests from other devices</source>
+        <translation>接受其他裝置的配對請求</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="73"/>
+        <source>Let other devices find this one</source>
+        <translation>讓其他裝置可以發現此裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="46"/>
+        <source>Not connected</source>
+        <translation>未連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="89"/>
+        <source>Paired devices</source>
+        <translation>已配對的裝置</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="19"/>
         <source>No Bluetooth adapter detected or BlueZ is unavailable</source>
@@ -2555,6 +2735,11 @@ Bluetooth</source>
         <source>Allow pairing</source>
         <translation>允許配對</translation>
     </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ConnectedDevicesPage.qml" line="50"/>
+        <source>Connected devices</source>
+        <translation>已連線裝置</translation>
+    </message>
 </context>
 <context>
     <name>ControlCenterService</name>
@@ -2572,6 +2757,21 @@ Bluetooth</source>
 </context>
 <context>
     <name>ControlCenterWindow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="362"/>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="418"/>
+        <source>Could not load %1</source>
+        <translation>無法載入「%1」</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="335"/>
+        <source>Search settings</source>
+        <translation>搜尋設定</translation>
+    </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1961"/>
         <source>Account</source>
@@ -2607,16 +2807,6 @@ Bluetooth</source>
         <location filename="../Services/ControlCenterService.qml" line="44"/>
         <source>Settings</source>
         <translation>設定</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="301"/>
-        <source>Path copied</source>
-        <translation>路徑已複製</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/ControlCenterWindow.qml" line="301"/>
-        <source>config file</source>
-        <translation>配置檔案</translation>
     </message>
 </context>
 <context>
@@ -3025,6 +3215,11 @@ Bluetooth</source>
 <context>
     <name>DefaultApplicationsService</name>
     <message>
+        <location filename="../Services/DefaultApplicationsService.qml" line="285"/>
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
         <location filename="../Services/DefaultApplicationsService.qml" line="19"/>
         <source>Web browser</source>
         <translation>網路瀏覽器</translation>
@@ -3396,6 +3591,46 @@ Bluetooth</source>
 <context>
     <name>DisplayAdvancedSettings</name>
     <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="191"/>
+        <source>Add column width</source>
+        <translation>新增欄寬</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="11"/>
+        <source>Advanced settings</source>
+        <translation>進階設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="102"/>
+        <source>Custom</source>
+        <translation>自定義</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="163"/>
+        <source>Pixels</source>
+        <translation>像素</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="150"/>
+        <source>Preset column width %1</source>
+        <translation>預設欄寬 %1</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="159"/>
+        <source>Proportion</source>
+        <translation>比例</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="174"/>
+        <source>Proportion (1 = full width)</source>
+        <translation>比例（1 = 全寬）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="155"/>
+        <source>Remove column width</source>
+        <translation>移除欄寬</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="18"/>
         <location filename="../Modules/ControlCenter/DisplayAdvancedSettings.qml" line="21"/>
         <source>Focus at Startup</source>
@@ -3587,6 +3822,11 @@ Bluetooth</source>
 </context>
 <context>
     <name>DisplayConfigurationPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/DisplayConfigurationPage.qml" line="111"/>
+        <source>No displays</source>
+        <translation>沒有顯示器</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/DisplayConfigurationPage.qml" line="54"/>
         <source>Display configuration</source>
@@ -3786,6 +4026,11 @@ Bluetooth</source>
 <context>
     <name>DisplaysPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/DisplaysPage.qml" line="9"/>
+        <source>Gamma</source>
+        <translation>伽瑪</translation>
+    </message>
+    <message>
         <location filename="../Common/generated/SearchCatalog.js" line="1980"/>
         <source>Display configuration</source>
         <translation>顯示器設定</translation>
@@ -3944,6 +4189,16 @@ Bluetooth</source>
 </context>
 <context>
     <name>DockPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/DockPage.qml" line="12"/>
+        <source>Dock</source>
+        <translation>Dock</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/DockPage.qml" line="84"/>
+        <source>Magnification (%)</source>
+        <translation>放大比例 (%)</translation>
+    </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2004"/>
         <source>Appearance</source>
@@ -4595,6 +4850,56 @@ Temperature: %4</source>
 <context>
     <name>GammaControlPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="85"/>
+        <source>Contrast (%)</source>
+        <translation>對比度 (%)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="251"/>
+        <source>Day temperature (K)</source>
+        <translation>日間色溫 (K)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="77"/>
+        <source>Gamma (%)</source>
+        <translation>伽瑪 (%)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="207"/>
+        <source>Latitude (°)</source>
+        <translation>緯度 (°)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="207"/>
+        <source>Longitude (°)</source>
+        <translation>經度 (°)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="127"/>
+        <source>Night temperature (K)</source>
+        <translation>夜間色溫 (K)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="93"/>
+        <source>Software dimming (%)</source>
+        <translation>軟體調暗 (%)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="260"/>
+        <source>Transition duration (min)</source>
+        <translation>過渡時間（分鐘）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="60"/>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="66"/>
+        <source>Eye comfort</source>
+        <translation>護眼模式</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="36"/>
         <source>The compositor does not provide Gamma control</source>
         <translation>合成器未提供 Gamma 控制</translation>
@@ -4758,9 +5063,34 @@ Temperature: %4</source>
         <source>Next transition</source>
         <translation>下次轉換</translation>
     </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="120"/>
+        <source>All-day temperature (K)</source>
+        <translation>全天候色溫 (K)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GammaControlPage.qml" line="146"/>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
 </context>
 <context>
     <name>GeneralBarPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="47"/>
+        <source>Bar</source>
+        <translation>頂欄</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="238"/>
+        <source>Back to bar settings</source>
+        <translation>返回頂欄設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="15"/>
+        <source>Bar components</source>
+        <translation>頂欄元件</translation>
+    </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2010"/>
         <source>Position</source>
@@ -4878,6 +5208,16 @@ Temperature: %4</source>
 </context>
 <context>
     <name>GeneralEffectsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralEffectsPage.qml" line="55"/>
+        <source>Background opacity (%)</source>
+        <translation>背景不透明度 (%)</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralEffectsPage.qml" line="10"/>
+        <source>Transparency and blur</source>
+        <translation>透明度與模糊</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralEffectsPage.qml" line="25"/>
         <source>Background effects</source>
@@ -5034,6 +5374,31 @@ Temperature: %4</source>
 </context>
 <context>
     <name>GeneralSidebarPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="454"/>
+        <source>%1 ms</source>
+        <translation>%1 毫秒</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="105"/>
+        <source>%1 · Currently unavailable</source>
+        <translation>%1 · 目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="558"/>
+        <source>Grid</source>
+        <translation>網格</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="16"/>
+        <source>Sidebar cards</source>
+        <translation>側欄卡片</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="215"/>
+        <source>Arrangement</source>
+        <translation>排列方式</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="29"/>
         <location filename="../Modules/ControlCenter/GeneralSidebarPage.qml" line="649"/>
@@ -5365,6 +5730,31 @@ Temperature: %4</source>
 </context>
 <context>
     <name>HorizontalClockPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="147"/>
+        <source>Hour ones</source>
+        <translation>小時個位</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="143"/>
+        <source>Hour tens</source>
+        <translation>小時十位</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="159"/>
+        <source>Minute ones</source>
+        <translation>分鐘個位</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="155"/>
+        <source>Minute tens</source>
+        <translation>分鐘十位</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HorizontalClockPage.qml" line="136"/>
+        <source>Position and color</source>
+        <translation>位置和顏色</translation>
+    </message>
     <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2021"/>
         <source>Horizontal clock style</source>
@@ -5740,6 +6130,29 @@ Temperature: %4</source>
         <location filename="../Modules/Keystone/Hub/HubContent.qml" line="71"/>
         <source>Weather</source>
         <translation>天氣</translation>
+    </message>
+</context>
+<context>
+    <name>IdleStageSettings</name>
+    <message>
+        <location filename="../Modules/ControlCenter/IdleStageSettings.qml" line="39"/>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/IdleStageSettings.qml" line="101"/>
+        <source>Wait time (seconds)</source>
+        <translation>等待時間（秒）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/IdleStageSettings.qml" line="105"/>
+        <source>Enter a whole number from 0 to 86400.</source>
+        <translation>請輸入 0 到 86400 之間的整數。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/IdleStageSettings.qml" line="135"/>
+        <source>Dimmed brightness (% of current)</source>
+        <translation>調暗後亮度（目前亮度的百分比）</translation>
     </message>
 </context>
 <context>
@@ -6225,6 +6638,41 @@ Temperature: %4</source>
 <context>
     <name>LanguageAndRegionPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="16"/>
+        <source>Location</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="198"/>
+        <source>Region</source>
+        <translation>地區</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="237"/>
+        <source>Services</source>
+        <translation>服務</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="129"/>
+        <source>Weather location</source>
+        <translation>天氣位置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="66"/>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="65"/>
+        <source>MapTiler API key</source>
+        <translation>MapTiler API 金鑰</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/LanguageAndRegionPage.qml" line="65"/>
+        <source>OpenWeather API key</source>
+        <translation>OpenWeather API 金鑰</translation>
+    </message>
+    <message>
         <location filename="../Common/generated/SearchCatalog.js" line="2030"/>
         <source>Language</source>
         <translation>語言</translation>
@@ -6339,6 +6787,11 @@ Temperature: %4</source>
 </context>
 <context>
     <name>LocationPicker</name>
+    <message>
+        <location filename="../Modules/ControlCenter/LocationPicker.qml" line="205"/>
+        <source>Return to saved location</source>
+        <translation>返回已儲存位置</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/LocationPicker.qml" line="41"/>
         <source>Enter latitude and longitude</source>
@@ -6485,19 +6938,9 @@ Temperature: %4</source>
 <context>
     <name>MapTilerApiSettingsCard</name>
     <message>
-        <location filename="../Modules/ControlCenter/MapTilerApiSettingsCard.qml" line="10"/>
-        <source>Enter MapTiler API key</source>
-        <translation>輸入 MapTiler API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/MapTilerApiSettingsCard.qml" line="11"/>
+        <location filename="../Modules/ControlCenter/MapTilerApiSettingsCard.qml" line="7"/>
         <source>Enter a valid MapTiler API key</source>
         <translation>請輸入有效的 MapTiler API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/MapTilerApiSettingsCard.qml" line="12"/>
-        <source>Remove the MapTiler API key from the system keyring</source>
-        <translation>從系統金鑰環移除 MapTiler API key</translation>
     </message>
 </context>
 <context>
@@ -6531,6 +6974,16 @@ Temperature: %4</source>
 </context>
 <context>
     <name>ThemeTemplateAddWindow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="108"/>
+        <source>Duplicate template ID</source>
+        <translation>模板 ID 重複</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="108"/>
+        <source>Invalid template ID</source>
+        <translation>模板 ID 無效</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/ThemeTemplateAddWindow.qml" line="74"/>
         <source>Add theme template</source>
@@ -6781,6 +7234,16 @@ Network</source>
 <context>
     <name>NetworkConfigWindow</name>
     <message>
+        <location filename="../Modules/ControlCenter/NetworkConfigWindow.qml" line="24"/>
+        <source>All saved networks</source>
+        <translation>所有已儲存的網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConfigWindow.qml" line="28"/>
+        <source>Connection settings: %1</source>
+        <translation>連線設定：%1</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/NetworkConfigWindow.qml" line="119"/>
         <source>Saved networks</source>
         <translation>已儲存網路</translation>
@@ -6794,6 +7257,11 @@ Network</source>
         <location filename="../Modules/ControlCenter/NetworkConfigWindow.qml" line="176"/>
         <source>Add network</source>
         <translation>新增網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConfigWindow.qml" line="26"/>
+        <source>Connect to “%1”</source>
+        <translation>連線至「%1」</translation>
     </message>
 </context>
 <context>
@@ -7032,6 +7500,41 @@ Network</source>
 <context>
     <name>NetworkPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="168"/>
+        <source>All saved networks</source>
+        <translation>所有已儲存的網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="223"/>
+        <source>Connection</source>
+        <translation>連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="226"/>
+        <source>Connection settings</source>
+        <translation>連線設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="17"/>
+        <source>Current network</source>
+        <translation>當前網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="235"/>
+        <source>Disconnect</source>
+        <translation>斷開</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="227"/>
+        <source>IPv4, DNS</source>
+        <translation>IPv4、DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkPage.qml" line="277"/>
+        <source>Available networks</source>
+        <translation>可用網路</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/NetworkPage.qml" line="45"/>
         <source>Sign-in required</source>
         <translation>需要登入</translation>
@@ -7210,6 +7713,81 @@ Network</source>
 </context>
 <context>
     <name>NetworkProfileEditor</name>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="356"/>
+        <source>Custom DNS servers</source>
+        <translation>自定義 DNS 伺服器</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="294"/>
+        <source>DHCP</source>
+        <translation>DHCP</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="287"/>
+        <source>DHCP obtains an address automatically; static uses the fields below</source>
+        <translation>DHCP 自動獲取地址；靜態使用下方欄位</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="311"/>
+        <source>For example 192.168.1.50/24</source>
+        <translation>例如 192.168.1.50/24</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="308"/>
+        <source>IP address / prefix</source>
+        <translation>IP 地址 / 字首</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="286"/>
+        <source>IP settings</source>
+        <translation>IP 設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="363"/>
+        <source>IPv4 DNS</source>
+        <translation>IPv4 DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="379"/>
+        <source>IPv6 DNS</source>
+        <translation>IPv6 DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="385"/>
+        <source>MAC address</source>
+        <translation>MAC 地址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="364"/>
+        <source>Separate addresses with commas</source>
+        <translation>使用半形逗號分隔位址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="298"/>
+        <source>Static</source>
+        <translation>靜態</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="379"/>
+        <source>Currently unavailable</source>
+        <translation>目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="347"/>
+        <source>Custom DNS</source>
+        <translation>自訂 DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="378"/>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="385"/>
+        <source>Randomized MAC address</source>
+        <translation>隨機 MAC 位址</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/NetworkProfileEditor.qml" line="145"/>
         <source>The active network profile changed; unapplied changes were discarded</source>
@@ -8750,19 +9328,9 @@ Network</source>
 <context>
     <name>OpenWeatherApiSettingsCard</name>
     <message>
-        <location filename="../Modules/ControlCenter/OpenWeatherApiSettingsCard.qml" line="10"/>
-        <source>Enter OpenWeather API key</source>
-        <translation>輸入 OpenWeather API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/OpenWeatherApiSettingsCard.qml" line="11"/>
+        <location filename="../Modules/ControlCenter/OpenWeatherApiSettingsCard.qml" line="7"/>
         <source>Enter a valid OpenWeather API key</source>
         <translation>請輸入有效的 OpenWeather API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/OpenWeatherApiSettingsCard.qml" line="12"/>
-        <source>Remove the OpenWeather API key from the system keyring</source>
-        <translation>從系統金鑰環移除 OpenWeather API key</translation>
     </message>
 </context>
 <context>
@@ -9758,6 +10326,11 @@ Right-click to change shape; scroll to reorder</source>
 <context>
     <name>SavedNetworksPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/SavedNetworksPage.qml" line="14"/>
+        <source>Saved networks</source>
+        <translation>已儲存的網路</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/SavedNetworksPage.qml" line="25"/>
         <source>No saved networks</source>
         <translation>沒有已儲存的網路</translation>
@@ -9900,6 +10473,16 @@ Settings</source>
 </context>
 <context>
     <name>ShortcutsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ShortcutsPage.qml" line="473"/>
+        <source>No matching actions</source>
+        <translation>沒有匹配的操作</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ShortcutsPage.qml" line="177"/>
+        <source>Shortcut recording is unavailable</source>
+        <translation>快速鍵錄製無法使用</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/ShortcutsPage.qml" line="210"/>
         <source>New action</source>
@@ -12357,7 +12940,85 @@ detected</source>
     </message>
 </context>
 <context>
+    <name>ThemeTemplatesPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemeTemplatesPage.qml" line="194"/>
+        <source>No templates available</source>
+        <translation>暫無可用範本</translation>
+    </message>
+</context>
+<context>
     <name>ThemePage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="52"/>
+        <source>Appearance</source>
+        <translation>外觀</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="73"/>
+        <source>Colors</source>
+        <translation>顏色</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="131"/>
+        <source>Cursor</source>
+        <translation>游標</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="141"/>
+        <source>Cursor size (px)</source>
+        <translation>游標大小（像素）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="68"/>
+        <source>Default</source>
+        <translation>預設</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="156"/>
+        <source>Hide after timeout (ms, 0 to disable)</source>
+        <translation>自動隱藏延遲（毫秒，0 為停用）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="166"/>
+        <source>Icons and fonts</source>
+        <translation>圖示與字型</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="100"/>
+        <source>Keyboard</source>
+        <translation>鍵盤</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="220"/>
+        <source>Lock screen style</source>
+        <translation>鎖定螢幕樣式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="103"/>
+        <source>Super key style</source>
+        <translation>Super 鍵樣式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="10"/>
+        <source>Theme</source>
+        <translation>主題</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="278"/>
+        <source>Color spec</source>
+        <translation>色彩標準</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2420"/>
+        <source>Color style</source>
+        <translation>色彩風格</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ThemePage.qml" line="243"/>
+        <source>Theme mode</source>
+        <translation>主題模式</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/ThemePage.qml" line="439"/>
         <source>Light</source>
@@ -12857,6 +13518,36 @@ detected</source>
 </context>
 <context>
     <name>WallpaperPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="126"/>
+        <source>Fill mode</source>
+        <translation>填充模式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="233"/>
+        <source>Overview</source>
+        <translation>概覽</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="175"/>
+        <source>Parallax</source>
+        <translation>視差</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="153"/>
+        <source>Transition duration (ms)</source>
+        <translation>過渡時間（毫秒）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="12"/>
+        <source>Wallpaper</source>
+        <translation>桌布</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="84"/>
+        <source>Wallpaper folder</source>
+        <translation>桌布資料夾</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/WallpaperPage.qml" line="587"/>
         <source>%1 FPS</source>
@@ -13766,74 +14457,34 @@ detected</source>
 <context>
     <name>WeatherServiceApiKeyCard</name>
     <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="42"/>
+        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="47"/>
         <source>Could not save the API key</source>
         <translation>無法儲存 API key</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="47"/>
-        <source>Could not clear the API key</source>
-        <translation>無法清除 API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="124"/>
+        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="51"/>
         <source>Checking</source>
         <translation>正在檢查</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="124"/>
-        <source>Processing</source>
-        <translation>處理中</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="125"/>
-        <source>Could not read key</source>
-        <translation>讀取失敗</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="126"/>
+        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="51"/>
         <source>Key saved</source>
         <translation>金鑰已儲存</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="128"/>
-        <source>No key saved</source>
-        <translation>未儲存金鑰</translation>
+        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="53"/>
+        <source>Could not read key</source>
+        <translation>讀取失敗</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="168"/>
+        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="74"/>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="77"/>
         <source>Save securely in the system keyring</source>
         <translation>安全儲存到系統金鑰環</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="183"/>
-        <source>Hide API key</source>
-        <translation>隱藏 API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="183"/>
-        <source>Show API key</source>
-        <translation>顯示 API key</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="193"/>
-        <source>The key is stored in the system keyring and takes effect immediately after saving.</source>
-        <translation>金鑰儲存在系統金鑰環中，儲存後立即生效。</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="249"/>
-        <source>Clear key</source>
-        <translation>清除金鑰</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="258"/>
-        <source>Save key</source>
-        <translation>儲存金鑰</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/WeatherServiceApiKeyCard.qml" line="262"/>
-        <source>Save securely and apply immediately without restarting</source>
-        <translation>安全儲存並立即應用，無需重啟</translation>
     </message>
 </context>
 <context>
@@ -14258,6 +14909,899 @@ Windows: </source>
     <message>
         <source>Invalid player lyrics</source>
         <translation>播放器歌詞無效</translation>
+    </message>
+</context>
+<context>
+    <name>BarComponentZone</name>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="251"/>
+        <source>All components added</source>
+        <translation>已新增所有元件</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="80"/>
+        <source>Add to %1</source>
+        <translation>新增至%1</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="112"/>
+        <source>No components yet</source>
+        <translation>尚未新增元件</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BarComponentZone.qml" line="153"/>
+        <source>Remove %1</source>
+        <translation>移除 %1</translation>
+    </message>
+</context>
+<context>
+    <name>ComputerInfoPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="43"/>
+        <source>%1 × %2 · %3 Hz</source>
+        <translation>%1 × %2 · %3 Hz</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="107"/>
+        <source>Distribution</source>
+        <translation>發行版</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="115"/>
+        <source>Linux kernel</source>
+        <translation>Linux 核心</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="119"/>
+        <source>Shell</source>
+        <translation>Shell</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="124"/>
+        <source>Display</source>
+        <translation>螢幕</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="132"/>
+        <source>Default terminal</source>
+        <translation>預設終端機</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="136"/>
+        <source>CPU</source>
+        <translation>處理器</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="140"/>
+        <source>GPU</source>
+        <translation>顯示卡</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="145"/>
+        <source>Memory</source>
+        <translation>記憶體</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="149"/>
+        <source>Storage</source>
+        <translation>儲存空間</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="57"/>
+        <source>Architecture</source>
+        <translation>架構</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="100"/>
+        <source>Check for updates</source>
+        <translation>檢查更新</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="93"/>
+        <source>Clavis version</source>
+        <translation>Clavis 版本</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="61"/>
+        <source>Compositor</source>
+        <translation>合成器</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="41"/>
+        <source>Computer</source>
+        <translation>計算機</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="101"/>
+        <source>Currently unavailable</source>
+        <translation>目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="32"/>
+        <source>Device</source>
+        <translation>裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="49"/>
+        <source>Host name</source>
+        <translation>主機名</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="53"/>
+        <source>Kernel</source>
+        <translation>核心</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="37"/>
+        <source>Model</source>
+        <translation>型號</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="45"/>
+        <source>Operating system</source>
+        <translation>作業系統</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="89"/>
+        <source>Software</source>
+        <translation>軟體</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/ComputerInfoPage.qml" line="65"/>
+        <source>Uptime</source>
+        <translation>執行時間</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationSettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="50"/>
+        <source>Currently unavailable</source>
+        <translation>目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="20"/>
+        <source>Do not disturb</source>
+        <translation>勿擾模式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="37"/>
+        <source>General</source>
+        <translation>常規</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
+        <source>Notification history</source>
+        <translation>通知歷史</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="57"/>
+        <source>Popup timeout (seconds)</source>
+        <translation>通知彈出視窗顯示時間（秒）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
+        <source>Show avatar banner</source>
+        <translation>顯示頭像橫幅</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="45"/>
+        <source>Show on lock screen</source>
+        <translation>在鎖屏顯示</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="58"/>
+        <source>Used when notifications are allowed and the app does not specify a timeout.</source>
+        <translation>允許彈出通知且應用程式未指定顯示時間時使用。</translation>
+    </message>
+</context>
+<context>
+    <name>SecuritySettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="63"/>
+        <source>Keep awake is preventing automatic locking.</source>
+        <translation>保持喚醒已阻止自動鎖定螢幕。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="81"/>
+        <source>Lock session</source>
+        <translation>鎖定會話</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="109"/>
+        <source>Change password</source>
+        <translation>修改密碼</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="116"/>
+        <source>Currently unavailable</source>
+        <translation>目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="109"/>
+        <source>Fingerprint</source>
+        <translation>指紋</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="25"/>
+        <source>Idle management is off. Automatic locking is inactive.</source>
+        <translation>閒置管理已關閉，自動鎖定螢幕不會生效。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="31"/>
+        <source>Lock screen</source>
+        <translation>鎖定螢幕</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="40"/>
+        <source>Lock screen style</source>
+        <translation>鎖定螢幕樣式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="66"/>
+        <source>Lock timeout (seconds)</source>
+        <translation>自動鎖定螢幕等待時間（秒）</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="53"/>
+        <source>Screen lock</source>
+        <translation>螢幕鎖定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="106"/>
+        <source>Security</source>
+        <translation>安全</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="67"/>
+        <source>Set to 0 to disable the timer.</source>
+        <translation>設為 0 停用計時器。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="95"/>
+        <source>Skip while keeping awake</source>
+        <translation>保持喚醒時跳過</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsCategoryPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="129"/>
+        <source>Resolution and refresh rate</source>
+        <translation>解析度和重新整理率</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="140"/>
+        <source>Rotation and reflection</source>
+        <translation>旋轉和映象</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="133"/>
+        <source>Scale</source>
+        <translation>縮放</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="212"/>
+        <source>Accounts</source>
+        <translation>帳號</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="42"/>
+        <source>Always-on VPN</source>
+        <translation>始終開啟 VPN</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="53"/>
+        <source>Auto-connect</source>
+        <translation>自動連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="220"/>
+        <source>Backup</source>
+        <translation>備份</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="74"/>
+        <source>Bluetooth</source>
+        <translation>藍牙</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="227"/>
+        <source>Computer backup</source>
+        <translation>電腦備份</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="243"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="302"/>
+        <source>Currently unavailable</source>
+        <translation>目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="47"/>
+        <source>Data usage</source>
+        <translation>流量使用情況</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="92"/>
+        <source>Default apps</source>
+        <translation>預設應用程式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="243"/>
+        <source>Disconnected</source>
+        <translation>未連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="115"/>
+        <source>Display</source>
+        <translation>顯示</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="154"/>
+        <source>Effects</source>
+        <translation>效果</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="129"/>
+        <source>Eye comfort</source>
+        <translation>護眼模式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="121"/>
+        <source>Fractional scaling</source>
+        <translation>分數縮放</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="165"/>
+        <source>General</source>
+        <translation>常規</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="61"/>
+        <source>Hotspot</source>
+        <translation>熱點</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="58"/>
+        <source>Hotspot &amp; tethering</source>
+        <translation>熱點和網路共享</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="176"/>
+        <source>Interface</source>
+        <translation>介面</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="29"/>
+        <source>Internet</source>
+        <translation>網際網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="83"/>
+        <source>Keyboards, mice and controllers</source>
+        <translation>鍵盤、滑鼠和控制器</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="50"/>
+        <source>Metered network</source>
+        <translation>按流量計費網路</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="201"/>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="241"/>
+        <source>Off</source>
+        <translation>已關閉</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="241"/>
+        <source>On</source>
+        <translation>已開啟</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="140"/>
+        <source>Personalization</source>
+        <translation>個性化</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="39"/>
+        <source>Private DNS</source>
+        <translation>私人 DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="124"/>
+        <source>Reflection</source>
+        <translation>鏡射</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="104"/>
+        <source>Spotlight</source>
+        <translation>聚焦搜尋</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="96"/>
+        <source>Startup</source>
+        <translation>啟動</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="193"/>
+        <source>Theme</source>
+        <translation>主題</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="33"/>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="80"/>
+        <source>Wired devices</source>
+        <translation>有線裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="132"/>
+        <source>Resolution, refresh rate, scale, rotation and reflection</source>
+        <translation>解析度、更新率、縮放、旋轉與反射</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNavigation</name>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2352"/>
+        <source>About this computer</source>
+        <translation>關於本機</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="28"/>
+        <source>Accessibility</source>
+        <translation>無障礙</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2354"/>
+        <source>Accounts and backup</source>
+        <translation>帳號與備份</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2347"/>
+        <source>Apps</source>
+        <translation>應用程式</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2358"/>
+        <source>Cloud storage</source>
+        <translation>雲端儲存</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2346"/>
+        <source>Connected devices</source>
+        <translation>已連線的裝置</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2356"/>
+        <source>Desktop card layout</source>
+        <translation>桌面卡片佈局</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2350"/>
+        <source>Display</source>
+        <translation>顯示</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2355"/>
+        <source>Eye comfort</source>
+        <translation>護眼模式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="26"/>
+        <source>Location</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="23"/>
+        <source>Modes</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2345"/>
+        <source>Network &amp; internet</source>
+        <translation>網路和網際網路</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2348"/>
+        <source>Notifications</source>
+        <translation>通知</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="25"/>
+        <source>Privacy</source>
+        <translation>隱私</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="27"/>
+        <source>Safety &amp; emergency</source>
+        <translation>安全與緊急情況</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2353"/>
+        <source>Security</source>
+        <translation>安全</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2349"/>
+        <source>Sound &amp; vibration</source>
+        <translation>聲音和振動</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsNavigation.js" line="24"/>
+        <source>Storage</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2351"/>
+        <source>System</source>
+        <translation>系統</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2357"/>
+        <source>Theme template generation</source>
+        <translation>主題範本產生</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2359"/>
+        <source>Wired network</source>
+        <translation>有線網路</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearchBar</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsSearchBar.qml" line="240"/>
+        <source>Clear search</source>
+        <translation>清除搜尋</translation>
+    </message>
+</context>
+<context>
+    <name>SoundSettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="57"/>
+        <source>Mute</source>
+        <translation>靜音</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="53"/>
+        <source>Currently unavailable</source>
+        <translation>目前無法使用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="39"/>
+        <source>Input</source>
+        <translation>輸入</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="43"/>
+        <source>Input devices</source>
+        <translation>輸入裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="39"/>
+        <source>Output</source>
+        <translation>輸出</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="43"/>
+        <source>Output devices</source>
+        <translation>輸出裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="84"/>
+        <source>Vibrate on notifications</source>
+        <translation>通知振動</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="81"/>
+        <source>Vibration</source>
+        <translation>振動</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/SoundSettingsPage.qml" line="67"/>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+</context>
+<context>
+    <name>WiredNetworkPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredNetworkPage.qml" line="69"/>
+        <source>Connection</source>
+        <translation>連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredNetworkPage.qml" line="98"/>
+        <source>Connection settings</source>
+        <translation>連線設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredNetworkPage.qml" line="65"/>
+        <source>No wired adapter detected</source>
+        <translation>未偵測到有線網路介面卡</translation>
+    </message>
+</context>
+<context>
+    <name>AutostartBrowser</name>
+    <message>
+        <location filename="../Modules/ControlCenter/AutostartBrowser.qml" line="65"/>
+        <source>No matching applications</source>
+        <translation>沒有匹配的應用</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AutostartBrowser.qml" line="17"/>
+        <source>Search applications</source>
+        <translation>搜尋應用程式</translation>
+    </message>
+</context>
+<context>
+    <name>BackupLink</name>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupLink.qml" line="21"/>
+        <source>%1 items scanned</source>
+        <translation>已掃描 %1 個項目</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupLink.qml" line="15"/>
+        <source>%1: current folder %2%</source>
+        <translation>%1：目前資料夾 %2%</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupLink.qml" line="20"/>
+        <source>Checking files…</source>
+        <translation>正在檢查檔案…</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupLink.qml" line="5"/>
+        <source>Computer backup</source>
+        <translation>電腦備份</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupLink.qml" line="11"/>
+        <source>No writable cloud storage configured</source>
+        <translation>尚未設定可寫入的雲端儲存</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/BackupLink.qml" line="22"/>
+        <source>Scanning files…</source>
+        <translation>正在掃描檔案…</translation>
+    </message>
+</context>
+<context>
+    <name>KeystoneClockDateRow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/KeystoneClockDateRow.qml" line="13"/>
+        <source>Hide date</source>
+        <translation>隱藏日期</translation>
+    </message>
+</context>
+<context>
+    <name>KeystoneDirectoryRow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/KeystoneDirectoryRow.qml" line="32"/>
+        <source>Choose folder</source>
+        <translation>選擇資料夾</translation>
+    </message>
+</context>
+<context>
+    <name>KeystoneStatusRow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/KeystoneStatusRow.qml" line="18"/>
+        <source>Bottom</source>
+        <translation>底部</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/KeystoneStatusRow.qml" line="18"/>
+        <source>Left</source>
+        <translation>左側</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/KeystoneStatusRow.qml" line="18"/>
+        <source>Right</source>
+        <translation>右側</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/KeystoneStatusRow.qml" line="18"/>
+        <source>Top</source>
+        <translation>頂部</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkConnectionInfo</name>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConnectionInfo.qml" line="84"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConnectionInfo.qml" line="104"/>
+        <source>IPv4 address</source>
+        <translation>IPv4 地址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConnectionInfo.qml" line="100"/>
+        <source>MAC address</source>
+        <translation>MAC 地址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConnectionInfo.qml" line="50"/>
+        <source>Network information</source>
+        <translation>網路資訊</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConnectionInfo.qml" line="92"/>
+        <source>Network interface</source>
+        <translation>網路介面</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkConnectionInfo.qml" line="83"/>
+        <source>Signal strength</source>
+        <translation>訊號強度</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkWifiRow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkWifiRow.qml" line="33"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/NetworkWifiRow.qml" line="37"/>
+        <source>Not in range</source>
+        <translation>不在範圍內</translation>
+    </message>
+</context>
+<context>
+    <name>WallpaperSourceRow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperSourceRow.qml" line="90"/>
+        <source>Choose</source>
+        <translation>選擇</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperSourceRow.qml" line="105"/>
+        <source>Choose an image for the overview</source>
+        <translation>選擇總覽背景圖片</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperSourceRow.qml" line="108"/>
+        <source>Select a wallpaper</source>
+        <translation>選擇桌布</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WallpaperSourceRow.qml" line="103"/>
+        <source>Select overview wallpaper</source>
+        <translation>選擇總覽桌布</translation>
+    </message>
+</context>
+<context>
+    <name>WifiAdvancedGroup</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="12"/>
+        <source>Advanced settings</source>
+        <translation>進階設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="64"/>
+        <source>IP settings</source>
+        <translation>IP 設定</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="69"/>
+        <source>DHCP</source>
+        <translation>DHCP</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="73"/>
+        <source>Static</source>
+        <translation>靜態</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="83"/>
+        <source>IPv4 address</source>
+        <translation>IPv4 位址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="85"/>
+        <source>Enter an IPv4 or IPv6 address with a prefix</source>
+        <translation>請輸入含前綴的 IPv4 或 IPv6 位址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="92"/>
+        <source>IPv4 gateway</source>
+        <translation>IPv4 閘道</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="99"/>
+        <source>IPv6 address</source>
+        <translation>IPv6 位址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="106"/>
+        <source>IPv6 gateway</source>
+        <translation>IPv6 閘道</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="113"/>
+        <source>IPv4 DNS</source>
+        <translation>IPv4 DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="119"/>
+        <source>IPv6 DNS</source>
+        <translation>IPv6 DNS</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="124"/>
+        <source>Privacy</source>
+        <translation>隱私權</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="126"/>
+        <source>System default</source>
+        <translation>系統預設</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="130"/>
+        <source>Use randomized MAC address</source>
+        <translation>使用隨機 MAC 位址</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiAdvancedGroup.qml" line="134"/>
+        <source>Use device MAC address</source>
+        <translation>使用裝置 MAC 位址</translation>
+    </message>
+</context>
+<context>
+    <name>WifiDetailPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiDetailPage.qml" line="71"/>
+        <source>Saved. Reconnect to apply the changes.</source>
+        <translation>已儲存，重新連線後生效。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiDetailPage.qml" line="86"/>
+        <source>Disconnect</source>
+        <translation>中斷連線</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiDetailPage.qml" line="92"/>
+        <source>Forget network</source>
+        <translation>取消儲存</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiDetailPage.qml" line="98"/>
+        <source>Share network</source>
+        <translation>分享網路</translation>
+    </message>
+</context>
+<context>
+    <name>WifiInputRow</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WifiInputRow.qml" line="16"/>
+        <source>Check the address format</source>
+        <translation>請檢查位址格式</translation>
+    </message>
+</context>
+<context>
+    <name>WifiProfiles</name>
+    <message>
+        <location filename="../Services/WifiProfiles.qml" line="128"/>
+        <source>Cannot read saved networks</source>
+        <translation>無法讀取已儲存的網路</translation>
     </message>
 </context>
 </TS>

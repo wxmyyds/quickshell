@@ -443,5 +443,7 @@ now reproduced from source.
 - **Generation wiring**: `scripts/theme/generate_theme_colors.sh` runs
   `clavis-mcu` once per generation to write `colors-light.json` and
   `colors-dark.json` from a single seed, then renders external templates
-  (btop/cava/kitty/yazi, user templates) through the same engine. `matugen`,
+  (btop/cava/kitty/yazi, user templates) through the same engine. `--spec
+  2021|2025` selects the color spec; `ThemeService` passes the resolved value
+  from `PersonalizationConfig.effectiveColorSpec()`. `matugen`,
   `python-materialyoucolor` and the previous Python generator are removed.

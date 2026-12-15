@@ -137,6 +137,10 @@ PopupWindow {
 
             StyledRectangularShadow {
                 target: popupBackground
+                shadowBlur: Appearance.menu.shadowBlur
+                shadowSpread: Appearance.menu.shadowSpread
+                shadowOffset: Appearance.menu.shadowOffset
+                shadowColor: Appearance.menu.shadowColor
                 opacity: popupBackground.opacity
             }
 
@@ -147,7 +151,9 @@ PopupWindow {
 
                 x: root.padding
                 y: root.padding
-                implicitWidth: stackView.implicitWidth + popupPadding * 2
+                implicitWidth: Math.min(Appearance.menu.maximumWidth, Math.max(Appearance.menu.minimumWidth,
+                                                                               stackView.implicitWidth
+                                                                               + popupPadding * 2))
                 implicitHeight: stackView.implicitHeight + popupPadding * 2
                 color: BlurService.backgroundColor(Appearance.menu.surfaceColor)
                 radius: Appearance.menu.outerRadius
@@ -253,11 +259,16 @@ PopupWindow {
             sourceComponent: RippleButton {
                 id: backButton
 
-                buttonRadius: Appearance.rounding.extraSmall
+                stateLayerEnabled: false
                 containerColor: "transparent"
-                stateLayerColor: Appearance.colors.colSecondaryContainer
-                pressedStateLayerColor: Appearance.colors.colSecondaryContainerActive
-                rippleColor: Appearance.colors.colOnSecondaryContainer
+                rippleColor: Appearance.colors.colOnSurface
+                backgroundContent: MenuRowSurface {
+                    anchors.fill: parent
+                    first: true
+                    last: menuEntriesRepeater.count === 0
+                    highlighted: backButton.pointerHovered || backButton.visualFocus
+                    pressed: backButton.down || backButton.pointerPressActive
+                }
                 implicitWidth: backContent.implicitWidth + 24
                 implicitHeight: 36
                 Layout.fillWidth: true
@@ -281,14 +292,12 @@ PopupWindow {
                     MaterialSymbol {
                         text: "chevron_left"
                         iconSize: 20
-                        color: backButton.pointerHovered ? Appearance.colors.colOnSecondaryContainer :
-                                                           Appearance.colors.colOnLayer0
+                        color: Appearance.colors.colOnSurface
                     }
 
                     Text {
                         text: qsTr("Back")
-                        color: backButton.pointerHovered ? Appearance.colors.colOnSecondaryContainer :
-                                                           Appearance.colors.colOnLayer0
+                        color: Appearance.colors.colOnSurface
                         font.family: Fonts.ui
                         font.pixelSize: 13
                         Layout.fillWidth: true
@@ -327,7 +336,9 @@ PopupWindow {
                 menuEntry: modelData
                 forceIconColumn: menuEntriesRepeater.iconColumnNeeded
                 forceSpecialInteractionColumn: menuEntriesRepeater.specialInteractionColumnNeeded
-                buttonRadius: Appearance.rounding.extraSmall
+                required property int index
+                first: !submenu.isSubmenu && index === 0
+                last: index === menuEntriesRepeater.count - 1
                 onDismiss: root.close()
                 onOpenSubmenu: handle => {
                     stackView.push(subMenuComponent, {

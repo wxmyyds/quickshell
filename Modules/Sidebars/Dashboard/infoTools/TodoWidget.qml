@@ -184,7 +184,7 @@ Item {
             }
         }
 
-        Rectangle {
+        FilledCardSurface {
             id: dialog
 
             anchors.left: parent.left
@@ -192,8 +192,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.margins: root.dialogMargins
             implicitHeight: dialogColumn.implicitHeight
-            radius: Appearance.rounding.normal
-            color: Appearance.m3colors.m3surfaceContainerHigh
 
             ColumnLayout {
                 id: dialogColumn

@@ -114,27 +114,27 @@ ColumnLayout {
                      root.nativeCornerStatus.globalSource || "")
     }
 
-    SettingsSection {
+    SettingsListGroup {
         id: cornerSection
 
         Layout.fillWidth: true
-        flat: true
         title: qsTranslate("HotCornersPage", "Hot corners")
-        supportingText: qsTr("Actions apply to all displays.")
-        iconName: "open_in_full"
+
         enabled: NiriConfigService.ready("hot-corners")
 
         Repeater {
             model: root.cornerOptions
 
-            DisplayChoice {
+            SettingsChoice {
+                required property int index
+                supportingText: index === 0 ? qsTr("Actions apply to all displays.") : ""
                 required property var modelData
 
                 Layout.fillWidth: true
                 title: modelData.label
                 options: root.actionOptions
                 value: PersonalizationConfig.hotCornerActions[modelData.value]
-                onSelected: value => PersonalizationConfig.setHotCornerAction(modelData.value, value)
+                onAccepted: value => PersonalizationConfig.setHotCornerAction(modelData.value, value)
             }
         }
     }

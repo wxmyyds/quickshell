@@ -421,18 +421,18 @@ Item {
                                                                                              ""
                         iconItem: appDelegate.modelData.symbol ? appListSymbol : appListIcon
                     }
-                    Menu {
+                    StyledMenu {
                         id: fileMenu
                         onOpened: root.fileMenuActive = true
                         onClosed: {
                             root.fileMenuActive = false;
                             root.modalClosed();
                         }
-                        MenuItem {
+                        StyledMenuItem {
                             text: qsTr("Open")
                             onTriggered: root.activationRequested(appDelegate.index, false)
                         }
-                        MenuItem {
+                        StyledMenuItem {
                             text: qsTr("Show in file manager")
                             onTriggered: root.revealRequested(appDelegate.index)
                         }

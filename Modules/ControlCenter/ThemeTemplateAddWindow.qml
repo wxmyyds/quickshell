@@ -48,11 +48,9 @@ FloatingWindow {
         }
     }
 
-    Rectangle {
+    FilledCardSurface {
         id: background
         anchors.fill: parent
-        radius: Appearance.rounding.extraLarge
-        color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerHigh)
     }
     CompositorBlurRegion {
         targetWindow: root
@@ -66,7 +64,7 @@ FloatingWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Metrics.spacingXL
+            anchors.margins: Metrics.spacingL
             spacing: Metrics.spacingM
 
             WizardHeader {
@@ -74,66 +72,83 @@ FloatingWindow {
                 title: qsTr("Add theme template")
                 onCloseRequested: root.dismiss()
             }
-            StyledFlickable {
+            SettingsListPage {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                contentHeight: form.implicitHeight
-                contentWidth: width
-
-                ColumnLayout {
-                    id: form
-                    width: parent.width
-                    spacing: Metrics.spacingM
-                    enabled: !ThemeTemplateService.busy
-
-                    SettingsActionRow {
+                enabled: !ThemeTemplateService.busy
+                SettingsListGroup {
+                    SettingsRow {
                         Layout.fillWidth: true
-                        text: qsTr("Template file")
-                        description: root.sourcePath
                         iconName: "description"
-                        trailingIconName: "folder_open"
+                        title: qsTr("Template file")
+                        supportingText: root.sourcePath
+                        interactive: true
                         onClicked: picker.openAt(Paths.homeDir)
+                        trailing: MaterialSymbol {
+                            text: "folder_open"
+                            iconSize: Metrics.iconM
+                            color: Appearance.colors.colOnSurfaceVariant
+                        }
                     }
-                    MaterialFilledTextField {
-                        id: idField
+                }
+                SettingsFormField {
+                    id: idField
+                    readonly property bool duplicate: text === "quickshell" || ThemeTemplateService.containsId(
+                                                          text)
+                    Layout.fillWidth: true
+                    labelText: qsTr("Template ID")
+                    error: text !== "" && (duplicate || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(text))
+                }
+                InlineStatusBanner {
+                    Layout.fillWidth: true
+                    visible: idField.error
+                    tone: "error"
+                    message: idField.duplicate ? qsTr("Duplicate template ID") : qsTr("Invalid template ID")
+                }
+                SettingsFormField {
+                    id: outputField
+                    Layout.fillWidth: true
+                    labelText: qsTr("Output path")
+                    placeholderText: "~/"
+                }
+                SettingsListGroup {
+                    SettingsRow {
                         Layout.fillWidth: true
-                        labelText: qsTr("Template ID")
-                        error: text !== "" && !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(text)
-                    }
-                    MaterialFilledTextField {
-                        id: outputField
-                        Layout.fillWidth: true
-                        labelText: qsTr("Output path")
-                    }
-                    SettingsActionRow {
-                        Layout.fillWidth: true
-                        text: qsTr("Advanced options")
-                        trailingIconName: root.advanced ? "expand_less" : "expand_more"
+                        title: qsTr("Advanced options")
+                        interactive: true
                         onClicked: root.advanced = !root.advanced
+                        trailing: MaterialSymbol {
+                            text: root.advanced ? "expand_less" : "expand_more"
+                            iconSize: Metrics.iconM
+                            color: Appearance.colors.colOnSurfaceVariant
+                        }
                     }
-                    MaterialFilledTextField {
-                        id: hookField
-                        Layout.fillWidth: true
-                        visible: root.advanced
-                        labelText: qsTr("Run command after generation")
-                    }
+                }
+                CollapseArea {
+                    expanded: root.advanced || hookField.text.trim() !== ""
                     Text {
                         Layout.fillWidth: true
-                        visible: root.advanced
                         text: qsTr(
                                   "This command runs every time the theme is regenerated. Only enable trusted templates.")
                         color: Appearance.colors.colOnSurfaceVariant
                         font.family: Fonts.ui
-                        font.pixelSize: 12
+                        font.pixelSize: Typography.bodyMedium.pixelSize
                         wrapMode: Text.Wrap
                     }
-                    InlineStatusBanner {
+                }
+                CollapseArea {
+                    expanded: root.advanced
+                    SettingsFormField {
+                        id: hookField
                         Layout.fillWidth: true
-                        visible: ThemeTemplateService.operationError !== ""
-                        tone: "error"
-                        message: ThemeTemplateService.operationError
+                        labelText: qsTr("Run command after generation")
                     }
+                }
+                InlineStatusBanner {
+                    Layout.fillWidth: true
+                    visible: ThemeTemplateService.operationError !== ""
+                    tone: "error"
+                    message: ThemeTemplateService.operationError
                 }
             }
             Item {
@@ -166,7 +181,7 @@ FloatingWindow {
                         enabled: !ThemeTemplateService.busy && root.sourcePath !== "" && idField.text !== ""
                                  && !idField.error && outputField.text.trim() !== ""
                         onClicked: ThemeTemplateService.add(idField.text, root.sourcePath, outputField.text,
-                                                              hookField.text)
+                                                            hookField.text)
                     }
                 }
             }

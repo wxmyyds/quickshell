@@ -106,35 +106,59 @@ Singleton {
                                                                                            })]
     readonly property var baseTransitions: ["fade", "wipe", "disc", "stripes", "iris bloom", "pixelate",
         "portal"]
-    readonly property var themeSchemes: [({
-                                                "value": "scheme-tonal-spot",
-                                                "label": qsTr("Tonal spot")
-                                            }), ({
-                                                     "value": "scheme-vibrant",
-                                                     "label": qsTr("Vibrant")
-                                                 }), ({
-                                                          "value": "scheme-content",
-                                                          "label": qsTr("Content")
-                                                      }), ({
-                                                               "value": "scheme-expressive",
-                                                               "label": qsTr("Expressive")
-                                                           }), ({
-                                                                    "value": "scheme-fidelity",
-                                                                    "label": qsTr("Fidelity")
-                                                                }), ({
-                                                                         "value": "scheme-fruit-salad",
-                                                                         "label": qsTr("Fruit salad")
-                                                                     }), ({
-                                                                              "value": "scheme-monochrome",
-                                                                              "label": qsTr("Monochrome")
-                                                                          }), ({
-                                                                                   "value": "scheme-neutral",
-                                                                                   "label": qsTr("Neutral")
-                                                                               }), ({
-                                                                                        "value": "scheme-rainbow",
-                                                                                        "label": qsTr(
-                                                                                                     "Rainbow")
-                                                                                    })]
+    readonly property var themeSchemes: [
+        {
+            "value": "scheme-tonal-spot",
+            "label": "TonalSpot"
+        },
+        {
+            "value": "scheme-neutral",
+            "label": "Neutral"
+        },
+        {
+            "value": "scheme-vibrant",
+            "label": "Vibrant"
+        },
+        {
+            "value": "scheme-expressive",
+            "label": "Expressive"
+        },
+        {
+            "value": "scheme-rainbow",
+            "label": "Rainbow"
+        },
+        {
+            "value": "scheme-fruit-salad",
+            "label": "FruitSalad"
+        },
+        {
+            "value": "scheme-monochrome",
+            "label": "Monochrome"
+        },
+        {
+            "value": "scheme-fidelity",
+            "label": "Fidelity"
+        },
+        {
+            "value": "scheme-content",
+            "label": "Content"
+        }
+    ]
+    // Color spec versions mirror InstallerX PaletteStyle.supportedSpecs: only
+    // TonalSpot/Neutral/Vibrant/Expressive can use SPEC_2025; every other style
+    // is limited to SPEC_2021 and falls back to it through effectiveColorSpec.
+    readonly property var colorSpecs: [
+        {
+            "value": "2021",
+            "label": "Material 3 (2021)"
+        },
+        {
+            "value": "2025",
+            "label": "Expressive (2025)"
+        }
+    ]
+    readonly property var spec2025Styles: ["scheme-tonal-spot", "scheme-neutral", "scheme-vibrant",
+        "scheme-expressive"]
     readonly property var keystoneStyles: [
         {
             value: "bangs",
@@ -206,6 +230,7 @@ Singleton {
     property real parallaxPreferredScale: 1.1
     property int parallaxTiledColumnSpan: 6
     property string themeScheme: "scheme-tonal-spot"
+    property string colorSpec: "2025"
     property var themeTemplates: ({})
     readonly property var lockScreenStyles: [
         {
@@ -1299,6 +1324,21 @@ Singleton {
         setValue("themeScheme", normalizedOption(root.themeSchemes, value, "scheme-tonal-spot"));
     }
 
+    function setColorSpec(value) {
+        setValue("colorSpec", normalizedOption(root.colorSpecs, value, "2025"));
+    }
+
+    // Mirrors InstallerX PaletteStyle.effectiveSpec: styles that do not support
+    // SPEC_2025 always resolve to SPEC_2021, regardless of the saved preference.
+    function supportsColorSpec(scheme, spec) {
+        return String(spec) !== "2025" || root.spec2025Styles.indexOf(scheme) !== -1;
+    }
+
+    function effectiveColorSpec(scheme) {
+        const requested = root.supportsColorSpec(scheme, root.colorSpec) ? root.colorSpec : "2021";
+        return requested === "2025" ? "2025" : "2021";
+    }
+
     function isThemeTemplateEnabled(id) {
         const template = ThemeTemplateService.templateById(id);
         if (!template || !template.valid)
@@ -1786,6 +1826,7 @@ Singleton {
             },
             "theme": {
                 "themeScheme": root.themeScheme,
+                "colorSpec": root.colorSpec,
                 "themeTemplates": root.normalizedThemeTemplates(root.themeTemplates),
                 "mode": root.themeMode,
                 "superKeyStyle": root.superKeyStyle,
@@ -1926,6 +1967,7 @@ Singleton {
         root.parallaxPreferredScale = normalizedBoundedReal(parallax.preferredScale, 1.1, 1, 1.35);
         root.parallaxTiledColumnSpan = normalizedBoundedInt(parallax.tiledColumnSpan, 6, 2, 12);
         root.themeScheme = normalizedOption(root.themeSchemes, theme.themeScheme, "scheme-tonal-spot");
+        root.colorSpec = normalizedOption(root.colorSpecs, theme.colorSpec, "2025");
         root.themeTemplates = normalizedThemeTemplates(theme.themeTemplates);
         root.lockScreenStyle = normalizedOption(root.lockScreenStyles, theme.lockScreenStyle, "default");
         root.themeMode = theme.mode === "light" ? "light" : "dark";

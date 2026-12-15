@@ -8,6 +8,7 @@ Item {
     property var screen: null
     property bool foreground: false
     property real panelWidth: 0
+    clip: true
     property string displayedView: ""
     readonly property string activeView: {
         switch (WidgetState.quickSettingsView) {
@@ -50,7 +51,7 @@ Item {
     }
 
     Component.onCompleted: syncDisplayedView()
-    onActiveViewChanged: syncDisplayedView()
+    onActiveViewChanged: Qt.callLater(syncDisplayedView)
 
     PageTransitionLayer {
         anchors.fill: parent

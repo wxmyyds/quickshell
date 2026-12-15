@@ -6,11 +6,14 @@ import "../../Common/functions/DisplayConfiguration.js" as Config
 TestCase {
     name: "DisplayMath"
     function test_schedule() {
+        compare(Schedule.normalize({}).nightTemperature, 6500);
+        compare(Schedule.normalize({}).dayTemperature, 6500);
         const p = Schedule.normalize({
                                          nightEnabled: true,
                                          mode: "time",
                                          start: 1200,
                                          end: 420,
+                                         nightTemperature: 4000,
                                          transition: 0
                                      });
         compare(Schedule.evaluate(p, new Date(2026, 8, 11, 23, 0).getTime()).temperature, 4000);

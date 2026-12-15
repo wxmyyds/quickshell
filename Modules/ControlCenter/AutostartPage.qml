@@ -1,26 +1,33 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
-import QtQuick.Window
 import qs.Common
 import qs.Components
-import qs.Services
 import qs.Widgets.common
+import qs.Services
+import QtQuick.Controls
 
-StyledFlickable {
+Item {
     id: root
-
     property var pendingRemoveEntry: null
-    property var parentModal: null
-    readonly property real pageContentWidth: 720
-
-    function openApplicationBrowser() {
-        appBrowserLoader.active = true;
-        if (appBrowserLoader.item)
-            appBrowserLoader.item.show();
+    property bool browsing: false
+    readonly property string subpageTitle: browsing ? qsTr("Add application") : ""
+    readonly property Item searchLeaf: browsing ? browser : list.searchLeaf
+    function goBack() {
+        if (!browsing)
+            return false;
+        browsing = false;
+        return true;
     }
-
+    function openSearchPath(path, serial) {
+        goBack();
+        return "ready";
+    }
+    function closeChildWindows() {
+        removeDialog.close();
+        goBack();
+    }
     function requestRemove(entry) {
         root.pendingRemoveEntry = entry;
         removeDialog.open();
@@ -34,51 +41,12 @@ StyledFlickable {
             AutostartService.remove(entry);
     }
 
-    function closeChildWindows() {
-        if (appBrowserLoader.item)
-            appBrowserLoader.item.hide();
-    }
-
-    clip: true
-    contentWidth: width
-    contentHeight: contentColumn.implicitHeight + Metrics.pageMargin
-    Component.onCompleted: {
-        AutostartService.initialize();
-    }
-
-    Loader {
-        id: appBrowserLoader
-
-        active: false
-        asynchronous: false
-        source: Qt.resolvedUrl("AppBrowserPopup.qml")
-        onLoaded: item.parentModal = root.parentModal
-    }
-
-    Binding {
-        target: appBrowserLoader.item
-        property: "appsModel"
-        value: ApplicationService.applications
-        when: appBrowserLoader.status === Loader.Ready
-    }
-
-    Connections {
-        function onAppSelected(application) {
-            AutostartService.addApplication(application);
-        }
-
-        target: appBrowserLoader.item
-        ignoreUnknownSignals: true
-    }
-
-    ColumnLayout {
-        id: contentColumn
-
-        width: Math.min(root.pageContentWidth, Math.max(0, root.width - Metrics.pageMargin * 2))
-        x: Math.max(Metrics.pageMargin, (root.width - width) / 2)
-        y: Metrics.pageMargin
-        spacing: Metrics.spacingXL
-
+    Component.onCompleted: AutostartService.initialize()
+    SettingsListPage {
+        id: list
+        anchors.fill: parent
+        hubPage: true
+        active: !root.browsing
         InlineStatusBanner {
             Layout.fillWidth: true
             visible: AutostartService.lastError !== "" && !AutostartService.initializationFailed
@@ -91,20 +59,6 @@ StyledFlickable {
             visible: AutostartService.lastMessage !== ""
             tone: "info"
             message: AutostartService.lastMessage
-        }
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            visible: AutostartService.initializing
-            iconName: "progress_activity"
-            message: qsTr("Initializing the user autostart directory…")
-        }
-
-        InlineStatusBanner {
-            Layout.fillWidth: true
-            visible: AutostartService.initialized && AutostartService.listing
-            iconName: "progress_activity"
-            message: qsTr("Loading user autostart entries…")
         }
 
         RowLayout {
@@ -125,163 +79,106 @@ StyledFlickable {
             }
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Metrics.spacingXL
-            visible: AutostartService.ready
-
-            SettingsSection {
-                id: searchSection0
-                Layout.fillWidth: true
-                flat: true
-                iconName: "rocket_launch"
-                title: searchAnchor0.title
-                SettingsSearchAnchor {
-                    id: searchAnchor0
-                    target: searchSection0
-                    declaration:
-                        '{"id":"general.autostart.section.add-application-to-autostart","route":"general.autostart","title":"Add application to autostart","context":"AutostartPage","icon":"rocket_launch","aliases":[]}'
-                }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    title: qsTr("Browse applications")
-                    supportingText: qsTr("Select an installed app to add to user-level startup")
-
-                    trailing: ActionButton {
-                        text: qsTr("Browse applications")
-                        enabled: !AutostartService.busy
-                        onClicked: root.openApplicationBrowser()
-                    }
-                }
+        SettingsListGroup {
+            id: addSection
+            enabled: AutostartService.ready
+            SettingsSearchAnchor {
+                target: addSection
+                declaration:
+                    '{"id":"general.autostart.section.add-application-to-autostart","route":"general.autostart","title":"Add application to autostart","context":"AutostartPage","icon":"rocket_launch","aliases":[]}'
             }
-
-            SettingsSection {
-                id: searchSection1
+            SettingsLink {
+                title: qsTr("Add application")
+                iconName: "add"
+                onClicked: root.browsing = true
+            }
+        }
+        SettingsListGroup {
+            id: entries
+            title: qsTr("User autostart applications")
+            enabled: AutostartService.ready
+            SettingsSearchAnchor {
+                target: entries
+                declaration:
+                    '{"id":"general.autostart.section.user-autostart-applications","route":"general.autostart","title":"User autostart applications","context":"AutostartPage","icon":"rocket_launch","aliases":[]}'
+            }
+            SettingsRow {
                 Layout.fillWidth: true
-                flat: true
-                iconName: "list_alt"
-                title: searchAnchor1.title
-                SettingsSearchAnchor {
-                    id: searchAnchor1
-                    target: searchSection1
-                    declaration:
-                        '{"id":"general.autostart.section.user-autostart-applications","route":"general.autostart","title":"User autostart applications","context":"AutostartPage","icon":"rocket_launch","aliases":[]}'
+                segmentIndex: 0
+                segmentCount: AutostartService.entries.length + 1
+                title: AutostartService.initializing ? qsTr("Initializing the user autostart directory…") :
+                                                       AutostartService.listing ? qsTr(
+                                                                                      "Loading user autostart entries…") :
+                                                                                  qsTr("Refresh")
+                iconName: "refresh"
+                interactive: true
+                trailing: InlineBusyIndicator {
+                    busy: AutostartService.initializing || AutostartService.listing
                 }
-
-                RowLayout {
+                onClicked: AutostartService.refresh()
+            }
+            Text {
+                Layout.fillWidth: true
+                Layout.leftMargin: Appearance.list.leadingSpace
+                Layout.rightMargin: Appearance.list.trailingSpace
+                Layout.topMargin: Appearance.list.topPadding
+                visible: AutostartService.ready && AutostartService.entries.length === 0
+                text: qsTr("No autostart applications")
+                color: Appearance.colors.colOnSurfaceVariant
+                font.family: Typography.bodyMedium.family
+                font.pixelSize: Typography.bodyMedium.pixelSize
+                wrapMode: Text.Wrap
+            }
+            Repeater {
+                model: AutostartService.entries
+                delegate: SettingsRow {
+                    id: entry
+                    required property var modelData
+                    required property int index
                     Layout.fillWidth: true
-                    spacing: Metrics.spacingS
-
-                    ActionButton {
-                        text: qsTr("Refresh")
-                        enabled: AutostartService.ready
-                        onClicked: AutostartService.refresh()
+                    segmentIndex: index + 1
+                    segmentCount: AutostartService.entries.length + 1
+                    title: modelData.valid ? modelData.name : qsTr("Invalid entry: %1").arg(modelData.name)
+                    supportingText: modelData.valid ? modelData.exec : modelData.error
+                    leading: ThemeIcon {
+                        anchors.centerIn: parent
+                        width: Metrics.iconM
+                        height: width
+                        iconSource: ApplicationService.iconSourceForEntry(entry.modelData)
                     }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: Metrics.spacingXS
-
-                    Repeater {
-                        model: AutostartService.entries
-
-                        delegate: Item {
-                            required property var modelData
-
-                            Layout.fillWidth: true
-                            implicitHeight: Math.max(Metrics.controlHeightXL, entryContent.implicitHeight
-                                                     + Metrics.spacingS * 2)
-
-                            RowLayout {
-                                id: entryContent
-
-                                anchors.fill: parent
-                                anchors.margins: Metrics.spacingS
-                                spacing: Metrics.spacingS
-
-                                ThemeIcon {
-                                    Layout.preferredWidth: Metrics.iconL
-                                    Layout.preferredHeight: Metrics.iconL
-                                    Layout.alignment: Qt.AlignVCenter
-                                    iconSource: ApplicationService.iconSourceForEntry(modelData)
-                                    sourceSize.width: Metrics.iconL * 2
-                                    sourceSize.height: Metrics.iconL * 2
-                                    fillMode: Image.PreserveAspectFit
-                                }
-
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                    spacing: Metrics.spacingXXS
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.valid ? modelData.name : qsTr("Invalid entry: %1").arg(
-                                                                    modelData.name)
-                                        color: modelData.valid ? Appearance.colors.colOnSurface :
-                                                                 Appearance.colors.colError
-                                        font.family: Fonts.ui
-                                        font.pixelSize: Typography.bodyMedium.pixelSize
-                                        font.weight: Font.Medium
-                                        elide: Text.ElideRight
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.valid ? modelData.exec : modelData.error
-                                        color: modelData.valid ? Appearance.colors.colOnSurfaceVariant :
-                                                                 Appearance.colors.colError
-                                        font.family: Fonts.mono
-                                        font.pixelSize: Typography.bodySmall.pixelSize
-                                        elide: Text.ElideMiddle
-                                    }
-                                }
-
-                                StyledSwitch {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    checked: modelData.valid && !modelData.hidden
-                                    enabled: modelData.valid && !AutostartService.busy
-                                    onToggled: AutostartService.setEnabled(modelData, checked)
-                                }
-
-                                ActionButton {
-                                    text: qsTr("Delete")
-                                    enabled: !AutostartService.busy
-                                    onClicked: root.requestRemove(modelData)
-                                }
-                            }
+                    trailing: [
+                        IconButton {
+                            iconName: "delete"
+                            accessibleName: qsTr("Delete")
+                            onClicked: root.requestRemove(entry.modelData)
+                        },
+                        StyledSwitch {
+                            checked: entry.modelData.valid && !entry.modelData.hidden
+                            enabled: entry.modelData.valid
+                            Accessible.name: entry.title
+                            onToggled: AutostartService.setEnabled(entry.modelData, checked)
                         }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        visible: AutostartService.entries.length === 0
-                        spacing: Metrics.spacingS
-
-                        MaterialSymbol {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: "rocket_launch"
-                            iconSize: Metrics.iconL
-                            color: Appearance.colors.colOnSurfaceVariant
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: qsTr("No autostart applications")
-                            horizontalAlignment: Text.AlignHCenter
-                            color: Appearance.colors.colOnSurface
-                            font.family: Fonts.ui
-                            font.pixelSize: Typography.bodyMedium.pixelSize
-                            font.weight: Font.Medium
-                        }
-                    }
+                    ]
                 }
             }
         }
     }
-
+    PageTransitionLayer {
+        id: browserLayer
+        anchors.fill: parent
+        active: root.browsing
+        Loader {
+            id: browser
+            anchors.fill: parent
+            active: browserLayer.active || browserLayer.opacity > 0
+            sourceComponent: AutostartBrowser {
+                onSelected: app => {
+                    AutostartService.addApplication(app);
+                    root.goBack();
+                }
+            }
+        }
+    }
     MaterialDialog {
         id: removeDialog
 

@@ -52,13 +52,9 @@ Item {
         implicitHeight: 650
         minimumSize: Qt.size(430, 610)
         onClosed: root.close()
-        Rectangle {
+        FilledCardSurface {
             id: background
             anchors.fill: parent
-            radius: Appearance.rounding.large
-            color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerLow)
-            border.width: 1
-            border.color: Appearance.colors.colOutlineVariant
         }
         CompositorBlurRegion {
             targetWindow: window
@@ -71,7 +67,7 @@ Item {
             Keys.onEscapePressed: root.close()
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 18
+                anchors.margins: Metrics.spacingL
                 spacing: 12
                 RowLayout {
                     Layout.fillWidth: true

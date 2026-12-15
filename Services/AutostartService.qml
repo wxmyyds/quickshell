@@ -477,13 +477,19 @@ Singleton {
             id: initError
         }
 
+        function failInitialization() {
+            root.initialized = false;
+            root.initializationFailed = true;
+            root.lastError = initError.text.trim() || qsTr("Could not create the user autostart directory");
+            folderModel.folder = "";
+        }
+
+        // A failed start notifies runningChanged(false) without emitting exited.
+        onRunningChanged: if (!running && !root.initialized && !root.initializationFailed)
+                              failInitialization()
         onExited: exitCode => {
             if (exitCode !== 0) {
-                root.initialized = false;
-                root.initializationFailed = true;
-                root.lastError = initError.text.trim() || qsTr(
-                            "Could not create the user autostart directory");
-                folderModel.folder = "";
+                failInitialization();
                 return;
             }
 

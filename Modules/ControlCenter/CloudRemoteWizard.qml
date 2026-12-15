@@ -75,17 +75,18 @@ FloatingWindow {
     function dismiss() {
         root.questionAnswer = "";
         root.acceptedAnswers = {};
-        if (RcloneService.configBusy && (RcloneService.configState === "processing"
-                                         || RcloneService.configState === "question")) {
+        if (root.wizardCreatedRemote && RcloneService.configRemoteName === root.remoteName
+                && RcloneService.configBusy && (RcloneService.configState === "processing"
+                                                || RcloneService.configState === "question")) {
             root.wizardState = "cancelling";
             RcloneService.cancelRemoteConfiguration();
             return;
         }
-        root.visible = false;
-        root.clearQuestion();
+        root.finishWizard();
     }
 
     function chooseProvider(provider) {
+        remoteNameField.errorText = "";
         root.selectedProvider = provider;
         root.remoteName = "";
         root.wizardState = "remoteName";
@@ -114,9 +115,10 @@ FloatingWindow {
         root.remoteName = RcloneService.normalizeRemoteName(root.remoteName).trim();
         root.wizardState = "processing";
         root.currentPage = 2;
-        root.wizardCreatedRemote = true;
-        if (!RcloneService.startRemoteConfiguration(root.remoteName, String(root.selectedProvider.Name
-                                                                            || ""))) {
+        root.wizardCreatedRemote = RcloneService.startRemoteConfiguration(root.remoteName, String(
+                                                                              root.selectedProvider.Name
+                                                                              || ""));
+        if (!root.wizardCreatedRemote) {
             root.wizardState = "error";
             root.questionError = qsTr("Could not start cloud storage setup");
         }
@@ -136,19 +138,23 @@ FloatingWindow {
 
     function receiveQuestion() {
         const question = RcloneService.configQuestion;
-        if (!question || !question.option)
+        if (!root.visible || !root.wizardCreatedRemote || RcloneService.configRemoteName !== root.remoteName
+                || !question || !question.option)
             return;
         const option = question.option;
         const defaultValue = root.defaultAnswer(option);
-        if (String(option.Name || "") === "config_fs_advanced") {
-            RcloneService.answerConfigQuestion(question.state, root.showAdvancedOptions ? "true" : "false");
-            return;
+        if (!question.error && String(option.Name || "") === "config_fs_advanced") {
+            if (RcloneService.answerConfigQuestion(question.state, root.showAdvancedOptions ? "true" :
+                                                                                              "false"))
+                return;
+        } else if (!question.error && option.Advanced === true && !root.showAdvancedOptions && (defaultValue
+                                                                                                !== "" || option.Required
+                                                                                                !== true)) {
+            if (RcloneService.answerConfigQuestion(question.state, defaultValue))
+                return;
         }
-        if (option.Advanced === true && !root.showAdvancedOptions && (defaultValue !== "" || option.Required
-                                                                      !== true)) {
-            RcloneService.answerConfigQuestion(question.state, defaultValue);
-            return;
-        }
+        answerField.passwordVisible = false;
+        questionPage.contentY = 0;
         root.currentOption = option;
         root.currentStateToken = String(question.state || "");
         root.questionAnswer = defaultValue;
@@ -182,6 +188,10 @@ FloatingWindow {
         }
         const optionName = String(root.currentOption.Name || "");
         const answer = String(root.questionAnswer || "");
+        if (!RcloneService.answerConfigQuestion(root.currentStateToken, answer)) {
+            root.questionError = qsTr("Could not submit the configuration answer");
+            return;
+        }
         if (root.currentOption.IsPassword !== true && root.currentOption.Sensitive !== true) {
             const answers = Object.assign({}, root.acceptedAnswers);
             answers[optionName] = answer;
@@ -191,12 +201,12 @@ FloatingWindow {
         root.questionAnswer = "";
         root.questionError = "";
         root.wizardState = "processing";
-        RcloneService.answerConfigQuestion(root.currentStateToken, answer);
         root.currentStateToken = "";
         root.currentOption = null;
     }
 
     function finishWizard() {
+        root.wizardCreatedRemote = false;
         root.visible = false;
         root.clearQuestion();
         root.acceptedAnswers = {};
@@ -221,7 +231,7 @@ FloatingWindow {
         }
 
         function onProvidersLoadFailed(message) {
-            if (root.visible) {
+            if (root.visible && root.currentPage === 0) {
                 root.wizardState = "error";
                 root.questionError = message;
             }
@@ -233,15 +243,17 @@ FloatingWindow {
         }
 
         function onConfigSucceeded(remoteName, remoteType) {
-            if (!root.visible || remoteName !== root.remoteName)
+            if (!root.visible || !root.wizardCreatedRemote || remoteName !== root.remoteName)
                 return;
+            root.wizardCreatedRemote = false;
             root.wizardState = "success";
             root.currentPage = 3;
             root.clearQuestion();
         }
 
         function onConfigFailed(message) {
-            if (root.visible) {
+            if (root.visible && root.wizardCreatedRemote) {
+                root.wizardCreatedRemote = false;
                 root.wizardState = "error";
                 root.currentPage = 2;
                 root.questionError = message;
@@ -263,12 +275,10 @@ FloatingWindow {
         }
     }
 
-    Rectangle {
+    FilledCardSurface {
         id: windowBackground
 
         anchors.fill: parent
-        radius: Appearance.rounding.extraLarge
-        color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerHigh)
     }
 
     CompositorBlurRegion {
@@ -285,257 +295,184 @@ FloatingWindow {
             event.accepted = true;
         }
 
-        PageTransitionLayer {
+        ColumnLayout {
             anchors.fill: parent
-            active: root.currentPage === 0
-            hubPage: true
-            transitionsEnabled: root.visible
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Metrics.spacingXL
-                spacing: Metrics.spacingM
-
-                WizardHeader {
-                    Layout.fillWidth: true
-                    title: qsTr("Add cloud storage")
-                    subtitle: qsTr("Choose a service")
-                    closeEnabled: !root.processing
-                    onCloseRequested: root.dismiss()
+            anchors.margins: Metrics.spacingL
+            spacing: Metrics.spacingM
+            WizardHeader {
+                Layout.fillWidth: true
+                title: root.currentPage < 2 ? qsTr("Add cloud storage") : root.currentPage === 3 ? qsTr(
+                                                                                                       "Cloud storage connected") :
+                                                                                                   root.wizardState
+                                                                                                   === "error"
+                                                                                                   ? qsTr("Setup failed") :
+                                                                                                     qsTr("Setting up")
+                subtitle: root.currentPage === 0 ? qsTr("Choose a service") : root.currentPage === 1
+                                                   && root.selectedProvider
+                                                   ? RcloneService.providerDisplayName(String(
+                                                                                           root.selectedProvider.Name
+                                                                                           || "")) : root.currentPage
+                                                     === 2 ? root.remoteName : ""
+                showBack: root.currentPage === 1
+                closeEnabled: root.wizardState !== "cancelling"
+                onBackRequested: {
+                    root.currentPage = 0;
+                    root.wizardState = "providerSelection";
                 }
-
-                MaterialTextField {
-                    id: providerSearch
-
-                    Layout.fillWidth: true
-                    labelText: qsTr("Search cloud storage services")
-                    text: root.searchText
-                    leadingContent: Component {
-                        MaterialSymbol {
-                            text: "search"
-                            iconSize: Metrics.iconM
-                            color: Appearance.colors.colOnSurfaceVariant
-                        }
-                    }
-                    onTextChanged: root.searchText = text
-                }
-
-                InlineStatusBanner {
-                    Layout.fillWidth: true
-                    visible: root.wizardState === "error" || RcloneService.providersError !== ""
-                    tone: "error"
-                    message: root.questionError || RcloneService.providersError
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    MaterialLoadingIndicator {
-                        anchors.centerIn: parent
-                        visible: RcloneService.providersLoading
-                        accessibleName: qsTr("Loading cloud storage services")
-                    }
-
-                    ListView {
+                onCloseRequested: root.dismiss()
+            }
+            InlineStatusBanner {
+                Layout.fillWidth: true
+                visible: message !== ""
+                tone: "error"
+                message: root.currentPage === 0 ? root.questionError || RcloneService.providersError :
+                                                  root.currentPage === 2 && root.wizardState === "error"
+                                                  ? root.questionError : ""
+            }
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                PageTransitionLayer {
+                    anchors.fill: parent
+                    hubPage: true
+                    active: root.currentPage === 0
+                    ColumnLayout {
                         anchors.fill: parent
-                        visible: !RcloneService.providersLoading
-                        clip: true
-                        spacing: Metrics.spacingXS
-                        model: root.filteredProviders
+                        spacing: Metrics.spacingM
+                        SettingsFormField {
+                            id: providerSearch
 
-                        delegate: SettingsRow {
-                            id: providerRow
-
-                            required property var modelData
-
-                            width: ListView.view.width
-                            title: RcloneService.providerDisplayName(String(modelData.Name || ""))
-                            interactive: true
-                            onClicked: root.chooseProvider(modelData)
-                            leading: Component {
-                                CloudProviderIcon {
-                                    remoteType: String(providerRow.modelData.Name || "")
-                                    iconSize: Metrics.iconM
+                            Layout.fillWidth: true
+                            labelText: qsTr("Search cloud storage services")
+                            text: root.searchText
+                            onTextChanged: root.searchText = text
+                        }
+                        ListView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            spacing: Appearance.list.gap
+                            model: root.filteredProviders
+                            boundsBehavior: Flickable.StopAtBounds
+                            delegate: SettingsLink {
+                                id: providerRow
+                                required property int index
+                                required property var modelData
+                                width: ListView.view.width
+                                segmentIndex: index
+                                segmentCount: root.filteredProviders.length
+                                title: RcloneService.providerDisplayName(String(modelData.Name || ""))
+                                onClicked: root.chooseProvider(modelData)
+                                leading: Component {
+                                    CloudProviderIcon {
+                                        remoteType: String(providerRow.modelData.Name || "")
+                                        iconSize: Metrics.iconM
+                                    }
                                 }
                             }
-                            trailing: MaterialSymbol {
-                                text: "chevron_right"
-                                iconSize: Metrics.iconM
+                            InlineBusyIndicator {
+                                anchors.centerIn: parent
+                                busy: RcloneService.providersLoading
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                visible: !RcloneService.providersLoading && !RcloneService.providersError &&
+                                         !root.filteredProviders.length
+                                text: qsTr("No matching services")
                                 color: Appearance.colors.colOnSurfaceVariant
+                                font.family: Fonts.ui
+                                font.pixelSize: Typography.bodyMedium.pixelSize
                             }
                         }
                     }
                 }
-            }
-        }
+                SettingsListPage {
+                    anchors.fill: parent
+                    active: root.currentPage === 1
+                    SettingsFormField {
+                        id: remoteNameField
 
-        PageTransitionLayer {
-            anchors.fill: parent
-            active: root.currentPage === 1
-            transitionsEnabled: root.visible
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Metrics.spacingXL
-                spacing: Metrics.spacingL
-
-                WizardHeader {
-                    Layout.fillWidth: true
-                    title: qsTr("Add cloud storage")
-                    subtitle: root.selectedProvider ? RcloneService.providerDisplayName(String(
-                                                                                            root.selectedProvider.Name
-                                                                                            || "")) : ""
-                    showBack: true
-                    onBackRequested: {
-                        root.currentPage = 0;
-                        root.wizardState = "providerSelection";
-                    }
-                    onCloseRequested: root.dismiss()
-                }
-
-                OutlinedTextField {
-                    id: remoteNameField
-
-                    Layout.fillWidth: true
-                    labelText: qsTr("Name")
-                    text: root.remoteName
-                    supportingText: qsTr("Used to identify this cloud storage in Clavis and rclone.")
-                    onTextChanged: {
-                        root.remoteName = text;
-                        errorText = "";
-                    }
-                    onAccepted: root.beginConfiguration()
-                }
-
-                SettingsRow {
-                    Layout.fillWidth: true
-                    title: qsTr("Show advanced options")
-                    supportingText: qsTr("Enable only when custom backend settings are needed")
-                    trailing: StyledSwitch {
-                        checked: root.showAdvancedOptions
-                        onToggled: root.showAdvancedOptions = checked
-                    }
-                }
-
-                Item {
-                    Layout.fillHeight: true
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Metrics.spacingS
-                    Item {
                         Layout.fillWidth: true
+                        labelText: qsTr("Name")
+                        text: root.remoteName
+                        supportingText: qsTr("Used to identify this cloud storage in Clavis and rclone.")
+                        onTextChanged: {
+                            root.remoteName = text;
+                            errorText = "";
+                        }
+                        onAccepted: root.beginConfiguration()
                     }
-                    ActionButton {
-                        text: qsTr("Cancel")
-                        onClicked: root.dismiss()
-                    }
-                    ActionButton {
-                        text: qsTr("Continue")
-                        filled: true
-                        onClicked: root.beginConfiguration()
+                    SettingsListGroup {
+                        SettingsToggle {
+                            title: qsTr("Show advanced options")
+                            iconName: "tune"
+                            checked: root.showAdvancedOptions
+                            onToggled: value => root.showAdvancedOptions = value
+                        }
                     }
                 }
-            }
-        }
+                SettingsListPage {
+                    id: questionPage
+                    readonly property var examples: (Array.isArray(root.currentOption?.Examples)
+                                                     ? root.currentOption.Examples : []).map(example => ({
+                                                         label: String(example.Help || example.Value || ""),
+                                                         value: String(example.Value ?? "")
+                                                     }))
+                    readonly property bool exclusive: examples.length > 0 && root.currentOption?.Exclusive
+                                                      === true
 
-        PageTransitionLayer {
-            anchors.fill: parent
-            active: root.currentPage === 2
-            transitionsEnabled: root.visible
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Metrics.spacingXL
-                spacing: Metrics.spacingM
-
-                WizardHeader {
-                    Layout.fillWidth: true
-                    title: root.wizardState === "error" ? qsTr("Setup failed") : qsTr("Setting up")
-                    subtitle: root.remoteName
-                    closeEnabled: root.wizardState !== "cancelling"
-                    onCloseRequested: root.dismiss()
-                }
-
-                InlineStatusBanner {
-                    Layout.fillWidth: true
-                    visible: root.questionError !== ""
-                    tone: "error"
-                    message: root.questionError
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    visible: root.wizardState === "question"
-                    spacing: Metrics.spacingM
-
+                    readonly property bool booleanOption: String(root.currentOption?.Type || "").toLowerCase(
+                                                              ) === "bool"
+                    readonly property string optionName: String(root.currentOption?.Name || qsTr("Value"))
+                    anchors.fill: parent
+                    active: root.currentPage === 2 && root.wizardState === "question"
                     Text {
                         Layout.fillWidth: true
-                        text: root.currentOption ? String(root.currentOption.Name || "") : ""
-                        color: Appearance.colors.colOnSurface
-                        font.family: Typography.titleLarge.family
-                        font.pixelSize: Typography.titleLarge.pixelSize
-                        font.weight: Typography.titleLarge.weight
-                        wrapMode: Text.Wrap
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.currentOption ? String(root.currentOption.Help || "") : ""
+                        visible: text !== ""
+                        text: String(root.currentOption?.Help || "")
+                        textFormat: Text.PlainText
                         color: Appearance.colors.colOnSurfaceVariant
                         font.family: Typography.bodyMedium.family
                         font.pixelSize: Typography.bodyMedium.pixelSize
-                        font.weight: Typography.bodyMedium.weight
                         wrapMode: Text.Wrap
                     }
-
-                    SearchSelectMenuField {
+                    InlineStatusBanner {
                         Layout.fillWidth: true
-                        visible: root.currentOption && Array.isArray(root.currentOption.Examples)
-                                 && root.currentOption.Examples.length > 0 && root.currentOption.Exclusive
-                                 === true
-                        options: root.currentOption && Array.isArray(root.currentOption.Examples)
-                                 ? root.currentOption.Examples.map(example => ({
-                                     "label": String(example.Help || example.Value || ""),
-                                     "value": String(example.Value || "")
-                                 })) : []
-                        value: root.questionAnswer
-                        placeholder: qsTr("Choose an option")
-                        closeOnAccept: true
-                        onAccepted: value => root.questionAnswer = value
+                        visible: root.questionError !== "" && !answerField.visible
+                        tone: "error"
+                        message: root.questionError
                     }
-
-                    SettingsRow {
-                        Layout.fillWidth: true
-                        visible: root.currentOption && String(root.currentOption.Type || "").toLowerCase()
-                                 === "bool" && !(Array.isArray(root.currentOption.Examples)
-                                                 && root.currentOption.Examples.length > 0
-                                                 && root.currentOption.Exclusive === true)
-                        title: root.questionAnswer === "true" ? qsTr("Yes") : qsTr("No")
-                        trailing: StyledSwitch {
+                    SettingsListGroup {
+                        SettingsChoice {
+                            visible: questionPage.exclusive
+                            title: questionPage.optionName
+                            options: questionPage.examples
+                            value: root.questionAnswer
+                            placeholder: qsTr("Choose an option")
+                            onAccepted: value => root.questionAnswer = value
+                        }
+                        SettingsToggle {
+                            visible: !questionPage.exclusive && questionPage.booleanOption
+                            title: questionPage.optionName
                             checked: root.questionAnswer === "true"
-                            onToggled: root.questionAnswer = checked ? "true" : "false"
+                            onToggled: value => root.questionAnswer = value ? "true" : "false"
                         }
                     }
-
-                    OutlinedTextField {
+                    SettingsFormField {
                         id: answerField
-
                         Layout.fillWidth: true
-                        visible: root.currentOption && !(Array.isArray(root.currentOption.Examples)
-                                                         && root.currentOption.Examples.length > 0
-                                                         && root.currentOption.Exclusive === true) && String(
-                                     root.currentOption.Type || "").toLowerCase() !== "bool"
-                        labelText: root.currentOption ? String(root.currentOption.Name || qsTr("Value")) : qsTr(
-                                                            "Value")
+                        visible: !!root.currentOption && !questionPage.exclusive &&
+                                 !questionPage.booleanOption
+                        labelText: questionPage.optionName
                         text: root.questionAnswer
                         passwordToggle: root.currentOption ? root.currentOption.IsPassword === true
                                                              || root.currentOption.Sensitive === true : false
-                        inputMethodHints: root.currentOption && root.isNumericType(root.currentOption.Type)
-                                          ? Qt.ImhFormattedNumbersOnly : Qt.ImhNone
+                        inputMethodHints: (root.currentOption && root.isNumericType(root.currentOption.Type)
+                                           ? Qt.ImhFormattedNumbersOnly : Qt.ImhNone) | (passwordToggle
+                                                                                         ? Qt.ImhSensitiveData
+                                                                                           | Qt.ImhNoPredictiveText :
+                                                                                           Qt.ImhNone)
                         supportingText: root.currentOption && Array.isArray(root.currentOption.Examples)
                                         && root.currentOption.Examples.length > 0 ? qsTr(
                                                                                         "You can also enter a custom value") :
@@ -549,74 +486,47 @@ FloatingWindow {
                         }
                         onAccepted: root.submitAnswer()
                     }
-
-                    SearchSelectMenuField {
-                        Layout.fillWidth: true
-                        visible: root.currentOption && Array.isArray(root.currentOption.Examples)
-                                 && root.currentOption.Examples.length > 0 && root.currentOption.Exclusive
-                                 !== true
-                        options: root.currentOption && Array.isArray(root.currentOption.Examples)
-                                 ? root.currentOption.Examples.map(example => ({
-                                     "label": String(example.Help || example.Value || ""),
-                                     "value": String(example.Value || "")
-                                 })) : []
-                        value: ""
-                        placeholder: qsTr("Use a suggested value")
-                        closeOnAccept: true
-                        onAccepted: value => root.questionAnswer = value
-                    }
-
-                    Item {
-                        Layout.fillHeight: true
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Metrics.spacingS
-                        Item {
-                            Layout.fillWidth: true
-                        }
-                        ActionButton {
-                            text: qsTr("Cancel")
-                            onClicked: root.dismiss()
-                        }
-                        ActionButton {
-                            text: qsTr("Continue")
-                            filled: true
-                            onClicked: root.submitAnswer()
+                    SettingsListGroup {
+                        visible: questionPage.examples.length > 0 && !questionPage.exclusive
+                        SettingsChoice {
+                            title: qsTr("Use a suggested value")
+                            options: questionPage.examples
+                            value: root.questionAnswer
+                            placeholder: qsTr("Choose an option")
+                            onAccepted: value => root.questionAnswer = value
                         }
                     }
                 }
+                SettingsListPage {
+                    anchors.fill: parent
+                    active: root.currentPage === 3 || (root.currentPage === 2 && root.wizardState
+                                                       !== "question")
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    visible: root.wizardState === "processing" || root.wizardState === "cancelling"
-                    spacing: Metrics.spacingM
-
-                    Item {
-                        Layout.fillHeight: true
-                    }
-                    MaterialLoadingIndicator {
-                        Layout.alignment: Qt.AlignHCenter
-                        accessibleName: root.oauthLikely ? qsTr("Completing authorization") : qsTr(
-                                                               "Setting up")
+                    SettingsListGroup {
+                        SettingsRow {
+                            Layout.fillWidth: true
+                            visible: root.processing
+                            title: root.wizardState === "cancelling" ? qsTr("Cancelling setup…") :
+                                                                       root.oauthLikely ? qsTr(
+                                                                                              "Completing authorization") :
+                                                                                          qsTr("Applying configuration…")
+                            trailing: InlineBusyIndicator {
+                                busy: root.processing
+                            }
+                        }
+                        SettingsRow {
+                            Layout.fillWidth: true
+                            visible: root.currentPage === 3
+                            iconName: "cloud_done"
+                            title: root.remoteName
+                            supportingText: root.selectedProvider ? RcloneService.providerDisplayName(String(
+                                                                                                          root.selectedProvider.Name
+                                                                                                          || "")) : ""
+                        }
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: root.wizardState === "cancelling" ? qsTr("Cancelling setup…") :
-                                                                  root.oauthLikely ? qsTr(
-                                                                                         "Completing authorization") :
-                                                                                     qsTr("Applying configuration…")
-                        color: Appearance.colors.colOnSurface
-                        font.family: Typography.titleMedium.family
-                        font.pixelSize: Typography.titleMedium.pixelSize
-                        font.weight: Typography.titleMedium.weight
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        visible: root.oauthLikely && root.wizardState !== "cancelling"
+                        visible: root.processing && root.oauthLikely && root.wizardState !== "cancelling"
                         text: qsTr(
                                   "If a browser opened, complete sign-in and authorization there. Clavis will continue automatically afterward.")
                         color: Appearance.colors.colOnSurfaceVariant
@@ -625,116 +535,41 @@ FloatingWindow {
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignHCenter
                     }
-                    Item {
-                        Layout.fillHeight: true
-                    }
-                    ActionButton {
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: root.wizardState !== "cancelling"
-                        text: qsTr("Cancel")
-                        onClicked: root.dismiss()
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    visible: root.wizardState === "error"
-                    spacing: Metrics.spacingM
-                    Item {
-                        Layout.fillHeight: true
-                    }
-                    MaterialSymbol {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "cloud_off"
-                        iconSize: Metrics.touchTarget
-                        color: Appearance.colors.colError
-                    }
-                    ActionButton {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("Done")
-                        filled: true
-                        onClicked: root.finishWizard()
-                    }
-                    Item {
-                        Layout.fillHeight: true
-                    }
                 }
             }
-        }
-
-        PageTransitionLayer {
-            anchors.fill: parent
-            active: root.currentPage === 3
-            transitionsEnabled: root.visible
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Metrics.spacingXL
-                spacing: Metrics.spacingM
-
-                WizardHeader {
-                    Layout.fillWidth: true
-                    title: qsTr("Cloud storage connected")
-                    onCloseRequested: root.finishWizard()
-                }
-
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.currentPage > 0
                 Item {
-                    Layout.fillHeight: true
-                }
-                MaterialSymbol {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "cloud_done"
-                    iconSize: Metrics.touchTarget
-                    fill: 1
-                    color: Appearance.colors.colPrimary
-                }
-                Text {
                     Layout.fillWidth: true
-                    text: root.selectedProvider ? qsTr("%1 is connected").arg(
-                                                      RcloneService.providerDisplayName(String(
-                                                                                            root.selectedProvider.Name
-                                                                                            || ""))) : qsTr(
-                                                      "Cloud storage connected")
-                    color: Appearance.colors.colOnSurface
-                    font.family: Typography.headlineSmall.family
-                    font.pixelSize: Typography.headlineSmall.pixelSize
-                    font.weight: Typography.headlineSmall.weight
-                    horizontalAlignment: Text.AlignHCenter
                 }
-                Text {
-                    Layout.fillWidth: true
-                    text: root.remoteName + "\n" + (root.selectedProvider ? String(root.selectedProvider.Name
-                                                                                   || "") : "")
-                    color: Appearance.colors.colOnSurfaceVariant
-                    font.family: Typography.bodyLarge.family
-                    font.pixelSize: Typography.bodyLarge.pixelSize
-                    horizontalAlignment: Text.AlignHCenter
+                ActionButton {
+                    visible: root.currentPage < 3 && root.wizardState !== "error" && root.wizardState
+                             !== "cancelling"
+                    text: qsTr("Cancel")
+                    onClicked: root.dismiss()
                 }
-                Item {
-                    Layout.fillHeight: true
+                ActionButton {
+                    visible: root.currentPage === 1 || root.wizardState === "question"
+                    text: qsTr("Continue")
+                    filled: true
+                    onClicked: root.currentPage === 1 ? root.beginConfiguration() : root.submitAnswer()
                 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Metrics.spacingS
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                    ActionButton {
-                        visible: !root.autoSelectDefault && RcloneService.selectedRemoteName
-                                 !== root.remoteName
-                        enabled: RcloneService.remoteByName(root.remoteName) !== null
-                        text: qsTr("Set as default cloud storage")
-                        onClicked: {
-                            RcloneService.setDefaultRemote(root.remoteName);
+                ActionButton {
+                    visible: root.currentPage === 3 && !root.autoSelectDefault
+                             && RcloneService.selectedRemoteName !== root.remoteName
+                    enabled: !RcloneService.isReadOnly(RcloneService.remoteByName(root.remoteName))
+                    text: qsTr("Set as default cloud storage")
+                    onClicked: {
+                        if (RcloneService.setDefaultRemote(root.remoteName))
                             root.finishWizard();
-                        }
                     }
-                    ActionButton {
-                        text: qsTr("Done")
-                        filled: true
-                        onClicked: root.finishWizard()
-                    }
+                }
+                ActionButton {
+                    visible: root.currentPage === 3 || root.wizardState === "error"
+                    text: qsTr("Done")
+                    filled: true
+                    onClicked: root.finishWizard()
                 }
             }
         }

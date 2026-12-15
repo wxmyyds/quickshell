@@ -482,13 +482,10 @@ FloatingWindow {
         focus: root.visible
         clip: true
 
-        Rectangle {
+        FilledCardSurface {
             id: dialogBackground
 
             anchors.fill: parent
-            radius: Appearance.rounding.normal
-            color: BlurService.backgroundColor(Appearance.m3colors.m3surfaceContainerLow)
-            antialiasing: true
         }
 
         CompositorBlurRegion {
