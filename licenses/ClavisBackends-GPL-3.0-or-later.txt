@@ -1,0 +1,14 @@
+Clavis native desktop backends and optional Arch policies
+Copyright (C) Clavis contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+
+This distribution incorporates and adapts code and interfaces from
+https://github.com/StatIndet/key-cli/tree/3aed1bdeed204ad6e9714d676b5008943f69920c
+under the GNU General Public License, version 3 or (at your option) any later
+version. See LICENSE at the root of the source distribution. Original authors
+retain their copyrights.
+
+Changes in this distribution: integrated the native monitor and tests into
+Clavis; ported keyboard LEDs, recording, clipboard and command handling to C++;
+adapted the opt-in device rule and CPU power packaging to the Clavis paths.
+The original Python package is not required.

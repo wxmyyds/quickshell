@@ -24,7 +24,7 @@ DATA = None
 CHOICES = ("keyboard_access", "power_access", "enable_shell", "enable_clipboard", "start_now")
 MESSAGES = {
     "keyboard_access": "Allow active local users to read whole keyboard event devices, including raw keystrokes?",
-    "power_access": "Grant the narrow key-cli CPU energy helper CAP_DAC_READ_SEARCH? This bypasses file read permissions inside that helper.",
+    "power_access": "Grant the narrow Clavis CPU energy helper CAP_DAC_READ_SEARCH? This bypasses file read permissions inside that helper.",
     "enable_shell": "Enable Clavis Shell with the Niri user service?",
     "enable_clipboard": "Enable clipboard history capture with the Niri user service?",
     "start_now": "Start Clavis Shell and clipboard history capture in the current Niri session now? Active services will not be restarted.",
@@ -167,8 +167,8 @@ class Installer:
             for name in CHOICES:
                 explicit = getattr(self.args, name)
                 package = {
-                    "keyboard_access": "key-cli-keyboard-access",
-                    "power_access": "key-cli-cpu-power-access",
+                    "keyboard_access": "clavis-keyboard-access",
+                    "power_access": "clavis-cpu-power-access",
                 }.get(name)
                 if explicit is not None:
                     self.choices[name] = explicit == "yes"
@@ -216,9 +216,9 @@ class Installer:
             result.append(entry["package"])
         result.append("clavis-shell")
         if self.choices["keyboard_access"]:
-            result.append("key-cli-keyboard-access")
+            result.append("clavis-keyboard-access")
         if self.choices["power_access"]:
-            result.append("key-cli-cpu-power-access")
+            result.append("clavis-cpu-power-access")
         return list(dict.fromkeys(result))
 
     def release_checkout(self, name):
@@ -429,7 +429,7 @@ class Installer:
 
     def keyboard_conflict(self):
         for directory in ("/etc", "/run", "/usr/local/lib", "/usr/lib"):
-            if directory == "/usr/lib" and self.installed("key-cli-keyboard-access"):
+            if directory == "/usr/lib" and self.installed("clavis-keyboard-access"):
                 continue
             path = Path(directory) / "udev/rules.d/71-clavis-keyboard-leds.rules"
             if path.exists() or path.is_symlink():
@@ -443,18 +443,19 @@ class Installer:
         config = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
         paths = [
             config / "quickshell/clavis",
-            Path("/usr/local/bin/key"),
+            Path("/usr/local/bin/clavis-ctl"),
             Path("/usr/local/lib/systemd/user/clavis-clipboard.service"),
         ]
         for unit in ("clavis-shell.service", "clavis-clipboard.service"):
             paths.extend([config / "systemd/user" / unit, config / "systemd/user" / (unit + ".d")])
         shadows = [str(p) for p in paths if p.exists() or p.is_symlink()]
-        key = shutil.which("key")
-        if key and Path(key).resolve() != Path("/usr/bin/key").resolve():
-            shadows.append("PATH selects " + key)
-        for name in ("CLAVIS_KEY", "QML_IMPORT_PATH"):
-            if os.environ.get(name):
-                shadows.append(f"{name}={os.environ[name]}")
+        for name in ("key", "clavis-ctl", "clavis-sysmon", "clavis-keyboard", "clavis-clipboard",
+                     "clavis-recording", "clavis-niri-config"):
+            path = shutil.which(name)
+            if path and Path(path).resolve() != (Path("/usr/bin") / name).resolve():
+                shadows.append("PATH selects " + path)
+        if os.environ.get("QML_IMPORT_PATH"):
+            shadows.append("QML_IMPORT_PATH=" + os.environ["QML_IMPORT_PATH"])
         for unit in ("clavis-shell.service", "clavis-clipboard.service"):
             info = run(
                 [
@@ -480,15 +481,23 @@ class Installer:
                 "Activation skipped; existing installation overrides preserved:\n  "
                 + "\n  ".join(dict.fromkeys(shadows))
             )
-        doctor = run(["/usr/bin/key", "doctor", "--json"], capture=True, check=False)
+        doctor = run(["/usr/bin/clavis-ctl", "doctor", "--json"], capture=True, check=False)
         try:
             report = json.loads(doctor.stdout)
-            if not isinstance(report, dict) or report.get("schemaVersion") != 1:
-                raise ValueError("Unsupported key doctor schemaVersion")
-            print("key doctor: " + json.dumps(report, ensure_ascii=False))
+            if (
+                not isinstance(report, dict)
+                or report.get("schemaVersion") != 1
+                or report.get("command") != "doctor"
+                or doctor.returncode not in (0, 3)
+                or report.get("ok") is not (doctor.returncode == 0)
+                or not isinstance(report.get("features"), dict)
+                or not isinstance(report.get("missing"), list)
+            ):
+                raise ValueError("Invalid clavis-ctl doctor response")
+            print("clavis-ctl doctor: " + json.dumps(report, ensure_ascii=False))
         except (ValueError, TypeError):
             self.conflicts.append(
-                "Could not validate key doctor output; run /usr/bin/key doctor --json"
+                "Could not validate clavis-ctl doctor output; run /usr/bin/clavis-ctl doctor --json"
             )
         for unit in ("NetworkManager.service", "bluetooth.service", "upower.service"):
             result = run(["systemctl", "is-active", unit], capture=True, check=False)
@@ -507,7 +516,7 @@ class Installer:
         probes = [
             (
                 "CPU metrics",
-                ["/usr/bin/key", "sysmon", "snapshot", "--format", "json", "--modules", "cpu"],
+                ["/usr/bin/clavis-sysmon", "snapshot", "--format", "json", "--modules", "cpu"],
             ),
             ("Backlight access", ["brightnessctl", "--class", "backlight", "--list"]),
             ("DDC access", ["ddcutil", "detect", "--brief"]),
@@ -525,18 +534,18 @@ class Installer:
                         or not isinstance(report, dict)
                         or report.get("schemaVersion") != 1
                     ):
-                        raise ValueError("Unsupported key sysmon metrics response")
+                        raise ValueError("Unsupported clavis-sysmon metrics response")
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"{label}: unavailable ({error})")
                 if label == "CPU metrics":
                     self.conflicts.append(
-                        "Could not validate key sysmon metrics protocol; run /usr/bin/key sysmon snapshot --format json --modules cpu"
+                        "Could not validate clavis-sysmon metrics protocol; run /usr/bin/clavis-sysmon snapshot --format json --modules cpu"
                     )
-        if self.installed("key-cli-cpu-power-access"):
-            result = run(["getcap", "-n", "/usr/lib/key-cli/key-cpu-power"], capture=True, check=False)
+        if self.installed("clavis-cpu-power-access"):
+            result = run(["getcap", "-n", "/usr/lib/clavis/clavis-cpu-power"], capture=True, check=False)
             if (
                 result.returncode != 0
-                or result.stdout.strip() != "/usr/lib/key-cli/key-cpu-power cap_dac_read_search=ep"
+                or result.stdout.strip() != "/usr/lib/clavis/clavis-cpu-power cap_dac_read_search=ep"
             ):
                 self.conflicts.append(
                     "CPU power access package is installed but its capabilities need administrator review"
@@ -615,11 +624,16 @@ class Installer:
         print(
             "First-party sources: GitHub Releases; Clavis "
             + self.data.get("installerRelease", "latest")
-            + "; backends latest formal release (minimum version required)."
+            + "; native backends and optional policies use the same release."
         )
         if self.args.dry_run:
             print("Dry run: no package, permission, state or service changes.")
             return 0
+        if self.installed("key-cli"):
+            raise ValueError(
+                "The old key-cli package owns the clipboard unit. Review dependent packages "
+                "and migrate with a single interactive pacman transaction; nothing removed."
+            )
         self.stage = "Arch dependency preparation"
         run(
             [
@@ -648,17 +662,11 @@ class Installer:
             self.work = Path(directory)
             for requirement in requested:
                 name = package_name(requirement)
-                if name == "key-cli-keyboard-access" and self.keyboard_conflict():
+                if name == "clavis-keyboard-access" and self.keyboard_conflict():
                     continue
                 self.resolve(
                     requirement,
-                    refresh=name
-                    in (
-                        "clavis-shell",
-                        "key-cli",
-                        "key-cli-keyboard-access",
-                        "key-cli-cpu-power-access",
-                    ),
+                    refresh=name in self.release_sources,
                 )
         self.stage = "post-install diagnostics"
         safe = self.diagnostics()

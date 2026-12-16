@@ -65,7 +65,8 @@ QVariantMap entryForPath(const QString &path, const QMimeDatabase &database)
 struct Candidates {
     QSet<QString> paths;
     QByteArray pending;
-    bool limited = false;
+    QStringList limits;
+    int skipped = 0;
 
     bool consume(const QByteArray &chunk)
     {
@@ -79,7 +80,11 @@ struct Candidates {
                 return false;
             const auto raw = pending.mid(start, end - start);
             start = end + 1;
-            if (!raw.startsWith('/') || !raw.isValidUtf8())
+            if (!raw.isValidUtf8()) {
+                ++skipped;
+                continue;
+            }
+            if (!raw.startsWith('/'))
                 continue;
             auto path = QString::fromUtf8(raw);
             // fd prints a trailing slash for directories. Keep symlinks intact.
@@ -87,7 +92,7 @@ struct Candidates {
                 path.chop(1);
             paths.insert(path);
             if (paths.size() >= MaxCandidates) {
-                limited = true;
+                limits.append("candidates");
                 return true;
             }
         }
@@ -96,7 +101,8 @@ struct Candidates {
     }
 };
 
-bool collect(QPromise<QVariantMap> &promise, const QString &program, const QString &query, Candidates &out)
+bool collect(QPromise<QVariantMap> &promise, const QString &program, const QString &query,
+             const QStringList &roots, Candidates &out)
 {
     QStringList args{"--fixed-strings", "--ignore-case",
                      "--absolute-path", "--print0",
@@ -106,7 +112,7 @@ bool collect(QPromise<QVariantMap> &promise, const QString &program, const QStri
                      "--type",          "l"};
     if (query.contains('/'))
         args.append("--full-path");
-    args << "--" << query << QDir::homePath();
+    args << "--" << query << roots;
 
     if (promise.isCanceled())
         return false;
@@ -118,9 +124,9 @@ bool collect(QPromise<QVariantMap> &promise, const QString &program, const QStri
         return false;
     // Only the worker waits. Check cancellation even when fd has no matches to print.
     bool valid = true;
-    while (fd.state() != QProcess::NotRunning && !promise.isCanceled() && !out.limited && valid) {
+    while (fd.state() != QProcess::NotRunning && !promise.isCanceled() && out.limits.isEmpty() && valid) {
         if (deadline.hasExpired()) {
-            out.limited = true;
+            out.limits.append("time");
             break;
         }
         fd.waitForReadyRead(40);
@@ -132,21 +138,24 @@ bool collect(QPromise<QVariantMap> &promise, const QString &program, const QStri
     }
     if (promise.isCanceled() || !valid)
         return false;
-    if (out.limited)
+    if (!out.limits.isEmpty())
         return true;
     return fd.exitStatus() == QProcess::NormalExit && fd.exitCode() == 0 && out.pending.isEmpty();
 }
 
-QVariantMap search(QPromise<QVariantMap> &promise, const QString &query)
+QVariantMap search(QPromise<QVariantMap> &promise, const QString &query, const QStringList &roots, int limit)
 {
-    if (query.contains(QChar::Null) || !query.isValidUtf16())
+    if (limit < 1 || limit > MaxResults || roots.isEmpty() || query.contains(QChar::Null) ||
+        !query.isValidUtf16() || std::any_of(roots.cbegin(), roots.cend(), [](const QString &path) {
+            return !path.startsWith('/') || path.contains(QChar::Null) || !QFileInfo(path).isDir();
+        }))
         return {{"error", "invalid_search"}};
     Candidates candidates;
     if (!query.trimmed().isEmpty()) {
         const auto program = fdProgram();
         if (program.isEmpty())
             return {{"error", "fd_unavailable"}};
-        if (!collect(promise, program, query, candidates))
+        if (!collect(promise, program, query, roots, candidates))
             return {{"error", "file_search_failed"}};
     }
     const auto needle = query.toCaseFolded();
@@ -166,13 +175,19 @@ QVariantMap search(QPromise<QVariantMap> &promise, const QString &query)
         const auto entry = entryForPath(std::get<3>(candidate), database);
         if (entry.isEmpty())
             continue;
-        if (entries.size() == MaxResults) {
-            candidates.limited = true;
+        if (entries.size() == limit) {
+            candidates.limits.append("results");
             break;
         }
         entries.append(entry);
     }
-    return {{"entries", entries}, {"limited", candidates.limited}};
+    return {{"query", query},
+            {"roots", roots},
+            {"entries", entries},
+            {"complete", candidates.limits.isEmpty()},
+            {"limited", !candidates.limits.isEmpty()},
+            {"limitReasons", candidates.limits},
+            {"skippedNonUtf8", candidates.skipped}};
 }
 } // namespace
 
@@ -192,6 +207,11 @@ void DesktopFiles::cancelFileSearch()
 
 void DesktopFiles::searchFiles(const QString &query, int generation)
 {
+    searchRoots(query, generation, {QDir::homePath()}, MaxResults);
+}
+
+void DesktopFiles::searchRoots(const QString &query, int generation, const QStringList &roots, int limit)
+{
     cancelFileSearch();
     auto *watcher = new QFutureWatcher<QVariantMap>(this);
     m_search = watcher;
@@ -202,6 +222,7 @@ void DesktopFiles::searchFiles(const QString &query, int generation)
         m_search = nullptr;
         emit fileSearchFinished(generation, watcher->result());
     });
-    watcher->setFuture(QtConcurrent::run(
-        [query](QPromise<QVariantMap> &promise) { promise.addResult(search(promise, query)); }));
+    watcher->setFuture(QtConcurrent::run([query, roots, limit](QPromise<QVariantMap> &promise) {
+        promise.addResult(search(promise, query, roots, limit));
+    }));
 }

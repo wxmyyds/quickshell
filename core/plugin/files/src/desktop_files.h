@@ -29,6 +29,7 @@ class DesktopFiles : public QObject {
     Q_INVOKABLE void refreshTrash();
     Q_INVOKABLE QVariantMap fileStatus() const;
     Q_INVOKABLE void searchFiles(const QString &query, int generation);
+    void searchRoots(const QString &query, int generation, const QStringList &roots, int limit);
     Q_INVOKABLE void cancelFileSearch();
     Q_INVOKABLE uint requestFileAction(const QString &action, const QString &path);
   signals:

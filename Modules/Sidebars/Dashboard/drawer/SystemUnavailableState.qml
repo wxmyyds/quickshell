@@ -10,7 +10,7 @@ Rectangle {
     id: root
 
     property string title: qsTr("System monitor service unavailable")
-    property string message: qsTr("Confirm that key is built and can run in the current environment.")
+    property string message: qsTr("Check that clavis-sysmon is installed and available on PATH.")
     property bool reconnecting: false
     signal retryRequested
 

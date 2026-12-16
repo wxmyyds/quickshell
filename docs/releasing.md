@@ -19,16 +19,13 @@ The `release` environment can retain normal GitHub reviewer/branch protections i
 PR and build jobs keep read-only repository access and receive no publishing credentials.
 
 The workflows publish GitHub Releases and Arch packaging files. They do not upload packages
-to AUR or require this project's packages to be registered there. Package bases remain
-`key-cli` and `clavis-shell`; the optional access packages remain split outputs.
+to AUR or require this project's packages to be registered there. The single `clavis-shell` package base also produces
+`clavis-keyboard-access` and `clavis-cpu-power-access`.
 Clavis's build still downloads external AUR build dependencies such as `libcava`
 anonymously, so availability of those sources can still affect its build. M3Shapes
 is a fixed source snapshot included in Clavis's source archive and needs no external package.
 
-For the initial rollout publish key-cli, then Clavis. Clavis records minimum backend
-versions in its runtime dependencies. Publishing one project does not build, test or release a
-sibling repository. Later updates remain independent; change Clavis's minimum dependency only
-when its public backend requirements change. Machine `schemaVersion` is unrelated to the date version.
+All first-party backends and policies use the same release. Machine `schemaVersion` is unrelated to the date version.
 
 ## Normal release
 
@@ -40,7 +37,7 @@ Select the source commit/branch/tag in `ref`. The workflow:
 2. Updates the one version file in a temporary release commit and creates a local date tag.
    It does not commit version bumps to the default branch.
 3. Runs repository checks and builds the actual source archive with makepkg in a disposable
-   Arch container. Runtime-only sibling dependencies are not build prerequisites.
+   Arch container, without another checkout.
 4. Verifies the assets against their checksums, version and source commit in the build job.
    Transfers the tested commit as a Git bundle to the publishing job, which verifies the
    downloaded assets again before pushing the tag.
@@ -53,12 +50,11 @@ commit and build timestamp. Clavis's complete source asset also includes checksu
 resources and their license; GitHub's automatic tag archive is not a substitute for that asset.
 Clavis release assets include the tested precompiled
 `clavis-shell-<version>-<pkgrel>-x86_64.pkg.tar.zst`, source archive, package metadata,
-checksums and installer. Debug packages remain CI diagnostics. The binary is covered by
+checksums, installer, both separate access packages and the CPU policy hook and removal script. Debug packages remain CI diagnostics. The binary is covered by
 `SHA256SUMS`; publishing rejects a missing or incorrectly versioned binary filename.
 `arch-cloud-pkgs` consumes this precompiled package from the latest formal release
 instead of rebuilding Clavis. The one-command installer continues to build from the
 verified release sources; publishing a binary does not change that installer path.
-The independent key-cli release also supplies its wheel.
 
 Builds/test logs are attached to Actions. QML advisory warning counts and retained logs remain
 visible; advisory output is not described as zero warnings. Hardware and graphical-session
@@ -82,9 +78,7 @@ For a packaging-only fix, validate the change through Check and dispatch a new d
 Do not replace published assets.
 
 The Clavis one-command installer resolves first-party packages from GitHub Releases, including
-both optional permission packages. Publish key-cli first, then Clavis with the updated
-installer. Clavis is pinned to the installer's release; each backend uses its latest formal
-release and must meet the declared minimum version. Missing assets or failed checksum/version
+both optional permission packages, pinned to the installer's release. Missing assets or failed checksum/version
 checks stop installation; first-party resolution does not fall back to AUR. Third-party AUR
 dependencies remain unchanged. Source development entry points remain available in each repository.
 
@@ -99,9 +93,9 @@ For pull requests and pushes with a baseline, Check compares whitespace and chan
 formatting against the event's base commit. It also runs the full repository checks, builds
 the source archive with makepkg, and checks the resulting packages in a dedicated output
 directory. This includes the installed version, dependencies, native QML modules and
-the `clavis-mcu` and `clavis-niri-config` executables. Only non-debug packages go into the `arch-package` artifact.
+all native commands and the separation of optional authorization policies. The `arch-package` artifact contains only the base package. `arch-optional-access` contains the two opt-in policies.
 
-Check artifacts are diagnostics tied to their commit. Formal Release runs separately copy
-the tested non-debug binary into the release assets and regenerate `SHA256SUMS` before
-publishing. The `arch-check` and `release-logs` artifacts retain available check logs and
+Both workflows call `.github/workflows/arch.yml`. Pushes to `main` and `ci/**`, PRs and
+manual Check runs validate the release layout without publishing. Only a manual Release run
+exports the tested tag bundle for the separate write-enabled publish job. The `arch-check` and `release-logs` artifacts retain available check logs and
 CTest logs for both the checkout and the package build.

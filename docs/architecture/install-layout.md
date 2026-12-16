@@ -5,7 +5,13 @@ Clavis Shell 使用标准 CMake 安装，不维护应用内版本管理器：
 ```text
 /etc/xdg/quickshell/clavis/       QML 源码、assets、scripts、themes
 /usr/lib/qt6/qml/Clavis/          Clavis 原生 QML modules（含 M3Shapes）
-/usr/lib/systemd/user/            Clavis 自己的 clavis-shell.service
+/usr/lib/systemd/user/            clavis-shell.service、clavis-clipboard.service
+/usr/bin/clavis-ctl               原生命令入口（key 为兼容链接）
+/usr/bin/clavis-sysmon            系统身份与指标
+/usr/bin/clavis-keyboard          键盘锁指示灯
+/usr/bin/clavis-clipboard         剪贴板历史和监听
+/usr/bin/clavis-recording         录屏和录音会话
+/usr/lib/clavis/clavis-cpu-power  仅供采样器使用的 RAPL 读取工具
 /usr/bin/clavis-mcu               原生配色工具
 /usr/bin/clavis-niri-config       Niri 配置编辑、显示器预览与恢复
 ```
@@ -17,8 +23,7 @@ DESTDIR staging；它不覆盖外部包的 `M3Shapes/` 目录。
 路径通过 `CMAKE_INSTALL_PREFIX`、`CMAKE_INSTALL_BINDIR`、`CMAKE_INSTALL_LIBDIR`、
 `CLAVIS_QML_BUILD_DIR`、`CLAVIS_QML_INSTALL_DIR`、
 `CLAVIS_CONFIG_INSTALL_DIR` 和 `CLAVIS_SYSTEMD_USER_INSTALL_DIR` 覆盖；安装支持
-`DESTDIR`，CMake 文件不调用 sudo。`clavis-clipboard.service` 不属于这个仓库，
-由 key-cli wheel 安装到同一个标准 systemd user-unit 目录。
+`DESTDIR`，CMake 不调用 sudo、启用服务或授予权限。
 
 用户 XDG 配置目录由 Quickshell 自己选择：`~/.config/quickshell/clavis` 存在时优先，
 否则回退到 `/etc/xdg/quickshell/clavis`。开发 import tree 位于 `build/qml`，不复制

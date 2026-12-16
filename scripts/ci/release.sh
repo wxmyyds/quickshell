@@ -170,7 +170,7 @@ installer() {
     # Only embed the installer's source. No interpreter runs while generating it.
     jq -ejr --arg release "v$release" --rawfile launcher "$root/scripts/install/launcher.sh.in" \
         --rawfile code "$root/scripts/install/arch.py" '
-        ([.packages[] | (.runtime[], .optional[]) | select(.defaultInstall) | .package] | join(" ")) as $defaults |
+        ([.packages["clavis-shell"] | (.runtime[], .optional[]) | select(.defaultInstall) | .package] | join(" ")) as $defaults |
         (.installerRelease = $release | tojson | tojson) as $data |
         ($code | sub("(?m)^DATA = None$"; "DATA = json.loads("+$data+")")) as $program |
         $launcher | sub("@DEFAULT_PACKAGES@"; $defaults) | sub("@INSTALLER_PYTHON@"; $program)
@@ -193,7 +193,7 @@ verify_assets() (
     local release=${2#v} commit=$3 source file line binary arch key value bundled index=SHA256SUMS
     local pattern='^([a-f0-9]{64})  ([A-Za-z0-9_.+-]+)$'
     local -A sums=() fields=()
-    local -a records binaries=() required=(PKGBUILD .SRCINFO)
+    local -a records binaries=() packages required=(PKGBUILD .SRCINFO)
     cd -- "$1"
     valid_version "$release" || die "Invalid date version: $release"
     source=$name-$release.tar.gz
@@ -212,6 +212,7 @@ verify_assets() (
     for file in "${required[@]}"; do [[ -v sums[$file] ]] || die "Missing asset: $file"; done
     while read -r key _ value; do
         case $key in
+            install) [[ -v sums[$value] ]] || die "Missing install script: $value" ;;
             pkgver|pkgrel|pkgbase|sha256sums) fields[$key]=${fields[$key]:-$value} ;;
         esac
     done < .SRCINFO
@@ -219,8 +220,12 @@ verify_assets() (
     [[ ${fields[sha256sums]} == "${sums[$source]}" ]] || die 'Source checksum does not match .SRCINFO'
     if [[ $name == clavis-shell ]]; then
         arch=$(jq -er .arch "$manifest")
-        binary=$name-$release-${fields[pkgrel]}-$arch.pkg.tar.zst
-        [[ ${#binaries[@]} == 1 && ${binaries[0]} == "$binary" ]] || die 'Expected exactly the versioned Clavis binary package'
+        mapfile -t packages < <(jq -r '.packages | keys[]' "$manifest")
+        [[ ${#packages[@]} -gt 0 && ${#binaries[@]} -eq ${#packages[@]} ]] || die 'Wrong binary package count'
+        for package in "${packages[@]}"; do
+            binary=$package-$release-${fields[pkgrel]}-$arch.pkg.tar.zst
+            [[ -v sums[$binary] ]] || die "Missing binary package: $binary"
+        done
     fi
     tar -xOzf "$source" -- "$name-$release/RELEASE.json" |
         jq -se --arg version "$release" --arg commit "$commit" \

@@ -20,7 +20,6 @@ class ClavisPaths {
     QString profileConfigHome() const;
     QString profileHome() const;
     QString generatedHome() const;
-    QString stableKey() const;
 
   private:
     static QString cleanAbsolute(const QString &value);
@@ -29,7 +28,6 @@ class ClavisPaths {
 
     QString m_home;
     QString m_binHome;
-    QString m_stableKey;
     QString m_configHome;
     QString m_dataHome;
     QString m_stateHome;

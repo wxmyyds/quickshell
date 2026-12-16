@@ -81,7 +81,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | --- | --- | --- |
 | `quickshell` | QML shell runtime; validated baseline 0.3.1 | Yes |
 | `niri` | Wayland compositor and session lifecycle | Yes |
-| `key-cli>=2026.9.25` (GitHub Release) | System metrics, keyboard LEDs, recording and clipboard backends | Yes |
+| `cliphist` | Clipboard history storage and lookup | Yes |
 | `qt6-base>=6.8` | Core, GUI, network and DBus | Yes |
 | `qt6-declarative` | Qt Quick and QML | Yes |
 | `qt6-svg` | SVG icons | Yes |
@@ -119,7 +119,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 
 | Arch package | Purpose | Full install |
 | --- | --- | --- |
-| `gpu-screen-recorder` | Screen recording through key-cli | Yes |
+| `gpu-screen-recorder` | Screen recording with clavis-recording | Yes |
 | `ffmpeg` | Audio recording, ffprobe and GIF conversion | Yes |
 | `libpulse` | pactl audio source discovery | Yes |
 | `slurp` | Recording region selection | Yes |
@@ -194,4 +194,4 @@ are scoped to the endpoint. IP-based automatic location continues to use ipwho.i
 
 The installer maps first-party package bases and split permission packages through
 `releaseSources` in the manifest. Generated installers pin Clavis to their release version;
-backend releases are resolved independently and checked against the runtime requirements.
+all first-party binaries and the optional access policies are built from the same verified release.

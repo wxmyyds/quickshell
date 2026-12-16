@@ -154,7 +154,8 @@ class ReleaseContracts(unittest.TestCase):
                 "build": [],
                 "check": [],
                 "ci": [],
-                "packages": {},
+                "packages": {name: {"runtime": [], "optional": []} for name in
+                             ("clavis-shell", "clavis-keyboard-access", "clavis-cpu-power-access")},
             }
             (root / "packaging/dependencies.json").write_text(json.dumps(config))
             assets = Path(directory) / "assets"
@@ -181,6 +182,10 @@ class ReleaseContracts(unittest.TestCase):
             self.verify(assets, "fixture", "binary package")
             binary = assets / "clavis-shell-2026.9.12-1-x86_64.pkg.tar.zst"
             binary.write_bytes(b"already validated by the Arch build job")
+            self.cli("checksums", assets)
+            self.verify(assets, "fixture", "binary package")
+            for policy in ("clavis-keyboard-access", "clavis-cpu-power-access"):
+                (assets / f"{policy}-2026.9.12-1-x86_64.pkg.tar.zst").write_bytes(b"policy")
             self.cli("checksums", assets)
             self.verify(assets, "fixture")
             wrong = binary.with_name("clavis-shell-2026.9.12-2-x86_64.pkg.tar.zst")

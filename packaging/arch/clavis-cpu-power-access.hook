@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = clavis-shell
+Target = clavis-cpu-power-access
+
+[Action]
+Description = Restore opted-in clavis-shell capabilities
+When = PostTransaction
+Exec = /usr/bin/bash -c 'if [[ -x /usr/lib/clavis/cpu-power-access ]]; then exec /usr/lib/clavis/cpu-power-access enable; fi'

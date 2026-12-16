@@ -30,6 +30,7 @@ class RecordingClient : public QObject {
 
   private:
     void submit(const QString &action, const QStringList &arguments = {});
+    void attach(QProcess *process, const QString &action);
     void handle(const QString &action, const QByteArray &line, int exitCode);
     void subscribe();
     void readEvents();

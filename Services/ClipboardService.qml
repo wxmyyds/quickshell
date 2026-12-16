@@ -3,13 +3,11 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Common
-import qs.Services
 
 Singleton {
     id: root
 
-    readonly property string commandName: Paths.stableKey
+    readonly property string commandName: "clavis-clipboard"
     property int historyLimit: 500
     property bool historyConfigLoaded: false
     property bool historyConfigBusy: false
@@ -94,8 +92,7 @@ Singleton {
             clipboard_mime_unsupported: qsTr("This clipboard format cannot be restored reliably"),
             wl_copy_failed: qsTr("wl-copy failed to write the system clipboard"),
             invalid_clipboard_response: qsTr("The clipboard service returned invalid data"),
-            clipboard_capability_missing: qsTr(
-                                              "The current key does not provide the required clipboard capability"),
+            clipboard_capability_missing: qsTr("The clipboard service returned invalid data"),
             clipboard_config_read_failed: qsTr("Unable to read clipboard settings"),
             clipboard_config_write_failed: qsTr("Unable to save clipboard settings"),
             invalid_clipboard_limit: qsTr("History limit must be from 50 to 750 in steps of 50"),
@@ -173,7 +170,7 @@ Singleton {
             };
             root.entries = [];
             root.error = root.normalizedError(null, "clipboard_capability_missing", qsTr(
-                                                  "The current key does not support the required clipboard capabilities"));
+                                                  "The clipboard service returned invalid data"));
             root.revision += 1;
             return;
         }
@@ -191,8 +188,9 @@ Singleton {
         const nextEntries = Array.isArray(response.entries) ? response.entries : [];
         root.entries = nextEntries;
         root.pruneDetails(nextEntries);
-        root.error = response.ok === true ? null : root.normalizedError(response.error, "clipboard_unavailable",
-                                                                        qsTr("Clipboard history is unavailable"));
+        const succeeded = response.ok === true && response.error === null && root._listExitCode === 0;
+        root.error = succeeded ? null : root.normalizedError(response.error, "clipboard_unavailable", qsTr(
+                                                                 "Clipboard history is unavailable"));
         root.revision += 1;
     }
 
@@ -239,7 +237,7 @@ Singleton {
         root._configExited = false;
         root._configStdoutFinished = false;
         root._configExitCode = -1;
-        const command = [root.commandName, "clipboard", "config", "--format", "json"];
+        const command = [root.commandName, "config", "--format", "json"];
         if (value !== null)
             command.push("--max-items", String(value));
         else
@@ -278,8 +276,7 @@ Singleton {
         root._listExited = false;
         root._listStdoutFinished = false;
         root._listExitCode = -1;
-        listProcess.command = [root.commandName, "clipboard", "list", "--format", "json", "--limit", String(
-                                   safeLimit)];
+        listProcess.command = [root.commandName, "list", "--format", "json", "--limit", String(safeLimit)];
         listProcess.running = true;
         return true;
     }
@@ -303,7 +300,7 @@ Singleton {
             root.actionFailed(action, normalizedId, failure.code, failure.message);
             return false;
         }
-        const command = [root.commandName, "clipboard", action];
+        const command = [root.commandName, action];
         if (normalizedId !== "")
             command.push(normalizedId);
         command.push("--format", "json");
@@ -343,7 +340,8 @@ Singleton {
         root.lastActionStderr = String(root._actionErrorOutput || "").slice(0, 512);
         const response = root.parseResponse(root._actionOutput);
         if (root._actionExitCode !== 0 || !response || Array.isArray(response) || response.schemaVersion
-                !== 1 || response.command !== "clipboard." + root._actionName || response.ok !== true) {
+                !== 1 || response.command !== "clipboard." + root._actionName || response.ok !== true
+                || response.error !== null) {
             const failure = root.normalizedError(response ? response.error : null, response ? "clipboard_action_failed" : "invalid_clipboard_response",
                                                  qsTr("Clipboard operation failed"));
             root.lastActionError = failure;
@@ -449,8 +447,7 @@ Singleton {
         root._inspectStdoutFinished = false;
         root._inspectExitCode = -1;
         root.inspecting = true;
-        inspectProcess.command = [root.commandName, "clipboard", "inspect", root._inspectId, "--format",
-                                  "json"];
+        inspectProcess.command = [root.commandName, "inspect", root._inspectId, "--format", "json"];
         inspectProcess.running = true;
     }
 
@@ -460,8 +457,8 @@ Singleton {
         const id = root._inspectId;
         const response = root.parseResponse(root._inspectOutput);
         if (root._inspectExitCode === 0 && response && !Array.isArray(response) && response.schemaVersion
-                === 1 && response.command === "clipboard.inspect" && response.ok === true && String(
-                    response.id) === id && root.responseHasCurrentCapabilities(response)) {
+                === 1 && response.command === "clipboard.inspect" && response.ok === true && response.error
+                === null && String(response.id) === id && root.responseHasCurrentCapabilities(response)) {
             const stillListed = (root.entries || []).some(entry => String(entry.id || "") === id);
             if (stillListed && !root._discardInspect) {
                 const nextDetails = Object.assign({}, root.detailsById);

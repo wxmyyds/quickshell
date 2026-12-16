@@ -3,10 +3,12 @@
 Shell 的原生 module 与 QML 源码由同一次 CMake 构建产生，所有自制 QML import 使用
 无版本 URI。产品版本和 JSON `schemaVersion` 独立于 QML import 版本。
 
-系统监测协议由 `key sysmon stream --format jsonl` 提供，Shell 校验
+系统监测协议由 `clavis-sysmon stream --format jsonl` 提供，Shell 校验
 `schemaVersion`、时间戳、序列号和模块字段；失联时显示明确的 stale/error 状态。
-当前外部命令由 `CLAVIS_KEY` 指定绝对路径，未指定时使用 `key`。录屏、录音、键盘锁
-状态及剪贴板仍由外部后端提供；录制客户端 `Clavis.Runtime.RecordingClients` 校验命令
+同一次构建还提供 `clavis-recording`、`clavis-keyboard` 和 `clavis-clipboard`。
+服务直接启动各自的后端，不调用命令分发器。`clavis-ctl` 为终端入口，安装的 `key`
+仅是兼容既有快捷键的相对符号链接，转交命令时使用原始参数而非 shell 字符串。
+录制客户端 `Clavis.Runtime.RecordingClients` 校验命令
 和事件，界面不持有录制 PID，也不处理临时文件或执行编码。订阅仅在会话活动或状态查询
 遇忙时开启，重连快照不重复通知历史保存结果。设备授权不交给 Shell 进程管理。
 

@@ -13,69 +13,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container: archlinux:base-devel
-    timeout-minutes: 60
-    outputs:
-      tag: ${{ steps.version.outputs.tag }}
-    env:
-      CLAVIS_CI_CONTAINER: '1'
-    steps:
-      - name: Bootstrap disposable Arch container
-        run: pacman -Syu --needed --noconfirm git jq sudo
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 0
-          persist-credentials: false
-      # Share workspace trust across root/builder and checkout HOME changes.
-      - name: Trust checked-out workspace
-        run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
-      - name: Create the local release commit
-        id: version
-        run: |
-          version=$(scripts/ci/release.sh next-version)
-          scripts/ci/release.sh stamp "$version"
-          version_file=$(jq -er '.versionFile' packaging/dependencies.json)
-          git add -- "$version_file"
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "Release v$version"
-          git tag "v$version"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-      - name: Independent checks and package build
-        env:
-          CLAVIS_RELEASE_BINARIES: '1'
-        run: scripts/ci/arch.sh
-      - name: Verify release assets and export the tested commit
-        env:
-          RELEASE_TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          scripts/ci/release.sh verify-assets .packaging/release --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
-          git bundle create .packaging/release.bundle "refs/tags/$RELEASE_TAG"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release
-          if-no-files-found: error
-          include-hidden-files: true
-          path: |
-            .packaging/release.bundle
-            .packaging/release/*.tar.gz
-            .packaging/release/*.pkg.tar.zst
-            .packaging/release/PKGBUILD
-            .packaging/release/.SRCINFO
-            .packaging/release/*.install
-            .packaging/release/*.hook
-            .packaging/release/install-arch.sh
-            .packaging/release/SHA256SUMS
-      - name: Keep check and package diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-logs
-          include-hidden-files: true
-          path: |
-            /tmp/clavis-check.*/*.log
-            build/Testing/Temporary/LastTest.log
-            .packaging/release/src/build/Testing/Temporary/LastTest.log
+    uses: ./.github/workflows/arch.yml
+    with:
+      ref: ${{ inputs.ref }}
+      release: true
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -83,10 +24,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release
           path: .packaging

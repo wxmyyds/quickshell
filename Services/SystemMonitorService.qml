@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Common
 import qs.Services
 
 Singleton {
@@ -15,7 +14,7 @@ Singleton {
     readonly property int maximumDiagnosticLines: 20
     readonly property int maximumDiagnosticCharacters: 2048
 
-    readonly property string commandName: Paths.stableKey
+    readonly property string commandName: "clavis-sysmon"
     property int configuredIntervalMs: UiPreferences.systemMonitorIntervalMs
     property double sourceIntervalMs: 0
     readonly property int intervalMs: configuredIntervalMs
@@ -223,7 +222,7 @@ Singleton {
     }
 
     function _streamCommand(modules) {
-        return [root.commandName, "sysmon", "stream", "--format", "jsonl", "--interval", String(
+        return [root.commandName, "stream", "--format", "jsonl", "--interval", String(
                     root.configuredIntervalMs), "--modules", modules.join(",")];
     }
 
@@ -339,7 +338,7 @@ Singleton {
 
         if (reason === "failed_to_start" || exitCode === 127) {
             root.errorMessage = qsTr("The system monitor backend could not be started");
-            root.errorDetails = qsTr("Install key-cli with its native system monitor and try again.");
+            root.errorDetails = qsTr("Check that clavis-sysmon is installed and try again.");
         } else if (reason === "data_timeout") {
             root.errorMessage = qsTr("System monitor data has not updated for a long time");
             root.errorDetails = qsTr(
@@ -592,7 +591,8 @@ Singleton {
             root.schemaMismatchCount += 1;
             root._fatalError = true;
             root.errorMessage = qsTr("System monitoring data schema is incompatible");
-            root.errorDetails = qsTr("Rebuild key-cli (schema v%1).").arg(root.supportedSchemaVersion);
+            root.errorDetails = qsTr("Update clavis-sysmon to match Clavis (schema v%1).").arg(
+                        root.supportedSchemaVersion);
             root.state = "error";
             root._terminateStream("schema_mismatch");
             return;

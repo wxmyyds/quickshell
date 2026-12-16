@@ -1774,11 +1774,6 @@ Bluetooth</translation>
         <translation>The clipboard service returned invalid data</translation>
     </message>
     <message>
-        <location filename="../Services/ClipboardService.qml" line="97"/>
-        <source>The current key does not provide the required clipboard capability</source>
-        <translation>The current key does not provide the required clipboard capability</translation>
-    </message>
-    <message>
         <location filename="../Services/ClipboardService.qml" line="99"/>
         <source>Unable to read clipboard settings</source>
         <translation>Unable to read clipboard settings</translation>
@@ -1798,11 +1793,6 @@ Bluetooth</translation>
         <location filename="../Services/ClipboardService.qml" line="301"/>
         <source>A clipboard operation is already running</source>
         <translation>A clipboard operation is already running</translation>
-    </message>
-    <message>
-        <location filename="../Services/ClipboardService.qml" line="175"/>
-        <source>The current key does not support the required clipboard capabilities</source>
-        <translation>The current key does not support the required clipboard capabilities</translation>
     </message>
     <message>
         <location filename="../Services/ClipboardService.qml" line="195"/>
@@ -11978,8 +11968,8 @@ detected</translation>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="344"/>
-        <source>Install key-cli with its native system monitor and try again.</source>
-        <translation>Install key-cli with its native system monitor and try again.</translation>
+        <source>Check that clavis-sysmon is installed and try again.</source>
+        <translation>Check that clavis-sysmon is installed and try again.</translation>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="351"/>
@@ -12015,8 +12005,8 @@ detected</translation>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="597"/>
-        <source>Rebuild key-cli (schema v%1).</source>
-        <translation>Rebuild key-cli (schema v%1).</translation>
+        <source>Update clavis-sysmon to match Clavis (schema v%1).</source>
+        <translation>Update clavis-sysmon to match Clavis (schema v%1).</translation>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="605"/>
@@ -12226,8 +12216,8 @@ detected</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/Dashboard/drawer/SystemUnavailableState.qml" line="13"/>
-        <source>Confirm that key is built and can run in the current environment.</source>
-        <translation>Confirm that key is built and can run in the current environment.</translation>
+        <source>Check that clavis-sysmon is installed and available on PATH.</source>
+        <translation>Check that clavis-sysmon is installed and available on PATH.</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/Dashboard/drawer/SystemUnavailableState.qml" line="65"/>

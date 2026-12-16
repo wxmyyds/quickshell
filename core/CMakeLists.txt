@@ -73,6 +73,10 @@ endif()
 add_subdirectory(src)
 add_subdirectory(mcutool)
 add_subdirectory(niriconfig)
+add_subdirectory(sysmon)
+add_subdirectory(keyboardleds)
+add_subdirectory(clipboard)
+add_subdirectory(recording)
 add_subdirectory(plugin/desktopcards)
 add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/m3shapes"
                  "${CMAKE_CURRENT_BINARY_DIR}/m3shapes")
@@ -92,6 +96,7 @@ add_subdirectory(plugin/lyrics)
 add_subdirectory(plugin/i18n)
 add_subdirectory(plugin/runtime)
 add_subdirectory(plugin/files)
+add_subdirectory(cli)
 add_subdirectory(plugin/gamma)
 add_subdirectory(plugin/windowpreview)
 
@@ -152,6 +157,7 @@ install(
 
 install(
     FILES "${CLAVIS_SOURCE_ROOT}/packaging/systemd/user/clavis-shell.service"
+          "${CLAVIS_SOURCE_ROOT}/packaging/systemd/user/clavis-clipboard.service"
     DESTINATION "${CLAVIS_SYSTEMD_USER_INSTALL_DIR}"
 )
 

@@ -1,0 +1,132 @@
+name: Clavis Arch build
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      base:
+        type: string
+        default: ''
+      release:
+        type: boolean
+        default: false
+    outputs:
+      tag:
+        value: ${{ jobs.arch.outputs.tag }}
+permissions:
+  contents: read
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    env:
+      CLAVIS_CI_CONTAINER: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Bootstrap disposable Arch container
+        run: pacman -Syu --needed --noconfirm git jq sudo
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Share workspace trust with the unprivileged builder
+        run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Create the local release commit
+        if: inputs.release
+        id: version
+        run: |
+          version=$(scripts/ci/release.sh next-version)
+          scripts/ci/release.sh stamp "$version"
+          version_file=$(jq -er '.versionFile' packaging/dependencies.json)
+          git add -- "$version_file"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "Release v$version"
+          git tag "v$version"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Install build dependencies and verify pinned resources
+        run: scripts/ci/arch.sh prepare
+      - name: Lint, build native targets and run CTest
+        env:
+          CLAVIS_DIFF_BASE: ${{ inputs.base }}
+        run: scripts/ci/arch.sh check
+      - name: Rebuild and retest the self-contained source archive
+        run: scripts/ci/arch.sh package
+      - name: Verify the installed CLI, policies, installer and release checksums
+        run: scripts/ci/arch.sh verify
+      - name: Save Clavis desktop package
+        if: ${{ !inputs.release }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-package
+          if-no-files-found: error
+          compression-level: 0
+          include-hidden-files: true
+          path: .packaging/release/clavis-shell-*.pkg.tar.zst
+      - name: Save optional access policies separately
+        if: ${{ !inputs.release }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-optional-access
+          if-no-files-found: error
+          include-hidden-files: true
+          path: .packaging/release/clavis-*-access-*.pkg.tar.zst
+      - name: Export the exact tested commit
+        if: inputs.release
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: git bundle create .packaging/release.bundle "refs/tags/$RELEASE_TAG"
+      - name: Export verified release inputs
+        if: inputs.release
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .packaging/release.bundle
+            .packaging/release/*.tar.gz
+            .packaging/release/*.pkg.tar.zst
+            .packaging/release/PKGBUILD
+            .packaging/release/.SRCINFO
+            .packaging/release/*.install
+            .packaging/release/*.hook
+            .packaging/release/install-arch.sh
+            .packaging/release/SHA256SUMS
+      - name: Summarize validation and retain diagnostics
+        if: always()
+        run: |
+          {
+            echo '### Clavis · Arch x86_64'
+            echo '~~~text'
+            for log in /tmp/clavis-check.*/tests-*.log; do
+              [[ -f $log ]] || continue
+              grep -E 'tests passed,|Total Test time' "$log" || true
+            done
+            for log in /tmp/clavis-check.*/qml-lint.log; do
+              [[ -f $log ]] || continue
+              printf 'QML advisory warnings: '
+              grep -c '^Warning:' "$log" || true
+            done
+            if [[ -f .packaging/release/SHA256SUMS ]]; then
+              grep -F '.pkg.tar.zst' .packaging/release/SHA256SUMS || true
+            fi
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ inputs.release && 'release-logs' || 'arch-check' }}
+          include-hidden-files: true
+          path: |
+            .packaging/release/PKGBUILD
+            .packaging/release/.SRCINFO
+            .packaging/release/SHA256SUMS
+            /tmp/clavis-check.*/*.log
+            build/Testing/Temporary/LastTest.log
+            .packaging/release/src/build/Testing/Temporary/LastTest.log

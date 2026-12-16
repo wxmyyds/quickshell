@@ -20,10 +20,6 @@ ClavisPaths ClavisPaths::fromEnvironment()
     if (paths.m_binHome.isEmpty())
         paths.m_binHome = paths.m_home + QStringLiteral("/.local/bin");
 
-    paths.m_stableKey = cleanAbsolute(env("CLAVIS_KEY"));
-    if (paths.m_stableKey.isEmpty())
-        paths.m_stableKey = QStringLiteral("key");
-
     paths.m_configHome = environmentPath("CLAVIS_CONFIG_HOME", "XDG_CONFIG_HOME",
                                          paths.m_home + QStringLiteral("/.config"), QStringLiteral("clavis"));
     paths.m_dataHome =
@@ -77,7 +73,6 @@ QString ClavisPaths::profileName() const { return m_profileName; }
 QString ClavisPaths::profileConfigHome() const { return m_profileConfigHome; }
 QString ClavisPaths::profileHome() const { return m_profileHome; }
 QString ClavisPaths::generatedHome() const { return m_generatedHome; }
-QString ClavisPaths::stableKey() const { return m_stableKey; }
 
 QString ClavisPaths::cleanAbsolute(const QString &value)
 {

@@ -308,8 +308,8 @@
           "defaultInstall": true
         },
         {
-          "package": "key-cli>=2026.9.25",
-          "purpose": "System metrics, keyboard LEDs, recording and clipboard backends",
+          "package": "cliphist",
+          "purpose": "Clipboard history storage and lookup",
           "defaultInstall": true
         },
         {
@@ -477,7 +477,7 @@
       "optional": [
         {
           "package": "gpu-screen-recorder",
-          "purpose": "Screen recording through key-cli",
+          "purpose": "Screen recording with clavis-recording",
           "defaultInstall": true
         },
         {
@@ -582,6 +582,31 @@
           "aur": "paru"
         }
       ]
+    },
+    "clavis-keyboard-access": {
+      "runtime": [
+        {
+          "package": "systemd",
+          "purpose": "logind and udev uaccess",
+          "defaultInstall": false
+        }
+      ],
+      "optional": []
+    },
+    "clavis-cpu-power-access": {
+      "runtime": [
+        {
+          "package": "clavis-shell",
+          "purpose": "Owns the native CPU energy helper",
+          "defaultInstall": false
+        },
+        {
+          "package": "libcap",
+          "purpose": "File capability management",
+          "defaultInstall": false
+        }
+      ],
+      "optional": []
     }
   },
   "resources": [
@@ -613,15 +638,9 @@
     "clavis-shell": {
       "repository": "wxmyyds/quickshell",
       "packages": [
-        "clavis-shell"
-      ]
-    },
-    "key-cli": {
-      "repository": "StatIndet/key-cli",
-      "packages": [
-        "key-cli",
-        "key-cli-keyboard-access",
-        "key-cli-cpu-power-access"
+        "clavis-shell",
+        "clavis-keyboard-access",
+        "clavis-cpu-power-access"
       ]
     }
   }

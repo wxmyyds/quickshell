@@ -2,13 +2,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Common
 
 Singleton {
     id: root
 
     readonly property int supportedSchemaVersion: 1
-    readonly property string commandName: Paths.stableKey
+    readonly property string commandName: "clavis-sysmon"
     property var system: ({})
     property bool ready: false
     property bool _initializationStarted: false
@@ -90,7 +89,7 @@ Singleton {
         try {
             const payload = JSON.parse(identityOutput.text.trim());
             if (payload.schemaVersion !== root.supportedSchemaVersion || !payload.system
-                    || typeof payload.system !== "object")
+                    || typeof payload.system !== "object" || Array.isArray(payload.system))
                 throw new Error("schemaVersion or system field is invalid");
 
             root.system = payload.system;
@@ -107,7 +106,7 @@ Singleton {
             return;
 
         root._initializationStarted = true;
-        identityProcess.command = [root.commandName, "sysmon", "system", "--format", "json"];
+        identityProcess.command = [root.commandName, "system", "--format", "json"];
         identityProcess.running = true;
     }
 

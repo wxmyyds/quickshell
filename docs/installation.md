@@ -1,9 +1,8 @@
 # Arch installation
 
-The first release targets Arch-compatible x86_64 systems. The two active projects
-are distributed as `clavis-shell` and `key-cli`. `clavis` is an unrelated AUR package.
-The one-command installer requires complete [GitHub Releases](releasing.md) for both
-projects. First-party packages do not require AUR registration. Third-party dependencies
+Clavis targets Arch-compatible x86_64 systems. One [GitHub Release](releasing.md) provides
+`clavis-shell` and two optional permission packages. `clavis` is an unrelated AUR package.
+First-party packages do not require AUR registration. Third-party dependencies
 such as `libcava` still require access to AUR. M3Shapes is bundled and built with Clavis.
 
 ## One command
@@ -18,8 +17,7 @@ and verifies its SHA-256 against that release's checksum list. HTTPS and the rep
 are the trust boundary; the checksum detects corruption, not compromise of that repository.
 The complete verified installer runs only after the download succeeds. It bootstraps Python
 if absent, then installs official dependencies and builds source packages as your user.
-Clavis uses the exact release that generated the installer. key-cli resolves
-GitHub's latest formal release once per run, which must satisfy the required minimum version.
+Clavis and all its native backends use the exact release that generated the installer.
 An unavailable, incomplete or incompatible release stops installation without falling back to AUR.
 The installer verifies `PKGBUILD`, `.SRCINFO`, the source archive and accompanying install/hook
 files against that release's `SHA256SUMS` before resolving build dependencies or running makepkg.
@@ -51,7 +49,7 @@ All five prompts default to `[Y/n]`:
 
 - Keyboard access: grants access to whole matching evdev keyboard nodes, including raw
   keystrokes, to active local users. This is broader than reading lock LEDs.
-- CPU power access: grants `cap_dac_read_search` to the narrow `key-cpu-power` helper only.
+- CPU power access: grants `cap_dac_read_search` to the narrow `/usr/lib/clavis/clavis-cpu-power` helper only.
   Ordinary CPU usage does not need it; protected RAPL energy sensors may.
 - Enable Clavis Shell with the Niri user service.
 - Enable the separate clipboard-history watcher with the Niri user service.
@@ -78,11 +76,11 @@ enablement, without restarting or asking again. Choices are saved under
 
 Authorization is separate from the base packages:
 
-- `key-cli-keyboard-access` supplies the udev rule. Removing it removes the persistent rule;
+- `clavis-keyboard-access` supplies the udev rule. Removing it removes the persistent rule;
   existing ACLs/descriptors and other rules may still grant access. Reconnect the device and
   log in again before checking actual access.
-- `key-cli-cpu-power-access` applies capabilities using a pacman transaction hook, reapplies
-  them when key-cli is upgraded, and removes matching capabilities before its own removal.
+- `clavis-cpu-power-access` applies capabilities using a pacman transaction hook, reapplies
+  them when clavis-shell is upgraded, and removes matching capabilities before its own removal.
   Unexpected capabilities, non-package-owned files, symlinks and writable installation paths
   are preserved/rejected for manual review. Already running processes may retain access.
 
@@ -93,20 +91,26 @@ reports them instead of silently layering a new rule underneath them.
 
 System files are installed under `/etc/xdg/quickshell/clavis`, `/usr/lib/qt6/qml/Clavis`,
 and `/usr/lib/systemd/user`. User configuration remains in the existing XDG locations.
-`~/.config/quickshell/clavis`, `/usr/local/bin/key`, development venvs, environment overrides
-and systemd drop-ins can select an older source installation. The installer reports these
-and skips activation rather than removing them. Withdraw development overrides through the
-existing key-cli installation tooling, then select the intended service yourself.
+User QML, executables earlier on PATH, QML import overrides and user service drop-ins can
+select an older installation. The installer reports overrides and skips activation. Review
+these paths and existing service ExecStart settings before switching installations.
+
+The previous `key-cli` package owns the clipboard unit and the `key` command. The new base
+package conflicts with it; the installer stops before making package changes if it is present.
+Review reverse dependencies and any old access packages first. Use an interactive pacman
+transaction for the verified replacement packages; never force an overwrite or bypass dependency
+checks. Re-select only the policies you need. The new `key` is a compatibility link to
+`clavis-ctl` for existing bindings. No user configuration is rewritten.
 
 If no Niri user session is active, enabled units take effect in the next such session.
 The installer never starts Niri, NetworkManager, Bluetooth or an audio server. It reports
-session prerequisites and `key doctor --json`; missing hardware/authorization may leave
+session prerequisites and `clavis-ctl doctor --json`; missing hardware/authorization may leave
 specific features unavailable while ordinary metrics continue working.
 
 A failed step returns nonzero and identifies the stage. Successfully installed packages
 remain pacman-owned; fix the reported cause and rerun. There is no application rollback
 manager. For manual installation, build third-party dependencies as needed, then download and
-verify the GitHub Release assets for `key-cli` and `clavis-shell` in that order.
+verify the GitHub Release assets for `clavis-shell`.
 Clavis releases include a precompiled x86_64 `.pkg.tar.zst` covered by `SHA256SUMS`;
 install it with pacman once its runtime dependencies are available. Source archives
 and Arch metadata remain available for building with makepkg as an ordinary user.

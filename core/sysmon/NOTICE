@@ -1,0 +1,14 @@
+Clavis system monitor
+
+Copyright (C) Clavis contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Derived from the native/ directory of key-cli (version 2026.9.12):
+https://github.com/StatIndet/key-cli/tree/3aed1bdeed204ad6e9714d676b5008943f69920c/native
+The upstream project credits Clavis contributors in pyproject.toml.
+The original authors retain their copyrights. See ../../LICENSE for the GNU
+General Public License; version 3 or any later version applies.
+
+Modified for Clavis on 2026-12-16: integrated the collectors, direct command
+interface, private RAPL reader and native tests into the Clavis build, updated
+system identity collection, and adapted naming, paths and formatting.

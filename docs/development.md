@@ -64,10 +64,10 @@ scripts/ci/release.sh bundle-resources --directory . --cache .packaging/resource
 
 正式安装由发行版打包流程负责；本仓库默认只构建和测试源码，不创建运行时版本快照。
 
-键盘锁状态由独立的 key-cli 提供：`key keyboard status --format json` 用于诊断，
-`key keyboard watch --format jsonl` 由 `KeyboardLockService` 的单个 Process 管理。
+键盘锁状态由 `core/keyboardleds` 提供：`clavis-keyboard status --format json` 用于诊断，
+`clavis-keyboard watch --format jsonl` 由 `KeyboardLockService` 的单个 Process 管理。
 启动、设备恢复和重同步快照不弹 OSD，真实切换才触发提示；无定期查询或静默超时。
-权限不足时保持不可用，由用户选择 key-cli 的独立可选键盘授权配置；已有授权包也可保留。
+权限不足时保持不可用，如有需要由用户单独选择 `clavis-keyboard-access`；它授权整个键盘设备，并非仅指示灯。
 `Clavis.Keyboard` 仅保留依赖 Qt 输入事件的快捷键录制。libudev 仍由背光 backend 使用。
 剪贴板 watcher 继续由独立的 systemd 用户服务管理，不随键盘进程退出而停止。
 
@@ -84,32 +84,10 @@ scripts/ci/release.sh bundle-resources --directory . --cache .packaging/resource
 重连耗尽将其清除。不通过授权包是否安装推断可信状态，也不将其持久化。
 设置中心 Keyboard indicators 分区、两个锁屏的键盘状态 UI 和键盘 OSD 都使用
 `available` 控制呈现；暂时重连也隐藏。隐藏不会重置 OSD 偏好，恢复快照仅更新基线。
-源码安装通过 key-cli 的 `scripts/install.sh --keyboard enable --acknowledge-keyboard-access`
-独立选择授权；现有 `key-cli-keyboard-access` 包可继续保留，Clavis 不安装授权规则。
 
-## 与 key-cli 源码联调
+## 原生工具与服务
 
-在 key-cli checkout 中执行一次：
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev]'
-./scripts/install.sh --dev-services enable --clavis-unit ~/Projects/clavis/packaging/systemd/user/clavis-shell.service
-```
-
-没有安装 Clavis 基础 unit 时，按工具输出用 `systemctl --user link` 链接本仓库现有
-unit；key-cli 只生成开发 ExecStart drop-in，不接管 Shell 服务安装。随后执行
-`systemctl --user daemon-reload`，按需重启选定服务。剪贴板基础 unit 缺失时由
-key-cli 复用自身 unit 补齐；它与 Shell 仍独立运行。
-
-fish 可选择 `fish_add_path --universal --move ~/Projects/key-cli/.venv/bin`，这也会
-影响 python/pip。服务不依赖 fish PATH，使用生成的绝对 `.venv/bin/key` 路径。
-仓库中的 Shell unit 直接运行 `qs`，不会自动选择某个开发版后端。联调时显式设置
-`CLAVIS_KEY`；旧的 `ExecStart` drop-in 优先于基础 unit，切换前应检查实际生效的入口。
-普通 Python 修改对新进程直接生效；已有 watcher 按需重启，安装元数据改变才需
-重装 editable 环境。不要重复 makepkg 或安装系统包来测试普通源码修改。
-
-撤回时在 key-cli 运行 `./scripts/install.sh --dev-services disable`，然后 reload
-用户 unit；保留自定义 drop-in。检查开发 PATH 后按需切回 `/usr/local/bin/key` 或
-发行版入口。源码稳定安装由 key-cli 的 `scripts/install.sh` 提供，不依赖 checkout
-持续存在；Clavis 的原生构建、QML 安装和会话管理仍由本仓库负责。
+所有后端和 QML 插件共用顶层构建，开发入口应把同一次构建的 `build/bin` 放到 PATH 最前，
+使用对应的 `build/qml`。`clavis-ctl doctor --json` 区分命令缺失、服务状态和设备可用性。
+基础 unit 直接运行 `qs` 或 `clavis-clipboard`，不依赖 Python 虚拟环境。旧用户 drop-in
+优先于基础 unit，切换前请检查实际生效的 ExecStart，切勿直接删除用户配置。

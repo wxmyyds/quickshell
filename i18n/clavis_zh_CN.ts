@@ -1774,11 +1774,6 @@ Bluetooth</source>
         <translation>剪贴板服务返回了无效数据</translation>
     </message>
     <message>
-        <location filename="../Services/ClipboardService.qml" line="97"/>
-        <source>The current key does not provide the required clipboard capability</source>
-        <translation>当前 key 不提供所需的剪贴板能力</translation>
-    </message>
-    <message>
         <location filename="../Services/ClipboardService.qml" line="99"/>
         <source>Unable to read clipboard settings</source>
         <translation>无法读取剪贴板设置</translation>
@@ -1798,11 +1793,6 @@ Bluetooth</source>
         <location filename="../Services/ClipboardService.qml" line="301"/>
         <source>A clipboard operation is already running</source>
         <translation>已有剪贴板操作正在执行</translation>
-    </message>
-    <message>
-        <location filename="../Services/ClipboardService.qml" line="175"/>
-        <source>The current key does not support the required clipboard capabilities</source>
-        <translation>当前 key 不支持所需的剪贴板能力</translation>
     </message>
     <message>
         <location filename="../Services/ClipboardService.qml" line="195"/>
@@ -11969,8 +11959,8 @@ detected</source>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="344"/>
-        <source>Install key-cli with its native system monitor and try again.</source>
-        <translation>请安装包含原生系统监测程序的 key-cli 后重试。</translation>
+        <source>Check that clavis-sysmon is installed and try again.</source>
+        <translation>请确认已安装 clavis-sysmon，然后重试。</translation>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="351"/>
@@ -12006,8 +11996,8 @@ detected</source>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="597"/>
-        <source>Rebuild key-cli (schema v%1).</source>
-        <translation>请重新构建 key-cli（schema v%1）。</translation>
+        <source>Update clavis-sysmon to match Clavis (schema v%1).</source>
+        <translation>请将 clavis-sysmon 更新至与 Clavis 匹配的版本（数据格式 v%1）。</translation>
     </message>
     <message>
         <location filename="../Services/SystemMonitorService.qml" line="605"/>
@@ -12217,8 +12207,8 @@ detected</source>
     </message>
     <message>
         <location filename="../Modules/Sidebars/Dashboard/drawer/SystemUnavailableState.qml" line="13"/>
-        <source>Confirm that key is built and can run in the current environment.</source>
-        <translation>请确认 key 已构建并可从当前环境运行。</translation>
+        <source>Check that clavis-sysmon is installed and available on PATH.</source>
+        <translation>请确认已安装 clavis-sysmon，且可从 PATH 中找到。</translation>
     </message>
     <message>
         <location filename="../Modules/Sidebars/Dashboard/drawer/SystemUnavailableState.qml" line="65"/>

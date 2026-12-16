@@ -10,7 +10,7 @@ class ClavisPathsTest : public QObject {
 
   private slots:
     void honorsXdgAndExplicitOverrides();
-    void usesPathKeyFallback();
+    void rejectsRelativeBinHome();
     void rejectsUnsafeProfileNamesByFallingBack();
 };
 
@@ -39,7 +39,7 @@ void ClavisPathsTest::honorsXdgAndExplicitOverrides()
             QFile::encodeName(QDir(root).filePath(QStringLiteral("profile-config"))));
     qputenv("CLAVIS_PROFILE_HOME", QFile::encodeName(QDir(root).filePath(QStringLiteral("profile"))));
     qputenv("CLAVIS_GENERATED_HOME", QFile::encodeName(QDir(root).filePath(QStringLiteral("generated"))));
-    qputenv("CLAVIS_KEY", QFile::encodeName(QDir(root).filePath(QStringLiteral("system-bin/key"))));
+    qputenv("CLAVIS_BIN_HOME", QFile::encodeName(QDir(root).filePath(QStringLiteral("system-bin"))));
 
     QCOMPARE(qgetenv("XDG_CONFIG_HOME"), QFile::encodeName(QDir(root).filePath(QStringLiteral("config"))));
 
@@ -53,16 +53,14 @@ void ClavisPathsTest::honorsXdgAndExplicitOverrides()
     QCOMPARE(paths.profileConfigHome(), QDir(root).filePath(QStringLiteral("profile-config")));
     QCOMPARE(paths.profileHome(), QDir(root).filePath(QStringLiteral("profile")));
     QCOMPARE(paths.generatedHome(), QDir(root).filePath(QStringLiteral("generated")));
-    QCOMPARE(paths.stableKey(), QDir(root).filePath(QStringLiteral("system-bin/key")));
+    QCOMPARE(paths.binHome(), QDir(root).filePath(QStringLiteral("system-bin")));
 }
 
-void ClavisPathsTest::usesPathKeyFallback()
+void ClavisPathsTest::rejectsRelativeBinHome()
 {
-    qunsetenv("CLAVIS_KEY");
-    qputenv("CLAVIS_BIN_HOME", "/tmp/obsolete-clavis-bin");
-
+    qputenv("CLAVIS_BIN_HOME", "relative-bin");
     const auto paths = Clavis::Runtime::ClavisPaths::fromEnvironment();
-    QCOMPARE(paths.stableKey(), QStringLiteral("key"));
+    QCOMPARE(paths.binHome(), QDir(paths.home()).filePath(QStringLiteral(".local/bin")));
 }
 
 void ClavisPathsTest::rejectsUnsafeProfileNamesByFallingBack()

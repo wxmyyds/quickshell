@@ -1,9 +1,8 @@
 #include "recording_client.h"
-#include "runtime/clavis_paths.h"
 #include <QCoreApplication>
 
 RecordingClient::RecordingClient(const QString &kind, QObject *parent)
-    : QObject(parent), m_kind(kind), m_program(Clavis::Runtime::ClavisPaths::fromEnvironment().stableKey())
+    : QObject(parent), m_kind(kind), m_program(QStringLiteral("clavis-recording"))
 {
     m_retry.setSingleShot(true);
     connect(&m_retry, &QTimer::timeout, this, &RecordingClient::subscribe);
@@ -14,6 +13,17 @@ RecordingClient::RecordingClient(const QString &kind, QObject *parent)
         if (error == QProcess::FailedToStart)
             disconnected();
     });
+    // A previous QML engine may have submitted a command which is still
+    // running. Reattach to its acknowledgement: snapshots alone are silent.
+    const auto pending = QCoreApplication::instance()->findChildren<QProcess *>("clavis-recording." + m_kind,
+                                                                                Qt::FindDirectChildrenOnly);
+    for (auto *process : pending) {
+        if (process->state() == QProcess::NotRunning)
+            continue;
+        m_pending = process->property("recordingAction").toString();
+        attach(process, m_pending);
+        break;
+    }
     QTimer::singleShot(0, this, [this] { submit("status"); });
 }
 
@@ -57,16 +67,33 @@ void RecordingClient::submit(const QString &action, const QStringList &arguments
         if (error == QProcess::FailedToStart)
             process->deleteLater();
     });
-    connect(process, &QProcess::errorOccurred, this, [this, action](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart)
-            handle(action, {}, -1);
-    });
-    connect(process, &QProcess::finished, this,
-            [this, process, action](int code, QProcess::ExitStatus status) {
-                handle(action, process->readAllStandardOutput(), status == QProcess::NormalExit ? code : -1);
-            });
+    if (action != "status") {
+        process->setObjectName("clavis-recording." + m_kind);
+        process->setProperty("recordingAction", action);
+    }
+    attach(process, action);
     process->start(m_program, QStringList{m_kind, action} + arguments + QStringList{"--json"},
                    QIODevice::ReadOnly);
+}
+
+void RecordingClient::attach(QProcess *process, const QString &action)
+{
+    // A replacement engine can be created before the old one is destroyed.
+    // Only the most recent subscriber may consume the reply.
+    const auto subscription = process->property("recordingSubscription").toUInt() + 1;
+    process->setProperty("recordingSubscription", subscription);
+    connect(process, &QProcess::errorOccurred, this,
+            [this, process, subscription, action](QProcess::ProcessError error) {
+                if (error == QProcess::FailedToStart &&
+                    process->property("recordingSubscription").toUInt() == subscription)
+                    handle(action, {}, -1);
+            });
+    connect(process, &QProcess::finished, this,
+            [this, process, subscription, action](int code, QProcess::ExitStatus status) {
+                if (process->property("recordingSubscription").toUInt() != subscription)
+                    return;
+                handle(action, process->readAllStandardOutput(), status == QProcess::NormalExit ? code : -1);
+            });
 }
 
 void RecordingClient::handle(const QString &action, const QByteArray &line, int exitCode)

@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Common
 
 Singleton {
     id: root
@@ -75,30 +74,45 @@ Singleton {
         }
     }
 
+    function disconnected() {
+        if (stream.running || reconnect.running)
+            return;
+        const retry = _reconnectAttempts < 3;
+        const code = stream.startedOk ? "keyboard_backend_disconnected" : "keyboard_dependency_unavailable";
+        const message = stream.startedOk ? "Keyboard backend exited" : "Cannot start clavis-keyboard";
+        unavailable(error ? error.code : code, error ? error.message : message, retry ? "reconnecting" :
+                                                                                        "unavailable");
+        if (retry) {
+            _reconnectAttempts += 1;
+            reconnect.start();
+        }
+    }
+
     Component.onCompleted: stream.running = true
 
     Process {
         id: stream
-        command: [Paths.stableKey, "keyboard", "watch", "--format", "jsonl"]
+        command: ["clavis-keyboard", "watch", "--format", "jsonl"]
         stdout: SplitParser {
             onRead: data => root.consume(data)
         }
-        onExited: {
-            const retry = root._reconnectAttempts < 3;
-            root.unavailable(root.error ? root.error.code : "keyboard_backend_disconnected", root.error ? root.error.message :
-                                                                                                          "Keyboard backend exited",
-                             retry ? "reconnecting" : "unavailable");
-            if (retry) {
-                root._reconnectAttempts += 1;
-                reconnect.start();
-            }
+        property bool startedOk: false
+        onStarted: startedOk = true
+        onExited: Qt.callLater(root.disconnected)
+        // Failed starts can leave running=false without an exited signal.
+        onRunningChanged: {
+            if (!running && !startedOk)
+                Qt.callLater(root.disconnected);
         }
     }
 
-    // Only reconnect an exited process; silence on a healthy stream is normal.
+    // Only reconnect a stopped process; silence on a healthy stream is normal.
     Timer {
         id: reconnect
         interval: 1000 * root._reconnectAttempts
-        onTriggered: stream.running = true
+        onTriggered: {
+            stream.startedOk = false;
+            stream.running = true;
+        }
     }
 }

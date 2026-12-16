@@ -75,16 +75,16 @@ class ArchCommands:
             output = str((left > right) - (left < right))
         elif program == "makepkg":
             destination = Path(options["env"]["PKGDEST"])
-            packages = ["key-cli", "key-cli-keyboard-access", "key-cli-cpu-power-access"]
+            packages = ["clavis-shell", "clavis-keyboard-access", "clavis-cpu-power-access"]
             paths = [destination / f"{name}-2026.9.12-1-any.pkg.tar.zst" for name in packages]
             if "--packagelist" in args:
                 # A predicted debug package need not contain any symbols or be written.
-                paths.append(destination / "key-cli-debug-2026.9.12-1-any.pkg.tar.zst")
+                paths.append(destination / "clavis-shell-debug-2026.9.12-1-any.pkg.tar.zst")
                 output = "\n".join(map(str, paths))
             else:
                 self.built.append(destination)
                 for name, path in zip(packages, paths):
-                    if not self.missing_artifact or name != "key-cli-cpu-power-access":
+                    if not self.missing_artifact or name != "clavis-cpu-power-access":
                         path.write_text(name)
         elif program == "sudo" and args[:2] == ["pacman", "-U"]:
             for path in args[2:]:
@@ -113,7 +113,7 @@ class ArchCommands:
                 self.reloads += 1
             elif action != "show":
                 raise AssertionError(f"Unexpected service change: {argv}")
-        elif program == "/usr/bin/key":
+        elif program in ("/usr/bin/clavis-ctl", "/usr/bin/clavis-sysmon"):
             output = "[]"  # JSON, but not a valid doctor or metrics document.
         elif program == "ddcutil":
             raise subprocess.TimeoutExpired(argv, options["timeout"])
@@ -183,18 +183,18 @@ class InstallerContracts(unittest.TestCase):
                 operation.resolve(requirement)
 
     def test_split_build_installs_only_selected_package_once(self):
-        self.resolve_release("key-cli", repeats=2)
-        self.assertEqual(self.host.transactions, ["key-cli"])
-        self.assertEqual(self.host.installed, {"key-cli"})
-        self.assertEqual(self.host.built, [self.root / "key-cli"])
+        self.resolve_release("clavis-shell", repeats=2)
+        self.assertEqual(self.host.transactions, ["clavis-shell"])
+        self.assertEqual(self.host.installed, {"clavis-shell"})
+        self.assertEqual(self.host.built, [self.root / "clavis-shell"])
 
     def test_missing_non_debug_artifact_prevents_installation(self):
         self.host.missing_artifact = True
         with self.assertRaisesRegex(ValueError, "Missing package artifact"):
-            self.resolve_release("key-cli")
+            self.resolve_release("clavis-shell")
         self.assertEqual(self.host.transactions, [])
 
-    def release_fixture(self, base="key-cli", version="2026.9.12"):
+    def release_fixture(self, base="clavis-shell", version="2026.9.12"):
         repository = DATA["releaseSources"][base]["repository"]
         tag = "v" + version
         url = f"https://github.com/{repository}/releases/download/{tag}/"
@@ -207,10 +207,10 @@ class InstallerContracts(unittest.TestCase):
         )
         for package in DATA["releaseSources"][base]["packages"]:
             metadata += f"pkgname = {package}\n"
-        if base == "key-cli":
-            metadata += "install = key-cli-cpu-power-access.install\n"
-            files["key-cli-cpu-power-access.install"] = b"# install fixture"
-            files["key-cli-cpu-power-access.hook"] = b"# hook fixture"
+        if base == "clavis-shell":
+            metadata += "install = clavis-cpu-power-access.install\n"
+            files["clavis-cpu-power-access.install"] = b"# install fixture"
+            files["clavis-cpu-power-access.hook"] = b"# hook fixture"
         files[".SRCINFO"] = metadata.encode()
         sums = "".join(
             f"{hashlib.sha256(content).hexdigest()}  {name}\n" for name, content in files.items()
@@ -228,7 +228,7 @@ class InstallerContracts(unittest.TestCase):
     def test_release_downloads_verified_inputs_and_reuses_split_build_source(self):
         operation = installer.Installer(args(), DATA)
         operation.work = self.root
-        responses, url = self.release_fixture("key-cli")
+        responses, url = self.release_fixture("clavis-shell")
         calls = []
 
         def download(address, **kwargs):
@@ -236,15 +236,15 @@ class InstallerContracts(unittest.TestCase):
             return io.BytesIO(responses[address])
 
         with patch("urllib.request.urlopen", new=download):
-            base, path = operation.checkout("key-cli")
-            self.assertEqual(operation.checkout("key-cli-cpu-power-access"), (base, path))
+            base, path = operation.checkout("clavis-shell")
+            self.assertEqual(operation.checkout("clavis-cpu-power-access"), (base, path))
         self.assertEqual(len(calls), len(set(calls)))
         self.assertEqual(
-            (path / "key-cli-cpu-power-access.install").read_bytes(), b"# install fixture"
+            (path / "clavis-cpu-power-access.install").read_bytes(), b"# install fixture"
         )
-        self.assertEqual((path / "key-cli-2026.9.12.tar.gz").read_bytes(), b"release source")
+        self.assertEqual((path / "clavis-shell-2026.9.12.tar.gz").read_bytes(), b"release source")
         self.assertIn(url + "default.SRCINFO", calls)
-        self.assertIn(url + "key-cli-cpu-power-access.hook", calls)
+        self.assertIn(url + "clavis-cpu-power-access.hook", calls)
 
     def test_release_failures_stop_before_build_and_never_fall_back_to_aur(self):
         for failure in (
@@ -279,7 +279,7 @@ class InstallerContracts(unittest.TestCase):
                         hashlib.sha256(changed).hexdigest().encode(),
                     )
                 elif failure == "prerelease":
-                    api = "https://api.github.com/repos/StatIndet/key-cli/releases/latest"
+                    api = "https://api.github.com/repos/wxmyyds/quickshell/releases/latest"
                     responses[api] = json.dumps(
                         {"tag_name": "v2026.9.12", "prerelease": True}
                     ).encode()
@@ -304,24 +304,24 @@ class InstallerContracts(unittest.TestCase):
                     patch("subprocess.run", new=self.host),
                     self.assertRaisesRegex(*reasons[failure]),
                 ):
-                    operation.resolve("key-cli")
+                    operation.resolve("clavis-shell")
                 self.assertEqual(self.host.clones, [])
                 self.assertEqual(self.host.built, [])
                 self.assertEqual(self.host.transactions, [])
 
     def test_release_below_minimum_is_rejected_before_build(self):
         with self.assertRaisesRegex(ValueError, "does not satisfy"):
-            self.resolve_release("key-cli>=2026.9.13")
+            self.resolve_release("clavis-shell>=2026.9.13")
         self.assertEqual(self.host.built, [])
         self.assertEqual(self.host.transactions, [])
 
     def test_release_at_minimum_is_installable(self):
-        self.resolve_release("key-cli>=2026.9.12-1")
-        self.assertEqual(self.host.transactions, ["key-cli"])
+        self.resolve_release("clavis-shell>=2026.9.12-1")
+        self.assertEqual(self.host.transactions, ["clavis-shell"])
 
     def test_release_above_minimum_is_installable(self):
-        self.resolve_release("key-cli>=2026.9.11")
-        self.assertEqual(self.host.transactions, ["key-cli"])
+        self.resolve_release("clavis-shell>=2026.9.11")
+        self.assertEqual(self.host.transactions, ["clavis-shell"])
 
     def test_clavis_release_is_pinned_and_third_party_still_uses_aur(self):
         operation = installer.Installer(args(), {**DATA, "installerRelease": "v2026.9.12"})
@@ -407,8 +407,8 @@ class InstallerContracts(unittest.TestCase):
             self.assertFalse(operation.diagnostics())
         self.assertEqual(existing.read_text(), "user configuration")
         self.assertTrue(any("overrides preserved" in error for error in operation.conflicts))
-        self.assertTrue(any("key doctor" in error for error in operation.conflicts))
-        self.assertTrue(any("key sysmon metrics" in error for error in operation.conflicts))
+        self.assertTrue(any("clavis-ctl doctor" in error for error in operation.conflicts))
+        self.assertTrue(any("clavis-sysmon metrics" in error for error in operation.conflicts))
         self.assertIn("DDC access: unavailable", output.getvalue())
         self.assertIn("Desktop GSettings schema: missing", output.getvalue())
 
