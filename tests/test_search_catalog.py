@@ -88,6 +88,16 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.compile(actions=[dict(self.action, category='niri')])['actions'], [])
         with self.assertRaises(ValueError): self.compile(actions=[dict(self.action, search={})])
 
+    def test_device_network_security_and_log_settings_open_their_own_pages(self):
+        results = {item['id']: item for item in compiler.load(ROOT)['settings']}
+        for key, route in [('devices.wired', 'devices'), ('network-internet.hotspot', 'network-internet'),
+                           ('security.password', 'security'), ('advanced.logging', 'advanced')]:
+            with self.subTest(setting=key):
+                result = results.get(key)
+                self.assertIsNotNone(result, f'Missing settings search result: {key}')
+                self.assertEqual(result['path'], [route])
+                self.assertTrue(result['anchor'])
+
     def test_shipped_catalog_is_valid_and_portable(self):
         catalog = compiler.load(ROOT)
         self.assertEqual({entry['path'][0] for entry in catalog['settings']}, {
