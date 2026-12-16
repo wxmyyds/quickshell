@@ -18,7 +18,7 @@ jobs:
       CLAVIS_CI_CONTAINER: '1'
     steps:
       - name: Bootstrap disposable Arch container
-        run: pacman -Syu --needed --noconfirm git python sudo
+        run: pacman -Syu --needed --noconfirm git jq sudo
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

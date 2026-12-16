@@ -132,7 +132,7 @@
     },
     {
       "package": "jq",
-      "purpose": "Theme registry tests",
+      "purpose": "Theme registry tests and release metadata validation",
       "defaultInstall": true
     },
     {
@@ -241,11 +241,6 @@
     {
       "package": "bash",
       "purpose": "Runtime shell scripts",
-      "defaultInstall": true
-    },
-    {
-      "package": "python",
-      "purpose": "Release tooling and Niri configuration tools; vendored kdl parser",
       "defaultInstall": true
     },
     {
@@ -396,11 +391,6 @@
         {
           "package": "bash",
           "purpose": "Runtime shell scripts",
-          "defaultInstall": true
-        },
-        {
-          "package": "python",
-          "purpose": "Niri configuration tools; vendored kdl parser",
           "defaultInstall": true
         },
         {

@@ -6,13 +6,13 @@ set -euo pipefail
 [[ $RELEASE_TAG =~ ^v[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]+)?$ ]] || exit 2
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-repository=$(python3 -c 'import json; print(json.load(open("packaging/dependencies.json"))["repository"])')
+repository=$(jq -er '.repository' packaging/dependencies.json)
 export GH_REPO=$repository
 assets=$root/.packaging/release
 git fetch "$root/.packaging/release.bundle" "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
 # Validate the exact release assets before publishing.
 commit=$(git rev-parse "$RELEASE_TAG^{commit}")
-python3 scripts/release.py verify-assets "$assets" --tag "$RELEASE_TAG" --commit "$commit"
+scripts/ci/release.sh verify-assets "$assets" --tag "$RELEASE_TAG" --commit "$commit"
 git push origin "refs/tags/$RELEASE_TAG"
 gh release create "$RELEASE_TAG" --verify-tag --draft --latest=false --title "$RELEASE_TAG" --generate-notes
 upload=("$assets/SHA256SUMS")

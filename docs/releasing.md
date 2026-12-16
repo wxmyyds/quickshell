@@ -5,8 +5,11 @@ the version file named there, and `packaging/arch/PKGBUILD.in`. Generated `PKGBU
 are release artifacts suitable for manual Arch packaging; they are not committed back into the source being hashed.
 GitHub exposes the hidden `.SRCINFO` asset as `default.SRCINFO`; `SHA256SUMS` retains the
 original `.SRCINFO` name and the installer maps the download back to that name.
-Python 3.10+ and Arch makepkg are needed for release metadata; wheel builds use the declared
-Python build dependencies. Native packaging uses CMake/Ninja and ordinary DESTDIR staging.
+Check and Release use `scripts/ci/release.sh` for versions, pinned resources, reproducible sources,
+Arch metadata, installer assembly and checksums. `scripts/ci/check-package.sh` inspects pacman archives.
+These Bash tools use jq, Git, GNU tar, gzip, curl, bsdtar and makepkg. The build still uses Python
+for search catalog generation and contract tests. The generated installer embeds its Python payload
+without executing it during assembly. Native packaging uses CMake/Ninja and DESTDIR staging.
 
 ## GitHub configuration
 
@@ -96,7 +99,7 @@ For pull requests and pushes with a baseline, Check compares whitespace and chan
 formatting against the event's base commit. It also runs the full repository checks, builds
 the source archive with makepkg, and checks the resulting packages in a dedicated output
 directory. This includes the installed version, dependencies, native QML modules and
-`clavis-mcu`. Only non-debug packages go into the `arch-package` artifact.
+the `clavis-mcu` and `clavis-niri-config` executables. Only non-debug packages go into the `arch-package` artifact.
 
 Check artifacts are diagnostics tied to their commit. Formal Release runs separately copy
 the tested non-debug binary into the release assets and regenerate `SHA256SUMS` before

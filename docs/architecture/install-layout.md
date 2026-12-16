@@ -7,6 +7,7 @@ Clavis Shell 使用标准 CMake 安装，不维护应用内版本管理器：
 /usr/lib/qt6/qml/Clavis/          Clavis 原生 QML modules（含 M3Shapes）
 /usr/lib/systemd/user/            Clavis 自己的 clavis-shell.service
 /usr/bin/clavis-mcu               原生配色工具
+/usr/bin/clavis-niri-config       Niri 配置编辑、显示器预览与恢复
 ```
 
 内置 M3Shapes 由 `third-party/m3shapes/` 固定源码构建为 `Clavis.M3Shapes`，

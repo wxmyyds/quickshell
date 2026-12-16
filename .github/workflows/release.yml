@@ -22,7 +22,7 @@ jobs:
       CLAVIS_CI_CONTAINER: '1'
     steps:
       - name: Bootstrap disposable Arch container
-        run: pacman -Syu --needed --noconfirm git python sudo
+        run: pacman -Syu --needed --noconfirm git jq sudo
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
@@ -34,9 +34,9 @@ jobs:
       - name: Create the local release commit
         id: version
         run: |
-          version=$(python3 scripts/release.py next-version)
-          python3 scripts/release.py stamp "$version"
-          version_file=$(python3 -c 'import json; print(json.load(open("packaging/dependencies.json"))["versionFile"])')
+          version=$(scripts/ci/release.sh next-version)
+          scripts/ci/release.sh stamp "$version"
+          version_file=$(jq -er '.versionFile' packaging/dependencies.json)
           git add -- "$version_file"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "Release v$version"
           git tag "v$version"
@@ -49,7 +49,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          python3 scripts/release.py verify-assets .packaging/release --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
+          scripts/ci/release.sh verify-assets .packaging/release --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
           git bundle create .packaging/release.bundle "refs/tags/$RELEASE_TAG"
       - uses: actions/upload-artifact@v4
         with:

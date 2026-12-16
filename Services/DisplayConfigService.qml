@@ -100,8 +100,7 @@ Singleton {
         if (operation.running)
             return;
         operationKind = request.operation;
-        operation.command = ["python3", Paths.systemScriptsDir + "/display_preview.py", JSON.stringify(
-                                 request)];
+        operation.command = ["env", "--", Paths.niriConfigTool, "preview", JSON.stringify(request)];
         operation.running = true;
     }
     function keep() {
@@ -257,7 +256,8 @@ Singleton {
                 }
             } catch (e) {
                 root.controlSent = false;
-                root.error = root.error ? root.error + "\n" + String(e) : String(e);
+                const reason = diagnostic.text.trim() || String(e);
+                root.error = root.error ? root.error + "\n" + reason : reason;
                 if (!root.token)
                     root.phase = "idle";
             }

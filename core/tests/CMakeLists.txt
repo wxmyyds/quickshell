@@ -156,6 +156,10 @@ add_test(NAME i18n_manager_tests COMMAND i18n_manager_tests)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME niri_config_contracts COMMAND ${Python3_EXECUTABLE} ${CLAVIS_SOURCE_ROOT}/tests/test_niri_config.py)
+add_test(NAME display_preview_contracts COMMAND ${Python3_EXECUTABLE} ${CLAVIS_SOURCE_ROOT}/tests/test_display_preview.py)
+set_tests_properties(niri_config_contracts display_preview_contracts PROPERTIES
+    ENVIRONMENT "CLAVIS_NIRI_CONFIG=$<TARGET_FILE:clavis-niri-config>"
+)
 
 qt_add_executable(recording_state_tests recording_state_test.cpp)
 target_link_libraries(recording_state_tests PRIVATE ClavisRuntimeCore Qt6::Core Qt6::Test)
@@ -170,7 +174,6 @@ qt_add_executable(gamma_curve_tests gamma_curve_test.cpp
 target_include_directories(gamma_curve_tests PRIVATE ../plugin/gamma/src)
 target_link_libraries(gamma_curve_tests PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME gamma_curve_tests COMMAND gamma_curve_tests)
-add_test(NAME display_preview_contracts COMMAND ${Python3_EXECUTABLE} ${CLAVIS_SOURCE_ROOT}/tests/test_display_preview.py)
 qt_add_executable(niri_ipc_async_tests niri_ipc_async_test.cpp)
 target_link_libraries(niri_ipc_async_tests PRIVATE ClavisNiriCore Qt6::Core Qt6::Network Qt6::Test)
 add_test(NAME niri_ipc_async_tests COMMAND niri_ipc_async_tests)

@@ -256,7 +256,7 @@ Simple Icons 16.40.0 font (`assets/fonts/simple-icons/SimpleIcons.ttf`, CC0-1.0)
 - The `windows` style is removed from `PersonalizationConfig.superKeyStyles`
   because Simple Icons has no Windows brand icon; a saved `windows` value falls
   back to `text`.
-- `scripts/check-package.py` requires the bundled brand font in `clavis-shell`,
+- `scripts/ci/check-package.sh` requires the bundled brand font in `clavis-shell`,
   and `docs/dependencies.md` records it as a build-time bundled resource.
 
 ## Removed unused icon assets

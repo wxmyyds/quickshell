@@ -64,7 +64,7 @@ catalog=false
 for file in "${files[@]}"; do
     # Include deletions when deciding whether native build/tests are affected.
     case ${file} in
-        core/*|third-party/m3shapes/*|CMakeLists.txt|VERSION|*.cmake|tests/qml/*|scripts/release.py|scripts/install/*|install.sh|tests/test_release.py|tests/test_installer.py|tests/test_niri_config.py|tests/test_display_preview.py|scripts/system/*.py|packaging/*) native=true ;;
+        core/*|third-party/m3shapes/*|CMakeLists.txt|VERSION|*.cmake|tests/qml/*|scripts/ci/release.sh|scripts/install/*|install.sh|tests/test_release.py|tests/test_installer.py|tests/test_niri_config.py|tests/test_display_preview.py|tests/fixtures/mock-niri|scripts/system/niri-actions.json|scripts/system/manage-niri-*.sh|scripts/theme/write_niri_cursor_config.sh|packaging/*) native=true ;;
     esac
     case ${file} in
         Common/settings-routes.json|Common/generated/SearchCatalog.js|Modules/ControlCenter/*.qml|scripts/system/niri-actions.json|scripts/dev/generate-search-catalog.py|tests/test_search_catalog.py) catalog=true ;;
@@ -97,32 +97,22 @@ if (( ${#python_files[@]} )); then
     require python3 python
     step python-syntax python3 -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' "${python_files[@]}"
 fi
-# Existing black-box script tests need no CMake/native build.
-for test_name in niri_cursor_config manage_niri_effects theme_registry; do
-    run_test=false
-    [[ ${scope} != all ]] || run_test=true
+# Niri wrapper scenarios use the built helper via niri_config_contracts.
+if ! ${native}; then
     for file in "${files[@]}"; do
-        case "${test_name}:${file}" in
-            niri_cursor_config:scripts/theme/write_niri_cursor_config.sh|niri_cursor_config:tests/test_niri_cursor_config.sh|\
-            manage_niri_effects:scripts/system/manage-niri-effects.sh|manage_niri_effects:tests/test_manage_niri_effects.sh|\
-            theme_registry:scripts/theme/*|theme_registry:scripts/lib/theme-registry.sh|theme_registry:tests/test_theme_registry.sh|\
-            *:scripts/lib/clavis-paths.sh|*:scripts/system/manage-niri-fragment.sh|*:tests/fixtures/*) run_test=true ;;
+        case $file in
+            scripts/theme/*|scripts/lib/theme-registry.sh|scripts/lib/clavis-paths.sh|tests/test_theme_registry.sh|tests/fixtures/*)
+                export CLAVIS_MCU_BIN=${CLAVIS_MCU_BIN:-${build_root}/bin/clavis-mcu}
+                require jq jq
+                if [[ -x ${CLAVIS_MCU_BIN} ]]; then
+                    step theme_registry bash tests/test_theme_registry.sh
+                else
+                    printf 'check: theme_registry skipped (clavis-mcu not built)\n'
+                fi
+                break ;;
         esac
     done
-    if ${run_test} && ! ${native}; then
-        if [[ ${test_name} == theme_registry ]]; then
-            # The native engine is built by CMake; skip when it is absent rather
-            # than failing a check that only touched shell templates.
-            export CLAVIS_MCU_BIN=${CLAVIS_MCU_BIN:-${build_root}/bin/clavis-mcu}
-            require jq jq
-            if [[ ! -x ${CLAVIS_MCU_BIN} ]]; then
-                printf 'check: %s skipped (clavis-mcu not built)\n' "${test_name}"
-                continue
-            fi
-        fi
-        step "${test_name}" bash "tests/test_${test_name}.sh"
-    fi
-done
+fi
 if ${catalog} && ! ${native}; then
     step search-catalog python3 "${script_dir}/generate-search-catalog.py"
     step search-catalog-contracts python3 tests/test_search_catalog.py

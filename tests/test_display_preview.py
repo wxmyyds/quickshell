@@ -11,12 +11,8 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest import mock
 
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'scripts/system'))
-import niri_config as config
-import display_preview as preview
+EXECUTABLE = os.environ['CLAVIS_NIRI_CONFIG']
 
 
 class PreviewContracts(unittest.TestCase):
@@ -26,16 +22,16 @@ class PreviewContracts(unittest.TestCase):
         self.directory=Path(self.temp.name)
         self.main=self.directory/'config.kdl'
         self.main.write_text('')
-        self.environment=mock.patch.dict(os.environ,{'XDG_RUNTIME_DIR':str(self.directory),'NIRI_CONFIG':str(self.main)})
-        self.environment.start(); self.addCleanup(self.environment.stop)
-        os.environ.pop('NIRI_SOCKET',None)
-        config.run(dict(operation='setup',feature='outputs',main=str(self.main)))
+        self.environment = dict(os.environ, HOME=str(self.directory), XDG_CONFIG_HOME=str(self.directory),
+                                XDG_RUNTIME_DIR=str(self.directory), NIRI_CONFIG=str(self.main))
+        self.environment.pop('NIRI_SOCKET', None)
+        self.invoke(dict(operation='setup', feature='outputs', main=str(self.main)))
         self.before_file=(self.directory/'clavis/outputs.kdl').read_bytes()
         self.peer=socket.socket(socket.AF_UNIX)
         self.peer.bind(str(self.directory/'niri.sock'));self.peer.listen()
         self.peer.settimeout(0.1)
         self.addCleanup(self.peer.close)
-        os.environ['NIRI_SOCKET']=str(self.directory/'niri.sock')
+        self.environment['NIRI_SOCKET'] = str(self.directory / 'niri.sock')
         self.state={}
         for index,name in enumerate(('DP-1','DP-2')):
             self.state[name]=dict(name=name,make='Test',model='Panel',serial=str(index),modes=[dict(width=1920,height=1080,refresh_rate=59951,is_preferred=True)],current_mode=0,
@@ -105,8 +101,22 @@ class PreviewContracts(unittest.TestCase):
         if 'Transform' in action:row['logical']['transform']=action['Transform']['transform']
         if 'Vrr' in action:row['vrr_enabled']=action['Vrr']['vrr']['vrr'] and not action['Vrr']['vrr']['on_demand']
 
+    def invoke(self, request, *args):
+        process = subprocess.run([EXECUTABLE, *args, json.dumps(request)], env=self.environment,
+                                 capture_output=True, text=True, timeout=60)
+        response = json.loads(process.stdout)
+        self.assertEqual(response['schemaVersion'], 1)
+        if process.returncode:
+            self.assertEqual(process.returncode, 1, process.stderr)
+            self.assertIsInstance(response['error'], str)
+            raise ValueError(response['error'])
+        return response
+
+    def control(self, operation, token=None):
+        return self.invoke(dict(operation=operation, token=token or self.token), 'preview')
+
     def configuration(self):
-        return config.run(dict(operation='status', main=str(self.main)))
+        return self.invoke(dict(operation='status', main=str(self.main)))
 
     def request(self):
         outputs = []
@@ -120,15 +130,15 @@ class PreviewContracts(unittest.TestCase):
                     revision=self.configuration()['revision'], outputs=outputs)
 
     def start(self,request=None):
-        process=subprocess.run([sys.executable,str(ROOT/'scripts/system/display_preview.py'),json.dumps(request or self.request())],capture_output=True,text=True,check=True)
-        response = json.loads(process.stdout)
+        response = self.invoke(request or self.request(), 'preview')
         self.token = response['token']
         self.assertEqual(response['schemaVersion'], 1)
         self.status_path = Path(response['statusPath'])
         self.assertTrue(self.status_path.is_relative_to(self.directory))
         return self.until('confirming', 'reverted')
 
-    def status(self):return preview.run(dict(operation='status',token=self.token))
+    def status(self):
+        return self.control('status')
 
     def until(self,*phases):
         deadline=time.monotonic()+15
@@ -142,13 +152,13 @@ class PreviewContracts(unittest.TestCase):
         if not self.token:return
         try:
             if self.status()['phase'] not in ('kept','reverted'):
-                preview.run(dict(operation='revert',token=self.token));self.until('reverted')
-            preview.run(dict(operation='cleanup',token=self.token))
+                self.control('revert');self.until('reverted')
+            self.control('cleanup')
         except (OSError,ValueError):pass
 
     def test_revert_and_timeout_leave_disk_untouched(self):
         self.assertEqual(self.start()['phase'],'confirming')
-        preview.run(dict(operation='revert',token=self.token));self.until('reverted')
+        self.control('revert');self.until('reverted')
         self.assertEqual(self.state,self.initial)
         self.finish();self.token=None
         self.assertEqual(self.start()['phase'],'confirming')
@@ -156,9 +166,21 @@ class PreviewContracts(unittest.TestCase):
         self.assertEqual(self.state,self.initial)
         self.assertEqual((self.directory/'clavis/outputs.kdl').read_bytes(),self.before_file)
 
+    def test_revert_secondary_panel_with_untouched_primary(self):
+        self.state['DP-2']['current_mode'] = None
+        original = copy.deepcopy(self.state)
+        request = self.request()
+        request['outputs'] = [request['outputs'][1]]
+        self.assertEqual(self.start(request)['phase'], 'confirming')
+        self.assertIsNotNone(self.state['DP-2']['current_mode'])
+        self.control('revert')
+        self.assertEqual(self.until('reverted')['restoreErrors'], [])
+        self.assertEqual(self.state, original)
+        self.assertEqual((self.directory / 'clavis/outputs.kdl').read_bytes(), self.before_file)
+
     def test_keep_persists_and_verifies(self):
         self.assertEqual(self.start()['phase'],'confirming')
-        preview.run(dict(operation='keep',token=self.token))
+        self.control('keep')
         state=self.until('kept','reverted')
         self.assertEqual(state['phase'],'kept',state)
         self.assertEqual(self.state['DP-1']['logical']['scale'],1.25)
@@ -202,7 +224,7 @@ class PreviewContracts(unittest.TestCase):
     def test_recovery_publication_preserves_external_edits(self):
         self.assertEqual(self.start()['phase'], 'confirming')
         self.edit_on_reload = True
-        preview.run(dict(operation='keep', token=self.token))
+        self.control('keep')
         result = self.until('reverted', 'kept')
         self.assertEqual(result['phase'], 'reverted', result)
         self.assertEqual(result['error'], 'Reload rejected after external edit')
@@ -215,7 +237,7 @@ class PreviewContracts(unittest.TestCase):
         directory.chmod(0o755)
         for command in ('status', 'keep', 'revert', 'cleanup'):
             with self.subTest(operation=command), self.assertRaisesRegex(ValueError, 'Unsafe preview directory'):
-                preview.run(dict(operation=command, token=directory.name))
+                self.control(command, directory.name)
         self.assertEqual(self.state, self.initial)
         self.assertEqual((self.directory / 'clavis/outputs.kdl').read_bytes(), self.before_file)
 
@@ -223,7 +245,8 @@ class PreviewContracts(unittest.TestCase):
         # This disposable parent stands in for the shell. Only this test process
         # is terminated; the guardian and simulated compositor are separate.
         code='import subprocess,sys,time; subprocess.run(sys.argv[1:]); time.sleep(30)'
-        parent=subprocess.Popen([sys.executable,'-c',code,sys.executable,str(ROOT/'scripts/system/display_preview.py'),json.dumps(self.request())],stdout=subprocess.PIPE,text=True)
+        parent = subprocess.Popen([sys.executable, '-c', code, EXECUTABLE, 'preview', json.dumps(self.request())],
+                                  env=self.environment, stdout=subprocess.PIPE, text=True)
         try:
             self.token=json.loads(parent.stdout.readline())['token']
             self.until('confirming')

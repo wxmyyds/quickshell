@@ -17,6 +17,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 
 MALLOC_CONF="${MALLOC_CONF-thp:never,narenas:4,dirty_decay_ms:3000}" \
+CLAVIS_NIRI_CONFIG="$PWD/build/bin/clavis-niri-config" \
 QML_IMPORT_PATH="$PWD/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}" qs -c clavis -n
 ```
 
@@ -47,7 +48,7 @@ ln -sfn ~/Projects/clavis ~/.config/quickshell/clavis
 展示天气图标，先在源码树补资源：
 
 ```bash
-python3 scripts/release.py bundle-resources --directory . --cache .packaging/resource-cache
+scripts/ci/release.sh bundle-resources --directory . --cache .packaging/resource-cache
 ```
 
 该命令按 `packaging/dependencies.json` 的固定 URL 与 SHA-256 下载并解压。删除软链

@@ -35,7 +35,7 @@ tests independently of other Clavis repositories. CI installs only build, check 
 | --- | --- | --- |
 | `dbus` | Private session bus for lyrics contract tests | Yes |
 | `niri` | Configuration validation and display preview contract tests | Yes |
-| `jq` | Theme template registry tests | Yes |
+| `jq` | Theme registry tests and release metadata validation | Yes |
 | `git` | Isolated source archive contract fixtures | Yes |
 
 ## CI quality tools
@@ -65,7 +65,6 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `libxkbcommon` | Shortcut key names | Yes |
 | `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
 | `bash` | Runtime shell scripts | Yes |
-| `python` | Release tooling and Niri configuration tools; vendored kdl parser | Yes |
 | `coreutils` | File operations and timeout | Yes |
 | `findutils` | Wallpaper discovery | Yes |
 | `util-linux` | flock for the theme template registry | Yes |
@@ -99,7 +98,6 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `libxkbcommon` | Shortcut key names | Yes |
 | `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
 | `bash` | Runtime shell scripts | Yes |
-| `python` | Niri configuration tools; vendored kdl parser | Yes |
 | `coreutils` | File operations and timeout | Yes |
 | `findutils` | Wallpaper discovery | Yes |
 | `util-linux` | flock for the theme template registry | Yes |

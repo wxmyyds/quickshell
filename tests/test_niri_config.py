@@ -12,15 +12,32 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+EXECUTABLE = os.environ['CLAVIS_NIRI_CONFIG']
 MOCK_NIRI = str(ROOT / 'tests/fixtures/mock-niri')
 FRAGMENTS = ('effects', 'cursor', 'layer-rules', 'binds', 'outputs', 'minimize-animation', 'hot-corners')
-sys.path.insert(0, str(ROOT / 'scripts/system'))
-sys.path.insert(0, str(ROOT / 'scripts/system/vendor'))
-import kdl
-from niri_config import run
 
 
-class ConfigurationContracts(unittest.TestCase):
+class ConfigError(ValueError):
+    """A rejected request, not a process or JSON decoding failure."""
+
+
+def spawn_args(expression):
+    # These direct IPC actions use only JSON-compatible KDL string arguments.
+    name, rest = expression.removesuffix(';').split(maxsplit=1)
+    if name != 'spawn':
+        raise AssertionError(expression)
+    args = []
+    decoder = json.JSONDecoder()
+    while rest:
+        value, end = decoder.raw_decode(rest)
+        if not isinstance(value, str) or (end < len(rest) and not rest[end].isspace()):
+            raise AssertionError(expression)
+        args.append(value)
+        rest = rest[end:].lstrip()
+    return args
+
+
+class ConfigTestCase(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='clavis-config-test-')
         self.addCleanup(self.temp.cleanup)
@@ -32,13 +49,28 @@ class ConfigurationContracts(unittest.TestCase):
         self.main = Path(self.temp.name) / 'config.kdl'
         self.main.write_text('// User configuration\ninput {}\n')
 
+    def invoke(self, command):
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        response = json.loads(result.stdout)
+        self.assertIsInstance(response, dict)
+        self.assertEqual(response['schemaVersion'], 1)
+        if result.returncode:
+            self.assertIsInstance(response['error'], str)
+            self.assertTrue(response['error'].strip(), result.stderr)
+            raise ConfigError(response['error'])
+        return response
+
     def run_config(self, operation='status', feature='binds', **kwargs):
         kwargs.setdefault('niri', self.niri)
-        return run(dict(main=str(self.main), operation=operation, feature=feature, **kwargs))
+        request = dict(main=str(self.main), operation=operation, feature=feature, **kwargs)
+        return self.invoke([EXECUTABLE, json.dumps(request)])
 
     def fragment(self, feature='binds'):
         return self.main.parent / 'clavis' / (feature + '.kdl')
 
+
+class ConfigurationContracts(ConfigTestCase):
     def setup_binds(self):
         # Editing contracts start from an explicitly empty user fragment.
         self.fragment().parent.mkdir(exist_ok=True)
@@ -98,7 +130,7 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(state['hotCorners']['outputConflicts'], [
             dict(identifier='DP-1', source=str(included)),
             dict(identifier='Vendor Screen Serial', source=str(included))])
-        with self.assertRaisesRegex(ValueError, 'DP-1'):
+        with self.assertRaisesRegex(ConfigError, 'DP-1'):
             self.run_config('setup', feature='hot-corners')
         self.assertEqual(self.main.read_bytes(), original)
         self.assertEqual(included.read_text(), external)
@@ -116,7 +148,7 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(state['fragments']['hot-corners']['state'], 'conflict')
         self.assertFalse(state['hotCorners']['globalDisabled'])
         self.assertEqual(state['hotCorners']['globalSource'], str(included))
-        with self.assertRaisesRegex(ValueError, 'move the Clavis'):
+        with self.assertRaisesRegex(ConfigError, 'move the Clavis'):
             self.run_config('setup', feature='hot-corners')
         self.assertEqual(self.main.read_bytes(), connected)
         self.assertEqual(self.fragment('hot-corners').read_bytes(), saved)
@@ -152,14 +184,14 @@ class ConfigurationContracts(unittest.TestCase):
     def test_hot_corners_rejected_validation_and_stale_revision_do_not_write(self):
         original = self.main.read_bytes()
         with patch.dict(os.environ, MOCK_NIRI_FAIL='1', MOCK_NIRI_ERROR='Unavailable hot corners'):
-            with self.assertRaisesRegex(ValueError, 'Unavailable hot corners'):
+            with self.assertRaisesRegex(ConfigError, 'Unavailable hot corners'):
                 self.run_config('setup', feature='hot-corners', niri=MOCK_NIRI)
         self.assertEqual(self.main.read_bytes(), original)
         self.assertFalse(self.fragment('hot-corners').exists())
         state = self.run_config()
         self.main.write_text(self.main.read_text() + '// external change\n')
         changed = self.main.read_bytes()
-        with self.assertRaisesRegex(ValueError, 'changed externally'):
+        with self.assertRaisesRegex(ConfigError, 'changed externally'):
             self.run_config('setup', feature='hot-corners', revision=state['revision'])
         self.assertEqual(self.main.read_bytes(), changed)
         self.assertFalse(self.fragment('hot-corners').exists())
@@ -181,7 +213,10 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(self.main.read_text(), connected)
         self.assertIn('// Custom timing stays intact\n', path.read_text())
         self.assertIn('window-close { off; };', path.read_text())
-        self.assertEqual(len(kdl.parse(path.read_text()).nodes), 1)
+        # The entire fragment must still be a single animations block.
+        self.assertEqual(path.read_text().split(),
+                         '// Custom timing stays intact\nanimations { window-close { off; }; '
+                         'window-minimize-effect "genie"; }'.split())
         self.assertEqual(self.run_config()['minimizeAnimation']['effect'], 'genie')
         state = self.run_config('update', feature='minimize-animation', effect='scale')
         self.assertEqual(state['minimizeAnimation']['effect'], 'scale')
@@ -192,16 +227,16 @@ class ConfigurationContracts(unittest.TestCase):
         self.niri = MOCK_NIRI
         state = self.run_config('setup', feature='minimize-animation')
         before = self.fragment('minimize-animation').read_bytes()
-        with self.assertRaisesRegex(ValueError, 'Unknown window animation effect'):
+        with self.assertRaisesRegex(ConfigError, 'Unknown window animation effect'):
             self.run_config('update', feature='minimize-animation', effect='unknown')
         self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
         with patch.dict(os.environ, MOCK_NIRI_FAIL='1', MOCK_NIRI_ERROR='Unsupported animation option'):
-            with self.assertRaisesRegex(ValueError, 'Unsupported animation option'):
+            with self.assertRaisesRegex(ConfigError, 'Unsupported animation option'):
                 self.run_config('update', feature='minimize-animation', effect='genie')
         self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
         self.assertEqual(self.run_config()['revision'], state['revision'])
         self.main.write_text(self.main.read_text() + '// external edit\n')
-        with self.assertRaisesRegex(ValueError, 'changed externally'):
+        with self.assertRaisesRegex(ConfigError, 'changed externally'):
             self.run_config('update', feature='minimize-animation', effect='genie', revision=state['revision'])
         self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
 
@@ -211,7 +246,7 @@ class ConfigurationContracts(unittest.TestCase):
         before = self.fragment('minimize-animation').read_bytes()
         self.main.write_text(self.main.read_text() + 'animations { window-minimize-effect "scale"; }\n')
         external = self.main.read_bytes()
-        with self.assertRaisesRegex(ValueError, 'overrides'):
+        with self.assertRaisesRegex(ConfigError, 'overrides'):
             self.run_config('update', feature='minimize-animation', effect='genie')
         self.assertEqual(before, self.fragment('minimize-animation').read_bytes())
         self.assertEqual(external, self.main.read_bytes())
@@ -243,7 +278,7 @@ class ConfigurationContracts(unittest.TestCase):
                 action = actions[action_id]
                 self.assertTrue(action['supported'])
                 self.assertFalse(action['parameters'])
-                argv = kdl.parse(action['expression']).nodes[0].args
+                argv = spawn_args(action['expression'])
                 self.assertEqual(argv[:6], ['qs', '-c', 'clavis', 'ipc', 'call', action['target']])
                 self.assertNotIn('<', action['expression'])
                 self.assertFalse(any(row['action'].rstrip(';') == action['expression'] for row in state['bindings']))
@@ -275,9 +310,7 @@ class ConfigurationContracts(unittest.TestCase):
         self.assertEqual(len({row['identity'] for row in rows}), len(rows))
         self.assertTrue(all(not row.get('collision') for row in rows))
         for row in rows:
-            action = kdl.parse(row['action']).nodes[0]
-            self.assertEqual(action.name, 'spawn')
-            self.assertEqual(action.args[:5], ['qs', '-c', 'clavis', 'ipc', 'call'])
+            self.assertEqual(spawn_args(row['action'])[:5], ['qs', '-c', 'clavis', 'ipc', 'call'])
             self.assertIs(row['props']['repeat'], False)
         self.run_config('delete', id=rows[0]['id'])
         remaining = self.fragment().read_bytes()
@@ -345,7 +378,7 @@ class ConfigurationContracts(unittest.TestCase):
         validator = self.main.parent / 'validator'
         validator.write_text('#!/usr/bin/env python3\nimport subprocess,sys,pathlib\nr=subprocess.run(["niri"]+sys.argv[1:])\npathlib.Path(' + repr(str(self.main)) + ').write_text("// edited externally\\n")\nsys.exit(r.returncode)\n')
         validator.chmod(0o700)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('save', key='F1', action='quit', niri=str(validator))
         self.assertEqual(self.fragment().read_bytes(), before)
         self.assertEqual(self.main.read_text(), '// edited externally\n')
@@ -407,7 +440,7 @@ with socket.socket(socket.AF_UNIX) as server:
         self.assertTrue(self.main.read_bytes().startswith(original))
         self.main.write_text('include "unrelated-missing.kdl"\ninclude "clavis/effects.kdl"\n')
         before = self.main.read_bytes()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('setup', 'effects')
         self.assertFalse(self.fragment('effects').exists())
         self.assertEqual(before, self.main.read_bytes())
@@ -442,24 +475,25 @@ with socket.socket(socket.AF_UNIX) as server:
     def test_cursor_wrapper(self):
         script = str(ROOT / 'scripts/theme/write_niri_cursor_config.sh')
         args = [script, str(self.fragment('cursor')), str(self.main), 'Quoted "theme', '32', 'true', '1000', 'niri']
-        self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+        with self.assertRaises(ConfigError):
+            self.invoke(args)
         self.assertFalse(self.fragment('cursor').exists())
-        result = subprocess.run(args + ['configure'], capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.invoke(args + ['configure'])
         before = self.main.read_bytes()
         args[3] = 'Another theme'
-        self.assertEqual(subprocess.run(args, capture_output=True).returncode, 0)
+        self.invoke(args)
         self.assertEqual(before, self.main.read_bytes())
 
     def test_effects_wrapper(self):
         script = str(ROOT / 'scripts/system/manage-niri-effects.sh')
         args = [str(self.main), str(self.fragment('effects')), 'true', 'niri']
-        self.assertNotEqual(subprocess.run([script, 'write'] + args, capture_output=True).returncode, 0)
+        with self.assertRaises(ConfigError):
+            self.invoke([script, 'write'] + args)
         self.assertFalse(self.fragment('effects').exists())
-        self.assertEqual(subprocess.run([script, 'configure'] + args, capture_output=True).returncode, 0)
+        self.invoke([script, 'configure'] + args)
         before = self.main.read_bytes()
         args[2] = 'false'
-        self.assertEqual(subprocess.run([script, 'write'] + args, capture_output=True).returncode, 0)
+        self.invoke([script, 'write'] + args)
         self.assertEqual(before, self.main.read_bytes())
 
     def test_read_does_not_initialize(self):
@@ -468,7 +502,7 @@ with socket.socket(socket.AF_UNIX) as server:
             result = self.run_config(feature=feature)
             self.assertCountEqual(result['fragments'], FRAGMENTS)
             self.assertEqual(result['fragments'][feature]['state'], 'not-connected')
-            with self.assertRaises(ValueError):
+            with self.assertRaises(ConfigError):
                 self.run_config('update', feature)
         self.assertFalse(self.fragment().parent.exists())
         self.assertEqual(before, self.main.read_bytes())
@@ -512,7 +546,7 @@ with socket.socket(socket.AF_UNIX) as server:
         self.assertEqual(before, self.main.read_bytes())
         other.write_text('include "config.kdl"\n')
         self.assertIn('Recursive', self.run_config()['error'])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('setup')
 
     def test_generated_update_never_changes_main(self):
@@ -525,7 +559,7 @@ with socket.socket(socket.AF_UNIX) as server:
             self.run_config('update', feature, theme='A "quoted" \\ theme', xray=False)
             self.assertEqual(timestamp, self.fragment(feature).stat().st_mtime_ns)
         self.main.write_text('input {}\n')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('update', 'cursor')
 
     def test_external_override_preserves_properties_and_falls_back(self):
@@ -541,7 +575,7 @@ with socket.socket(socket.AF_UNIX) as server:
         self.assertEqual(managed['props']['cooldown-ms'], 100)
         state = self.run_config('delete', id=managed['id'], revision=state['revision'])
         self.assertEqual(len(state['bindings']), 1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('delete', id=external['id'])
 
     def test_roundtrip_argv_typed_values_and_untouched_special_sections(self):
@@ -554,7 +588,8 @@ with socket.socket(socket.AF_UNIX) as server:
             state = self.run_config('save', key='F' + str(index + 1), action=expression)
             row = state['bindings'][-1]
             identities.append(row['group'])
-            self.assertEqual(kdl.parse(expression).nodes[0], kdl.parse(row['action']).nodes[0])
+            # These inputs are canonical, including quotes, escapes and typed values.
+            self.assertEqual(row['action'].removesuffix(';'), expression)
         self.assertNotEqual(identities[-2], identities[-1])
         self.assertIn('Mod+WheelScrollDown { focus-workspace-down; };', self.fragment().read_text())
         self.assertIn('switch-events { lid-close { spawn "never-run"; }; }', self.fragment().read_text())
@@ -565,7 +600,7 @@ with socket.socket(socket.AF_UNIX) as server:
         row = state['bindings'][0]
         before = self.fragment().read_bytes()
         for action in ['close-window; spawn "never"', 'close-window; }\nbinds { F1 { quit; } }']:
-            with self.assertRaises(Exception):
+            with self.assertRaises(ConfigError):
                 self.run_config('save', id=row['id'], key='F5', action=action)
             self.assertEqual(before, self.fragment().read_bytes())
         state = self.run_config('save', key='Super+q', action='quit')
@@ -575,22 +610,21 @@ with socket.socket(socket.AF_UNIX) as server:
     def test_external_changes_and_parse_failure_do_not_overwrite(self):
         state = self.setup_binds()
         self.fragment().write_text('// new user content\n')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('save', revision=state['revision'], key='F1', action='quit')
         self.assertEqual(self.fragment().read_text(), '// new user content\n')
         self.fragment().write_text('binds { broken')
-        with self.assertRaises(Exception):
+        with self.assertRaises(ConfigError):
             self.run_config('save', key='F1', action='quit')
         self.assertEqual(self.fragment().read_text(), 'binds { broken')
 
     def test_concurrent_setup_serializes_features(self):
         def setup(feature):
             request = dict(main=str(self.main), operation='setup', feature=feature)
-            return subprocess.run([sys.executable, str(ROOT / 'scripts/system/niri_config.py'), json.dumps(request)], capture_output=True, text=True)
+            return self.invoke([EXECUTABLE, json.dumps(request)])
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-            results = list(executor.map(setup, FRAGMENTS))
-        for result in results:
-            self.assertEqual(result.returncode, 0, result.stderr)
+            list(executor.map(setup, FRAGMENTS))
         state = self.run_config()
         self.assertTrue(all(f['state'] == 'ready' for f in state['fragments'].values()))
 
@@ -600,7 +634,7 @@ with socket.socket(socket.AF_UNIX) as server:
         outside.write_text('')
         self.fragment().unlink()
         self.fragment().symlink_to(outside)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('save', key='F1', action='quit')
         self.assertEqual(outside.read_text(), '')
 
@@ -615,10 +649,7 @@ with socket.socket(socket.AF_UNIX) as server:
         self.assertEqual(first['group'], second['group'])
 
 
-class OutputContracts(unittest.TestCase):
-    setUp = ConfigurationContracts.setUp
-    run_config = ConfigurationContracts.run_config
-    fragment = ConfigurationContracts.fragment
+class OutputContracts(ConfigTestCase):
     def test_output_roundtrip_preserves_unowned_content_and_inheritance(self):
         self.run_config('setup', feature='outputs')
         fragment=self.fragment('outputs')
@@ -647,12 +678,12 @@ class OutputContracts(unittest.TestCase):
         self.main.write_text('output "DP-1" { scale 1; }\n')
         self.run_config('setup',feature='outputs')
         before=self.fragment('outputs').read_bytes()
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('save',feature='outputs',outputs=[dict(identifier='DP-1',settings={'scale':2})])
         self.assertEqual(before,self.fragment('outputs').read_bytes())
         state=self.run_config()
         self.main.write_text(self.main.read_text()+'// external edit\n')
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ConfigError):
             self.run_config('save',feature='outputs',revision=state['revision'],outputs=[])
 
     def test_disconnected_output_is_retained_and_explicitly_deleted(self):

@@ -55,6 +55,8 @@ Singleton {
     function state(feature) {
         if (!supported)
             return "unsupported";
+        if (readError && !snapshot.fragments[feature])
+            return "error";
         return snapshot.fragments && snapshot.fragments[feature] ? snapshot.fragments[feature].state :
                                                                    "loading";
     }
@@ -140,8 +142,10 @@ Singleton {
         if (!supported || operation.running)
             return;
         activeFeature = request.feature || "";
-        operation.writing = request.operation !== "status" && request.operation !== "catalog";
-        operation.command = ["python3", Paths.systemScriptsDir + "/niri_config.py", JSON.stringify(request)];
+        operation.catalog = request.operation === "catalog";
+        operation.writing = request.operation !== "status" && !operation.catalog;
+        // env returns a normal exit code and diagnostic even if the native tool is missing.
+        operation.command = ["env", "--", Paths.niriConfigTool, JSON.stringify(request)];
         operation.running = true;
     }
 
@@ -151,6 +155,7 @@ Singleton {
     Process {
         id: operation
         property bool writing: false
+        property bool catalog: false
         stdout: StdioCollector {
             id: result
         }
@@ -163,6 +168,10 @@ Singleton {
                 response = JSON.parse(result.text);
                 if (response.schemaVersion !== 1)
                     throw new Error("Unsupported configuration response");
+                if (!writing && code !== 0)
+                    throw new Error(response.error || diagnostic.text.trim());
+                if (code === 0 && (catalog ? !Array.isArray(response.catalog) : !response.fragments))
+                    throw new Error("Incomplete configuration response");
                 if (writing) {
                     if (code !== 0) {
                         root.error = response.error || qsTr("Unable to save changes");
@@ -196,6 +205,11 @@ Singleton {
                     root.errorFeature = root.activeFeature;
                 } else {
                     root.readError = diagnostic.text.trim() || String(e);
+                    if (!catalog)
+                        root.snapshot = Object.assign({}, root.snapshot, {
+                                                          fragments: {},
+                                                          revision: ""
+                                                      });
                 }
             }
             root.activeFeature = "";

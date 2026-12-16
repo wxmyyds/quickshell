@@ -1,4 +1,3 @@
 #!/bin/sh
 set -eu
-script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-exec python3 "$script_dir/niri_config.py" --effects "$@"
+exec "${CLAVIS_NIRI_CONFIG:-clavis-niri-config}" --effects "$@"

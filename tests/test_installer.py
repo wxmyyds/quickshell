@@ -342,8 +342,7 @@ class InstallerContracts(unittest.TestCase):
         target = self.root / "install-arch.sh"
         subprocess.run(
             [
-                sys.executable,
-                str(ROOT / "scripts/release.py"),
+                str(ROOT / "scripts/ci/release.sh"),
                 "installer",
                 "--output",
                 str(target),

@@ -57,6 +57,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Network ShaderTools Ling
 find_package(Qt6Keychain REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(Udev REQUIRED IMPORTED_TARGET libudev)
+pkg_check_modules(XkbCommon REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(Pipewire IMPORTED_TARGET libpipewire-0.3 REQUIRED)
 pkg_check_modules(Cava IMPORTED_TARGET libcava QUIET)
 if(NOT Cava_FOUND)
@@ -71,6 +72,7 @@ endif()
 # Base reusable logic
 add_subdirectory(src)
 add_subdirectory(mcutool)
+add_subdirectory(niriconfig)
 add_subdirectory(plugin/desktopcards)
 add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/m3shapes"
                  "${CMAKE_CURRENT_BINARY_DIR}/m3shapes")
@@ -138,8 +140,6 @@ install(
     PATTERN "dev" EXCLUDE
     PATTERN "ci" EXCLUDE
     PATTERN "install" EXCLUDE
-    PATTERN "release.py" EXCLUDE
-    PATTERN "check-package.py" EXCLUDE
 )
 install(
     DIRECTORY "${CLAVIS_SOURCE_ROOT}/themes/templates/"

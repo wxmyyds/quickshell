@@ -14,8 +14,6 @@ qt_add_qml_module(ClavisKeyboard
 
 target_include_directories(ClavisKeyboard PUBLIC src)
 
-pkg_check_modules(XkbCommon REQUIRED IMPORTED_TARGET xkbcommon)
-
 target_link_libraries(ClavisKeyboard PRIVATE
     Qt6::Quick
     Qt6::Gui
