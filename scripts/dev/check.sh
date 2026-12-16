@@ -30,6 +30,8 @@ require() {
 # Keep successful output short, retain full failed diagnostics on disk.
 log_dir=$(mktemp -d "${TMPDIR:-/tmp}/clavis-check.XXXXXX")
 keep_logs=false
+# Actions summarizes the two suites even when qmllint has no warnings.
+if [[ ${CLAVIS_CI_CONTAINER:-} == 1 ]]; then keep_logs=true; fi
 trap 'status=$?; if (( status == 0 )) && ! ${keep_logs}; then rm -rf -- "${log_dir}"; else printf "check: logs: %s\n" "${log_dir}" >&2; fi' EXIT
 step() {
     local label=$1
@@ -45,7 +47,7 @@ step() {
             fi
         elif [[ ${label} == tests-* ]]; then
             # Include skipped cases as well as the summary and label timings.
-            sed -n '/tests passed,/,$p' "${log_dir}/${label}.log"
+            sed -n '/% tests passed/,$p' "${log_dir}/${label}.log"
         fi
         return 0
     else

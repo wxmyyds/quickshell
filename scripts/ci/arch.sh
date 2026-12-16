@@ -77,7 +77,7 @@ verify() {
     local version
     version=$(scripts/ci/release.sh version)
     shopt -s nullglob
-    runuser -u builder -- scripts/ci/check-package.sh "$packages_dir"/*.pkg.tar.zst
+    runuser -u builder -- env CLAVIS_CI_CONTAINER=1 scripts/ci/check-package.sh "$packages_dir"/*.pkg.tar.zst
     runuser -u builder -- scripts/ci/release.sh installer --output .packaging/release/install-arch.sh
     find "$packages_dir" -maxdepth 1 -name '*.pkg.tar.zst' ! -name '*-debug-*.pkg.tar.zst' \
         -exec cp -t .packaging/release -- {} +

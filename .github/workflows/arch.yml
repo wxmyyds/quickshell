@@ -106,7 +106,8 @@ jobs:
             echo '~~~text'
             for log in /tmp/clavis-check.*/tests-*.log; do
               [[ -f $log ]] || continue
-              grep -E 'tests passed,|Total Test time' "$log" || true
+              printf '%s: ' "$(basename "$log" .log)"
+              grep -E '% tests passed|Total Test time' "$log" || true
             done
             for log in /tmp/clavis-check.*/qml-lint.log; do
               [[ -f $log ]] || continue
