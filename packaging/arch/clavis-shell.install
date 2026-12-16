@@ -1,0 +1,9 @@
+# No post_install: a new package never grants device access.
+post_upgrade() {
+    /usr/bin/clavis-access power restore
+}
+
+pre_remove() {
+    /usr/bin/clavis-access keyboard disable || return 1
+    /usr/bin/clavis-access power disable
+}

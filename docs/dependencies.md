@@ -81,6 +81,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | --- | --- | --- |
 | `quickshell` | QML shell runtime; validated baseline 0.3.1 | Yes |
 | `niri` | Wayland compositor and session lifecycle | Yes |
+| `libcap` | Manage opt-in CPU power access on the private helper | Yes |
 | `cliphist` | Clipboard history storage and lookup | Yes |
 | `qt6-base>=6.8` | Core, GUI, network and DBus | Yes |
 | `qt6-declarative` | Qt Quick and QML | Yes |
@@ -192,6 +193,6 @@ Set `CLAVIS_GEOCODING_URL` to a compatible reverse endpoint to change providers
 without updating Clavis. The endpoint receives the saved coordinates; cached results
 are scoped to the endpoint. IP-based automatic location continues to use ipwho.is.
 
-The installer maps first-party package bases and split permission packages through
+The installer maps the single `clavis-shell` package through
 `releaseSources` in the manifest. Generated installers pin Clavis to their release version;
 all first-party binaries and the optional access policies are built from the same verified release.

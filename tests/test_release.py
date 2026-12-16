@@ -154,8 +154,7 @@ class ReleaseContracts(unittest.TestCase):
                 "build": [],
                 "check": [],
                 "ci": [],
-                "packages": {name: {"runtime": [], "optional": []} for name in
-                             ("clavis-shell", "clavis-keyboard-access", "clavis-cpu-power-access")},
+                "packages": {"clavis-shell": {"runtime": [], "optional": []}},
             }
             (root / "packaging/dependencies.json").write_text(json.dumps(config))
             assets = Path(directory) / "assets"
@@ -174,18 +173,21 @@ class ReleaseContracts(unittest.TestCase):
                     archive.addfile(entry, io.BytesIO(payload))
             (assets / "PKGBUILD").write_text("fixture")
             (assets / "install-arch.sh").write_text("fixture")
+            (assets / "clavis-shell.install").write_text("fixture")
             (assets / ".SRCINFO").write_text(
                 "pkgbase = clavis-shell\npkgver = 2026.9.12\npkgrel = 1\n"
+                "pkgname = clavis-shell\ninstall = clavis-shell.install\n"
                 + f"sha256sums = {sha256(source)}\n"
             )
             self.cli("checksums", assets)
             self.verify(assets, "fixture", "binary package")
             binary = assets / "clavis-shell-2026.9.12-1-x86_64.pkg.tar.zst"
             binary.write_bytes(b"already validated by the Arch build job")
+            extra = assets / "clavis-extra-2026.9.12-1-x86_64.pkg.tar.zst"
+            extra.write_bytes(b"unexpected package")
             self.cli("checksums", assets)
             self.verify(assets, "fixture", "binary package")
-            for policy in ("clavis-keyboard-access", "clavis-cpu-power-access"):
-                (assets / f"{policy}-2026.9.12-1-x86_64.pkg.tar.zst").write_bytes(b"policy")
+            extra.unlink()
             self.cli("checksums", assets)
             self.verify(assets, "fixture")
             wrong = binary.with_name("clavis-shell-2026.9.12-2-x86_64.pkg.tar.zst")

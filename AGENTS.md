@@ -8,6 +8,9 @@ Clavis 是 CMake/Ninja + QML/Quickshell 项目。`shell.qml` 是入口，`AppShe
 plugin。
 
 Clavis 必须能从单独的 clone 构建和测试，不依赖相邻源码树或其构建产物。
+发行默认只提供一个 `clavis-shell` 软件包，包含全部第一方功能、辅助进程和可选授权工具。
+授权须显式选择，不因合包自动启用。仅在代码规模或实际安装体积明显过大时考虑拆包，
+不按功能、进程或权限逐项拆包。
 参考仓库只读。服务与界面不得重复实现采样器或协议解析。现有后端、会话和设备权限
 边界见 [运行时边界](docs/architecture/runtime-compatibility.md)。
 

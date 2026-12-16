@@ -160,7 +160,7 @@ render() {
             .[$key+"_OPTDEPENDS"] = ($p.value.optional | map(.package+": "+.purpose) | array)))) as $vars |
         $template | gsub("@(?<key>[A-Z_0-9]+)@"; $vars[.key] // error("Unknown PKGBUILD field: "+.key))
     ' "$manifest" > "$output/PKGBUILD"
-    for file in "$root"/packaging/arch/*.{install,hook}; do cp -- "$file" "$output/"; done
+    for file in "$root"/packaging/arch/*.install; do cp -- "$file" "$output/"; done
     (cd -- "$output" && makepkg --printsrcinfo > .SRCINFO)
 }
 
@@ -193,12 +193,12 @@ verify_assets() (
     local release=${2#v} commit=$3 source file line binary arch key value bundled index=SHA256SUMS
     local pattern='^([a-f0-9]{64})  ([A-Za-z0-9_.+-]+)$'
     local -A sums=() fields=()
-    local -a records binaries=() packages required=(PKGBUILD .SRCINFO)
+    local -a records binaries=() names=() installs=() required=(PKGBUILD .SRCINFO)
     cd -- "$1"
     valid_version "$release" || die "Invalid date version: $release"
     source=$name-$release.tar.gz
     required+=("$source")
-    if [[ $name == clavis-shell ]]; then required+=(install-arch.sh); fi
+    if [[ $name == clavis-shell ]]; then required+=(install-arch.sh clavis-shell.install); fi
     [[ -f $index && ! -L $index ]] || die 'Missing checksums'
     mapfile -t records < "$index"
     for line in "${records[@]}"; do
@@ -212,20 +212,18 @@ verify_assets() (
     for file in "${required[@]}"; do [[ -v sums[$file] ]] || die "Missing asset: $file"; done
     while read -r key _ value; do
         case $key in
-            install) [[ -v sums[$value] ]] || die "Missing install script: $value" ;;
+            pkgname) names+=("$value") ;;
+            install) installs+=("$value") ;;
             pkgver|pkgrel|pkgbase|sha256sums) fields[$key]=${fields[$key]:-$value} ;;
         esac
     done < .SRCINFO
     [[ ${fields[pkgver]} == "$release" && ${fields[pkgbase]} == "$name" ]] || die 'Release tag and metadata disagree'
     [[ ${fields[sha256sums]} == "${sums[$source]}" ]] || die 'Source checksum does not match .SRCINFO'
     if [[ $name == clavis-shell ]]; then
+        [[ ${names[*]} == clavis-shell && ${installs[*]} == clavis-shell.install ]] || die 'Unexpected package or install script in .SRCINFO'
         arch=$(jq -er .arch "$manifest")
-        mapfile -t packages < <(jq -r '.packages | keys[]' "$manifest")
-        [[ ${#packages[@]} -gt 0 && ${#binaries[@]} -eq ${#packages[@]} ]] || die 'Wrong binary package count'
-        for package in "${packages[@]}"; do
-            binary=$package-$release-${fields[pkgrel]}-$arch.pkg.tar.zst
-            [[ -v sums[$binary] ]] || die "Missing binary package: $binary"
-        done
+        binary=$name-$release-${fields[pkgrel]}-$arch.pkg.tar.zst
+        [[ ${#binaries[@]} == 1 && ${binaries[0]} == "$binary" ]] || die 'Expected exactly one matching Clavis binary package'
     fi
     tar -xOzf "$source" -- "$name-$release/RELEASE.json" |
         jq -se --arg version "$release" --arg commit "$commit" \

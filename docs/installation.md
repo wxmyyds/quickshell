@@ -1,7 +1,7 @@
 # Arch installation
 
 Clavis targets Arch-compatible x86_64 systems. One [GitHub Release](releasing.md) provides
-`clavis-shell` and two optional permission packages. `clavis` is an unrelated AUR package.
+one `clavis-shell` package with all native backends and opt-in access tools. `clavis` is an unrelated AUR package.
 First-party packages do not require AUR registration. Third-party dependencies
 such as `libcava` still require access to AUR. M3Shapes is bundled and built with Clavis.
 
@@ -19,11 +19,10 @@ The complete verified installer runs only after the download succeeds. It bootst
 if absent, then installs official dependencies and builds source packages as your user.
 Clavis and all its native backends use the exact release that generated the installer.
 An unavailable, incomplete or incompatible release stops installation without falling back to AUR.
-The installer verifies `PKGBUILD`, `.SRCINFO`, the source archive and accompanying install/hook
-files against that release's `SHA256SUMS` before resolving build dependencies or running makepkg.
+The installer verifies `PKGBUILD`, `.SRCINFO`, the source archive and `clavis-shell.install` against that release's `SHA256SUMS` before resolving build dependencies or running makepkg.
 GitHub serves the hidden `.SRCINFO` asset as `default.SRCINFO`; the installer verifies it
 against the `.SRCINFO` checksum and stores it under its Arch filename.
-Split permission packages reuse their backend's release and build; only selected outputs are installed.
+The installer builds one first-party package regardless of access choices.
 No AUR helper is required. The installer directs makepkg outputs to its temporary work
 folder even when a shared `PKGDEST` is configured. A predicted debug package may be
 absent when there are no debug symbols; missing regular outputs still stop installation.
@@ -45,7 +44,7 @@ AUR `PKGBUILD` files execute code as your user; their checksums protect upstream
 ## Explicit choices
 
 The installer reads prompts through `/dev/tty`, including when stdin comes from curl.
-All five prompts default to `[Y/n]`:
+The two device access prompts default to **no** (`[y/N]`). The three service prompts default to `[Y/n]`:
 
 - Keyboard access: grants access to whole matching evdev keyboard nodes, including raw
   keystrokes, to active local users. This is broader than reading lock LEDs.
@@ -69,23 +68,26 @@ curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh 
 `--yes` that grants permissions. `no` skips new authorization/activation; it does not revoke
 an existing administrator policy or disable an existing service. With both enablement choices
 and immediate start set to `no`, the installer skips user-manager reload and activation.
-Repeated interactive installations retain recorded permission choices and current service
-enablement, without restarting or asking again. Choices are saved under
+Repeated interactive installations preserve existing system policies and service enablement.
+Saved user choices never grant or restore device access. Choices are saved under
 `$XDG_STATE_HOME/clavis/installer/choices.json`
 (default `~/.local/state`). Invalid state files are preserved for manual review.
 
-Authorization is separate from the base packages:
+The package ships an inactive rule template and an administrator tool. After installation,
+use only the commands for the access you want to grant or revoke:
 
-- `clavis-keyboard-access` supplies the udev rule. Removing it removes the persistent rule;
-  existing ACLs/descriptors and other rules may still grant access. Reconnect the device and
-  log in again before checking actual access.
-- `clavis-cpu-power-access` applies capabilities using a pacman transaction hook, reapplies
-  them when clavis-shell is upgraded, and removes matching capabilities before its own removal.
-  Unexpected capabilities, non-package-owned files, symlinks and writable installation paths
-  are preserved/rejected for manual review. Already running processes may retain access.
+```bash
+sudo clavis-access keyboard enable
+sudo clavis-access keyboard disable
+sudo clavis-access power enable
+sudo clavis-access power disable
+```
 
-The installer leaves existing `/etc`, `/run` or `/usr/local` keyboard rules untouched and
-reports them instead of silently layering a new rule underneath them.
+The keyboard option links the template into /etc/udev/rules.d without replacing existing
+rules. Reconnect the keyboard or log in again to refresh device access. CPU power access
+is restored on package upgrade only with the root-owned /etc/clavis-cpu-power.enabled
+marker. Removal cleans up Clavis-managed grants; other policies, existing ACLs and open
+descriptors may continue to grant access.
 
 ## Existing installations and sessions
 
@@ -97,7 +99,8 @@ these paths and existing service ExecStart settings before switching installatio
 
 The previous `key-cli` package owns the clipboard unit and the `key` command. The new base
 package conflicts with it; the installer stops before making package changes if it is present.
-Review reverse dependencies and any old access packages first. Use an interactive pacman
+The former `clavis-keyboard-access` and `clavis-cpu-power-access` packages also conflict.
+Review reverse dependencies and old grants first. Use an interactive pacman
 transaction for the verified replacement packages; never force an overwrite or bypass dependency
 checks. Re-select only the policies you need. The new `key` is a compatibility link to
 `clavis-ctl` for existing bindings. No user configuration is rewritten.
@@ -115,7 +118,7 @@ Clavis releases include a precompiled x86_64 `.pkg.tar.zst` covered by `SHA256SU
 install it with pacman once its runtime dependencies are available. Source archives
 and Arch metadata remain available for building with makepkg as an ordinary user.
 The one-command installer continues to use that source-build path.
-Installing only the base packages never grants the two optional access policies or enables
+Installing the package alone never grants the two optional access policies or enables
 user services. Rerun the one-command installer to discover new first-party releases; installed
 versions at least as new as the selected release are retained. Pacman handles removal, and
 pacman/AUR tooling handles third-party updates. No application updater or background polling is added.

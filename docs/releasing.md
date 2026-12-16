@@ -19,8 +19,7 @@ The `release` environment can retain normal GitHub reviewer/branch protections i
 PR and build jobs keep read-only repository access and receive no publishing credentials.
 
 The workflows publish GitHub Releases and Arch packaging files. They do not upload packages
-to AUR or require this project's packages to be registered there. The single `clavis-shell` package base also produces
-`clavis-keyboard-access` and `clavis-cpu-power-access`.
+to AUR or require this project's packages to be registered there. Only one `clavis-shell` package is distributed. Device access is an explicit choice after installation.
 Clavis's build still downloads external AUR build dependencies such as `libcava`
 anonymously, so availability of those sources can still affect its build. M3Shapes
 is a fixed source snapshot included in Clavis's source archive and needs no external package.
@@ -50,7 +49,7 @@ commit and build timestamp. Clavis's complete source asset also includes checksu
 resources and their license; GitHub's automatic tag archive is not a substitute for that asset.
 Clavis release assets include the tested precompiled
 `clavis-shell-<version>-<pkgrel>-x86_64.pkg.tar.zst`, source archive, package metadata,
-checksums, installer, both separate access packages and the CPU policy hook and removal script. Debug packages remain CI diagnostics. The binary is covered by
+checksums, installer and `clavis-shell.install`. Debug packages remain CI diagnostics. The binary is covered by
 `SHA256SUMS`; publishing rejects a missing or incorrectly versioned binary filename.
 `arch-cloud-pkgs` consumes this precompiled package from the latest formal release
 instead of rebuilding Clavis. The one-command installer continues to build from the
@@ -77,8 +76,7 @@ workflow normally.
 For a packaging-only fix, validate the change through Check and dispatch a new date release.
 Do not replace published assets.
 
-The Clavis one-command installer resolves first-party packages from GitHub Releases, including
-both optional permission packages, pinned to the installer's release. Missing assets or failed checksum/version
+The Clavis installer pins the single first-party package to its GitHub Release. Missing assets or failed checksum/version
 checks stop installation; first-party resolution does not fall back to AUR. Third-party AUR
 dependencies remain unchanged. Source development entry points remain available in each repository.
 
@@ -93,7 +91,7 @@ For pull requests and pushes with a baseline, Check compares whitespace and chan
 formatting against the event's base commit. It also runs the full repository checks, builds
 the source archive with makepkg, and checks the resulting packages in a dedicated output
 directory. This includes the installed version, dependencies, native QML modules and
-all native commands and the separation of optional authorization policies. The `arch-package` artifact contains only the base package. `arch-optional-access` contains the two opt-in policies.
+all native commands and the inactive keyboard rule template. The `arch-package` artifact contains only `clavis-shell`. Extra non-debug packages fail verification.
 
 Both workflows call `.github/workflows/arch.yml`. Pushes to `main` and `ci/**`, PRs and
 manual Check runs validate the release layout without publishing. Only a manual Release run

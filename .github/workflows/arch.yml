@@ -68,14 +68,6 @@ jobs:
           compression-level: 0
           include-hidden-files: true
           path: .packaging/release/clavis-shell-*.pkg.tar.zst
-      - name: Save optional access policies separately
-        if: ${{ !inputs.release }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: arch-optional-access
-          if-no-files-found: error
-          include-hidden-files: true
-          path: .packaging/release/clavis-*-access-*.pkg.tar.zst
       - name: Export the exact tested commit
         if: inputs.release
         env:
@@ -95,7 +87,6 @@ jobs:
             .packaging/release/PKGBUILD
             .packaging/release/.SRCINFO
             .packaging/release/*.install
-            .packaging/release/*.hook
             .packaging/release/install-arch.sh
             .packaging/release/SHA256SUMS
       - name: Summarize validation and retain diagnostics

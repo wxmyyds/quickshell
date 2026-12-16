@@ -7,6 +7,8 @@ Clavis Shell 使用标准 CMake 安装，不维护应用内版本管理器：
 /usr/lib/qt6/qml/Clavis/          Clavis 原生 QML modules（含 M3Shapes）
 /usr/lib/systemd/user/            clavis-shell.service、clavis-clipboard.service
 /usr/bin/clavis-ctl               原生命令入口（key 为兼容链接）
+/usr/bin/clavis-access            Arch 包内的可选设备授权管理工具
+/usr/share/clavis/                未启用的键盘授权规则模板
 /usr/bin/clavis-sysmon            系统身份与指标
 /usr/bin/clavis-keyboard          键盘锁指示灯
 /usr/bin/clavis-clipboard         剪贴板历史和监听

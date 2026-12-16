@@ -308,6 +308,11 @@
           "defaultInstall": true
         },
         {
+          "package": "libcap",
+          "purpose": "Manage opt-in CPU power access on the private helper",
+          "defaultInstall": true
+        },
+        {
           "package": "cliphist",
           "purpose": "Clipboard history storage and lookup",
           "defaultInstall": true
@@ -582,31 +587,6 @@
           "aur": "paru"
         }
       ]
-    },
-    "clavis-keyboard-access": {
-      "runtime": [
-        {
-          "package": "systemd",
-          "purpose": "logind and udev uaccess",
-          "defaultInstall": false
-        }
-      ],
-      "optional": []
-    },
-    "clavis-cpu-power-access": {
-      "runtime": [
-        {
-          "package": "clavis-shell",
-          "purpose": "Owns the native CPU energy helper",
-          "defaultInstall": false
-        },
-        {
-          "package": "libcap",
-          "purpose": "File capability management",
-          "defaultInstall": false
-        }
-      ],
-      "optional": []
     }
   },
   "resources": [
@@ -638,9 +618,7 @@
     "clavis-shell": {
       "repository": "wxmyyds/quickshell",
       "packages": [
-        "clavis-shell",
-        "clavis-keyboard-access",
-        "clavis-cpu-power-access"
+        "clavis-shell"
       ]
     }
   }

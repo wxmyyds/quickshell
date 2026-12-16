@@ -67,7 +67,7 @@ scripts/ci/release.sh bundle-resources --directory . --cache .packaging/resource
 键盘锁状态由 `core/keyboardleds` 提供：`clavis-keyboard status --format json` 用于诊断，
 `clavis-keyboard watch --format jsonl` 由 `KeyboardLockService` 的单个 Process 管理。
 启动、设备恢复和重同步快照不弹 OSD，真实切换才触发提示；无定期查询或静默超时。
-权限不足时保持不可用，如有需要由用户单独选择 `clavis-keyboard-access`；它授权整个键盘设备，并非仅指示灯。
+权限不足时保持不可用，如有需要由用户单独选择 `clavis-access keyboard enable`；它授权整个键盘设备，并非仅指示灯。
 `Clavis.Keyboard` 仅保留依赖 Qt 输入事件的快捷键录制。libudev 仍由背光 backend 使用。
 剪贴板 watcher 继续由独立的 systemd 用户服务管理，不随键盘进程退出而停止。
 
@@ -81,7 +81,7 @@ scripts/ci/release.sh bundle-resources --directory . --cache .packaging/resource
 `reconnecting`（进程退出后有限重连）和 `unavailable`（明确不可用或重连耗尽）。
 `available` 仅在 `ready` 时为 true；未知的 `capsLock` / `numLock` 为 null。
 `supported` 在可信快照后为 true，仅跨进程重连保留；明确不可用响应、协议错误或
-重连耗尽将其清除。不通过授权包是否安装推断可信状态，也不将其持久化。
+重连耗尽将其清除。不通过授权配置推断可信状态，也不将其持久化。
 设置中心 Keyboard indicators 分区、两个锁屏的键盘状态 UI 和键盘 OSD 都使用
 `available` 控制呈现；暂时重连也隐藏。隐藏不会重置 OSD 偏好，恢复快照仅更新基线。
 

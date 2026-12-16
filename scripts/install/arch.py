@@ -97,15 +97,17 @@ def open_terminal():
     return io.TextIOWrapper(io.FileIO("/dev/tty", "r+"), encoding="utf-8", write_through=True)
 
 
-def ask(message, terminal):
+def ask(message, terminal, default=True):
     while True:
-        terminal.write(message + " [Y/n] ")
+        terminal.write(message + (" [Y/n] " if default else " [y/N] "))
         terminal.flush()
         answer = terminal.readline()
         if answer == "":
             raise ValueError("Terminal closed; installation cancelled")
         answer = answer.strip().lower()
-        if answer in ("", "y", "yes"):
+        if not answer:
+            return default
+        if answer in ("y", "yes"):
             return True
         if answer in ("n", "no"):
             return False
@@ -166,18 +168,17 @@ class Installer:
         try:
             for name in CHOICES:
                 explicit = getattr(self.args, name)
-                package = {
-                    "keyboard_access": "clavis-keyboard-access",
-                    "power_access": "clavis-cpu-power-access",
-                }.get(name)
+                access = name in ("keyboard_access", "power_access")
                 if explicit is not None:
                     self.choices[name] = explicit == "yes"
                 elif self.args.non_interactive:
                     raise ValueError(
                         "Non-interactive installation requires all five explicit choices"
                     )
-                elif package and self.installed(package):
-                    self.choices[name] = True
+                elif access and name in self.previous:
+                    # A saved user choice cannot authorize a privileged operation.
+                    # Existing system policy is maintained by the package itself.
+                    self.choices[name] = False
                 elif name in self.previous:
                     # Preserve manually changed service state on subsequent installations.
                     if name in ("enable_shell", "enable_clipboard"):
@@ -195,13 +196,11 @@ class Installer:
                             == 0
                         )
                     else:
-                        self.choices[name] = (
-                            False if name == "start_now" else bool(self.previous[name])
-                        )
+                        self.choices[name] = False  # Never repeat a previous immediate start.
                 elif self.args.dry_run:
                     self.choices[name] = None
                 else:
-                    self.choices[name] = ask(MESSAGES[name], terminal)
+                    self.choices[name] = ask(MESSAGES[name], terminal, default=not access)
         finally:
             if terminal:
                 terminal.close()
@@ -215,10 +214,6 @@ class Installer:
                 continue
             result.append(entry["package"])
         result.append("clavis-shell")
-        if self.choices["keyboard_access"]:
-            result.append("clavis-keyboard-access")
-        if self.choices["power_access"]:
-            result.append("clavis-cpu-power-access")
         return list(dict.fromkeys(result))
 
     def release_checkout(self, name):
@@ -262,8 +257,10 @@ class Installer:
             raise ValueError(f"Incomplete release for {repository}: missing build assets")
         path = self.work / base
         path.mkdir()
-        # Fetch only build inputs, including split-package install scripts and hooks.
-        selected = required | {n for n in checksums if n.endswith((".install", ".hook"))}
+        # The package lifecycle script is a verified makepkg input.
+        selected = required | {f"{base}.install"}
+        if not selected <= checksums.keys():
+            raise ValueError(f"Missing checksummed install script: {base}.install")
         for filename in sorted(selected):
             digest = hashlib.sha256()
             # GitHub normalizes the hidden .SRCINFO release asset to default.SRCINFO.
@@ -289,11 +286,13 @@ class Installer:
             or fields.get("epoch", ["0"]) != ["0"]
         ):
             raise ValueError(f"Invalid date package revision in {repository}")
-        if set(fields.get("pkgname", [])) != set(source["packages"]):
-            raise ValueError(f"Unexpected split packages in {repository}")
+        if fields.get("pkgname") != [base] or source["packages"] != [base]:
+            raise ValueError(f"Unexpected package outputs in {repository}")
         for filename in fields.get("install", []):
             if filename not in selected:
                 raise ValueError(f"Missing checksummed install script: {filename}")
+        if fields.get("install") != [f"{base}.install"]:
+            raise ValueError(f"Unexpected install script in {repository}")
         expected_source = f"{archive}::{url}{archive}"
         if fields.get("source") != [expected_source] or fields.get("sha256sums") != [
             checksums[archive]
@@ -411,7 +410,7 @@ class Installer:
                 if name not in self.artifacts[base]:
                     raise ValueError(f"Source build did not produce {name}")
                 self.stage = f"package installation {name}"
-                # Never install all outputs of a split build: access packages require opt-in.
+                # Third-party AUR builds can emit multiple packages. Install only the requested one.
                 run(
                     [
                         "sudo",
@@ -427,17 +426,11 @@ class Installer:
         finally:
             self.visiting.remove(name)
 
-    def keyboard_conflict(self):
-        for directory in ("/etc", "/run", "/usr/local/lib", "/usr/lib"):
-            if directory == "/usr/lib" and self.installed("clavis-keyboard-access"):
-                continue
-            path = Path(directory) / "udev/rules.d/71-clavis-keyboard-leds.rules"
-            if path.exists() or path.is_symlink():
-                self.conflicts.append(
-                    f"Existing keyboard authorization rule preserved: {path}. Review it before installing the access package."
-                )
-                return True
-        return False
+    def apply_access(self):
+        for choice, policy in (("keyboard_access", "keyboard"), ("power_access", "power")):
+            if self.choices[choice]:
+                self.stage = f"optional {policy} access"
+                run(["sudo", "/usr/bin/clavis-access", policy, "enable"])
 
     def diagnostics(self):
         config = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
@@ -541,14 +534,14 @@ class Installer:
                     self.conflicts.append(
                         "Could not validate clavis-sysmon metrics protocol; run /usr/bin/clavis-sysmon snapshot --format json --modules cpu"
                     )
-        if self.installed("clavis-cpu-power-access"):
+        if Path("/etc/clavis-cpu-power.enabled").is_file():
             result = run(["getcap", "-n", "/usr/lib/clavis/clavis-cpu-power"], capture=True, check=False)
             if (
                 result.returncode != 0
                 or result.stdout.strip() != "/usr/lib/clavis/clavis-cpu-power cap_dac_read_search=ep"
             ):
                 self.conflicts.append(
-                    "CPU power access package is installed but its capabilities need administrator review"
+                    "CPU power access is enabled but its capabilities need administrator review"
                 )
         print(
             "i2c-dev module: "
@@ -570,7 +563,7 @@ class Installer:
             "Brightness/DDC/GPU use distribution access policies; no groups or extra device permissions were added."
         )
         print(
-            "RAPL requires supported hardware; ordinary CPU usage does not require the access package."
+            "RAPL requires supported hardware; ordinary CPU usage does not require additional access."
         )
         return not shadows
 
@@ -619,7 +612,7 @@ class Installer:
         print("Packages: " + " ".join(requested), flush=True)
         for choice in CHOICES:
             print(
-                f"{choice}: {self.choices[choice] if self.choices[choice] is not None else 'ask [Y/n]'}"
+                f"{choice}: {self.choices[choice] if self.choices[choice] is not None else 'ask'}"
             )
         print(
             "First-party sources: GitHub Releases; Clavis "
@@ -629,11 +622,12 @@ class Installer:
         if self.args.dry_run:
             print("Dry run: no package, permission, state or service changes.")
             return 0
-        if self.installed("key-cli"):
-            raise ValueError(
-                "The old key-cli package owns the clipboard unit. Review dependent packages "
-                "and migrate with a single interactive pacman transaction; nothing removed."
-            )
+        for old in ("key-cli", "clavis-keyboard-access", "clavis-cpu-power-access"):
+            if self.installed(old):
+                raise ValueError(
+                    f"The old {old} package conflicts with the single Clavis package. "
+                    "Review dependent packages and migrate interactively; nothing removed."
+                )
         self.stage = "Arch dependency preparation"
         run(
             [
@@ -662,12 +656,11 @@ class Installer:
             self.work = Path(directory)
             for requirement in requested:
                 name = package_name(requirement)
-                if name == "clavis-keyboard-access" and self.keyboard_conflict():
-                    continue
                 self.resolve(
                     requirement,
                     refresh=name in self.release_sources,
                 )
+        self.apply_access()
         self.stage = "post-install diagnostics"
         safe = self.diagnostics()
         self.stage = "user services"
@@ -681,7 +674,7 @@ class Installer:
             temporary = Path(stream.name)
         temporary.replace(self.state_path)
         print(
-            "Packages installed. Removing an access package revokes its persistent policy; reconnect/relogin may be needed for existing keyboard ACLs."
+            "Clavis installed. Use clavis-access to manage optional access. Keyboard changes may require reconnecting or logging in again."
         )
         for conflict in self.conflicts:
             print(conflict, file=sys.stderr)

@@ -75,7 +75,7 @@ class ArchCommands:
             output = str((left > right) - (left < right))
         elif program == "makepkg":
             destination = Path(options["env"]["PKGDEST"])
-            packages = ["clavis-shell", "clavis-keyboard-access", "clavis-cpu-power-access"]
+            packages = ["clavis-shell"]
             paths = [destination / f"{name}-2026.9.12-1-any.pkg.tar.zst" for name in packages]
             if "--packagelist" in args:
                 # A predicted debug package need not contain any symbols or be written.
@@ -84,7 +84,7 @@ class ArchCommands:
             else:
                 self.built.append(destination)
                 for name, path in zip(packages, paths):
-                    if not self.missing_artifact or name != "clavis-cpu-power-access":
+                    if not self.missing_artifact:
                         path.write_text(name)
         elif program == "sudo" and args[:2] == ["pacman", "-U"]:
             for path in args[2:]:
@@ -182,7 +182,33 @@ class InstallerContracts(unittest.TestCase):
             for _ in range(repeats):
                 operation.resolve(requirement)
 
-    def test_split_build_installs_only_selected_package_once(self):
+    def test_access_does_not_change_package_selection(self):
+        for keyboard in ("yes", "no"):
+            for power in ("yes", "no"):
+                with self.subTest(keyboard=keyboard, power=power):
+                    operation = installer.Installer(args(keyboard_access=keyboard, power_access=power), DATA)
+                    operation.select_choices()
+                    with patch("subprocess.run", new=self.host):
+                        requests = operation.requests()
+                    self.assertEqual([p for p in requests if p.startswith("clavis-")], ["clavis-shell"])
+                    with patch.object(installer, "run") as invoke:
+                        operation.apply_access()
+                    self.assertEqual([call.args[0] for call in invoke.call_args_list], [
+                        ["sudo", "/usr/bin/clavis-access", policy, "enable"]
+                        for policy, value in (("keyboard", keyboard), ("power", power)) if value == "yes"
+                    ])
+
+    def test_saved_opt_in_cannot_grant_access(self):
+        operation = installer.Installer(
+            args(non_interactive=False, keyboard_access=None, power_access=None), DATA
+        )
+        operation.previous = {"keyboard_access": True, "power_access": True}
+        with patch.object(installer, "open_terminal", return_value=Terminal([])), patch.object(installer, "run") as invoke:
+            operation.select_choices()
+            operation.apply_access()
+        invoke.assert_not_called()
+
+    def test_build_installs_single_package_once(self):
         self.resolve_release("clavis-shell", repeats=2)
         self.assertEqual(self.host.transactions, ["clavis-shell"])
         self.assertEqual(self.host.installed, {"clavis-shell"})
@@ -207,10 +233,8 @@ class InstallerContracts(unittest.TestCase):
         )
         for package in DATA["releaseSources"][base]["packages"]:
             metadata += f"pkgname = {package}\n"
-        if base == "clavis-shell":
-            metadata += "install = clavis-cpu-power-access.install\n"
-            files["clavis-cpu-power-access.install"] = b"# install fixture"
-            files["clavis-cpu-power-access.hook"] = b"# hook fixture"
+        metadata += "install = clavis-shell.install\n"
+        files["clavis-shell.install"] = b"# install fixture"
         files[".SRCINFO"] = metadata.encode()
         sums = "".join(
             f"{hashlib.sha256(content).hexdigest()}  {name}\n" for name, content in files.items()
@@ -225,7 +249,7 @@ class InstallerContracts(unittest.TestCase):
             responses[f"https://api.github.com/repos/{repository}/releases/{endpoint}"] = payload
         return responses, url
 
-    def test_release_downloads_verified_inputs_and_reuses_split_build_source(self):
+    def test_release_downloads_verified_inputs_and_reuses_source(self):
         operation = installer.Installer(args(), DATA)
         operation.work = self.root
         responses, url = self.release_fixture("clavis-shell")
@@ -237,14 +261,14 @@ class InstallerContracts(unittest.TestCase):
 
         with patch("urllib.request.urlopen", new=download):
             base, path = operation.checkout("clavis-shell")
-            self.assertEqual(operation.checkout("clavis-cpu-power-access"), (base, path))
+            self.assertEqual(operation.checkout("clavis-shell"), (base, path))
         self.assertEqual(len(calls), len(set(calls)))
         self.assertEqual(
-            (path / "clavis-cpu-power-access.install").read_bytes(), b"# install fixture"
+            (path / "clavis-shell.install").read_bytes(), b"# install fixture"
         )
         self.assertEqual((path / "clavis-shell-2026.9.12.tar.gz").read_bytes(), b"release source")
         self.assertIn(url + "default.SRCINFO", calls)
-        self.assertIn(url + "clavis-cpu-power-access.hook", calls)
+        self.assertIn(url + "clavis-shell.install", calls)
 
     def test_release_failures_stop_before_build_and_never_fall_back_to_aur(self):
         for failure in (
@@ -481,7 +505,7 @@ class InstallerContracts(unittest.TestCase):
         )
         os.close(slave)
         process.stdin.close()  # Just like the exhausted stdin of curl | bash.
-        os.write(master, b"\nn\nn\nn\nn\n")
+        os.write(master, b"y\n\nn\nn\nn\n")
         output = b""
         answered_transaction = False
         deadline = time.monotonic() + 15

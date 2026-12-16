@@ -9,5 +9,5 @@ clavis-sysmon snapshot --format json --modules cpu,system,memory
 ```
 
 不可读的 powercap 接口应报告 unsupported 或 permission denied，同时继续提供其他
-系统指标。可选的 `clavis-cpu-power-access` 仅授权固定路径的 `/usr/lib/clavis/clavis-cpu-power`
+系统指标。显式执行 `clavis-access power enable` 后仅授权固定路径的 `/usr/lib/clavis/clavis-cpu-power`
 helper；采样器和整个 Shell 保持普通用户权限。
