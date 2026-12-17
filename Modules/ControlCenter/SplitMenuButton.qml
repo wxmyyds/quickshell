@@ -421,29 +421,9 @@ Item {
                 property bool checkable: !!modelData.checkable
                 property bool selected: !checkable && root.currentValue === modelData.value
                 property bool checked: checkable ? !!modelData.checked : selected
-                property bool startsGroup: option.index === 0 || !!modelData.separatorBefore
-                readonly property int groupSize: {
-                    let count = 1;
-                    for (let next = option.index + 1; next < root.model.length; ++next) {
-                        if (!!root.model[next].separatorBefore)
-                            break;
-                        ++count;
-                    }
-                    return count;
-                }
-                readonly property real groupHeight: groupSize * Appearance.menu.itemMinHeight + (groupSize
-                                                                                                 - 1) * root.menuItemGap
                 required property int index
                 width: ListView.view.width
                 height: Appearance.menu.itemMinHeight
-
-                Rectangle {
-                    visible: option.startsGroup
-                    width: parent.width
-                    height: option.groupHeight
-                    radius: Appearance.menu.outerRadius
-                    color: Appearance.colors.colSurfaceContainer
-                }
 
                 MenuRowSurface {
                     anchors.fill: parent
