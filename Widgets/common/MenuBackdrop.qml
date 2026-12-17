@@ -48,6 +48,8 @@ Item {
             visible: end > start
             clip: !first || !last
             Loader {
+                readonly property bool firstSection: parent.first
+                readonly property bool lastSection: parent.last
                 x: root.shadowExtent
                 y: parent.start - parent.y
                 width: root.width

@@ -404,6 +404,8 @@ Item {
             shadowExtent: Appearance.menu.shadowBlur * 2
             scrollOffset: menuList.contentY - menuList.originY
             surface: MenuSurface {
+                topRadius: parent.firstSection ? Appearance.menu.outerRadius : Appearance.rounding.seam
+                bottomRadius: parent.lastSection ? Appearance.menu.outerRadius : Appearance.rounding.seam
                 color: root.menuSurfaceColor
             }
         }
@@ -439,6 +441,10 @@ Item {
                     anchors.topMargin: option.gapBefore
                     first: backdrop.startsGroup(option.index)
                     last: option.index === menuList.count - 1 || backdrop.startsGroup(option.index + 1)
+                    topLeftRadius: first && option.index > 0 ? Appearance.rounding.seam : first ? outside :
+                                                                                                  inside
+                    bottomLeftRadius: last && option.index < menuList.count - 1 ? Appearance.rounding.seam :
+                                                                                  last ? outside : inside
                     selected: option.checked
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
