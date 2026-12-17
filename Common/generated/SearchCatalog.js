@@ -1352,6 +1352,22 @@ var catalog = {
       "title": "Wired network"
     },
     {
+      "aliases": [
+        "logging",
+        "debug"
+      ],
+      "anchor": true,
+      "context": "AdvancedPage",
+      "icon": "article",
+      "id": "advanced.logging",
+      "path": [
+        "advanced"
+      ],
+      "route": "advanced",
+      "source": "AdvancedPage.qml",
+      "title": "Clavis Shell logs"
+    },
+    {
       "aliases": [],
       "anchor": true,
       "context": "AdvancedPage",
@@ -2096,6 +2112,22 @@ var catalog = {
     },
     {
       "aliases": [
+        "login password",
+        "lock screen password"
+      ],
+      "anchor": true,
+      "context": "SecuritySettingsPage",
+      "icon": "password",
+      "id": "security.password",
+      "path": [
+        "security"
+      ],
+      "route": "security",
+      "source": "SecuritySettingsPage.qml",
+      "title": "Change password"
+    },
+    {
+      "aliases": [
         "inhibit"
       ],
       "anchor": true,
@@ -2200,6 +2232,40 @@ var catalog = {
       "route": "display",
       "source": "SettingsCategoryPage.qml",
       "title": "Lock screen style"
+    },
+    {
+      "aliases": [
+        "USB",
+        "keyboard",
+        "mouse",
+        "controller"
+      ],
+      "anchor": true,
+      "context": "SettingsCategoryPage",
+      "icon": "usb",
+      "id": "devices.wired",
+      "path": [
+        "devices"
+      ],
+      "route": "devices",
+      "source": "SettingsCategoryPage.qml",
+      "title": "Wired devices"
+    },
+    {
+      "aliases": [
+        "tethering",
+        "Wi-Fi sharing"
+      ],
+      "anchor": true,
+      "context": "SettingsCategoryPage",
+      "icon": "wifi_tethering",
+      "id": "network-internet.hotspot",
+      "path": [
+        "network-internet"
+      ],
+      "route": "network-internet",
+      "source": "SettingsCategoryPage.qml",
+      "title": "Hotspot"
     },
     {
       "aliases": [],
@@ -2431,6 +2497,7 @@ function title(id) {
     case "cloud": return qsTranslate("SettingsNavigation", "Cloud storage");
     case "backup": return qsTranslate("SettingsCategoryPage", "Computer backup");
     case "wired": return qsTranslate("SettingsNavigation", "Wired network");
+    case "advanced.logging": return qsTranslate("AdvancedPage", "Clavis Shell logs");
     case "advanced.section.map-and-weather-services": return qsTranslate("AdvancedPage", "Map and weather services");
     case "general.autostart.section.add-application-to-autostart": return qsTranslate("AutostartPage", "Add application to autostart");
     case "general.autostart.section.user-autostart-applications": return qsTranslate("AutostartPage", "User autostart applications");
@@ -2483,6 +2550,7 @@ function title(id) {
     case "general.network.section.connection-information": return qsTranslate("NetworkPage", "Connection information");
     case "general.network.section.other-settings": return qsTranslate("NetworkPage", "Other settings");
     case "notifications.dnd": return qsTranslate("NotificationSettingsPage", "Do not disturb");
+    case "security.password": return qsTranslate("SecuritySettingsPage", "Change password");
     case "security.keep-awake": return qsTranslate("IdleContent", "Keep awake");
     case "security.automatic-idle": return qsTranslate("IdleContent", "Idle management");
     case "security.dim": return qsTranslate("IdleContent", "Dim screen");
@@ -2490,6 +2558,8 @@ function title(id) {
     case "security.display-off": return qsTranslate("IdleContent", "Turn off displays");
     case "security.suspend": return qsTranslate("IdleContent", "Suspend system");
     case "theme.section.lock-screen": return qsTranslate("ThemePage", "Lock screen style");
+    case "devices.wired": return qsTranslate("SettingsCategoryPage", "Wired devices");
+    case "network-internet.hotspot": return qsTranslate("SettingsCategoryPage", "Hotspot");
     case "general.spotlight.section.applications": return qsTranslate("SpotlightPage", "Applications");
     case "general.spotlight.section.web-search": return qsTranslate("SpotlightPage", "Web search");
     case "general.spotlight.section.clipboard": return qsTranslate("SpotlightPage", "Clipboard");

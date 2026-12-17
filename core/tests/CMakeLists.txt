@@ -233,6 +233,20 @@ target_include_directories(process_quit_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core
 target_link_libraries(process_quit_tests PRIVATE ClavisRuntime Qt6::Core Qt6::Test)
 add_test(NAME process_quit_tests COMMAND process_quit_tests)
 
+foreach(feature IN ITEMS shell_logging wired_devices)
+    qt_add_executable(${feature}_tests ${feature}_test.cpp)
+    target_include_directories(${feature}_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
+    target_link_libraries(${feature}_tests PRIVATE ClavisRuntime Qt6::Qml Qt6::Test)
+    add_test(NAME ${feature}_tests COMMAND ${feature}_tests)
+    set_tests_properties(${feature}_tests PROPERTIES LABELS fast)
+endforeach()
+
+qt_add_executable(wifi_hotspot_tests wifi_hotspot_test.cpp)
+target_include_directories(wifi_hotspot_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
+target_link_libraries(wifi_hotspot_tests PRIVATE ClavisRuntime Qt6::Qml Qt6::DBus Qt6::Test)
+add_test(NAME wifi_hotspot_tests COMMAND wifi_hotspot_tests)
+set_tests_properties(wifi_hotspot_tests PROPERTIES LABELS slow TIMEOUT 90)
+
 # Group by execution cost, not by framework or test pyramid level.
 set_tests_properties(
     mcu_color_tests icon_theme_controller_tests qml_unit_tests

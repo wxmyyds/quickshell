@@ -94,6 +94,16 @@
 <context>
     <name>AdvancedPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="12"/>
+        <source>Clavis Shell logs</source>
+        <translation>Clavis Shell 記錄</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="16"/>
+        <source>Update Clavis Shell to manage logging.</source>
+        <translation>請更新 Clavis Shell 以管理記錄。</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="228"/>
         <source>%1 / %2 (%3%)</source>
         <translation>%1 / %2 (%3%)</translation>
@@ -14395,12 +14405,17 @@ Windows: </source>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="27"/>
-        <source>Used when notifications are allowed and the app does not specify a timeout.</source>
-        <translation>允許彈出通知且應用程式未指定顯示時間時使用。</translation>
+        <source>Used when the app does not specify a timeout.</source>
+        <translation>應用程式未指定顯示時間時使用。</translation>
     </message>
 </context>
 <context>
     <name>SecuritySettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="49"/>
+        <source>Change your login and lock screen password in the terminal.</source>
+        <translation>在終端機中變更登入和鎖定畫面共用的密碼。</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="63"/>
         <source>Keep awake is preventing automatic locking.</source>
@@ -14469,6 +14484,11 @@ Windows: </source>
 </context>
 <context>
     <name>SettingsCategoryPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="343"/>
+        <source>Update Clavis Shell to load these device settings.</source>
+        <translation>請更新 Clavis Shell 以載入裝置設定。</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="129"/>
         <source>Resolution and refresh rate</source>
@@ -14583,11 +14603,6 @@ Windows: </source>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="29"/>
         <source>Internet</source>
         <translation>網際網路</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="83"/>
-        <source>Keyboards, mice and controllers</source>
-        <translation>鍵盤、滑鼠和控制器</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="50"/>
@@ -15106,6 +15121,95 @@ Windows: </source>
         <location filename="../Services/WifiProfiles.qml" line="128"/>
         <source>Cannot read saved networks</source>
         <translation>無法讀取已儲存的網路</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordChangeService</name>
+    <message>
+        <location filename="../Services/PasswordChangeService.qml" line="25"/>
+        <source>Press Enter to close.</source>
+        <translation>按 Enter 鍵關閉。</translation>
+    </message>
+    <message>
+        <location filename="../Services/PasswordChangeService.qml" line="29"/>
+        <source>Could not complete the terminal session. Check your default terminal and xdg-terminal-exec.</source>
+        <translation>終端機工作階段未能完成。請檢查預設終端機和 xdg-terminal-exec。</translation>
+    </message>
+</context>
+<context>
+    <name>WiredDevicesGroup</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredDevicesGroup.qml" line="19"/>
+        <source>Could not read wired devices</source>
+        <translation>無法讀取有線裝置</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredDevicesGroup.qml" line="19"/>
+        <source>No wired devices connected</source>
+        <translation>未連接有線裝置</translation>
+    </message>
+</context>
+<context>
+    <name>HotspotGroup</name>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="28"/>
+        <source>Use a network name of 1–32 UTF-8 bytes.</source>
+        <translation>網路名稱應為 1–32 個 UTF-8 位元組。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="30"/>
+        <source>Use 8–63 printable ASCII characters.</source>
+        <translation>使用 8–63 個可列印的 ASCII 字元。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="32"/>
+        <source>Permission to share this connection was denied.</source>
+        <translation>沒有共用此連線的權限。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="42"/>
+        <source>The hotspot request timed out.</source>
+        <translation>熱點要求逾時。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="44"/>
+        <source>Could not start the hotspot. Check Wi-Fi and network sharing support.</source>
+        <translation>無法開啟熱點。請檢查 Wi-Fi 和網路共用支援。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="48"/>
+        <source>Hotspot unavailable: %1</source>
+        <translation>熱點無法使用：%1</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="34"/>
+        <source>No Wi-Fi adapter available for sharing.</source>
+        <translation>沒有可用於共用的 Wi-Fi 介面卡。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="70"/>
+        <source>Starting a hotspot may disconnect your current Wi-Fi network.</source>
+        <translation>開啟熱點可能會中斷目前的 Wi-Fi 連線。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="85"/>
+        <source>Hotspot name</source>
+        <translation>熱點名稱</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="36"/>
+        <source>Could not read the network status.</source>
+        <translation>無法讀取網路狀態。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="38"/>
+        <source>Could not stop the hotspot.</source>
+        <translation>無法關閉熱點。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="40"/>
+        <source>Could not reconnect to the previous Wi-Fi network.</source>
+        <translation>無法重新連線到先前的 Wi-Fi 網路。</translation>
     </message>
 </context>
 </TS>

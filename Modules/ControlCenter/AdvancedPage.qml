@@ -7,6 +7,21 @@ SettingsListPage {
     id: root
     signal navigateRequested(string pageId)
     SettingsListGroup {
+        SettingsToggle {
+            id: logging
+            title: qsTr("Clavis Shell logs")
+            iconName: "article"
+            enabled: !!UiPreferences.shellLogging && UiPreferences.storeReady
+            checked: UiPreferences.loggingEnabled
+            supportingText: !UiPreferences.shellLogging ? qsTr("Update Clavis Shell to manage logging.") :
+                                                          UiPreferences.storeError
+            onToggled: value => UiPreferences.setLoggingEnabled(value)
+            SettingsSearchAnchor {
+                target: logging
+                declaration:
+                    '{"id":"advanced.logging","route":"advanced","title":"Clavis Shell logs","context":"AdvancedPage","icon":"article","aliases":["logging","debug"]}'
+            }
+        }
         SettingsLink {
             title: SpotlightCatalog.title("templates")
             iconName: "palette"

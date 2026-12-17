@@ -64,15 +64,6 @@ Item {
                                     title: qsTr("Auto-connect")
                                 }
                             ]
-                        },
-                        {
-                            title: qsTr("Hotspot & tethering"),
-                            rows: [
-                                {
-                                    title: qsTr("Hotspot"),
-                                    icon: "wifi_tethering"
-                                }
-                            ]
                         }
                     ];
         case "devices":
@@ -84,15 +75,6 @@ Item {
                                     route: "general.connected-devices",
                                     title: qsTr("Bluetooth"),
                                     icon: "bluetooth"
-                                }
-                            ]
-                        },
-                        {
-                            title: qsTr("Wired devices"),
-                            rows: [
-                                {
-                                    title: qsTr("Keyboards, mice and controllers"),
-                                    icon: "usb"
                                 }
                             ]
                         }
@@ -332,6 +314,33 @@ Item {
                             }
                         }
                     }
+                }
+                Loader {
+                    id: hardwareGroup
+                    Layout.fillWidth: true
+                    active: root.category === "devices" || root.category === "network-internet"
+                    visible: active && status === Loader.Ready
+                    source: !active ? "" : root.category === "devices" ? "WiredDevicesGroup.qml" :
+                                                                         "HotspotGroup.qml"
+
+                    SettingsSearchAnchor {
+                        registerAnchor: root.category === "devices"
+                        target: hardwareGroup
+                        declaration:
+                            '{"id":"devices.wired","route":"devices","title":"Wired devices","context":"SettingsCategoryPage","icon":"usb","aliases":["USB","keyboard","mouse","controller"]}'
+                    }
+                    SettingsSearchAnchor {
+                        registerAnchor: root.category === "network-internet"
+                        target: hardwareGroup
+                        declaration:
+                            '{"id":"network-internet.hotspot","route":"network-internet","title":"Hotspot","context":"SettingsCategoryPage","icon":"wifi_tethering","aliases":["tethering","Wi-Fi sharing"]}'
+                    }
+                }
+                InlineStatusBanner {
+                    Layout.fillWidth: true
+                    visible: hardwareGroup.status === Loader.Error
+                    tone: "error"
+                    message: qsTr("Update Clavis Shell to load these device settings.")
                 }
             }
             PageTransitionLayer {

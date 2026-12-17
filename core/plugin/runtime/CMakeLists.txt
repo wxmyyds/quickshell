@@ -1,3 +1,4 @@
+find_package(Qt6 REQUIRED COMPONENTS DBus)
 qt_add_library(ClavisRuntime SHARED)
 
 set_target_properties(ClavisRuntime PROPERTIES
@@ -7,6 +8,12 @@ set_target_properties(ClavisRuntime PROPERTIES
 qt_add_qml_module(ClavisRuntime
     URI Clavis.Runtime
     SOURCES
+        src/shell_logging.h
+        src/shell_logging.cpp
+        src/wired_devices.h
+        src/wired_devices.cpp
+        src/wifi_hotspot.h
+        src/wifi_hotspot.cpp
         src/process_quit.h
         src/process_quit.cpp
         src/recording_client.h
@@ -33,6 +40,8 @@ target_include_directories(ClavisRuntime PRIVATE
 
 target_link_libraries(ClavisRuntime PRIVATE
     ClavisRuntimeCore
+    PkgConfig::Udev
+    Qt6::DBus
     Qt6::Core
     Qt6::Gui
     Qt6::Qml

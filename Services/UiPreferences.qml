@@ -5,6 +5,7 @@ import "../Common/functions/SpotlightAppOrder.js" as AppOrder
 import Quickshell
 import Quickshell.Io
 import Clavis.I18n
+import Clavis.Runtime as Runtime
 import qs.Common
 import "../Common/functions/SpotlightSearch.js" as SpotlightSearch
 
@@ -17,6 +18,12 @@ Singleton {
     property string spotlightAppOrder: "name"
     property string spotlightAppStyle: "list"
     property string spotlightClipboardStyle: "default"
+    readonly property var shellLogging: typeof Runtime.ShellLogging !== "undefined" ? Runtime.ShellLogging :
+                                                                                      null
+
+    property bool loggingEnabled: true
+    onLoggingEnabledChanged: if (root.shellLogging)
+                                 root.shellLogging.muted = !root.loggingEnabled
     property bool dndEnabled: false
     property int notificationTimeoutMs: 7000
     property bool darkMode: false
@@ -121,6 +128,13 @@ Singleton {
         if (root.notificationTimeoutMs === next)
             return;
         root.notificationTimeoutMs = next;
+        root.save();
+    }
+
+    function setLoggingEnabled(value) {
+        if (!root.shellLogging || !root.storeReady || root.loggingEnabled === value)
+            return;
+        root.loggingEnabled = value;
         root.save();
     }
 
@@ -542,6 +556,7 @@ Singleton {
         root.savePending = false;
         prefsFile.setText(JSON.stringify({
                                              "dndEnabled": root.dndEnabled,
+                                             "loggingEnabled": root.loggingEnabled,
                                              "notificationTimeoutMs": root.notificationTimeoutMs,
                                              "language": root.language,
                                              "weatherTemperatureUnit": root.weatherTemperatureUnit,
@@ -594,6 +609,9 @@ Singleton {
         onFileChanged: preferencesReloadDebounce.restart()
         onDocumentLoaded: (parsed, missing) => {
             try {
+                if (parsed.loggingEnabled !== undefined && typeof parsed.loggingEnabled !== "boolean")
+                    throw new Error("Invalid loggingEnabled setting");
+                root.loggingEnabled = parsed.loggingEnabled !== false;
                 if (typeof parsed.dndEnabled === "boolean")
                     root.dndEnabled = parsed.dndEnabled;
                 root.notificationTimeoutMs = root.normalizedNotificationTimeout(parsed.notificationTimeoutMs);

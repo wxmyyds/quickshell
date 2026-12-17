@@ -33,7 +33,7 @@ tests independently of other Clavis repositories. CI installs only build, check 
 
 | Arch package | Purpose | Full install |
 | --- | --- | --- |
-| `dbus` | Private session bus for lyrics contract tests | Yes |
+| `dbus` | Private buses for lyrics and hotspot contract tests | Yes |
 | `niri` | Configuration validation and display preview contract tests | Yes |
 | `jq` | Theme registry tests and release metadata validation | Yes |
 | `git` | Isolated source archive contract fixtures | Yes |
@@ -110,6 +110,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `libnotify` | Desktop notifications | Yes |
 | `systemd` | User service and application scopes | Yes |
 | `pam` | Lock screen authentication | Yes |
+| `shadow` | Change the login and lock screen password via `passwd` | Yes |
 | `sed` | Theme name normalization | Yes |
 | `grep` | Theme filtering | Yes |
 | `wl-clipboard` | Copy editor curves and clipboard integration | Yes |
@@ -130,10 +131,11 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `brightnessctl` | Backlight control | Yes |
 | `ddcutil` | External display brightness | Yes |
 | `imagemagick` | Overview wallpaper cache tool | Yes |
-| `xdg-terminal-exec` | Terminal file manager launch | Yes |
+| `xdg-terminal-exec` | Terminal file managers and password changes | Yes |
 | `ttf-lxgw-wenkai-screen` (AUR) | Default UI font | Yes |
 | `ttf-jetbrains-mono-nerd` | Default monospace and numeric font | Yes |
-| `networkmanager` | Network controls and nmcli | Yes |
+| `networkmanager` | Network controls, nmcli and Wi-Fi hotspots | Yes |
+| `dnsmasq` | Address and DNS service for NetworkManager hotspots | Yes |
 | `bluez` | Bluetooth service | Yes |
 | `upower` | Power and battery service | Yes |
 | `pipewire` | Audio server | Yes |

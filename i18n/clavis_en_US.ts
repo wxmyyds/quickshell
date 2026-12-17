@@ -94,6 +94,16 @@
 <context>
     <name>AdvancedPage</name>
     <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="12"/>
+        <source>Clavis Shell logs</source>
+        <translation>Clavis Shell logs</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="16"/>
+        <source>Update Clavis Shell to manage logging.</source>
+        <translation>Update Clavis Shell to manage logging.</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/AdvancedPage.qml" line="228"/>
         <source>%1 / %2 (%3%)</source>
         <translation>%1 / %2 (%3%)</translation>
@@ -14409,12 +14419,17 @@ Windows: </translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/NotificationSettingsPage.qml" line="27"/>
-        <source>Used when notifications are allowed and the app does not specify a timeout.</source>
-        <translation>Used when notifications are allowed and the app does not specify a timeout.</translation>
+        <source>Used when the app does not specify a timeout.</source>
+        <translation>Used when the app does not specify a timeout.</translation>
     </message>
 </context>
 <context>
     <name>SecuritySettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="49"/>
+        <source>Change your login and lock screen password in the terminal.</source>
+        <translation>Change your login and lock screen password in the terminal.</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/SecuritySettingsPage.qml" line="63"/>
         <source>Keep awake is preventing automatic locking.</source>
@@ -14483,6 +14498,11 @@ Windows: </translation>
 </context>
 <context>
     <name>SettingsCategoryPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="343"/>
+        <source>Update Clavis Shell to load these device settings.</source>
+        <translation>Update Clavis Shell to load these device settings.</translation>
+    </message>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="129"/>
         <source>Resolution and refresh rate</source>
@@ -14597,11 +14617,6 @@ Windows: </translation>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="29"/>
         <source>Internet</source>
         <translation>Internet</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="83"/>
-        <source>Keyboards, mice and controllers</source>
-        <translation>Keyboards, mice and controllers</translation>
     </message>
     <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="50"/>
@@ -15120,6 +15135,95 @@ Windows: </translation>
         <location filename="../Services/WifiProfiles.qml" line="128"/>
         <source>Cannot read saved networks</source>
         <translation>Cannot read saved networks</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordChangeService</name>
+    <message>
+        <location filename="../Services/PasswordChangeService.qml" line="25"/>
+        <source>Press Enter to close.</source>
+        <translation>Press Enter to close.</translation>
+    </message>
+    <message>
+        <location filename="../Services/PasswordChangeService.qml" line="29"/>
+        <source>Could not complete the terminal session. Check your default terminal and xdg-terminal-exec.</source>
+        <translation>Could not complete the terminal session. Check your default terminal and xdg-terminal-exec.</translation>
+    </message>
+</context>
+<context>
+    <name>WiredDevicesGroup</name>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredDevicesGroup.qml" line="19"/>
+        <source>Could not read wired devices</source>
+        <translation>Could not read wired devices</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/WiredDevicesGroup.qml" line="19"/>
+        <source>No wired devices connected</source>
+        <translation>No wired devices connected</translation>
+    </message>
+</context>
+<context>
+    <name>HotspotGroup</name>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="28"/>
+        <source>Use a network name of 1–32 UTF-8 bytes.</source>
+        <translation>Use a network name of 1–32 UTF-8 bytes.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="30"/>
+        <source>Use 8–63 printable ASCII characters.</source>
+        <translation>Use 8–63 printable ASCII characters.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="32"/>
+        <source>Permission to share this connection was denied.</source>
+        <translation>Permission to share this connection was denied.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="42"/>
+        <source>The hotspot request timed out.</source>
+        <translation>The hotspot request timed out.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="44"/>
+        <source>Could not start the hotspot. Check Wi-Fi and network sharing support.</source>
+        <translation>Could not start the hotspot. Check Wi-Fi and network sharing support.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="48"/>
+        <source>Hotspot unavailable: %1</source>
+        <translation>Hotspot unavailable: %1</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="34"/>
+        <source>No Wi-Fi adapter available for sharing.</source>
+        <translation>No Wi-Fi adapter available for sharing.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="70"/>
+        <source>Starting a hotspot may disconnect your current Wi-Fi network.</source>
+        <translation>Starting a hotspot may disconnect your current Wi-Fi network.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="85"/>
+        <source>Hotspot name</source>
+        <translation>Hotspot name</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="36"/>
+        <source>Could not read the network status.</source>
+        <translation>Could not read the network status.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="38"/>
+        <source>Could not stop the hotspot.</source>
+        <translation>Could not stop the hotspot.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="40"/>
+        <source>Could not reconnect to the previous Wi-Fi network.</source>
+        <translation>Could not reconnect to the previous Wi-Fi network.</translation>
     </message>
 </context>
 </TS>

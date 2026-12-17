@@ -19,7 +19,8 @@ Item {
         return true;
     }
     function openSearchPath(path, serial) {
-        lockOpen = ControlCenterService.searchTarget?.anchor === true;
+        const target = ControlCenterService.searchTarget;
+        lockOpen = target?.anchor === true && target.id !== "security.password";
         return "ready";
     }
     SettingsListPage {
@@ -27,6 +28,11 @@ Item {
         anchors.fill: parent
         hubPage: true
         active: !root.lockOpen
+        banner: InlineStatusBanner {
+            visible: message.length > 0
+            tone: "error"
+            message: PasswordChangeService.error
+        }
         SettingsListGroup {
             SettingsLink {
                 title: qsTr("Lock screen")
@@ -36,10 +42,19 @@ Item {
                                                         qsTranslate("SettingsCategoryPage", "Off")
                 onClicked: root.lockOpen = true
             }
-            SettingsValue {
+            SettingsLink {
+                id: password
                 title: qsTr("Change password")
-                enabled: false
-                value: qsTr("Currently unavailable")
+                iconName: "password"
+                supportingText: qsTr("Change your login and lock screen password in the terminal.")
+                expandSupportingText: true
+                enabled: !PasswordChangeService.busy
+                onClicked: PasswordChangeService.open()
+                SettingsSearchAnchor {
+                    target: password
+                    declaration:
+                        '{"id":"security.password","route":"security","title":"Change password","context":"SecuritySettingsPage","icon":"password","aliases":["login password","lock screen password"]}'
+                }
             }
             SettingsToggle {
                 title: qsTr("Fingerprint")

@@ -122,7 +122,7 @@
   "check": [
     {
       "package": "dbus",
-      "purpose": "Private session bus for lyrics contract tests",
+      "purpose": "Private buses for lyrics and hotspot contract tests",
       "defaultInstall": true
     },
     {
@@ -454,6 +454,11 @@
           "defaultInstall": true
         },
         {
+          "package": "shadow",
+          "purpose": "Change the current login and lock screen password with passwd",
+          "defaultInstall": true
+        },
+        {
           "package": "sed",
           "purpose": "Theme name normalization",
           "defaultInstall": true
@@ -532,7 +537,7 @@
         },
         {
           "package": "xdg-terminal-exec",
-          "purpose": "Terminal file manager launch",
+          "purpose": "Open a terminal for file managers and password changes",
           "defaultInstall": true
         },
         {
@@ -548,7 +553,12 @@
         },
         {
           "package": "networkmanager",
-          "purpose": "Network controls and nmcli",
+          "purpose": "Network controls, nmcli and Wi-Fi hotspots",
+          "defaultInstall": true
+        },
+        {
+          "package": "dnsmasq",
+          "purpose": "Address and DNS service for NetworkManager hotspots",
           "defaultInstall": true
         },
         {

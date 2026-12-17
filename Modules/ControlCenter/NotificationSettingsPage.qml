@@ -21,11 +21,11 @@ SettingsListPage {
             '{"id":"notifications.dnd","route":"notifications","title":"Do not disturb","context":"NotificationSettingsPage","icon":"do_not_disturb_on","aliases":["DND"]}'
     }
     SettingsListGroup {
+        visible: !dnd.checked
         title: qsTr("General")
         SettingsSlider {
             title: qsTr("Popup timeout (seconds)")
-            supportingText: qsTr(
-                                "Used when notifications are allowed and the app does not specify a timeout.")
+            supportingText: qsTr("Used when the app does not specify a timeout.")
             from: 1
             to: 15
             stepSize: 1
