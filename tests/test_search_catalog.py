@@ -90,13 +90,23 @@ class CatalogTests(unittest.TestCase):
 
     def test_device_network_security_and_log_settings_open_their_own_pages(self):
         results = {item['id']: item for item in compiler.load(ROOT)['settings']}
-        for key, route in [('devices.wired', 'devices'), ('network-internet.hotspot', 'network-internet'),
+        for key, route in [('devices.wired', 'devices'),
                            ('security.password', 'security'), ('advanced.logging', 'advanced')]:
             with self.subTest(setting=key):
                 result = results.get(key)
                 self.assertIsNotNone(result, f'Missing settings search result: {key}')
                 self.assertEqual(result['path'], [route])
                 self.assertTrue(result['anchor'])
+
+    def test_hotspot_and_app_destinations_are_pages_not_inline_controls(self):
+        results = {item['id']: item for item in compiler.load(ROOT)['settings']}
+        for key in ('network-internet.hotspot', 'network-internet.hotspot.settings',
+                    'apps.management', 'general.default-apps'):
+            with self.subTest(setting=key):
+                self.assertIsNotNone(results.get(key), f'Missing settings page: {key}')
+                self.assertEqual(results[key]['path'], key.split('.'))
+                self.assertFalse(results[key]['anchor'])
+                self.assertEqual(results[key]['route'], key)
 
     def test_shipped_catalog_is_valid_and_portable(self):
         catalog = compiler.load(ROOT)
