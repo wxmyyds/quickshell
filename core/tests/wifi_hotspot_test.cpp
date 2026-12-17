@@ -21,10 +21,21 @@ const QString home = root + "/Settings/1";
 const QString profile = root + "/Settings/2";
 const QString station = root + "/ActiveConnection/1";
 const QString hotspot = root + "/ActiveConnection/2";
+const QString uplink = root + "/ActiveConnection/3";
+const QString uplinkDevice = root + "/Devices/3";
+const QString activeType = nm + ".Connection.Active";
+const QString wired = "802-3-ethernet";
 const QString wireless = "802-11-wireless";
 const QString security = wireless + "-security";
 
 QVariant path(const QString &value) { return QVariant::fromValue(Path(value)); }
+
+// Exercise the public meta-object entry point used by QML.
+bool startConfigured(WifiHotspot &page, const QVariantMap &options)
+{
+    return QMetaObject::invokeMethod(&page, "startConfigured", Qt::DirectConnection, QString("A"),
+                                     QString("testpass"), options);
+}
 
 // A private bus, with the same object manager and method signatures as NetworkManager.
 class Network : public QDBusVirtualObject {
@@ -59,6 +70,39 @@ class Network : public QDBusVirtualObject {
         associate(station, 2);
     }
 
+    void addUplink(const QString &type)
+    {
+        const bool wifi = type == wireless;
+        auto &dev = objects[Path(uplinkDevice)];
+        dev[nm + ".Device"] = {{"DeviceType", wifi ? 2u : 1u},
+                               {"Managed", true},
+                               {"Interface", wifi ? "wlan1" : "eth0"},
+                               {"State", 100u},
+                               {"ActiveConnection", path(uplink)}};
+        if (wifi)
+            dev[nm + ".Device.Wireless"] = {{"Mode", 2u}, {"WirelessCapabilities", 0x28u}};
+        else
+            dev[nm + ".Device.Wired"] = {};
+        const QString settings = root + "/Settings/3";
+        objects[Path(settings)][nm + ".Settings.Connection"] = {{"Flags", 0u}};
+        objects[Path(uplink)][activeType] = {
+            {"State", 2u},
+            {"Connection", path(settings)},
+            {"Devices", QVariant::fromValue(QList<Path>{Path(uplinkDevice)})},
+            {"Type", type},
+            {"Uuid", "uplink-uuid"},
+            {"Default", true},
+            {"Default6", true}};
+        objects[Path(root)][nm]["PrimaryConnection"] = path(uplink);
+    }
+
+    void loseDefaultIpv4()
+    {
+        // PrimaryConnection and the IPv6 default deliberately remain unchanged.
+        objects[Path(uplink)][activeType]["Default"] = false;
+        notify(uplink, activeType, {{"Default", false}});
+    }
+
     void associate(const QString &active, uint state)
     {
         const bool ap = active == hotspot;
@@ -73,6 +117,8 @@ class Network : public QDBusVirtualObject {
             objects[Path(active)][nm + ".Connection.Active"] = {
                 {"State", state},
                 {"Connection", path(ap ? profile : home)},
+                {"Devices", QVariant::fromValue(QList<Path>{Path(device)})},
+                {"Default", false},
                 {"Type", wireless},
                 {"Uuid", ap ? request.value("connection").value("uuid").toString() : "station-uuid"}};
         }
@@ -103,6 +149,9 @@ class Network : public QDBusVirtualObject {
             return connection.send(call.createReply(QVariant::fromValue(objects)));
         if (call.path() != root || call.interface() != nm)
             return false;
+        if (!call.isInteractiveAuthorizationAllowed())
+            return connection.send(call.createErrorReply(
+                "org.freedesktop.DBus.Error.InteractiveAuthorizationRequired", "Authorization required"));
         if (!rejection.isEmpty())
             return connection.send(call.createErrorReply(rejection, "secret echoed: testpass"));
         if (call.member() == "AddAndActivateConnection2" && call.signature() == "a{sa{sv}}ooa{sv}" &&
@@ -206,6 +255,275 @@ class WifiHotspotTest : public QObject {
             QVERIFY(!page.busy());
         }
         QVERIFY(network->request.isEmpty());
+    }
+
+    void configuredProfile_data()
+    {
+        QTest::addColumn<QVariantMap>("options");
+        QTest::newRow("defaults") << QVariantMap{};
+        QTest::newRow("visible-2.4") << QVariantMap{
+            {"security", "wpa-psk"}, {"band", "bg"}, {"hidden", false}, {"upstream", "auto"}};
+        QTest::newRow("hidden-5-sae")
+            << QVariantMap{{"security", "sae"}, {"band", "a"}, {"hidden", true}, {"upstream", "auto"}};
+    }
+
+    void configuredProfile()
+    {
+        QFETCH(QVariantMap, options);
+        network->objects[Path(device)][nm + ".Device.Wireless"]["WirelessCapabilities"] = 0x768u;
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, options));
+        QVERIFY(startConfigured(page, {{"band", "bg"}}));
+        QTRY_VERIFY(!network->request.isEmpty());
+        const auto wifi = network->request.value(wireless);
+        const auto sec = network->request.value(security);
+        QCOMPARE(wifi.value("mode"), QVariant("ap"));
+        QCOMPARE(wifi.value("ssid").toByteArray(), QByteArray("A"));
+        QCOMPARE(wifi.value("hidden", false), options.value("hidden", false));
+        if (options.contains("band"))
+            QCOMPARE(wifi.value("band"), options.value("band"));
+        else
+            QVERIFY(!wifi.contains("band"));
+        QCOMPARE(sec.value("key-mgmt"), options.value("security", "wpa-psk"));
+        if (options.value("security") == "sae")
+            QCOMPARE(sec.value("pmf"), QVariant(3));
+        QCOMPARE(sec.value("proto").toStringList(), QStringList{"rsn"});
+        QCOMPARE(sec.value("pairwise").toStringList(), QStringList{"ccmp"});
+        QCOMPARE(sec.value("group").toStringList(), QStringList{"ccmp"});
+        QCOMPARE(sec.value("psk-flags"), QVariant(2u));
+        QVERIFY(sec.value("psk").toString() == "testpass");
+        QCOMPARE(network->options.value("persist"), QVariant("volatile"));
+        QCOMPARE(network->options.value("bind-activation"), QVariant("dbus-client"));
+        QCOMPARE(network->request.value("ipv4").value("method"), QVariant("shared"));
+        QCOMPARE(network->request.value("ipv6").value("method"), QVariant("disabled"));
+        network->associate(hotspot, 2);
+        QTRY_VERIFY(page.active() && !page.busy());
+        QVERIFY(!network->duplicate);
+        page.stop();
+        QTRY_VERIFY(!page.busy() && !page.active());
+        QCOMPARE(network->restored, home);
+    }
+
+    void invalidOptionsNeverActivateOrDowngrade()
+    {
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        for (const auto &options : QList<QVariantMap>{{{"security", "none"}},
+                                                      {{"band", "6GHz"}},
+                                                      {{"hidden", "false"}},
+                                                      {{"upstream", "vpn"}},
+                                                      {{"protocol", "ax"}}}) {
+            QVERIFY(startConfigured(page, options));
+            QCOMPARE(page.error(), QString("invalid-options"));
+            QVERIFY(!page.busy());
+        }
+        QVERIFY(network->request.isEmpty());
+    }
+
+    void unsupportedBandNeverFallsBackToAutomatic()
+    {
+        network->objects[Path(device)][nm + ".Device.Wireless"]["WirelessCapabilities"] = 0x368u;
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, {{"band", "a"}}));
+        QTRY_COMPARE(page.error(), QString("unsupported-band"));
+        QVERIFY(!page.busy() && network->request.isEmpty());
+    }
+
+    void requireMatchingDefaultIpv4_data()
+    {
+        QTest::addColumn<QString>("source");
+        QTest::addColumn<QString>("requested");
+        QTest::newRow("wrong-type") << wireless << QString("wired");
+        QTest::newRow("not-wifi") << wired << QString("wifi");
+        QTest::newRow("ipv6-only") << wired << QString("wired");
+    }
+
+    void requireMatchingDefaultIpv4()
+    {
+        QFETCH(QString, source);
+        QFETCH(QString, requested);
+        network->associate("/", 0);
+        network->addUplink(source);
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        if (source == wired && requested == "wired")
+            network->loseDefaultIpv4();
+        QVERIFY(startConfigured(page, {{"upstream", requested}}));
+        QTRY_COMPARE(page.error(), QString("upstream-unavailable"));
+        QVERIFY(!page.busy() && network->request.isEmpty() && network->stopped.isEmpty());
+    }
+
+    void wifiRequiresAnIndependentIdleInterface()
+    {
+        network->objects[Path(station)][activeType]["Default"] = true;
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, {{"upstream", "wifi"}}));
+        QTRY_COMPARE(page.error(), QString("wifi-interface-required"));
+        QVERIFY(!page.busy() && network->request.isEmpty() && network->stopped.isEmpty());
+        // A second radio exists, but the only AP-capable one is another connected station.
+        network->objects[Path(station)][activeType]["Default"] = false;
+        network->addUplink(wireless);
+        QVERIFY(startConfigured(page, {{"upstream", "wifi"}}));
+        QTRY_VERIFY(!page.busy());
+        QCOMPARE(page.error(), QString("wifi-interface-required"));
+        QVERIFY(network->request.isEmpty() && network->stopped.isEmpty());
+    }
+
+    void wifiLeaseOutlivesItsPageAndStopsOnDefaultLoss()
+    {
+        network->associate("/", 0);
+        network->addUplink(wireless);
+        {
+            WifiHotspot page;
+            page.setMonitoring(true);
+            QTRY_VERIFY(page.available());
+            QVERIFY(startConfigured(page, {{"upstream", "wifi"}, {"band", ""}}));
+            QTRY_VERIFY(!network->request.isEmpty());
+            QCOMPARE(network->request.value("connection").value("interface-name"), QVariant("wlan0"));
+            QVERIFY(!network->request.value(wireless).contains("band"));
+            network->associate(hotspot, 2);
+            QTRY_VERIFY(page.active() && !page.busy());
+        }
+        network->loseDefaultIpv4();
+        QTRY_COMPARE(network->stopped, hotspot);
+        WifiHotspot observer;
+        QTRY_VERIFY(!observer.busy());
+        QVERIFY(!observer.active() && network->restored.isEmpty());
+    }
+
+    void wiredDefaultLoss_data()
+    {
+        QTest::addColumn<bool>("activated");
+        QTest::addColumn<bool>("replaced");
+        QTest::newRow("activating") << false << false;
+        QTest::newRow("active") << true << false;
+        QTest::newRow("another-wired-connection") << true << true;
+    }
+
+    void wiredDefaultLoss()
+    {
+        QFETCH(bool, activated);
+        QFETCH(bool, replaced);
+        network->addUplink(wired);
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, {{"upstream", "wired"}}));
+        QTRY_VERIFY(!network->request.isEmpty());
+        if (activated) {
+            network->associate(hotspot, 2);
+            QTRY_VERIFY(page.active() && !page.busy());
+        }
+        if (replaced) {
+            const QString replacement = root + "/ActiveConnection/4";
+            auto connection = network->objects.take(Path(uplink));
+            connection[activeType]["Uuid"] = "new-wired-uuid";
+            network->objects[Path(replacement)] = connection;
+            network->objects[Path(uplinkDevice)][nm + ".Device"]["ActiveConnection"] = path(replacement);
+            network->objects[Path(root)][nm]["PrimaryConnection"] = path(replacement);
+            network->notify(uplinkDevice, nm + ".Device", {{"ActiveConnection", path(replacement)}});
+        } else {
+            network->loseDefaultIpv4();
+        }
+        QTRY_COMPARE(network->stopped, hotspot);
+        QTRY_VERIFY(!page.active() && !page.busy());
+        QCOMPARE(network->restored, home);
+        QCOMPARE(page.error(), QString("upstream-changed"));
+    }
+
+    void deniedBackgroundStopRemainsVisibleAndRetryable()
+    {
+        network->addUplink(wired);
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, {{"upstream", "wired"}}));
+        QTRY_VERIFY(!network->request.isEmpty());
+        network->associate(hotspot, 2);
+        QTRY_VERIFY(page.active() && !page.busy());
+        page.setMonitoring(false);
+        network->rejection = "org.freedesktop.DBus.Error.AccessDenied";
+        network->loseDefaultIpv4();
+        QTRY_COMPARE(page.error(), QString("permission-denied"));
+        network->rejection.clear();
+        WifiHotspot reopened;
+        QSignalSpy observed(&reopened, &WifiHotspot::changed);
+        reopened.setMonitoring(true);
+        QTRY_VERIFY(!observed.isEmpty());
+        QVERIFY(reopened.active() && !reopened.busy());
+        QCOMPARE(reopened.error(), QString("permission-denied"));
+        QVERIFY(network->stopped.isEmpty() && network->restored.isEmpty());
+        reopened.stop();
+        QTRY_VERIFY(!reopened.active() && !reopened.busy());
+        QCOMPARE(network->stopped, hotspot);
+        QCOMPARE(network->restored, home);
+    }
+
+    void deniedManualStopDoesNotDisarmUpstreamGuard()
+    {
+        network->addUplink(wired);
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, {{"upstream", "wired"}}));
+        QTRY_VERIFY(!network->request.isEmpty());
+        network->associate(hotspot, 2);
+        QTRY_VERIFY(page.active() && !page.busy());
+        network->rejection = nm + ".PermissionDenied";
+        page.stop();
+        QTRY_COMPARE(page.error(), QString("permission-denied"));
+        QVERIFY(page.active() && !page.busy());
+        network->rejection.clear();
+        network->loseDefaultIpv4();
+        QTRY_COMPARE(network->stopped, hotspot);
+        QTRY_VERIFY(!page.active() && !page.busy());
+        QCOMPARE(page.error(), QString("upstream-changed"));
+        QCOMPARE(network->restored, home);
+    }
+
+    void automaticSourceSurvivesDefaultChanges()
+    {
+        network->addUplink(wired);
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        page.start("A", "testpass");
+        QTRY_VERIFY(!network->request.isEmpty());
+        network->associate(hotspot, 2);
+        QTRY_VERIFY(page.active() && !page.busy());
+        QSignalSpy observed(&page, &WifiHotspot::changed);
+        network->loseDefaultIpv4();
+        QTRY_VERIFY(!observed.isEmpty());
+        QVERIFY(page.active() && !page.busy() && page.error().isEmpty());
+        QVERIFY(network->stopped.isEmpty());
+        page.stop();
+        QTRY_VERIFY(!page.active() && !page.busy());
+        QCOMPARE(network->restored, home);
+    }
+
+    void defaultLossDoesNotStopAnExternalTakeover()
+    {
+        network->addUplink(wired);
+        WifiHotspot page;
+        page.setMonitoring(true);
+        QTRY_VERIFY(page.available());
+        QVERIFY(startConfigured(page, {{"upstream", "wired"}}));
+        QTRY_VERIFY(!network->request.isEmpty());
+        network->associate(hotspot, 2);
+        QTRY_VERIFY(page.active());
+        network->request["connection"]["uuid"] = "foreign-uuid";
+        network->associate(hotspot, 2);
+        network->loseDefaultIpv4();
+        QTRY_VERIFY(!page.active() && !page.busy());
+        QVERIFY(network->stopped.isEmpty() && network->restored.isEmpty());
     }
 
     void volatileWpa2AndReopen()
