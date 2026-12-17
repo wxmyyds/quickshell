@@ -7,9 +7,10 @@ var categories = ["network-internet", "devices", "apps", "notifications", "sound
 function category(id) {
     if (categories.includes(id)) return id;
     switch (id) {
+    case "network-internet.hotspot": case "network-internet.hotspot.settings":
     case "general.network": case "wired": return "network-internet";
     case "general.connected-devices": case "general.bluetooth-pairing": case "bluetooth-device": return "devices";
-    case "general.default-apps": case "general.autostart": case "general.spotlight": return "apps";
+    case "apps.management": case "general.default-apps": case "general.autostart": case "general.spotlight": return "apps";
     case "general.displays": case "general.displays.configuration": case "general.displays.gamma":
     case "eye-comfort": case "wallpaper": case "theme": case "keystone": case "keystone.horizontal-clock":
     case "general.effects": return "display";

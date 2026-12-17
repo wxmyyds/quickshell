@@ -14599,16 +14599,6 @@ Windows: </translation>
         <translation>General</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="61"/>
-        <source>Hotspot</source>
-        <translation>Hotspot</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="58"/>
-        <source>Hotspot &amp; tethering</source>
-        <translation>Hotspot &amp; tethering</translation>
-    </message>
-    <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="176"/>
         <source>Interface</source>
         <translation>Interface</translation>
@@ -15164,66 +15154,305 @@ Windows: </translation>
     </message>
 </context>
 <context>
-    <name>HotspotGroup</name>
+    <name>HotspotPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="28"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="19"/>
         <source>Use a network name of 1–32 UTF-8 bytes.</source>
         <translation>Use a network name of 1–32 UTF-8 bytes.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="30"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="21"/>
         <source>Use 8–63 printable ASCII characters.</source>
         <translation>Use 8–63 printable ASCII characters.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="32"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="23"/>
         <source>Permission to share this connection was denied.</source>
         <translation>Permission to share this connection was denied.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="42"/>
-        <source>The hotspot request timed out.</source>
-        <translation>The hotspot request timed out.</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="44"/>
-        <source>Could not start the hotspot. Check Wi-Fi and network sharing support.</source>
-        <translation>Could not start the hotspot. Check Wi-Fi and network sharing support.</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="48"/>
-        <source>Hotspot unavailable: %1</source>
-        <translation>Hotspot unavailable: %1</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="34"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="25"/>
         <source>No Wi-Fi adapter available for sharing.</source>
         <translation>No Wi-Fi adapter available for sharing.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="70"/>
-        <source>Starting a hotspot may disconnect your current Wi-Fi network.</source>
-        <translation>Starting a hotspot may disconnect your current Wi-Fi network.</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="85"/>
-        <source>Hotspot name</source>
-        <translation>Hotspot name</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="36"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="27"/>
         <source>Could not read the network status.</source>
         <translation>Could not read the network status.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="38"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="29"/>
         <source>Could not stop the hotspot.</source>
         <translation>Could not stop the hotspot.</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="40"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="31"/>
         <source>Could not reconnect to the previous Wi-Fi network.</source>
         <translation>Could not reconnect to the previous Wi-Fi network.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="33"/>
+        <source>The hotspot request timed out.</source>
+        <translation>The hotspot request timed out.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="35"/>
+        <source>Could not start the hotspot. Check Wi-Fi and network sharing support.</source>
+        <translation>Could not start the hotspot. Check Wi-Fi and network sharing support.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="37"/>
+        <source>Check the hotspot settings.</source>
+        <translation>Check the hotspot settings.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="39"/>
+        <source>This adapter does not support the selected band.</source>
+        <translation>This adapter does not support the selected band.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="41"/>
+        <source>The selected source must be the default internet connection.</source>
+        <translation>The selected source must be the default internet connection.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="43"/>
+        <source>Sharing Wi-Fi requires a separate available Wi-Fi interface.</source>
+        <translation>Sharing Wi-Fi requires a separate available Wi-Fi interface.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="45"/>
+        <source>Sharing stopped because the default connection changed.</source>
+        <translation>Sharing stopped because the default connection changed.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="49"/>
+        <source>Hotspot unavailable: %1</source>
+        <translation>Hotspot unavailable: %1</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2573"/>
+        <source>Hotspot</source>
+        <translation>Hotspot</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="83"/>
+        <source>Starting a hotspot may disconnect your current Wi-Fi network.</source>
+        <translation>Starting a hotspot may disconnect your current Wi-Fi network.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="96"/>
+        <source>Share connection from</source>
+        <translation>Share connection from</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="103"/>
+        <source>System default</source>
+        <translation>System default</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="107"/>
+        <source>Ethernet</source>
+        <translation>Ethernet</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="111"/>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="114"/>
+        <source>Sharing stops if the default connection no longer matches.</source>
+        <translation>Sharing stops if the default connection no longer matches.</translation>
+    </message>
+</context>
+<context>
+    <name>HotspotSettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="45"/>
+        <source>Turn off the hotspot to edit its settings.</source>
+        <translation>Turn off the hotspot to edit its settings.</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="58"/>
+        <source>Hotspot name</source>
+        <translation>Hotspot name</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="82"/>
+        <source>Advanced options</source>
+        <translation>Advanced options</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="85"/>
+        <source>Security</source>
+        <translation>Security</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="89"/>
+        <source>WPA2/WPA3 Personal</source>
+        <translation>WPA2/WPA3 Personal</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="93"/>
+        <source>WPA3 Personal</source>
+        <translation>WPA3 Personal</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="100"/>
+        <source>Band</source>
+        <translation>Band</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="104"/>
+        <source>Automatic</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="108"/>
+        <source>2.4 GHz</source>
+        <translation>2.4 GHz</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="112"/>
+        <source>5 GHz</source>
+        <translation>5 GHz</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="124"/>
+        <source>Wi-Fi protocol</source>
+        <translation>Wi-Fi protocol</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="125"/>
+        <source>Automatically negotiated by the Wi-Fi driver</source>
+        <translation>Automatically negotiated by the Wi-Fi driver</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="131"/>
+        <source>Save and start</source>
+        <translation>Save and start</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="131"/>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2574"/>
+        <source>Hotspot settings</source>
+        <translation>Hotspot settings</translation>
+    </message>
+</context>
+<context>
+    <name>AppManagementPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="42"/>
+        <source>Search apps and packages</source>
+        <translation>Search apps and packages</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="53"/>
+        <source>Refresh</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="63"/>
+        <source>Show dependencies</source>
+        <translation>Show dependencies</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="78"/>
+        <source>App name</source>
+        <translation>App name</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="82"/>
+        <source>Install time</source>
+        <translation>Install time</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="86"/>
+        <source>Package name</source>
+        <translation>Package name</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="96"/>
+        <source>Reading installed packages…</source>
+        <translation>Reading installed packages…</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="97"/>
+        <source>No matching packages</source>
+        <translation>No matching packages</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="146"/>
+        <source>Unknown</source>
+        <translation>Unknown</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2575"/>
+        <source>App management</source>
+        <translation>App management</translation>
+    </message>
+</context>
+<context>
+    <name>PackageDetailsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="21"/>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="25"/>
+        <source>Installed</source>
+        <translation>Installed</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="29"/>
+        <source>Install reason</source>
+        <translation>Install reason</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="30"/>
+        <source>Dependency</source>
+        <translation>Dependency</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="30"/>
+        <source>Explicitly installed</source>
+        <translation>Explicitly installed</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="34"/>
+        <source>Dependency tree</source>
+        <translation>Dependency tree</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="82"/>
+        <source>None</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="55"/>
+        <source>Circular dependency</source>
+        <translation>Circular dependency</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="55"/>
+        <source>Not satisfied</source>
+        <translation>Not satisfied</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="77"/>
+        <source>Required by</source>
+        <translation>Required by</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="81"/>
+        <source>Declared conflicts</source>
+        <translation>Declared conflicts</translation>
     </message>
 </context>
 </TS>

@@ -14,6 +14,7 @@ tests independently of other Clavis repositories. CI installs only build, check 
 | `cmake` | Native configuration | Yes |
 | `ninja` | Native build | Yes |
 | `python` | Search catalog generation and script contract tests | Yes |
+| `pacman` | libalpm for the local installed package catalog | Yes |
 | `glib2` | GIO Unix headers and pkg-config metadata for Clavis.Files | Yes |
 | `pkgconf` | Native dependency discovery | Yes |
 | `qt6-base>=6.8` | Native Qt Core, GUI and DBus | Yes |
@@ -71,6 +72,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `which` | External program discovery | Yes |
 | `jq` | Theme template registry JSON | Yes |
 | `xdg-utils` | Application defaults and opening URLs | Yes |
+| `pacman` | libalpm for the local installed package catalog | Yes |
 | `glib2` | GSettings and gio | Yes |
 | `gvfs` | System trash backend for the Dock | Yes |
 | `libnotify` | Desktop notifications | Yes |
@@ -105,6 +107,7 @@ This phase is used only in CI; these tools are not installer runtime requests.
 | `which` | External program discovery | Yes |
 | `jq` | Theme template registry JSON | Yes |
 | `xdg-utils` | Application defaults and opening URLs | Yes |
+| `pacman` | libalpm for the local installed package catalog | Yes |
 | `glib2` | GSettings and gio | Yes |
 | `gvfs` | System trash backend for the Dock | Yes |
 | `libnotify` | Desktop notifications | Yes |

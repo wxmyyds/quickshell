@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 class HotspotSession;
@@ -29,6 +30,8 @@ class WifiHotspot : public QObject {
     QString error() const;
     QString interfaceName() const;
     Q_INVOKABLE void start(const QString &ssid, const QString &password);
+    Q_INVOKABLE void startConfigured(const QString &ssid, const QString &password,
+                                     const QVariantMap &options);
     Q_INVOKABLE void stop();
 
   signals:

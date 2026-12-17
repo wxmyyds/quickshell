@@ -10,16 +10,28 @@ import qs.Services
 SettingsListGroup {
     id: root
     required property var roles
-    signal selected(string roleId)
     Repeater {
         model: root.roles
-        delegate: SettingsLink {
+        delegate: SettingsChoice {
             required property var modelData
+            required property int index
+            segmentIndex: index
+            segmentCount: root.roles.length
             readonly property var role: DefaultApplicationsService.stateFor(modelData.id)
             title: modelData.title
             iconName: modelData.icon
-            stateText: role.candidates?.find(option => option.value === role.currentId)?.label || ""
-            onClicked: root.selected(modelData.id)
+            placeholder: DefaultApplicationsService.loading ? qsTranslate("DefaultAppsPage", "Loading…") :
+                                                              modelData.id === "terminal" ? qsTranslate(
+                                                                                                "DefaultAppsPage",
+                                                                                                "System default") :
+                                                                                            qsTranslate(
+                                                                                                "DefaultAppsPage",
+                                                                                                "No available applications")
+            enabled: !DefaultApplicationsService.loading && !DefaultApplicationsService.busy
+                     && options.length > 0
+            options: role.candidates || []
+            value: role.currentId || ""
+            onAccepted: value => DefaultApplicationsService.setRole(modelData.id, value)
         }
     }
 }

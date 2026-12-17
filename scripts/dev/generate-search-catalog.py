@@ -62,7 +62,7 @@ def compile_catalog(route_document, declarations, actions):
     for route in routes:
         if len(route['path']) > 1:
             parent = '.'.join(route['path'][:-1])
-            if parent not in by_id or parent not in {'general', 'keystone', 'general.displays'}:
+            if parent not in by_id or parent not in {'general', 'keystone', 'general.displays', 'network-internet', 'network-internet.hotspot', 'apps'}:
                 raise ValueError(f'Unknown navigation host: {route["id"]}')
     settings = [dict(r, route=r['id'], anchor=False) for r in routes]
     ids = set(by_id)

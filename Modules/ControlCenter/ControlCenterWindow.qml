@@ -197,7 +197,8 @@ FloatingWindow {
         if (page && typeof page.goBack === "function" && page.goBack() === true)
             return;
         const previous = history.length ? history[history.length - 1] : {
-                                              id: category,
+                                              id: routeId === "network-internet.hotspot.settings"
+                                                  ? "network-internet.hotspot" : category,
                                               y: 0
                                           };
         history = history.slice(0, -1);

@@ -659,6 +659,55 @@ var catalog = {
       "title": "Network & internet"
     },
     {
+      "aliases": [
+        "tethering",
+        "Wi-Fi sharing"
+      ],
+      "context": "HotspotPage",
+      "icon": "wifi_tethering",
+      "id": "network-internet.hotspot",
+      "path": [
+        "network-internet",
+        "hotspot"
+      ],
+      "source": "HotspotPage.qml",
+      "title": "Hotspot"
+    },
+    {
+      "aliases": [
+        "SSID",
+        "WPA3",
+        "band",
+        "hidden network"
+      ],
+      "context": "HotspotSettingsPage",
+      "icon": "settings",
+      "id": "network-internet.hotspot.settings",
+      "path": [
+        "network-internet",
+        "hotspot",
+        "settings"
+      ],
+      "source": "HotspotSettingsPage.qml",
+      "title": "Hotspot settings"
+    },
+    {
+      "aliases": [
+        "packages",
+        "dependencies",
+        "pacman"
+      ],
+      "context": "AppManagementPage",
+      "icon": "apps",
+      "id": "apps.management",
+      "path": [
+        "apps",
+        "management"
+      ],
+      "source": "AppManagementPage.qml",
+      "title": "App management"
+    },
+    {
       "aliases": [],
       "context": "SettingsNavigation",
       "icon": "devices",
@@ -1152,6 +1201,61 @@ var catalog = {
       "route": "network-internet",
       "source": "SettingsCategoryPage.qml",
       "title": "Network & internet"
+    },
+    {
+      "aliases": [
+        "tethering",
+        "Wi-Fi sharing"
+      ],
+      "anchor": false,
+      "context": "HotspotPage",
+      "icon": "wifi_tethering",
+      "id": "network-internet.hotspot",
+      "path": [
+        "network-internet",
+        "hotspot"
+      ],
+      "route": "network-internet.hotspot",
+      "source": "HotspotPage.qml",
+      "title": "Hotspot"
+    },
+    {
+      "aliases": [
+        "SSID",
+        "WPA3",
+        "band",
+        "hidden network"
+      ],
+      "anchor": false,
+      "context": "HotspotSettingsPage",
+      "icon": "settings",
+      "id": "network-internet.hotspot.settings",
+      "path": [
+        "network-internet",
+        "hotspot",
+        "settings"
+      ],
+      "route": "network-internet.hotspot.settings",
+      "source": "HotspotSettingsPage.qml",
+      "title": "Hotspot settings"
+    },
+    {
+      "aliases": [
+        "packages",
+        "dependencies",
+        "pacman"
+      ],
+      "anchor": false,
+      "context": "AppManagementPage",
+      "icon": "apps",
+      "id": "apps.management",
+      "path": [
+        "apps",
+        "management"
+      ],
+      "route": "apps.management",
+      "source": "AppManagementPage.qml",
+      "title": "App management"
     },
     {
       "aliases": [],
@@ -2252,22 +2356,6 @@ var catalog = {
       "title": "Wired devices"
     },
     {
-      "aliases": [
-        "tethering",
-        "Wi-Fi sharing"
-      ],
-      "anchor": true,
-      "context": "SettingsCategoryPage",
-      "icon": "wifi_tethering",
-      "id": "network-internet.hotspot",
-      "path": [
-        "network-internet"
-      ],
-      "route": "network-internet",
-      "source": "SettingsCategoryPage.qml",
-      "title": "Hotspot"
-    },
-    {
       "aliases": [],
       "anchor": true,
       "context": "SpotlightPage",
@@ -2482,6 +2570,9 @@ function title(id) {
     case "general.displays.gamma": return qsTranslate("DisplaysPage", "Gamma Control");
     case "keystone.horizontal-clock": return qsTranslate("KeystonePage", "Horizontal clock style");
     case "network-internet": return qsTranslate("SettingsNavigation", "Network & internet");
+    case "network-internet.hotspot": return qsTranslate("HotspotPage", "Hotspot");
+    case "network-internet.hotspot.settings": return qsTranslate("HotspotSettingsPage", "Hotspot settings");
+    case "apps.management": return qsTranslate("AppManagementPage", "App management");
     case "devices": return qsTranslate("SettingsNavigation", "Connected devices");
     case "apps": return qsTranslate("SettingsNavigation", "Apps");
     case "notifications": return qsTranslate("SettingsNavigation", "Notifications");
@@ -2559,7 +2650,6 @@ function title(id) {
     case "security.suspend": return qsTranslate("IdleContent", "Suspend system");
     case "theme.section.lock-screen": return qsTranslate("ThemePage", "Lock screen style");
     case "devices.wired": return qsTranslate("SettingsCategoryPage", "Wired devices");
-    case "network-internet.hotspot": return qsTranslate("SettingsCategoryPage", "Hotspot");
     case "general.spotlight.section.applications": return qsTranslate("SpotlightPage", "Applications");
     case "general.spotlight.section.web-search": return qsTranslate("SpotlightPage", "Web search");
     case "general.spotlight.section.clipboard": return qsTranslate("SpotlightPage", "Clipboard");

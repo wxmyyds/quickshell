@@ -233,7 +233,7 @@ target_include_directories(process_quit_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core
 target_link_libraries(process_quit_tests PRIVATE ClavisRuntime Qt6::Core Qt6::Test)
 add_test(NAME process_quit_tests COMMAND process_quit_tests)
 
-foreach(feature IN ITEMS shell_logging wired_devices)
+foreach(feature IN ITEMS shell_logging wired_devices installed_packages)
     qt_add_executable(${feature}_tests ${feature}_test.cpp)
     target_include_directories(${feature}_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
     target_link_libraries(${feature}_tests PRIVATE ClavisRuntime Qt6::Qml Qt6::Test)

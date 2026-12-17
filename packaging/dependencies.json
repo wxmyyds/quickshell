@@ -48,6 +48,11 @@
       "defaultInstall": true
     },
     {
+      "package": "pacman",
+      "purpose": "libalpm for the local installed package catalog",
+      "defaultInstall": true
+    },
+    {
       "package": "glib2",
       "purpose": "GIO Unix headers and pkg-config metadata for Clavis.Files",
       "defaultInstall": true
@@ -274,6 +279,11 @@
       "defaultInstall": true
     },
     {
+      "package": "pacman",
+      "purpose": "libalpm for the local installed package catalog",
+      "defaultInstall": true
+    },
+    {
       "package": "glib2",
       "purpose": "GSettings and native GIO file operations",
       "defaultInstall": true
@@ -426,6 +436,11 @@
         {
           "package": "xdg-utils",
           "purpose": "Application defaults and opening URLs",
+          "defaultInstall": true
+        },
+        {
+          "package": "pacman",
+          "purpose": "libalpm for the local installed package catalog",
           "defaultInstall": true
         },
         {

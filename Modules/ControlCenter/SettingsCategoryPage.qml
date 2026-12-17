@@ -10,27 +10,8 @@ import qs.Services
 Item {
     id: root
     required property string category
-    property string roleId: ""
-    property string displayedRole: ""
-    onRoleIdChanged: if (roleId)
-                         displayedRole = roleId
     signal navigateRequested(string pageId)
-    readonly property string subpageTitle: roleId ? DefaultApplicationsService.definitionFor(roleId)?.title
-                                                    || "" : ""
-    readonly property Item searchLeaf: roleId && editor.item ? editor.item.searchLeaf : list.searchLeaf
-    function goBack() {
-        if (!roleId)
-            return false;
-        roleId = "";
-        return true;
-    }
-    function openSearchPath(path, serial) {
-        goBack();
-        return "ready";
-    }
-    Component.onCompleted: if (category === "apps" && !DefaultApplicationsService.loading &&
-                                   !DefaultApplicationsService.busy)
-                               DefaultApplicationsService.refresh()
+    readonly property Item searchLeaf: list.searchLeaf
     // Keep layout and translated labels independent of changing hardware state.
     readonly property var groups: {
         switch (category) {
@@ -45,6 +26,9 @@ Item {
                                 },
                                 {
                                     route: "wired"
+                                },
+                                {
+                                    route: "network-internet.hotspot"
                                 },
                                 {
                                     title: qsTr("Private DNS")
@@ -82,9 +66,16 @@ Item {
         case "apps":
             return [
                         {
-                            title: qsTr("Default apps"),
-                            rows: DefaultApplicationsService.roleDefinitions,
-                            defaults: true
+                            title: "",
+                            rows: [
+                                {
+                                    route: "apps.management"
+                                },
+                                {
+                                    route: "general.default-apps",
+                                    title: qsTr("Default apps")
+                                }
+                            ]
                         },
                         {
                             title: qsTr("Startup"),
@@ -234,128 +225,73 @@ Item {
             return "";
         }
     }
-    ColumnLayout {
+    SettingsListPage {
+        id: list
         anchors.fill: parent
-        Loader {
-            Layout.fillWidth: true
-            active: root.category === "apps"
-            visible: active && !!item?.message
-            sourceComponent: DefaultAppsStatus {}
-        }
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            SettingsListPage {
-                id: list
-                anchors.fill: parent
-                active: !root.roleId
-                hubPage: true
+        hubPage: true
+        Repeater {
+            model: root.groups
+            delegate: SettingsListGroup {
+                id: group
+                required property var modelData
+                title: modelData.title === SpotlightCatalog.title(root.category) ? "" : modelData.title
                 Repeater {
-                    model: root.groups
-                    delegate: Loader {
-                        id: group
+                    model: group.modelData.rows
+                    delegate: SettingsLink {
                         required property var modelData
-                        Layout.fillWidth: true
-                        sourceComponent: modelData.defaults ? defaultsGroup : navigationGroup
-                        Component {
-                            id: defaultsGroup
-                            DefaultRoleList {
-                                roles: group.modelData.rows
-                                title: group.modelData.title
-                                onSelected: id => root.roleId = id
-                            }
-                        }
-                        Component {
-                            id: navigationGroup
-                            SettingsListGroup {
-                                title: group.modelData.title === SpotlightCatalog.title(root.category) ? "" :
-                                                                                                         group.modelData.title
-
-                                Repeater {
-                                    model: group.modelData.rows
-                                    delegate: SettingsLink {
-                                        required property var modelData
-                                        readonly property var entry: modelData.route
-                                                                     ? SpotlightCatalog.setting(
+                        readonly property var entry: modelData.route ? SpotlightCatalog.setting(
                                                                            modelData.route) : null
-                                        title: modelData.title || entry?.title || ""
-                                        iconName: modelData.icon || entry?.icon || ""
-                                        supportingText: modelData.description || ""
-                                        enabled: !!entry && SpotlightCatalog.available(entry)
-                                        stateText: enabled ? root.detail(modelData.route) : qsTr(
-                                                                 "Currently unavailable")
-                                        onClicked: root.navigateRequested(modelData.route)
-                                    }
-                                }
-                                Loader {
-                                    Layout.fillWidth: true
-                                    active: !!group.modelData.personalization
-                                    visible: active
-                                    sourceComponent: SettingsChoice {
-                                        id: lockStyle
-                                        SettingsSearchAnchor {
-                                            target: lockStyle
-                                            declaration:
-                                                '{"id":"theme.section.lock-screen","route":"display","title":"Lock screen style","context":"ThemePage","icon":"palette","aliases":[]}'
-                                        }
-
-                                        title: qsTranslate("ThemePage", "Lock screen style")
-                                        options: PersonalizationConfig.lockScreenStyles.map(style => ({
-                                            value: style.value,
-                                            label: style.value === "default" ? qsTranslate("ThemePage",
-                                                                                           "Default") :
-                                                                               style.value === "caelestia"
-                                                                               ? "Caelestia" : style.label
-                                        }))
-                                        value: PersonalizationConfig.lockScreenStyle
-                                        onAccepted: value => PersonalizationConfig.setLockScreenStyle(value)
-                                    }
-                                }
-                            }
+                        title: modelData.title || entry?.title || ""
+                        iconName: modelData.icon || entry?.icon || ""
+                        supportingText: modelData.description || ""
+                        enabled: !!entry && SpotlightCatalog.available(entry)
+                        stateText: enabled ? root.detail(modelData.route) : qsTr("Currently unavailable")
+                        onClicked: root.navigateRequested(modelData.route)
+                    }
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    active: !!group.modelData.personalization
+                    visible: active
+                    sourceComponent: SettingsChoice {
+                        id: lockStyle
+                        SettingsSearchAnchor {
+                            target: lockStyle
+                            declaration:
+                                '{"id":"theme.section.lock-screen","route":"display","title":"Lock screen style","context":"ThemePage","icon":"palette","aliases":[]}'
                         }
-                    }
-                }
-                Loader {
-                    id: hardwareGroup
-                    Layout.fillWidth: true
-                    active: root.category === "devices" || root.category === "network-internet"
-                    visible: active && status === Loader.Ready
-                    source: !active ? "" : root.category === "devices" ? "WiredDevicesGroup.qml" :
-                                                                         "HotspotGroup.qml"
 
-                    SettingsSearchAnchor {
-                        registerAnchor: root.category === "devices"
-                        target: hardwareGroup
-                        declaration:
-                            '{"id":"devices.wired","route":"devices","title":"Wired devices","context":"SettingsCategoryPage","icon":"usb","aliases":["USB","keyboard","mouse","controller"]}'
-                    }
-                    SettingsSearchAnchor {
-                        registerAnchor: root.category === "network-internet"
-                        target: hardwareGroup
-                        declaration:
-                            '{"id":"network-internet.hotspot","route":"network-internet","title":"Hotspot","context":"SettingsCategoryPage","icon":"wifi_tethering","aliases":["tethering","Wi-Fi sharing"]}'
-                    }
-                }
-                InlineStatusBanner {
-                    Layout.fillWidth: true
-                    visible: hardwareGroup.status === Loader.Error
-                    tone: "error"
-                    message: qsTr("Update Clavis Shell to load these device settings.")
-                }
-            }
-            PageTransitionLayer {
-                id: roleLayer
-                anchors.fill: parent
-                active: !!root.roleId
-                Loader {
-                    id: editor
-                    anchors.fill: parent
-                    active: roleLayer.active || roleLayer.opacity > 0
-                    sourceComponent: DefaultRoleEditor {
-                        roleId: root.displayedRole
+                        title: qsTranslate("ThemePage", "Lock screen style")
+                        options: PersonalizationConfig.lockScreenStyles.map(style => ({
+                            value: style.value,
+                            label: style.value === "default" ? qsTranslate("ThemePage", "Default") :
+                                                               style.value === "caelestia" ? "Caelestia" :
+                                                                                             style.label
+                        }))
+                        value: PersonalizationConfig.lockScreenStyle
+                        onAccepted: value => PersonalizationConfig.setLockScreenStyle(value)
                     }
                 }
             }
+        }
+        Loader {
+            id: hardwareGroup
+            Layout.fillWidth: true
+            active: root.category === "devices"
+            visible: active && status === Loader.Ready
+            source: active ? "WiredDevicesGroup.qml" : ""
+            SettingsSearchAnchor {
+                registerAnchor: root.category === "devices"
+                target: hardwareGroup
+                declaration:
+                    '{"id":"devices.wired","route":"devices","title":"Wired devices","context":"SettingsCategoryPage","icon":"usb","aliases":["USB","keyboard","mouse","controller"]}'
+            }
+        }
+        InlineStatusBanner {
+            Layout.fillWidth: true
+            visible: hardwareGroup.status === Loader.Error
+            tone: "error"
+            message: qsTr("Update Clavis Shell to load these device settings.")
         }
     }
 }

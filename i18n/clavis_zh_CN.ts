@@ -14585,16 +14585,6 @@ Windows: </source>
         <translation>常规</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="61"/>
-        <source>Hotspot</source>
-        <translation>热点</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="58"/>
-        <source>Hotspot &amp; tethering</source>
-        <translation>热点和网络共享</translation>
-    </message>
-    <message>
         <location filename="../Modules/ControlCenter/SettingsCategoryPage.qml" line="176"/>
         <source>Interface</source>
         <translation>界面</translation>
@@ -15150,66 +15140,305 @@ Windows: </source>
     </message>
 </context>
 <context>
-    <name>HotspotGroup</name>
+    <name>HotspotPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="28"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="19"/>
         <source>Use a network name of 1–32 UTF-8 bytes.</source>
         <translation>网络名称应为 1–32 个 UTF-8 字节。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="30"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="21"/>
         <source>Use 8–63 printable ASCII characters.</source>
         <translation>使用 8–63 个可打印的 ASCII 字符。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="32"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="23"/>
         <source>Permission to share this connection was denied.</source>
         <translation>没有共享此连接的权限。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="42"/>
-        <source>The hotspot request timed out.</source>
-        <translation>热点请求超时。</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="44"/>
-        <source>Could not start the hotspot. Check Wi-Fi and network sharing support.</source>
-        <translation>无法开启热点。请检查 Wi-Fi 和网络共享支持。</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="48"/>
-        <source>Hotspot unavailable: %1</source>
-        <translation>热点不可用：%1</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="34"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="25"/>
         <source>No Wi-Fi adapter available for sharing.</source>
         <translation>没有可用于共享的 Wi-Fi 适配器。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="70"/>
-        <source>Starting a hotspot may disconnect your current Wi-Fi network.</source>
-        <translation>开启热点可能会断开当前的 Wi-Fi 连接。</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="85"/>
-        <source>Hotspot name</source>
-        <translation>热点名称</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="36"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="27"/>
         <source>Could not read the network status.</source>
         <translation>无法读取网络状态。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="38"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="29"/>
         <source>Could not stop the hotspot.</source>
         <translation>无法关闭热点。</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/HotspotGroup.qml" line="40"/>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="31"/>
         <source>Could not reconnect to the previous Wi-Fi network.</source>
         <translation>无法重新连接到之前的 Wi-Fi 网络。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="33"/>
+        <source>The hotspot request timed out.</source>
+        <translation>热点请求超时。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="35"/>
+        <source>Could not start the hotspot. Check Wi-Fi and network sharing support.</source>
+        <translation>无法开启热点。请检查 Wi-Fi 和网络共享支持。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="37"/>
+        <source>Check the hotspot settings.</source>
+        <translation>检查热点设置。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="39"/>
+        <source>This adapter does not support the selected band.</source>
+        <translation>此适配器不支持所选频段。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="41"/>
+        <source>The selected source must be the default internet connection.</source>
+        <translation>所选来源必须是默认互联网连接。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="43"/>
+        <source>Sharing Wi-Fi requires a separate available Wi-Fi interface.</source>
+        <translation>共享 Wi-Fi 需要另一个可用的 Wi-Fi 接口。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="45"/>
+        <source>Sharing stopped because the default connection changed.</source>
+        <translation>默认连接已更改，共享已停止。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="49"/>
+        <source>Hotspot unavailable: %1</source>
+        <translation>热点不可用：%1</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2573"/>
+        <source>Hotspot</source>
+        <translation>热点</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="83"/>
+        <source>Starting a hotspot may disconnect your current Wi-Fi network.</source>
+        <translation>开启热点可能会断开当前的 Wi-Fi 连接。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="96"/>
+        <source>Share connection from</source>
+        <translation>共享网络来源</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="103"/>
+        <source>System default</source>
+        <translation>系统默认</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="107"/>
+        <source>Ethernet</source>
+        <translation>以太网</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="111"/>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotPage.qml" line="114"/>
+        <source>Sharing stops if the default connection no longer matches.</source>
+        <translation>默认连接不再匹配时停止共享。</translation>
+    </message>
+</context>
+<context>
+    <name>HotspotSettingsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="45"/>
+        <source>Turn off the hotspot to edit its settings.</source>
+        <translation>关闭热点后即可编辑设置。</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="58"/>
+        <source>Hotspot name</source>
+        <translation>热点名称</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="82"/>
+        <source>Advanced options</source>
+        <translation>高级选项</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="85"/>
+        <source>Security</source>
+        <translation>安全性</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="89"/>
+        <source>WPA2/WPA3 Personal</source>
+        <translation>WPA2/WPA3 个人版</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="93"/>
+        <source>WPA3 Personal</source>
+        <translation>WPA3 个人版</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="100"/>
+        <source>Band</source>
+        <translation>频段</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="104"/>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="108"/>
+        <source>2.4 GHz</source>
+        <translation>2.4 GHz</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="112"/>
+        <source>5 GHz</source>
+        <translation>5 GHz</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="124"/>
+        <source>Wi-Fi protocol</source>
+        <translation>Wi-Fi 协议</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="125"/>
+        <source>Automatically negotiated by the Wi-Fi driver</source>
+        <translation>由 Wi-Fi 驱动程序自动协商</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="131"/>
+        <source>Save and start</source>
+        <translation>保存并开启</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/HotspotSettingsPage.qml" line="131"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2574"/>
+        <source>Hotspot settings</source>
+        <translation>热点设置</translation>
+    </message>
+</context>
+<context>
+    <name>AppManagementPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="42"/>
+        <source>Search apps and packages</source>
+        <translation>搜索应用和软件包</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="53"/>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="63"/>
+        <source>Show dependencies</source>
+        <translation>显示依赖包</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="78"/>
+        <source>App name</source>
+        <translation>应用名称</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="82"/>
+        <source>Install time</source>
+        <translation>安装时间</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="86"/>
+        <source>Package name</source>
+        <translation>包名</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="96"/>
+        <source>Reading installed packages…</source>
+        <translation>正在读取已安装的软件包…</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="97"/>
+        <source>No matching packages</source>
+        <translation>没有匹配的软件包</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="146"/>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <location filename="../Common/generated/SearchCatalog.js" line="2575"/>
+        <source>App management</source>
+        <translation>应用管理</translation>
+    </message>
+</context>
+<context>
+    <name>PackageDetailsPage</name>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="21"/>
+        <source>Version</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="25"/>
+        <source>Installed</source>
+        <translation>安装时间</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="29"/>
+        <source>Install reason</source>
+        <translation>安装原因</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="30"/>
+        <source>Dependency</source>
+        <translation>作为依赖安装</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="30"/>
+        <source>Explicitly installed</source>
+        <translation>显式安装</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="34"/>
+        <source>Dependency tree</source>
+        <translation>依赖树</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="82"/>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="55"/>
+        <source>Circular dependency</source>
+        <translation>循环依赖</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="55"/>
+        <source>Not satisfied</source>
+        <translation>未满足依赖</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="77"/>
+        <source>Required by</source>
+        <translation>反向依赖</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/PackageDetailsPage.qml" line="81"/>
+        <source>Declared conflicts</source>
+        <translation>声明的冲突</translation>
     </message>
 </context>
 </TS>

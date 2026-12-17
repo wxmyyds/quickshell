@@ -23,7 +23,11 @@ const QString deviceType = nm + ".Device";
 const QString wifiType = deviceType + ".Wireless";
 const QString activeType = nm + ".Connection.Active";
 const QString wireless = "802-11-wireless";
+const QString ethernet = "802-3-ethernet";
 constexpr uint apRsnCcmp = 0x40 | 0x20 | 0x08;
+constexpr uint frequencyValid = 0x100;
+constexpr uint frequency2GHz = 0x200;
+constexpr uint frequency5GHz = 0x400;
 constexpr int operationTimeout = 25000;
 
 QString diagnostic(const QDBusMessage &reply, const QString &failure)
@@ -40,24 +44,61 @@ QString diagnostic(const QDBusMessage &reply, const QString &failure)
     return failure;
 }
 
-Settings settings(const QString &uuid, const QString &name, const QString &key, const QString &interface)
+struct Config {
+    QString security = "wpa-psk";
+    QString band;
+    bool hidden = false;
+    QString upstream = "auto";
+
+    bool parse(const QVariantMap &options)
+    {
+        for (auto it = options.cbegin(); it != options.cend(); ++it) {
+            if (it.key() == "hidden") {
+                if (it.value().typeId() != QMetaType::Bool)
+                    return false;
+                hidden = it.value().toBool();
+                continue;
+            }
+            if (it.value().typeId() != QMetaType::QString)
+                return false;
+            const auto value = it.value().toString();
+            if (it.key() == "security" && (value == "wpa-psk" || value == "sae"))
+                security = value;
+            else if (it.key() == "band" && (value.isEmpty() || value == "bg" || value == "a"))
+                band = value;
+            else if (it.key() == "upstream" && (value == "auto" || value == "wired" || value == "wifi"))
+                upstream = value;
+            else
+                return false;
+        }
+        return true;
+    }
+};
+
+Settings settings(const QString &uuid, const QString &name, const QString &key, const QString &interface,
+                  const Config &config)
 {
-    return {{"connection",
-             {{"id", "Clavis Hotspot"},
-              {"uuid", uuid},
-              {"type", wireless},
-              {"interface-name", interface},
-              {"autoconnect", false}}},
-            {wireless, {{"mode", "ap"}, {"ssid", name.toUtf8()}}},
-            {wireless + "-security",
-             {{"key-mgmt", "wpa-psk"},
-              {"proto", QStringList{"rsn"}},
-              {"pairwise", QStringList{"ccmp"}},
-              {"group", QStringList{"ccmp"}},
-              {"psk-flags", 2u},
-              {"psk", key}}},
-            {"ipv4", {{"method", "shared"}, {"may-fail", false}}},
-            {"ipv6", {{"method", "disabled"}}}};
+    Settings profile{{"connection",
+                      {{"id", "Clavis Hotspot"},
+                       {"uuid", uuid},
+                       {"type", wireless},
+                       {"interface-name", interface},
+                       {"autoconnect", false}}},
+                     {wireless, {{"mode", "ap"}, {"ssid", name.toUtf8()}, {"hidden", config.hidden}}},
+                     {wireless + "-security",
+                      {{"key-mgmt", config.security},
+                       {"proto", QStringList{"rsn"}},
+                       {"pairwise", QStringList{"ccmp"}},
+                       {"group", QStringList{"ccmp"}},
+                       {"psk-flags", 2u},
+                       {"psk", key}}},
+                     {"ipv4", {{"method", "shared"}, {"may-fail", false}}},
+                     {"ipv6", {{"method", "disabled"}}}};
+    if (!config.band.isEmpty())
+        profile[wireless]["band"] = config.band;
+    if (config.security == "sae")
+        profile[wireless + "-security"]["pmf"] = 3; // NM_SETTING_WIRELESS_SECURITY_PMF_REQUIRED
+    return profile;
 }
 
 struct Device {
@@ -67,7 +108,14 @@ struct Device {
     Path active;
     Path profile;
     uint mode = 0;
+    uint capabilities = 0;
     bool capable = false;
+
+    bool supportsBand(const QString &band) const
+    {
+        return band.isEmpty() || !(capabilities & frequencyValid) ||
+               (capabilities & (band == "bg" ? frequency2GHz : frequency5GHz));
+    }
 
     bool idle() const { return state == 30 && active == Path("/"); }
     bool station() const
@@ -98,14 +146,48 @@ Device selectDevice(const Objects &objects, const Path &preferred)
         const auto active = objects.value(d.active).value(activeType);
         if (active.value("Type") == wireless && active.value("State").toUInt() == 2)
             d.profile = active.value("Connection").value<Path>();
+        d.capabilities = wifi.value("WirelessCapabilities").toUInt();
         d.capable = enabled && dev.value("Managed").toBool() && !d.interface.isEmpty() &&
-                    (wifi.value("WirelessCapabilities").toUInt() & apRsnCcmp) == apRsnCcmp;
+                    (d.capabilities & apRsnCcmp) == apRsnCcmp;
         if (d.path == preferred)
             return d;
         if (d.usable() && (!candidate.usable() || d.idle()))
             candidate = d;
     }
     return candidate;
+}
+
+// shared follows system routing. This guard observes NM's IPv4 default; it is not an egress rule.
+struct Upstream {
+    Path active;
+    Path device;
+    QString uuid;
+    QString type;
+};
+
+Upstream defaultUpstream(const Objects &objects)
+{
+    Upstream result;
+    for (auto it = objects.cbegin(); it != objects.cend(); ++it) {
+        const auto connection = it.value().value(activeType);
+        if (!connection.value("Default").toBool() || connection.value("State").toUInt() != 2)
+            continue;
+        const auto type = connection.value("Type").toString();
+        const auto devices = qdbus_cast<QList<Path>>(connection.value("Devices"));
+        const auto uuid = connection.value("Uuid").toString();
+        if (!result.type.isEmpty() || devices.size() != 1 || uuid.isEmpty() ||
+            (type != wireless && type != ethernet) || connection.value("Vpn").toBool())
+            return {};
+        const auto interfaces = objects.value(devices.first());
+        const auto dev = interfaces.value(deviceType);
+        const bool wifi = type == wireless;
+        if (dev.value("ActiveConnection").value<Path>() != it.key() || dev.value("State").toUInt() != 100 ||
+            dev.value("DeviceType").toUInt() != (wifi ? 2u : 1u) ||
+            (wifi && interfaces.value(wifiType).value("Mode").toUInt() != 2))
+            return {};
+        result = {it.key(), devices.first(), uuid, type};
+    }
+    return result;
 }
 
 // Only the volatile connection we created, never an AP identified by its display name.
@@ -117,6 +199,17 @@ struct Lease {
     QString ssid;
     Path profile;
     Path active;
+    Upstream upstream;
+    bool upstreamStopRequested = false;
+
+    bool lostUpstream(const Objects &objects) const
+    {
+        if (upstream.type.isEmpty())
+            return false;
+        const auto current = defaultUpstream(objects);
+        return current.active != upstream.active || current.device != upstream.device ||
+               current.uuid != upstream.uuid || current.type != upstream.type;
+    }
 };
 } // namespace
 
@@ -143,7 +236,8 @@ class HotspotSession : public QObject {
     {
         monitors += enabled ? 1 : -1;
         if (enabled && monitors == 1 && !busy()) {
-            error.clear();
+            if (lease.uuid.isEmpty())
+                error.clear();
             watch();
             refresh();
         } else if (!enabled) {
@@ -151,7 +245,7 @@ class HotspotSession : public QObject {
         }
     }
 
-    void start(const QString &name, const QString &key)
+    void start(const QString &name, const QString &key, const QVariantMap &options)
     {
         if (busy() || active)
             return;
@@ -161,21 +255,34 @@ class HotspotSession : public QObject {
                 return c.unicode() >= 0x20 && c.unicode() <= 0x7e;
             }))
             return finish("invalid-password");
+        Config config;
+        if (!config.parse(options))
+            return finish("invalid-options");
         if (!available)
             return finish("unavailable");
         begin(PrepareStart);
-        snapshot([this, name, key](const Objects &objects, const QString &owner) {
+        snapshot([this, name, key, config](const Objects &objects, const QString &owner) {
             const Device target = selectDevice(objects, selected.path);
             if (owner != selectedOwner || !target.usable() || target.path != selected.path ||
                 target.active != selected.active || target.profile != selected.profile)
                 return finish("unavailable");
+            Upstream upstream;
+            if (config.upstream != "auto") {
+                upstream = defaultUpstream(objects);
+                if (upstream.type != (config.upstream == "wifi" ? wireless : ethernet))
+                    return finish("upstream-unavailable");
+                if (config.upstream == "wifi" && (!target.idle() || target.path == upstream.device))
+                    return finish("wifi-interface-required");
+            }
+            if (!target.supportsBand(config.band))
+                return finish("unsupported-band");
             lease = {
                 owner, target.path, target.profile, QUuid::createUuid().toString(QUuid::WithoutBraces), name,
-                {},    {}};
-            const auto profile = settings(lease.uuid, name, key, target.interface);
-            const QVariantMap options{{"persist", "volatile"}, {"bind-activation", "dbus-client"}};
+                {},    {},          upstream};
+            const auto profile = settings(lease.uuid, name, key, target.interface, config);
+            const QVariantMap activation{{"persist", "volatile"}, {"bind-activation", "dbus-client"}};
             auto request = method("AddAndActivateConnection2");
-            request << QVariant::fromValue(profile) << target.path << Path("/") << options;
+            request << QVariant::fromValue(profile) << target.path << Path("/") << activation;
             send(request, operationTimeout, [this](const QDBusMessage &reply) {
                 if (reply.type() != QDBusMessage::ReplyMessage || reply.signature() != "ooa{sv}") {
                     const auto reason = diagnostic(reply, "activation-failed");
@@ -250,7 +357,7 @@ class HotspotSession : public QObject {
 
     void watch()
     {
-        const bool needed = monitors > 0 || busy();
+        const bool needed = monitors > 0 || busy() || !lease.uuid.isEmpty();
         if (needed == watching)
             return;
         watching = needed;
@@ -412,7 +519,8 @@ class HotspotSession : public QObject {
                           connection.value("Type") == wireless;
         const uint state = ours ? connection.value("State").toUInt() : 0;
         active = ours && d.active == lease.active && state == 2 && d.mode == 3;
-        if (phase == Idle && !ours && !lease.active.path().isEmpty()) {
+        if ((phase == Idle || phase == PrepareStop) && !ours && !lease.active.path().isEmpty() &&
+            !(phase == PrepareStop && failure == "timeout")) {
             lease = {};
             d = selectDevice(objects, {});
         }
@@ -420,15 +528,28 @@ class HotspotSession : public QObject {
         selectedOwner = owner;
         available = active || d.usable();
         interfaceName = d.interface;
+        if ((phase == Idle || phase == Starting) && ours && d.active == lease.active &&
+            (state == 1 || state == 2) && !lease.upstreamStopRequested && lease.lostUpstream(objects)) {
+            // Revalidate ownership before stopping; never loop on denied authorization.
+            deadline.stop();
+            begin(PrepareStop);
+            failure = "upstream-changed";
+            refresh();
+            return;
+        }
         if (phase == Idle) {
+            watch();
             if (error == "unavailable" || error == "network-manager-error")
                 error.clear();
             emit changed();
             return;
         }
         if (phase == PrepareStop) {
-            if (active || (failure == "timeout" && ours && d.active == lease.active && state == 1))
+            if (active || (!failure.isEmpty() && ours && d.active == lease.active && state == 1)) {
+                if (failure == "upstream-changed")
+                    lease.upstreamStopRequested = true;
                 return deactivate();
+            }
             if (failure == "timeout" && d.path == lease.device && d.idle() && d.capable &&
                 !lease.previous.path().isEmpty())
                 return restore(objects);
@@ -520,7 +641,11 @@ bool WifiHotspot::busy() const { return m_session->busy(); }
 QString WifiHotspot::ssid() const { return m_session->ssid(); }
 QString WifiHotspot::error() const { return m_session->error; }
 QString WifiHotspot::interfaceName() const { return m_session->interfaceName; }
-void WifiHotspot::start(const QString &ssid, const QString &password) { m_session->start(ssid, password); }
+void WifiHotspot::start(const QString &ssid, const QString &password) { startConfigured(ssid, password, {}); }
+void WifiHotspot::startConfigured(const QString &ssid, const QString &password, const QVariantMap &options)
+{
+    m_session->start(ssid, password, options);
+}
 void WifiHotspot::stop() { m_session->stop(); }
 
 #include "wifi_hotspot.moc"

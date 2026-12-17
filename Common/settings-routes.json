@@ -273,6 +273,55 @@
       "aliases": []
     },
     {
+      "id": "network-internet.hotspot",
+      "title": "Hotspot",
+      "context": "HotspotPage",
+      "icon": "wifi_tethering",
+      "source": "HotspotPage.qml",
+      "path": [
+        "network-internet",
+        "hotspot"
+      ],
+      "aliases": [
+        "tethering",
+        "Wi-Fi sharing"
+      ]
+    },
+    {
+      "id": "network-internet.hotspot.settings",
+      "title": "Hotspot settings",
+      "context": "HotspotSettingsPage",
+      "icon": "settings",
+      "source": "HotspotSettingsPage.qml",
+      "path": [
+        "network-internet",
+        "hotspot",
+        "settings"
+      ],
+      "aliases": [
+        "SSID",
+        "WPA3",
+        "band",
+        "hidden network"
+      ]
+    },
+    {
+      "id": "apps.management",
+      "title": "App management",
+      "context": "AppManagementPage",
+      "icon": "apps",
+      "source": "AppManagementPage.qml",
+      "path": [
+        "apps",
+        "management"
+      ],
+      "aliases": [
+        "packages",
+        "dependencies",
+        "pacman"
+      ]
+    },
+    {
       "id": "devices",
       "title": "Connected devices",
       "context": "SettingsNavigation",
