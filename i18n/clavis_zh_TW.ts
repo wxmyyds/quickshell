@@ -15333,47 +15333,42 @@ Windows: </source>
 <context>
     <name>AppManagementPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="42"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="40"/>
         <source>Search apps and packages</source>
         <translation>搜尋應用程式和套件</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="53"/>
-        <source>Refresh</source>
-        <translation>重新整理</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="63"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="66"/>
         <source>Show dependencies</source>
         <translation>顯示相依套件</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="78"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="54"/>
         <source>App name</source>
         <translation>應用程式名稱</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="82"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="58"/>
         <source>Install time</source>
         <translation>安裝時間</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="86"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="62"/>
         <source>Package name</source>
         <translation>套件名稱</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="96"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="80"/>
         <source>Reading installed packages…</source>
         <translation>正在讀取已安裝的套件…</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="97"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="81"/>
         <source>No matching packages</source>
         <translation>沒有相符的套件</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="146"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="130"/>
         <source>Unknown</source>
         <translation>未知</translation>
     </message>

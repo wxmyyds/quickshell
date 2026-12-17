@@ -36,6 +36,13 @@ DesktopEntry desktopEntry(const QDir &root, const alpm_filelist_t *files)
             qWarning("%s: %s", file.constData(), error->message);
             continue;
         }
+        g_autofree char *type =
+            g_key_file_get_string(entry, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_TYPE, nullptr);
+        if (g_strcmp0(type, G_KEY_FILE_DESKTOP_TYPE_APPLICATION) != 0 ||
+            g_key_file_get_boolean(entry, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_HIDDEN, nullptr) ||
+            g_key_file_get_boolean(entry, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_NO_DISPLAY,
+                                   nullptr))
+            continue;
         const auto localized = [entry](const char *key) {
             g_autofree char *value =
                 g_key_file_get_locale_string(entry, G_KEY_FILE_DESKTOP_GROUP, key, nullptr, nullptr);
@@ -68,28 +75,26 @@ class Providers {
             candidates[static_cast<alpm_depend_t *>(node->data)->name].append(package);
     }
 
-    QString resolve(const alpm_depend_t *dependency, const QByteArray &requirement)
+    QStringList resolve(const alpm_depend_t *dependency, const QByteArray &requirement)
     {
         const auto known = resolved.constFind(requirement);
         if (known != resolved.cend())
             return *known;
-        QString name;
+        QStringList matches;
         // Let libalpm apply Arch version and versioned-provides rules to just this name's candidates.
         const auto options = candidates.value(dependency->name);
         for (auto *package : options) {
             alpm_list_t single{package, &single, nullptr};
-            if (alpm_find_satisfier(&single, requirement.constData())) {
-                name = QString::fromUtf8(alpm_pkg_get_name(package));
-                break;
-            }
+            if (alpm_find_satisfier(&single, requirement.constData()))
+                matches.append(QString::fromUtf8(alpm_pkg_get_name(package)));
         }
-        resolved.insert(requirement, name);
-        return name;
+        resolved.insert(requirement, matches);
+        return matches;
     }
 
   private:
     QHash<QByteArray, QList<alpm_pkg_t *>> candidates;
-    QHash<QByteArray, QString> resolved;
+    QHash<QByteArray, QStringList> resolved;
 };
 
 void collectPackages(Snapshot &snapshot, const QDir &root, const alpm_list_t *packages)
@@ -114,10 +119,11 @@ void collectPackages(Snapshot &snapshot, const QDir &root, const alpm_list_t *pa
         QVariantList dependencies;
         for (auto *dep = alpm_pkg_get_depends(package); dep; dep = dep->next) {
             const auto requirement = declaration(dep);
-            const auto target = providers.resolve(static_cast<alpm_depend_t *>(dep->data), requirement);
-            dependencies.append(
-                QVariantMap{{"requirement", QString::fromUtf8(requirement)}, {"packageName", target}});
-            if (!target.isEmpty()) {
+            const auto targets = providers.resolve(static_cast<alpm_depend_t *>(dep->data), requirement);
+            // The tree follows one edge per requirement. Like pacman, index every satisfier in reverse.
+            dependencies.append(QVariantMap{{"requirement", QString::fromUtf8(requirement)},
+                                            {"packageName", targets.value(0)}});
+            for (const auto &target : targets) {
                 auto &consumers = requiredBy[target];
                 // All requirements of one consumer are visited together, including aliases.
                 if (consumers.isEmpty() || consumers.constLast() != name)

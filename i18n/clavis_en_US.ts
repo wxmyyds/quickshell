@@ -15347,47 +15347,42 @@ Windows: </translation>
 <context>
     <name>AppManagementPage</name>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="42"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="40"/>
         <source>Search apps and packages</source>
         <translation>Search apps and packages</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="53"/>
-        <source>Refresh</source>
-        <translation>Refresh</translation>
-    </message>
-    <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="63"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="66"/>
         <source>Show dependencies</source>
         <translation>Show dependencies</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="78"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="54"/>
         <source>App name</source>
         <translation>App name</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="82"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="58"/>
         <source>Install time</source>
         <translation>Install time</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="86"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="62"/>
         <source>Package name</source>
         <translation>Package name</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="96"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="80"/>
         <source>Reading installed packages…</source>
         <translation>Reading installed packages…</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="97"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="81"/>
         <source>No matching packages</source>
         <translation>No matching packages</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="146"/>
+        <location filename="../Modules/ControlCenter/AppManagementPage.qml" line="130"/>
         <source>Unknown</source>
         <translation>Unknown</translation>
     </message>
