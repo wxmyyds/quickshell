@@ -8,8 +8,6 @@ Rectangle {
     property bool selected: false
     property bool highlighted: false
     property bool pressed: false
-    property bool grouped: false
-    property color groupColor: Appearance.colors.colSurfaceContainer
     readonly property real outside: Appearance.menu.outerRadius - Appearance.menu.itemOuterMargin
     readonly property real inside: selected ? Appearance.menu.selectedItemRadius : Appearance.menu.itemRadius
     topLeftRadius: first ? outside : inside
@@ -19,8 +17,7 @@ Rectangle {
     color: selected ? Appearance.menu.selectedContainerColor : pressed ? Appearance.menu.pressColor :
                                                                          highlighted
                                                                          ? Appearance.menu.hoverColor :
-                                                                           grouped ? groupColor :
-                                                                                     "transparent"
+                                                                           "transparent"
     Behavior on color {
         ColorAnimation {
             duration: Appearance.animation.expressiveFastEffects.duration

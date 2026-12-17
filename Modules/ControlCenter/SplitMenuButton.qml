@@ -21,7 +21,7 @@ Item {
     readonly property int gap: 2
     readonly property int menuMargin: 12
     readonly property int menuVerticalGap: 6
-    readonly property int menuGroupGap: Metrics.spacingS
+    readonly property int menuItemGap: Metrics.spacingXXS
     readonly property int leadingLeftPadding: 10
     readonly property int leadingRightPadding: 8
     readonly property int trailingWidth: 34
@@ -47,12 +47,9 @@ Item {
                                       updatePopupGeometry()
     onMenuPreferredWidthChanged: if (optionsPopup.visible)
                                      updatePopupGeometry()
-    readonly property real menuPreferredHeight: {
-        let height = Appearance.menu.itemOuterMargin * 2;
-        for (const item of model)
-            height += Appearance.menu.itemMinHeight + (item.separatorBefore ? menuGroupGap : 0);
-        return Math.max(Appearance.menu.itemMinHeight + Appearance.menu.itemOuterMargin * 2, height);
-    }
+    readonly property real menuPreferredHeight: Appearance.menu.itemOuterMargin * 2 + model.length
+                                                * Appearance.menu.itemMinHeight + Math.max(0, model.length
+                                                                                           - 1) * menuItemGap
 
     signal valueSelected(string value)
     signal toggleSelected(string value, bool checked)
@@ -409,7 +406,7 @@ Item {
             id: menuList
 
             clip: true
-            spacing: 0
+            spacing: root.menuItemGap
             boundsBehavior: Flickable.StopAtBounds
             model: root.model
             interactive: contentHeight > height
@@ -424,18 +421,34 @@ Item {
                 property bool checkable: !!modelData.checkable
                 property bool selected: !checkable && root.currentValue === modelData.value
                 property bool checked: checkable ? !!modelData.checked : selected
-                property bool separated: !!modelData.separatorBefore
+                property bool startsGroup: option.index === 0 || !!modelData.separatorBefore
+                readonly property int groupSize: {
+                    let count = 1;
+                    for (let next = option.index + 1; next < root.model.length; ++next) {
+                        if (!!root.model[next].separatorBefore)
+                            break;
+                        ++count;
+                    }
+                    return count;
+                }
+                readonly property real groupHeight: groupSize * Appearance.menu.itemMinHeight + (groupSize
+                                                                                                 - 1) * root.menuItemGap
                 required property int index
                 width: ListView.view.width
-                height: Appearance.menu.itemMinHeight + (separated ? root.menuGroupGap : 0)
+                height: Appearance.menu.itemMinHeight
+
+                Rectangle {
+                    visible: option.startsGroup
+                    width: parent.width
+                    height: option.groupHeight
+                    radius: Appearance.menu.outerRadius
+                    color: Appearance.colors.colSurfaceContainer
+                }
 
                 MenuRowSurface {
                     anchors.fill: parent
-                    anchors.topMargin: option.separated ? root.menuGroupGap : 0
-                    first: option.index === 0 || option.separated
-                    last: option.index === menuList.count - 1 || !!root.model[option.index + 1]
-                          ?.separatorBefore
-                    grouped: true
+                    first: true
+                    last: true
                     selected: option.selected || (option.checkable && option.checked)
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
@@ -443,10 +456,10 @@ Item {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
-                        spacing: option.checked ? Appearance.menu.iconTextSpacing : 0
+                        spacing: Appearance.menu.iconTextSpacing
 
                         MaterialSymbol {
-                            Layout.preferredWidth: option.checked ? Appearance.menu.iconSize : 0
+                            Layout.preferredWidth: Appearance.menu.iconSize
                             Layout.preferredHeight: Appearance.menu.iconSize
                             text: option.checked ? "check" : ""
                             iconSize: 20
