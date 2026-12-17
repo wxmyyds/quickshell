@@ -48,11 +48,7 @@ Item {
                                       updatePopupGeometry()
     onMenuPreferredWidthChanged: if (optionsPopup.visible)
                                      updatePopupGeometry()
-    readonly property real menuPreferredHeight: Appearance.menu.itemOuterMargin * 2 + model.length
-                                                * Appearance.menu.itemMinHeight + Math.max(0, model.length
-                                                                                           - 1) * (groupedItems
-                                                                                                   ? menuItemGap :
-                                                                                                     0)
+    readonly property real menuPreferredHeight: backdrop.implicitHeight
 
     signal valueSelected(string value)
     signal toggleSelected(string value, bool checked)
@@ -401,8 +397,15 @@ Item {
             }
         }
 
-        background: MenuSurface {
-            color: root.menuSurfaceColor
+        background: MenuBackdrop {
+            id: backdrop
+            model: root.model
+            rowHeight: Appearance.menu.itemMinHeight
+            padding: optionsPopup.padding
+            gap: root.groupedItems ? root.menuItemGap : 0
+            surface: MenuSurface {
+                color: root.menuSurfaceColor
+            }
         }
 
         contentItem: StyledListView {
