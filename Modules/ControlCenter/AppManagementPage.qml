@@ -11,6 +11,7 @@ import "../../Common/functions/PackageBrowser.js" as Browser
 Item {
     id: root
     property string sortBy: "name"
+    property bool includeDependencies: true
     property var selected: null
     readonly property string subpageTitle: selected?.name || selected?.packageName || ""
     readonly property Item searchLeaf: selected ? detail : list
@@ -33,38 +34,27 @@ Item {
         anchors.fill: parent
         visible: !root.selected
         spacing: Metrics.spacingM
-        RowLayout {
+        SettingsSearchBar {
+            id: search
             Layout.fillWidth: true
-            SettingsInlineField {
-                id: search
-                Layout.fillWidth: true
-                horizontalAlignment: TextInput.AlignLeft
-                placeholderText: qsTr("Search apps and packages")
-                Accessible.name: placeholderText
-                leftPadding: Metrics.spacingL
-                background: Rectangle {
-                    radius: height / 2
-                    color: Appearance.colors.colSurfaceContainerHigh
-                    border.width: search.activeFocus ? 2 : 0
-                    border.color: Appearance.colors.colPrimary
-                }
-            }
-            ActionButton {
-                text: qsTr("Refresh")
-                iconName: "refresh"
-                enabled: !catalog.loading
-                onClicked: catalog.refresh()
-            }
+            placeholder: qsTr("Search apps and packages")
+            onValueChanged: list.positionViewAtBeginning()
         }
         RowLayout {
             Layout.fillWidth: true
-            ActionButton {
-                id: include
-                text: qsTr("Show dependencies")
-                checkable: true
-                checked: true
-                filled: checked
-                iconName: checked ? "check" : "filter_list"
+            SplitMenuButton {
+                leadingIcon: "filter_list"
+                currentValue: "dependencies"
+                menuMinimumWidth: 280
+                model: [
+                    {
+                        value: "dependencies",
+                        label: qsTr("Show dependencies"),
+                        checkable: true,
+                        checked: root.includeDependencies
+                    }
+                ]
+                onToggleSelected: (value, checked) => root.includeDependencies = checked
             }
             Item {
                 Layout.fillWidth: true
@@ -72,6 +62,7 @@ Item {
             SplitMenuButton {
                 leadingIcon: "sort"
                 currentValue: root.sortBy
+                menuMinimumWidth: 280
                 model: [
                     {
                         value: "name",
@@ -104,7 +95,7 @@ Item {
             reuseItems: true
             spacing: Appearance.list.gap
             animateAppearance: false
-            model: Browser.filter(root.ordered, include.checked, search.text)
+            model: Browser.filter(root.ordered, root.includeDependencies, search.value)
             onModelChanged: positionViewAtBeginning()
             delegate: SettingsLink {
                 id: row

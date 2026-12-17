@@ -51,6 +51,7 @@ Item {
                                                          + Appearance.menu.itemOuterMargin * 2)
 
     signal valueSelected(string value)
+    signal toggleSelected(string value, bool checked)
 
     function labelFor(value) {
         for (let i = 0; i < model.length; i += 1) {
@@ -73,12 +74,16 @@ Item {
         const minX = root.menuMargin;
         const maxX = Math.max(minX, parentItem.width - root.menuMargin - root.menuPreferredWidth);
         const below = root.mapToItem(parentItem, 0, root.height + root.menuVerticalGap).y;
-        const minY = root.menuMargin;
-        const availableBelow = parentItem.height - root.menuMargin - below;
-        const nextHeight = Math.min(root.menuPreferredHeight, Math.max(96, availableBelow));
-        const maxY = Math.max(minY, parentItem.height - root.menuMargin - nextHeight);
+        const above = root.mapToItem(parentItem, 0, 0).y - root.menuVerticalGap;
+        const availableBelow = Math.max(0, parentItem.height - root.menuMargin - below);
+        const availableAbove = Math.max(0, above - root.menuMargin);
+        const openAbove = root.menuPreferredHeight > availableBelow && availableAbove > availableBelow;
+        const available = openAbove ? availableAbove : availableBelow;
+        const nextHeight = Math.min(root.menuPreferredHeight, available);
+        const nextY = openAbove ? above - nextHeight : below;
+        const maxY = Math.max(root.menuMargin, parentItem.height - root.menuMargin - nextHeight);
         root.popupX = root.clamp(origin.x, minX, maxX);
-        root.popupY = root.clamp(below, minY, maxY);
+        root.popupY = root.clamp(nextY, root.menuMargin, maxY);
         root.popupHeight = nextHeight;
         return true;
     }
@@ -413,7 +418,9 @@ Item {
                 id: option
 
                 required property var modelData
-                property bool selected: root.currentValue === modelData.value
+                property bool checkable: !!modelData.checkable
+                property bool selected: !checkable && root.currentValue === modelData.value
+                property bool checked: checkable ? !!modelData.checked : selected
                 required property int index
                 width: ListView.view.width
                 height: Appearance.menu.itemMinHeight
@@ -422,7 +429,7 @@ Item {
                     anchors.fill: parent
                     first: option.index === 0
                     last: option.index === menuList.count - 1
-                    selected: option.selected
+                    selected: option.selected || (option.checkable && option.checked)
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
                     RowLayout {
@@ -434,7 +441,7 @@ Item {
                         MaterialSymbol {
                             Layout.preferredWidth: Appearance.menu.iconSize
                             Layout.preferredHeight: Appearance.menu.iconSize
-                            text: option.selected ? "check" : ""
+                            text: option.checked ? "check" : ""
                             iconSize: 20
                             color: Appearance.menu.selectedContentColor
                         }
@@ -442,11 +449,12 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: option.modelData.label
-                            color: option.selected ? Appearance.menu.selectedContentColor :
-                                                     Appearance.m3colors.m3onSurface
+                            color: option.checked ? Appearance.menu.selectedContentColor :
+                                                    Appearance.m3colors.m3onSurface
                             font.family: Fonts.ui
                             font.pixelSize: 14
-                            font.weight: option.selected ? Font.Medium : Font.Normal
+                            font.weight: option.selected || (option.checkable && option.checked)
+                                         ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -460,7 +468,10 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        root.valueSelected(option.modelData.value);
+                        if (option.checkable)
+                            root.toggleSelected(option.modelData.value, !option.checked);
+                        else
+                            root.valueSelected(option.modelData.value);
                         optionsPopup.close();
                     }
                 }
