@@ -15,7 +15,7 @@ SettingsListGroup {
         id: rows
         Layout.fillWidth: true
         Layout.preferredHeight: implicitHeight
-        spacing: Appearance.list.gap
+        spacing: Metrics.spacingXXS
         width: parent.width
         Repeater {
             model: root.roles

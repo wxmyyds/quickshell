@@ -21,6 +21,7 @@ Item {
     readonly property int gap: 2
     readonly property int menuMargin: 12
     readonly property int menuVerticalGap: 6
+    readonly property int menuGroupGap: Metrics.spacingS
     readonly property int leadingLeftPadding: 10
     readonly property int leadingRightPadding: 8
     readonly property int trailingWidth: 34
@@ -33,6 +34,7 @@ Item {
     property real popupY: 0
     property real popupHeight: menuPreferredHeight
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
+    readonly property real menuAvailableHeight: Math.max(0, (popupParentItem?.height ?? 0) - menuMargin * 2)
     property var registeredPopupWindow: null
     readonly property real menuPreferredWidth: Math.min(menuMaximumWidth, Math.max(0, (popupParentItem?.width
                                                                                        ?? menuMaximumWidth)
@@ -45,10 +47,12 @@ Item {
                                       updatePopupGeometry()
     onMenuPreferredWidthChanged: if (optionsPopup.visible)
                                      updatePopupGeometry()
-    readonly property real menuPreferredHeight: Math.max(Appearance.menu.itemMinHeight
-                                                         + Appearance.menu.itemOuterMargin * 2, model.length
-                                                         * Appearance.menu.itemMinHeight
-                                                         + Appearance.menu.itemOuterMargin * 2)
+    readonly property real menuPreferredHeight: {
+        let height = Appearance.menu.itemOuterMargin * 2;
+        for (const item of model)
+            height += Appearance.menu.itemMinHeight + (item.separatorBefore ? menuGroupGap : 0);
+        return Math.max(Appearance.menu.itemMinHeight + Appearance.menu.itemOuterMargin * 2, height);
+    }
 
     signal valueSelected(string value)
     signal toggleSelected(string value, bool checked)
@@ -78,12 +82,11 @@ Item {
         const availableBelow = Math.max(0, parentItem.height - root.menuMargin - below);
         const availableAbove = Math.max(0, above - root.menuMargin);
         const openAbove = root.menuPreferredHeight > availableBelow && availableAbove > availableBelow;
-        const available = openAbove ? availableAbove : availableBelow;
-        const nextHeight = Math.min(root.menuPreferredHeight, available);
-        const nextY = openAbove ? above - nextHeight : below;
+        const nextHeight = Math.min(root.menuPreferredHeight, root.menuAvailableHeight);
+        const preferredY = openAbove ? above - nextHeight : below;
         const maxY = Math.max(root.menuMargin, parentItem.height - root.menuMargin - nextHeight);
         root.popupX = root.clamp(origin.x, minX, maxX);
-        root.popupY = root.clamp(nextY, root.menuMargin, maxY);
+        root.popupY = root.clamp(preferredY, root.menuMargin, maxY);
         root.popupHeight = nextHeight;
         return true;
     }
@@ -412,7 +415,7 @@ Item {
             interactive: contentHeight > height
             animateAppearance: false
             animateMovement: false
-            showVerticalScrollBar: root.menuPreferredHeight > optionsPopup.height
+            showVerticalScrollBar: root.menuPreferredHeight > root.menuAvailableHeight
 
             delegate: Item {
                 id: option
@@ -421,14 +424,17 @@ Item {
                 property bool checkable: !!modelData.checkable
                 property bool selected: !checkable && root.currentValue === modelData.value
                 property bool checked: checkable ? !!modelData.checked : selected
+                property bool separated: !!modelData.separatorBefore
                 required property int index
                 width: ListView.view.width
-                height: Appearance.menu.itemMinHeight
+                height: Appearance.menu.itemMinHeight + (separated ? root.menuGroupGap : 0)
 
                 MenuRowSurface {
                     anchors.fill: parent
-                    first: option.index === 0
-                    last: option.index === menuList.count - 1
+                    anchors.topMargin: option.separated ? root.menuGroupGap : 0
+                    first: option.index === 0 || option.separated
+                    last: option.index === menuList.count - 1 || !!root.model[option.index + 1]
+                          ?.separatorBefore
                     selected: option.selected || (option.checkable && option.checked)
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
@@ -436,7 +442,7 @@ Item {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
-                        spacing: Appearance.menu.iconTextSpacing
+                        spacing: option.checked ? Appearance.menu.iconTextSpacing : 0
 
                         MaterialSymbol {
                             Layout.preferredWidth: option.checked ? Appearance.menu.iconSize : 0

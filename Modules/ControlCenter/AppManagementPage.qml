@@ -42,27 +42,12 @@ Item {
         }
         RowLayout {
             Layout.fillWidth: true
-            SplitMenuButton {
-                leadingIcon: "filter_list"
-                currentValue: "dependencies"
-                menuMinimumWidth: 280
-                model: [
-                    {
-                        value: "dependencies",
-                        label: qsTr("Show dependencies"),
-                        checkable: true,
-                        checked: root.includeDependencies
-                    }
-                ]
-                onToggleSelected: (value, checked) => root.includeDependencies = checked
-            }
             Item {
                 Layout.fillWidth: true
             }
             SplitMenuButton {
                 leadingIcon: "sort"
                 currentValue: root.sortBy
-                menuMinimumWidth: 280
                 model: [
                     {
                         value: "name",
@@ -75,9 +60,17 @@ Item {
                     {
                         value: "package",
                         label: qsTr("Package name")
+                    },
+                    {
+                        value: "dependencies",
+                        label: qsTr("Show dependencies"),
+                        checkable: true,
+                        checked: root.includeDependencies,
+                        separatorBefore: true
                     }
                 ]
                 onValueSelected: value => root.sortBy = value
+                onToggleSelected: (value, checked) => root.includeDependencies = checked
             }
         }
         InlineStatusBanner {
