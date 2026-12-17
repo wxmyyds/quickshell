@@ -18,6 +18,7 @@ Item {
     property int menuMinimumWidth: Appearance.menu.minimumWidth
     property int menuMaximumWidth: Appearance.menu.maximumWidth
     property string leadingIcon: ""
+    property bool groupedItems: false
     readonly property int gap: 2
     readonly property int menuMargin: 12
     readonly property int menuVerticalGap: 6
@@ -49,7 +50,9 @@ Item {
                                      updatePopupGeometry()
     readonly property real menuPreferredHeight: Appearance.menu.itemOuterMargin * 2 + model.length
                                                 * Appearance.menu.itemMinHeight + Math.max(0, model.length
-                                                                                           - 1) * menuItemGap
+                                                                                           - 1) * (groupedItems
+                                                                                                   ? menuItemGap :
+                                                                                                     0)
 
     signal valueSelected(string value)
     signal toggleSelected(string value, bool checked)
@@ -406,7 +409,7 @@ Item {
             id: menuList
 
             clip: true
-            spacing: root.menuItemGap
+            spacing: root.groupedItems ? root.menuItemGap : 0
             boundsBehavior: Flickable.StopAtBounds
             model: root.model
             interactive: contentHeight > height
@@ -427,8 +430,9 @@ Item {
 
                 MenuRowSurface {
                     anchors.fill: parent
-                    first: true
-                    last: true
+                    first: root.groupedItems || option.index === 0 || !!option.modelData.separatorBefore
+                    last: root.groupedItems || option.index === menuList.count - 1 || !
+                          !root.model[option.index + 1]?.separatorBefore
                     selected: option.selected || (option.checkable && option.checked)
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
