@@ -439,7 +439,7 @@ Item {
                         spacing: Appearance.menu.iconTextSpacing
 
                         MaterialSymbol {
-                            Layout.preferredWidth: Appearance.menu.iconSize
+                            Layout.preferredWidth: option.checked ? Appearance.menu.iconSize : 0
                             Layout.preferredHeight: Appearance.menu.iconSize
                             text: option.checked ? "check" : ""
                             iconSize: 20
