@@ -244,7 +244,11 @@ endforeach()
 qt_add_executable(wifi_hotspot_tests wifi_hotspot_test.cpp)
 target_include_directories(wifi_hotspot_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
 target_link_libraries(wifi_hotspot_tests PRIVATE ClavisRuntime Qt6::Qml Qt6::DBus Qt6::Test)
-add_test(NAME wifi_hotspot_tests COMMAND wifi_hotspot_tests)
+find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
+# Set both bus addresses before Qt or libdbus can cache their default connections.
+add_test(NAME wifi_hotspot_tests COMMAND ${DBUS_RUN_SESSION} -- ${BASH_EXECUTABLE} -c
+    [=[export DBUS_SYSTEM_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"; exec "$1"]=]
+    clavis-hotspot-test $<TARGET_FILE:wifi_hotspot_tests>)
 set_tests_properties(wifi_hotspot_tests PROPERTIES LABELS slow TIMEOUT 90)
 
 # Group by execution cost, not by framework or test pyramid level.

@@ -4,7 +4,8 @@
 #include <QDBusMessage>
 #include <QDBusMetaType>
 #include <QDBusVirtualObject>
-#include <QProcess>
+#include <QDBusConnectionInterface>
+#include <QDBusPendingCallWatcher>
 #include <QSignalSpy>
 #include <QTest>
 #include <memory>
@@ -136,7 +137,6 @@ class Network : public QDBusVirtualObject {
 
 class WifiHotspotTest : public QObject {
     Q_OBJECT
-    QProcess daemon;
     std::unique_ptr<Network> network;
 
   private slots:
@@ -144,24 +144,44 @@ class WifiHotspotTest : public QObject {
     {
         qDBusRegisterMetaType<Settings>();
         qDBusRegisterMetaType<Objects>();
-        daemon.start("dbus-daemon", {"--session", "--nofork", "--print-address=1"});
-        QVERIFY(daemon.waitForReadyRead());
-        const auto address = daemon.readLine().trimmed();
+        const auto address = qgetenv("DBUS_SYSTEM_BUS_ADDRESS");
         QVERIFY(address.startsWith("unix:"));
-        QVERIFY(qputenv("DBUS_SYSTEM_BUS_ADDRESS", address));
+        QCOMPARE(address, qgetenv("DBUS_SESSION_BUS_ADDRESS"));
         network =
             std::make_unique<Network>(QDBusConnection::connectToBus(QString::fromUtf8(address), "fake"));
         QVERIFY(
             network->bus.registerVirtualObject("/org/freedesktop", network.get(), QDBusConnection::SubPath));
         QVERIFY(network->bus.registerService(nm));
+        const auto client = QDBusConnection::systemBus();
+        QVERIFY2(client.isConnected(), qPrintable(client.lastError().message()));
+        QCOMPARE(client.interface()->serviceOwner(nm).value(), network->bus.baseService());
+        network->reset();
+        const auto query = QDBusMessage::createMethodCall(
+            nm, "/org/freedesktop", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects");
+        QDBusPendingCallWatcher probe(client.asyncCall(query));
+        QTRY_VERIFY(probe.isFinished());
+        QVERIFY2(!probe.isError(), qPrintable(probe.error().message()));
+        QCOMPARE(probe.reply().service(), network->bus.baseService());
+        QCOMPARE(probe.reply().signature(), QString("a{oa{sa{sv}}}"));
+        const auto objects = qdbus_cast<Objects>(probe.reply().arguments().first());
+        QCOMPARE(
+            objects.value(Path(device)).value(nm + ".Device").value("ActiveConnection").value<Path>().path(),
+            station);
+        QCOMPARE(objects.value(Path(station))
+                     .value(nm + ".Connection.Active")
+                     .value("Connection")
+                     .value<Path>()
+                     .path(),
+                 home);
+        QCOMPARE(
+            objects.value(Path(device)).value(nm + ".Device.Wireless").value("WirelessCapabilities").toUInt(),
+            0x68u);
     }
 
     void cleanupTestCase()
     {
         network.reset();
         QDBusConnection::disconnectFromBus("fake");
-        daemon.terminate();
-        daemon.waitForFinished();
     }
 
     void init() { network->reset(); }
@@ -171,7 +191,7 @@ class WifiHotspotTest : public QObject {
         WifiHotspot page;
         QVERIFY(!page.monitoring());
         page.setMonitoring(true);
-        QTRY_VERIFY(page.available());
+        QTRY_VERIFY2(page.available(), qPrintable(page.error()));
         for (const auto &name : QStringList{"", QString(11, QChar(0x754c))}) {
             page.start(name, "testpass");
             QCOMPARE(page.error(), QString("invalid-ssid"));
