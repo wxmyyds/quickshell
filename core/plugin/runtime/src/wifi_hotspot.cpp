@@ -347,24 +347,35 @@ class HotspotSession : public QObject {
 
     template <typename Callback> void snapshot(Callback callback)
     {
-        auto request = QDBusMessage::createMethodCall(nm, "/org/freedesktop", manager, "GetManagedObjects");
-        request.setAutoStartService(false);
+        // QDBusMessage::service() is empty for replies. Resolve the unique owner
+        // first and pin the snapshot and all subsequent actions to that peer.
+        auto lookup = QDBusMessage::createMethodCall("org.freedesktop.DBus", "/org/freedesktop/DBus",
+                                                     "org.freedesktop.DBus", "GetNameOwner");
+        lookup << nm;
         dirty = false;
-        send(request, 5000, [this, callback](const QDBusMessage &reply) {
-            if (reply.type() != QDBusMessage::ReplyMessage || reply.signature() != "a{oa{sa{sv}}}" ||
-                !reply.service().startsWith(':')) {
-                available = active = false;
-                interfaceName.clear();
-                return finish(diagnostic(reply, "network-manager-error"));
-            }
-            const auto objects = qdbus_cast<Objects>(reply.arguments().first());
-            if (!objects.value(Path(root)).contains(nm)) {
-                available = active = false;
-                interfaceName.clear();
-                return finish("network-manager-error");
-            }
-            callback(objects, reply.service());
+        send(lookup, 5000, [this, callback](const QDBusMessage &result) {
+            const auto owner = result.arguments().value(0).toString();
+            if (result.type() != QDBusMessage::ReplyMessage || result.signature() != "s" ||
+                !owner.startsWith(':'))
+                return snapshotFailed(result);
+            auto request =
+                QDBusMessage::createMethodCall(owner, "/org/freedesktop", manager, "GetManagedObjects");
+            send(request, 5000, [this, callback, owner](const QDBusMessage &reply) {
+                if (reply.type() != QDBusMessage::ReplyMessage || reply.signature() != "a{oa{sa{sv}}}")
+                    return snapshotFailed(reply);
+                const auto objects = qdbus_cast<Objects>(reply.arguments().first());
+                if (!objects.value(Path(root)).contains(nm))
+                    return snapshotFailed(reply);
+                callback(objects, owner);
+            });
         });
+    }
+
+    void snapshotFailed(const QDBusMessage &reply)
+    {
+        available = active = false;
+        interfaceName.clear();
+        finish(diagnostic(reply, "network-manager-error"));
     }
 
     void refresh()

@@ -154,14 +154,16 @@ class WifiHotspotTest : public QObject {
         QVERIFY(network->bus.registerService(nm));
         const auto client = QDBusConnection::systemBus();
         QVERIFY2(client.isConnected(), qPrintable(client.lastError().message()));
-        QCOMPARE(client.interface()->serviceOwner(nm).value(), network->bus.baseService());
+        const auto owner = client.interface()->serviceOwner(nm);
+        QVERIFY2(owner.isValid(), qPrintable(owner.error().message()));
+        QCOMPARE(owner.value(), network->bus.baseService());
         network->reset();
         const auto query = QDBusMessage::createMethodCall(
-            nm, "/org/freedesktop", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects");
+            owner.value(), "/org/freedesktop", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects");
         QDBusPendingCallWatcher probe(client.asyncCall(query));
         QTRY_VERIFY(probe.isFinished());
         QVERIFY2(!probe.isError(), qPrintable(probe.error().message()));
-        QCOMPARE(probe.reply().service(), network->bus.baseService());
+        QCOMPARE(client.interface()->serviceOwner(nm).value(), owner.value());
         QCOMPARE(probe.reply().signature(), QString("a{oa{sa{sv}}}"));
         const auto objects = qdbus_cast<Objects>(probe.reply().arguments().first());
         QCOMPARE(
