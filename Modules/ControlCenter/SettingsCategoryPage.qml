@@ -229,47 +229,58 @@ Item {
         id: list
         anchors.fill: parent
         hubPage: true
-        Repeater {
-            model: root.groups
-            delegate: SettingsListGroup {
-                id: group
-                required property var modelData
-                title: modelData.title === SpotlightCatalog.title(root.category) ? "" : modelData.title
-                Repeater {
-                    model: group.modelData.rows
-                    delegate: SettingsLink {
-                        required property var modelData
-                        readonly property var entry: modelData.route ? SpotlightCatalog.setting(
-                                                                           modelData.route) : null
-                        title: modelData.title || entry?.title || ""
-                        iconName: modelData.icon || entry?.icon || ""
-                        supportingText: modelData.description || ""
-                        enabled: !!entry && SpotlightCatalog.available(entry)
-                        stateText: enabled ? root.detail(modelData.route) : qsTr("Currently unavailable")
-                        onClicked: root.navigateRequested(modelData.route)
-                    }
-                }
-                Loader {
-                    Layout.fillWidth: true
-                    active: !!group.modelData.personalization
-                    visible: active
-                    sourceComponent: SettingsChoice {
-                        id: lockStyle
-                        SettingsSearchAnchor {
-                            target: lockStyle
-                            declaration:
-                                '{"id":"theme.section.lock-screen","route":"display","title":"Lock screen style","context":"ThemePage","icon":"palette","aliases":[]}'
+        Column {
+            Layout.fillWidth: true
+            spacing: Metrics.spacingL
+            Repeater {
+                model: root.groups
+                delegate: SettingsListGroup {
+                    id: group
+                    required property var modelData
+                    width: parent.width
+                    title: modelData.title === SpotlightCatalog.title(root.category) ? "" : modelData.title
+                    Column {
+                        Layout.fillWidth: true
+                        width: parent.width
+                        Repeater {
+                            model: group.modelData.rows
+                            delegate: SettingsLink {
+                                required property var modelData
+                                width: parent.width
+                                readonly property var entry: modelData.route ? SpotlightCatalog.setting(
+                                                                                   modelData.route) : null
+                                title: modelData.title || entry?.title || ""
+                                iconName: modelData.icon || entry?.icon || ""
+                                supportingText: modelData.description || ""
+                                enabled: !!entry && SpotlightCatalog.available(entry)
+                                stateText: enabled ? root.detail(modelData.route) : qsTr(
+                                                         "Currently unavailable")
+                                onClicked: root.navigateRequested(modelData.route)
+                            }
                         }
+                    }
+                    Loader {
+                        Layout.fillWidth: true
+                        active: !!group.modelData.personalization
+                        visible: active
+                        sourceComponent: SettingsChoice {
+                            id: lockStyle
+                            SettingsSearchAnchor {
+                                target: lockStyle
+                                declaration:
+                                    '{"id":"theme.section.lock-screen","route":"display","title":"Lock screen style","context":"ThemePage","icon":"palette","aliases":[]}'
+                            }
 
-                        title: qsTranslate("ThemePage", "Lock screen style")
-                        options: PersonalizationConfig.lockScreenStyles.map(style => ({
-                            value: style.value,
-                            label: style.value === "default" ? qsTranslate("ThemePage", "Default") :
-                                                               style.value === "caelestia" ? "Caelestia" :
-                                                                                             style.label
-                        }))
-                        value: PersonalizationConfig.lockScreenStyle
-                        onAccepted: value => PersonalizationConfig.setLockScreenStyle(value)
+                            title: qsTranslate("ThemePage", "Lock screen style")
+                            options: PersonalizationConfig.lockScreenStyles.map(style => ({
+                                value: style.value,
+                                label: style.value === "default" ? qsTranslate("ThemePage", "Default") :
+                                                                   style.value === "caelestia" ? "Caelestia" :
+                                                                                                 style.label
+                            }))
+                            value: PersonalizationConfig.lockScreenStyle
+                            onAccepted: value => PersonalizationConfig.setLockScreenStyle(value)
+                        }
                     }
                 }
             }
