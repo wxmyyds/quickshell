@@ -241,6 +241,7 @@ Item {
                     title: modelData.title === SpotlightCatalog.title(root.category) ? "" : modelData.title
                     Column {
                         Layout.fillWidth: true
+                        spacing: Appearance.list.gap
                         width: parent.width
                         Repeater {
                             model: group.modelData.rows
