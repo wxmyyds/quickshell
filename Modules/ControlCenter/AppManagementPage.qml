@@ -47,7 +47,6 @@ Item {
             }
             SplitMenuButton {
                 leadingIcon: "sort"
-                groupedItems: true
                 currentValue: root.sortBy
                 model: [
                     {

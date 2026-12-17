@@ -18,11 +18,9 @@ Item {
     property int menuMinimumWidth: Appearance.menu.minimumWidth
     property int menuMaximumWidth: Appearance.menu.maximumWidth
     property string leadingIcon: ""
-    property bool groupedItems: false
     readonly property int gap: 2
     readonly property int menuMargin: 12
     readonly property int menuVerticalGap: 6
-    readonly property int menuItemGap: Metrics.spacingXXS
     readonly property int leadingLeftPadding: 10
     readonly property int leadingRightPadding: 8
     readonly property int trailingWidth: 34
@@ -37,17 +35,11 @@ Item {
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
     readonly property real menuAvailableHeight: Math.max(0, (popupParentItem?.height ?? 0) - menuMargin * 2)
     property var registeredPopupWindow: null
-    readonly property real menuPreferredWidth: Math.min(menuMaximumWidth, Math.max(0, (popupParentItem?.width
-                                                                                       ?? menuMaximumWidth)
-                                                                                   - menuMargin * 2), Math.max(
-                                                            menuMinimumWidth, menuLabelMetrics.preferredWidth(
-                                                                model.map(item => item.label || item.value
-                                                                                  || ""), Appearance.menu.iconSize
-                                                                + Appearance.menu.iconTextSpacing)))
+    property real popupWidth: 0
+    onModelChanged: if (optionsPopup.visible)
+                        updatePopupGeometry()
     onMenuPreferredHeightChanged: if (optionsPopup.visible)
                                       updatePopupGeometry()
-    onMenuPreferredWidthChanged: if (optionsPopup.visible)
-                                     updatePopupGeometry()
     readonly property real menuPreferredHeight: backdrop.implicitHeight
 
     signal valueSelected(string value)
@@ -70,9 +62,14 @@ Item {
         if (!parentItem || root.width <= 0 || root.height <= 0)
             return false;
 
-        const origin = root.mapToItem(parentItem, root.width - root.menuPreferredWidth, 0);
+        const labels = root.model.map(item => item.label || item.value || "");
+        const leading = Appearance.menu.iconSize + Appearance.menu.iconTextSpacing;
+        const measured = menuLabelMetrics.preferredWidth(labels, leading);
+        root.popupWidth = Math.min(root.menuMaximumWidth, Math.max(0, parentItem.width - 2 * root.menuMargin), Math.max(
+                                       root.menuMinimumWidth, measured));
+        const origin = root.mapToItem(parentItem, root.width - root.popupWidth, 0);
         const minX = root.menuMargin;
-        const maxX = Math.max(minX, parentItem.width - root.menuMargin - root.menuPreferredWidth);
+        const maxX = Math.max(minX, parentItem.width - root.menuMargin - root.popupWidth);
         const below = root.mapToItem(parentItem, 0, root.height + root.menuVerticalGap).y;
         const above = root.mapToItem(parentItem, 0, 0).y - root.menuVerticalGap;
         const availableBelow = Math.max(0, parentItem.height - root.menuMargin - below);
@@ -344,7 +341,7 @@ Item {
         parent: root.popupParentItem
         x: root.popupX
         y: root.popupY
-        width: root.menuPreferredWidth
+        width: root.popupWidth
         height: root.popupHeight
         // Popup's right edge is pinned to the button's right edge and it opens
         // below, so the scale expands from the button's bottom-right corner.
@@ -402,7 +399,10 @@ Item {
             model: root.model
             rowHeight: Appearance.menu.itemMinHeight
             padding: optionsPopup.padding
-            gap: root.groupedItems ? root.menuItemGap : 0
+            innerPadding: padding
+            gap: Metrics.spacingXXS
+            shadowExtent: Appearance.menu.shadowBlur * 2
+            scrollOffset: menuList.contentY - menuList.originY
             surface: MenuSurface {
                 color: root.menuSurfaceColor
             }
@@ -412,7 +412,7 @@ Item {
             id: menuList
 
             clip: true
-            spacing: root.groupedItems ? root.menuItemGap : 0
+            spacing: 0
             boundsBehavior: Flickable.StopAtBounds
             model: root.model
             interactive: contentHeight > height
@@ -428,28 +428,32 @@ Item {
                 property bool selected: !checkable && root.currentValue === modelData.value
                 property bool checked: checkable ? !!modelData.checked : selected
                 required property int index
+                readonly property real gapBefore: index > 0 && backdrop.startsGroup(index)
+                                                  ? backdrop.sectionSpacing : 0
                 width: ListView.view.width
-                height: Appearance.menu.itemMinHeight
+                height: backdrop.rowHeight + gapBefore
 
                 MenuRowSurface {
+                    id: rowSurface
                     anchors.fill: parent
-                    first: root.groupedItems || option.index === 0 || !!option.modelData.separatorBefore
-                    last: root.groupedItems || option.index === menuList.count - 1 || !
-                          !root.model[option.index + 1]?.separatorBefore
-                    selected: option.selected || (option.checkable && option.checked)
+                    anchors.topMargin: option.gapBefore
+                    first: backdrop.startsGroup(option.index)
+                    last: option.index === menuList.count - 1 || backdrop.startsGroup(option.index + 1)
+                    selected: option.checked
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
+                        anchors.leftMargin: Appearance.menu.itemHorizontalPadding
+                        anchors.rightMargin: Appearance.menu.itemHorizontalPadding
                         spacing: Appearance.menu.iconTextSpacing
 
                         MaterialSymbol {
                             Layout.preferredWidth: Appearance.menu.iconSize
                             Layout.preferredHeight: Appearance.menu.iconSize
-                            text: option.checked ? "check" : ""
-                            iconSize: 20
+                            visible: option.checked
+                            text: "check"
+                            iconSize: Appearance.menu.iconSize
                             color: Appearance.menu.selectedContentColor
                         }
 
@@ -460,8 +464,7 @@ Item {
                                                     Appearance.m3colors.m3onSurface
                             font.family: Fonts.ui
                             font.pixelSize: 14
-                            font.weight: option.selected || (option.checkable && option.checked)
-                                         ? Font.Medium : Font.Normal
+                            font.weight: option.checked ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -471,7 +474,7 @@ Item {
                 MouseArea {
                     id: optionMouse
 
-                    anchors.fill: parent
+                    anchors.fill: rowSurface
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
