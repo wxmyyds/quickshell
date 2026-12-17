@@ -57,7 +57,6 @@ SettingsSection {
                 value: String(stageEditor.stageTimeout)
                 textRole: "label"
                 valueRole: "seconds"
-                maxVisibleItems: 8
                 popupBoundsItem: stageEditor.popupBounds || stageEditor
                 closeOnAccept: true
                 enabled: IdleService.policyReady

@@ -15,7 +15,6 @@ FocusScope {
     property bool expanded: false
     property real fieldHeight: 40
     property real itemHeight: Appearance.menu.itemMinHeight
-    property int maxVisibleItems: 6
     property real scrollTargetX: 0
     property real autoScrollVelocity: 0
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
@@ -27,9 +26,9 @@ FocusScope {
     readonly property var availableOptions: options.filter(option => {
         return values.indexOf(optionValue(option)) === -1;
     })
-    readonly property int visibleMenuItemCount: Math.min(Math.max(1, maxVisibleItems), Math.max(1,
-                                                                                                availableOptions.length))
-    readonly property real listTargetHeight: visibleMenuItemCount * itemHeight + menuPadding * 2
+    readonly property real listTargetHeight: Math.max(1, availableOptions.length) * itemHeight + menuPadding
+                                             * 2
+
     readonly property bool dragActive: dragCoordinator && dragCoordinator.dragActive
 
     signal toggled(string componentId)
@@ -228,23 +227,28 @@ FocusScope {
 
         const origin = root.mapToItem(root.popupParentItem, 0, 0);
         const margin = 12;
+        const availableWidth = Math.max(0, root.popupParentItem.width - 2 * margin);
+        const availableHeight = Math.max(0, root.popupParentItem.height - 2 * margin);
+        const naturalHeight = root.listTargetHeight;
+        const needsScroll = naturalHeight > availableHeight;
         const labels = availableOptions.length ? availableOptions.map(option => root.optionLabel(option)) : [qsTr(
                                                                                                                  "All widgets are in use")];
         const leading = availableOptions.length ? Appearance.menu.iconSize + Appearance.menu.iconTextSpacing :
                                                   0;
-        const measured = menuMetrics.preferredWidth(labels, leading, Appearance.scrollBar.width
-                                                    + Appearance.scrollBar.margin);
-        optionsPopup.width = Math.max(0, Math.min(root.popupParentItem.width - 2 * margin, Appearance.menu.maximumWidth,
-                                                  Math.max(Appearance.menu.minimumWidth, measured)));
-        optionsPopup.height = Math.max(0, Math.min(root.listTargetHeight, root.popupParentItem.height - 2
-                                                   * margin));
+        const measured = menuMetrics.preferredWidth(labels, leading, needsScroll ? Appearance.scrollBar.width
+                                                                                   + Appearance.scrollBar.margin :
+                                                                                   0);
+        optionsPopup.width = Math.max(0, Math.min(availableWidth, Appearance.menu.maximumWidth, Math.max(
+                                                      Appearance.menu.minimumWidth, measured)));
+        optionsPopup.height = Math.min(naturalHeight, availableHeight);
         optionsPopup.x = Math.max(margin, Math.min(origin.x, root.popupParentItem.width - optionsPopup.width
                                                    - margin));
         const belowY = origin.y + root.fieldHeight + root.menuGap;
         const aboveY = origin.y - optionsPopup.height - root.menuGap;
-        optionsPopup.y = belowY + optionsPopup.height <= root.popupParentItem.height - margin ? belowY :
-                                                                                                Math.max(margin,
-                                                                                                         aboveY);
+        const fitsBelow = belowY + optionsPopup.height <= root.popupParentItem.height - margin;
+        const preferredY = fitsBelow ? belowY : aboveY;
+        optionsPopup.y = Math.max(margin, Math.min(preferredY, root.popupParentItem.height - margin
+                                                   - optionsPopup.height));
         return true;
     }
 

@@ -12,7 +12,6 @@ FocusScope {
     property string value: ""
     property string placeholder: ""
     property bool expanded: false
-    property int maxVisibleItems: 10
     property string textRole: "label"
     property string valueRole: "value"
     property bool forbiddenDisabledCursor: false
@@ -43,8 +42,7 @@ FocusScope {
     MenuLabelMetrics {
         id: menuMetrics
     }
-    readonly property real listTargetHeight: Math.min(Math.max(1, maxVisibleItems) * itemHeight, Math.max(
-                                                          itemHeight, options.length * itemHeight))
+    readonly property real listTargetHeight: Math.max(itemHeight, options.length * itemHeight)
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
 
     property bool hasPendingAccepted: false
@@ -154,8 +152,8 @@ FocusScope {
         const labels = options.length ? options.map(option => root.optionText(option)) : [qsTr(
                                                                                               "No options available")];
         const leading = (showCheckmark ? 32 : 0) + (leadingDelegate ? leadingWidth + 10 : 0);
-        const scrollSpace = naturalHeight > availableHeight || options.length > maxVisibleItems
-              ? Appearance.scrollBar.width + Appearance.scrollBar.margin : 0;
+        const scrollSpace = naturalHeight > availableHeight ? Appearance.scrollBar.width
+                                                              + Appearance.scrollBar.margin : 0;
         const measured = menuMetrics.preferredWidth(labels, leading, scrollSpace);
         optionsPopup.width = Math.min(availableWidth, Appearance.menu.maximumWidth, Math.max(Appearance.menu.minimumWidth,
                                                                                              measured));

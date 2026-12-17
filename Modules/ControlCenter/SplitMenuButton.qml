@@ -435,6 +435,7 @@ Item {
                     first: option.index === 0 || option.separated
                     last: option.index === menuList.count - 1 || !!root.model[option.index + 1]
                           ?.separatorBefore
+                    grouped: true
                     selected: option.selected || (option.checkable && option.checked)
                     pressed: optionMouse.pressed
                     highlighted: optionMouse.containsMouse
