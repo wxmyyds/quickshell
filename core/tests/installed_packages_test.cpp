@@ -99,7 +99,39 @@ class InstalledPackagesTest : public QObject {
         QVERIFY(source.details("unknown").isEmpty());
     }
 
-    void resolvesVersionsAndLinksOnlyTheChosenProvider()
+    void choosesVisibleApplicationBeforeHiddenHelpers()
+    {
+        LocalRoot db;
+        QVERIFY(db.init());
+        QVERIFY(
+            db.install("editor", "1-1", {},
+                       "usr/share/applications/a-helper.desktop\nusr/share/applications/b-hidden.desktop\n"
+                       "usr/share/applications/c-link.desktop\nusr/share/applications/editor.desktop\n"));
+        QVERIFY(db.write("usr/share/applications/a-helper.desktop",
+                         "[Desktop Entry]\nType=Application\nNoDisplay=true\nName=Helper\nIcon=helper\n"));
+        QVERIFY(db.write("usr/share/applications/b-hidden.desktop",
+                         "[Desktop Entry]\nType=Application\nHidden=true\nName=Hidden\nIcon=hidden\n"));
+        QVERIFY(db.write("usr/share/applications/c-link.desktop",
+                         "[Desktop Entry]\nType=Link\nName=Link\nURL=https://example.org\n"));
+        QVERIFY(db.write("usr/share/applications/editor.desktop",
+                         "[Desktop Entry]\nType=Application\nName=Editor\nIcon=edit\n"));
+        QVERIFY(db.install("service", "1-1", {}, "usr/share/applications/service.desktop\n"));
+        QVERIFY(db.write("usr/share/applications/service.desktop",
+                         "[Desktop Entry]\nType=Application\nNoDisplay=true\nName=Service\nIcon=daemon\n"));
+
+        InstalledPackages source(QDir(db.root.path()));
+        source.refresh();
+        QTRY_VERIFY(!source.loading());
+        QVERIFY2(source.error().isEmpty(), qPrintable(source.error()));
+        QCOMPARE(rowFor(source, "editor").value("name").toString(), QString("Editor"));
+        QCOMPARE(source.details("editor").value("icon").toString(), QString("edit"));
+        const auto service = rowFor(source, "service");
+        QCOMPARE(service.value("packageName").toString(), QString("service"));
+        QCOMPARE(service.value("name"), QVariant(QString()));
+        QCOMPARE(service.value("icon"), QVariant(QString()));
+    }
+
+    void resolvesVersionsAndIndexesEveryMatchingProvider()
     {
         LocalRoot db;
         QVERIFY(db.init());
@@ -132,10 +164,10 @@ class InstalledPackagesTest : public QObject {
         QCOMPARE(source.details("codec").value("requiredBy").toStringList(), QStringList{"app"});
         QCOMPARE(source.details("provider").value("requiredBy").toStringList(), QStringList{"app"});
         QCOMPARE(source.details("api").value("requiredBy"), QVariant(QStringList{}));
-        QCOMPARE(source.details("a-alternate").value("requiredBy"), QVariant(QStringList{}));
+        QCOMPARE(source.details("a-alternate").value("requiredBy").toStringList(), QStringList{"app"});
     }
 
-    void linksOnlyOneOfTwoMatchingVirtualProviders()
+    void listsConsumersForBothMatchingVirtualProviders()
     {
         LocalRoot db;
         QVERIFY(db.init());
@@ -152,7 +184,7 @@ class InstalledPackagesTest : public QObject {
         QVERIFY(target == "first" || target == "second");
         const auto other = target == "first" ? "second" : "first";
         QCOMPARE(source.details(target).value("requiredBy").toStringList(), QStringList{"consumer"});
-        QCOMPARE(source.details(other).value("requiredBy"), QVariant(QStringList{}));
+        QCOMPARE(source.details(other).value("requiredBy").toStringList(), QStringList{"consumer"});
     }
 
     void refusesToInitializeOrRepairTheDatabaseAndCanRefreshAgain()
