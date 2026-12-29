@@ -34,7 +34,7 @@ or clock preferences. Language labels remain English, 简体中文, and 繁體�
   entries before shipping; extraction cannot translate new messages for you.
 
 Use consistent terms: **Settings**, **Quick settings**, **Sidebar**, **Desktop
-cards**, **Keystone**, **Clipboard**, **Cloud storage**, **Connect**,
+cards**, **Keystone**, **Clipboard**, **Connect**,
 **Disconnect**, **Cancel**, **Delete**, and **Reset**. Use *Delete* for removal of
 saved data, and *Remove* when only taking an item out of a layout or selection.
 

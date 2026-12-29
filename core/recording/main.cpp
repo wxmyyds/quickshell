@@ -2,6 +2,8 @@
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <cerrno>
 #include <csignal>
@@ -13,13 +15,43 @@ namespace Recording {
 namespace {
 [[noreturn]] void usage(const QString &message) { throw Problem(Usage, "usage_error", message); }
 
+// Screen sessions use a single request on the Shell's pipe, never command-line arguments.
+QStringList screenRequest()
+{
+    QFile input;
+    if (!input.open(stdin, QIODevice::ReadOnly))
+        usage(input.errorString());
+    constexpr int limit = 64 * 1024;
+    const auto data = input.read(limit + 1);
+    const auto request = QJsonDocument::fromJson(data).object();
+    if (data.size() > limit || request.value("schemaVersion").toInt() != 1 ||
+        !request.value("arguments").isArray())
+        usage("Invalid screen recording request");
+    QStringList arguments{request.value("action").toString()};
+    const auto values = request.value("arguments").toArray();
+    for (const auto &value : values) {
+        if (!value.isString() || value.toString().contains(QChar::Null))
+            usage("Invalid screen recording argument");
+        arguments.append(value.toString());
+    }
+    return arguments;
+}
+
 void parse(Options &options, const QStringList &args)
 {
-    options.kind = args.value(1);
-    options.action = args.value(2);
-    options.json = args.contains("--json") || options.action == "watch";
-    if (options.kind != "record" && !options.sound())
-        usage("Expected record or audio");
+    QStringList arguments;
+    if (args.size() == 1 && !isatty(STDIN_FILENO)) {
+        options.kind = "record";
+        options.json = true;
+        arguments = screenRequest();
+    } else {
+        options.kind = args.value(1);
+        options.json = args.contains("--json") || args.value(2) == "watch";
+        if (!options.sound())
+            usage("Expected audio");
+        arguments = args.mid(2);
+    }
+    options.action = arguments.value(0);
     const bool start = options.action == "start";
     const bool watch = options.action == "watch";
     if (!start && !watch && options.action != "status" && options.action != "stop" &&
@@ -44,7 +76,7 @@ void parse(Options &options, const QStringList &args)
             parser.addOption({"fps", "Frames per second", "fps", "60"});
         }
     }
-    if (!parser.parse(args.mid(2)))
+    if (!parser.parse(arguments))
         usage(parser.errorText());
     if (!parser.positionalArguments().isEmpty())
         usage("Unexpected argument");
@@ -146,7 +178,7 @@ int execute(const Options &options)
 
 int runDetached(const Options &options)
 {
-    // The CLI waits for a synchronous reply, but a disappearing caller or
+    // The caller waits for a synchronous reply, but a disappearing client or
     // closed output pipe must not interrupt a launch commit or finalization.
     const pid_t child = fork();
     const auto detachedFailure = [&] {
@@ -191,13 +223,7 @@ bool respond(const Options &options, QJsonObject state, int status, const QStrin
     else if (status != Success) {
         stream = stderr;
         bytes = state.value("error").toObject()["message"].toString().toUtf8();
-    } else if (options.command() == "record.start")
-        bytes = "Screen recording started (PID " + QByteArray::number(state.value("pid").toInt()) + ")";
-    else if (options.command() == "record.stop")
-        bytes = "Screen recording saved to " + state.value("outputPath").toString().toUtf8();
-    else if (options.command() == "record.status")
-        bytes = "Screen recording state: " + state.value("state").toString().toUtf8();
-    else
+    } else
         bytes = "ok";
     bytes += '\n';
     return std::fwrite(bytes.constData(), 1, bytes.size(), stream) == size_t(bytes.size()) &&
@@ -220,10 +246,7 @@ int main(int argc, char **argv)
     }
     if (options.action == "watch")
         std::signal(SIGINT, [](int) { _exit(130); });
-    // Keep an interactive slurp selection cancellable with its parent.
-    const bool interactive = options.action == "start" && !options.sound() && options.target == "region" &&
-                             options.geometry.isEmpty();
-    if (options.action == "stop" || (options.action == "start" && !interactive))
+    if (options.action == "stop" || options.action == "start")
         return runDetached(options);
     return execute(options);
 }

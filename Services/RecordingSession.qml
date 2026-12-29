@@ -86,9 +86,6 @@ Singleton {
         function onSaved(path) {
             NotificationManager.fileSaved(root.savedTitle, path);
         }
-        function onCancelled() {
-            root.selectionCancelled();
-        }
         function onFailed(problem) {
             root.report(problem);
         }

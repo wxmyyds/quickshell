@@ -91,7 +91,6 @@ Item {
                                                       progress, travel) + (legPose.blend - openingBlend(
                                                                                legStart, legPose.travel))
                                                   * openingCorrection
-    readonly property alias mainItem: mainBar
     readonly property bool clockHovered: mainBar.clockHovered
     readonly property bool mainHovered: mainBar.hovered
     readonly property alias childBlurItem: childBlur

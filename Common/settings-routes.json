@@ -411,7 +411,7 @@
     },
     {
       "id": "accounts",
-      "title": "Accounts and backup",
+      "title": "Accounts",
       "context": "SettingsNavigation",
       "icon": "account_circle",
       "source": "SettingsCategoryPage.qml",
@@ -453,28 +453,6 @@
       "source": "ThemeTemplatesPage.qml",
       "path": [
         "templates"
-      ],
-      "aliases": []
-    },
-    {
-      "id": "cloud",
-      "title": "Cloud storage",
-      "context": "SettingsNavigation",
-      "icon": "cloud",
-      "source": "CloudStoragePage.qml",
-      "path": [
-        "cloud"
-      ],
-      "aliases": []
-    },
-    {
-      "id": "backup",
-      "title": "Computer backup",
-      "context": "SettingsCategoryPage",
-      "icon": "backup",
-      "source": "ComputerBackupPage.qml",
-      "path": [
-        "backup"
       ],
       "aliases": []
     },

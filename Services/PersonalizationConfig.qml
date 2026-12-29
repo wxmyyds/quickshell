@@ -443,9 +443,15 @@ Singleton {
     property bool barShowValues: true
     property bool barShowNames: false
     property bool keystoneFullShowValues: true
-    property string keystoneHoverAction: "peak"
-    property string keystoneLeftClickAction: "media"
-    property string keystoneMiddleClickAction: "lyrics"
+    // Keep unavailable actions in the saved profile, but never substitute a different gesture.
+    property string savedKeystoneHoverAction: "peak"
+    property string savedKeystoneLeftClickAction: "media"
+    property string savedKeystoneMiddleClickAction: "lyrics"
+    readonly property string keystoneLeftClickAction: normalizedOption(keystoneActionOptions,
+                                                                       savedKeystoneLeftClickAction, "none")
+    readonly property string keystoneMiddleClickAction: normalizedOption(keystoneActionOptions,
+                                                                         savedKeystoneMiddleClickAction,
+                                                                         "none")
     property string keystoneMediaProgressStyle: "wave"
     property string keystoneMediaCoverStyle: "rounded"
     property string keystoneMediaColorStyle: "theme"
@@ -629,10 +635,6 @@ Singleton {
             label: qsTr("Dashboard")
         },
         {
-            value: "upload",
-            label: qsTr("Upload")
-        },
-        {
             value: "weather",
             label: qsTr("Weather")
         },
@@ -652,16 +654,21 @@ Singleton {
     readonly property var availableKeystoneHoverActionOptions: keystoneFullDisplay ? keystoneActionOptions :
                                                                                      keystoneHoverActionOptions
 
-    // Full display has no peak state. Retain the saved preference for compact
-    // mode, but resolve it to none while the status controls are visible.
-    readonly property string effectiveKeystoneHoverAction: keystoneFullDisplay && keystoneHoverAction
-                                                           === "peak" ? "none" : keystoneHoverAction
+    readonly property string effectiveKeystoneHoverAction: normalizedOption(
+                                                               availableKeystoneHoverActionOptions,
+                                                               savedKeystoneHoverAction, "none")
+
+    function storedKeystoneAction(value, fallback) {
+        if (value === "library")
+            return "media";
+        return typeof value === "string" && value !== "" ? value : fallback;
+    }
 
     function setKeystoneAction(gesture, action) {
         const properties = {
-            hover: "keystoneHoverAction",
-            left: "keystoneLeftClickAction",
-            middle: "keystoneMiddleClickAction"
+            hover: "savedKeystoneHoverAction",
+            left: "savedKeystoneLeftClickAction",
+            middle: "savedKeystoneMiddleClickAction"
         };
         if (!Object.prototype.hasOwnProperty.call(properties, gesture))
             return;
@@ -1862,13 +1869,13 @@ Singleton {
                 "longShowNames": root.keystoneFullShowNames,
                 "longShowMonitorValues": root.keystoneFullShowMonitorValues,
                 "longShowValues": root.keystoneFullShowValues,
-                "hoverAction": root.keystoneHoverAction,
+                "hoverAction": root.savedKeystoneHoverAction,
                 "hoverOpenDelay": root.keystoneHoverOpenDelay,
                 "hoverCloseDelay": root.keystoneHoverCloseDelay,
                 "longLeading": root.keystoneFullLeading.slice(),
                 "longTrailing": root.keystoneFullTrailing.slice(),
-                "leftClickAction": root.keystoneLeftClickAction,
-                "middleClickAction": root.keystoneMiddleClickAction,
+                "leftClickAction": root.savedKeystoneLeftClickAction,
+                "middleClickAction": root.savedKeystoneMiddleClickAction,
                 "media": {
                     "progressStyle": root.keystoneMediaProgressStyle,
                     "coverStyle": root.keystoneMediaCoverStyle,
@@ -2012,8 +2019,7 @@ Singleton {
         root.keystoneFullShowMonitorValues = typeof keystone.longShowMonitorValues === "boolean"
                 ? keystone.longShowMonitorValues : true;
         root.keystoneHideDate = typeof keystone.hideDate === "boolean" ? keystone.hideDate : false;
-        root.keystoneHoverAction = normalizedOption(root.keystoneHoverActionOptions, keystone.hoverAction
-                                                    === "library" ? "media" : keystone.hoverAction, "peak");
+        root.savedKeystoneHoverAction = storedKeystoneAction(keystone.hoverAction, "peak");
         root.keystoneHoverOpenDelay = normalizedBoundedInt(keystone.hoverOpenDelay, 150, 0, 500);
         root.keystoneHoverCloseDelay = normalizedBoundedInt(keystone.hoverCloseDelay, 250, 0, 600);
         root.keystoneFullLeading = root.normalizedKeystoneFullItems(Array.isArray(keystone.longLeading)
@@ -2023,13 +2029,8 @@ Singleton {
                                                                      ? keystone.longTrailing :
                                                                        root.defaultKeystoneFullTrailing,
                                                                      root.keystoneFullLeading);
-        root.keystoneLeftClickAction = normalizedOption(root.keystoneActionOptions, keystone.leftClickAction
-                                                        === "library" ? "media" : keystone.leftClickAction,
-                                                        "media");
-        root.keystoneMiddleClickAction = normalizedOption(root.keystoneActionOptions,
-                                                          keystone.middleClickAction === "library" ? "media" :
-                                                                                                     keystone.middleClickAction,
-                                                          "lyrics");
+        root.savedKeystoneLeftClickAction = storedKeystoneAction(keystone.leftClickAction, "media");
+        root.savedKeystoneMiddleClickAction = storedKeystoneAction(keystone.middleClickAction, "lyrics");
         root.keystoneKeyholeCard = root.normalizedKeystoneKeyholeCard(keyhole.card !== undefined
                                                                       ? keyhole.card : keyhole.cards);
         root.horizontalClockFontSize = root.normalizedBoundedInt(horizontalClock.fontSize, 22, 16, 28);

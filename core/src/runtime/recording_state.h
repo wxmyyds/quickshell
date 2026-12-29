@@ -11,7 +11,6 @@ struct RecordingUpdate {
     bool changed = false;
     bool snapshot = false;
     bool saved = false;
-    bool cancelled = false;
     bool sessionError = false;
     QJsonObject error;
 };

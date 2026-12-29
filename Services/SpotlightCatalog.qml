@@ -48,7 +48,6 @@ Singleton {
                                               "general.language-region.section.language",
                                               "account.section.bluetooth-devices": "general.connected-devices",
                                               "account.section.keyboard-shortcuts": "general.shortcuts",
-                                              "account.section.cloud-storage": "cloud",
                                               "account.section.personalization": "display"
                                           })
     function setting(id) {

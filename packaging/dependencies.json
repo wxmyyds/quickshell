@@ -519,16 +519,6 @@
           "defaultInstall": true
         },
         {
-          "package": "slurp",
-          "purpose": "Recording region selection",
-          "defaultInstall": true
-        },
-        {
-          "package": "rclone",
-          "purpose": "Cloud upload and backup",
-          "defaultInstall": true
-        },
-        {
           "package": "ddcutil",
           "purpose": "External display brightness",
           "defaultInstall": true

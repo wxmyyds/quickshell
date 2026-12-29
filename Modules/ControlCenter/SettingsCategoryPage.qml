@@ -195,17 +195,6 @@ Item {
                                     route: "account"
                                 }
                             ]
-                        },
-                        {
-                            title: qsTr("Backup"),
-                            rows: [
-                                {
-                                    route: "cloud"
-                                },
-                                {
-                                    route: "backup"
-                                }
-                            ]
                         }
                     ];
         default:

@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
@@ -100,7 +101,16 @@ class Contract : public QObject {
     {
         process.setProcessEnvironment(env);
         process.setWorkingDirectory(dir->path());
-        process.start(program, args, QIODevice::ReadOnly);
+        if (args.first() == "audio") {
+            process.start(program, args, QIODevice::ReadOnly);
+            return;
+        }
+        const QJsonObject request{{"schemaVersion", 1},
+                                  {"action", args.at(1)},
+                                  {"arguments", QJsonArray::fromStringList(args.mid(2))}};
+        process.start(program);
+        process.write(QJsonDocument(request).toJson(QJsonDocument::Compact));
+        process.closeWriteChannel();
     }
     QJsonObject command(const QStringList &args, int expected = 0)
     {
@@ -183,6 +193,27 @@ class Contract : public QObject {
         QCOMPARE(code(command({"audio", "start"}, 2)), "usage_error");
         QVERIFY(QFile::remove(path("ffprobe")));
         QCOMPARE(code(command({"audio", "start", "--source", "mic"}, 3)), "dependency_missing");
+    }
+
+    void invalidScreenRequest()
+    {
+        const QList<QByteArray> requests{
+            "not JSON",
+            R"({"schemaVersion":2,"action":"status","arguments":[]})",
+            R"({"schemaVersion":1,"action":"start","arguments":[false]})",
+        };
+        for (const auto &data : requests) {
+            QProcess process;
+            process.setProcessEnvironment(env);
+            process.start(program);
+            process.write(data);
+            process.closeWriteChannel();
+            QVERIFY(process.waitForFinished(5000));
+            QCOMPARE(process.exitCode(), 2);
+            const auto reply = QJsonDocument::fromJson(process.readAllStandardOutput()).object();
+            QCOMPARE(code(reply), "usage_error");
+            QVERIFY(!QFile::exists(path("key/record.json")));
+        }
     }
 
     void simultaneousAndReload()

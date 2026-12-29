@@ -804,7 +804,7 @@ var catalog = {
         "accounts"
       ],
       "source": "SettingsCategoryPage.qml",
-      "title": "Accounts and backup"
+      "title": "Accounts"
     },
     {
       "aliases": [
@@ -841,28 +841,6 @@ var catalog = {
       ],
       "source": "ThemeTemplatesPage.qml",
       "title": "Theme template generation"
-    },
-    {
-      "aliases": [],
-      "context": "SettingsNavigation",
-      "icon": "cloud",
-      "id": "cloud",
-      "path": [
-        "cloud"
-      ],
-      "source": "CloudStoragePage.qml",
-      "title": "Cloud storage"
-    },
-    {
-      "aliases": [],
-      "context": "SettingsCategoryPage",
-      "icon": "backup",
-      "id": "backup",
-      "path": [
-        "backup"
-      ],
-      "source": "ComputerBackupPage.qml",
-      "title": "Computer backup"
     },
     {
       "aliases": [],
@@ -1372,7 +1350,7 @@ var catalog = {
       ],
       "route": "accounts",
       "source": "SettingsCategoryPage.qml",
-      "title": "Accounts and backup"
+      "title": "Accounts"
     },
     {
       "aliases": [
@@ -1415,32 +1393,6 @@ var catalog = {
       "route": "templates",
       "source": "ThemeTemplatesPage.qml",
       "title": "Theme template generation"
-    },
-    {
-      "aliases": [],
-      "anchor": false,
-      "context": "SettingsNavigation",
-      "icon": "cloud",
-      "id": "cloud",
-      "path": [
-        "cloud"
-      ],
-      "route": "cloud",
-      "source": "CloudStoragePage.qml",
-      "title": "Cloud storage"
-    },
-    {
-      "aliases": [],
-      "anchor": false,
-      "context": "SettingsCategoryPage",
-      "icon": "backup",
-      "id": "backup",
-      "path": [
-        "backup"
-      ],
-      "route": "backup",
-      "source": "ComputerBackupPage.qml",
-      "title": "Computer backup"
     },
     {
       "aliases": [],
@@ -1525,19 +1477,6 @@ var catalog = {
       "route": "general.bluetooth-pairing",
       "source": "BluetoothPairingPage.qml",
       "title": "Nearby devices"
-    },
-    {
-      "aliases": [],
-      "anchor": true,
-      "context": "AdvancedPage",
-      "icon": "tune",
-      "id": "advanced.section.cloud-storage",
-      "path": [
-        "cloud"
-      ],
-      "route": "cloud",
-      "source": "CloudStoragePage.qml",
-      "title": "Cloud storage"
     },
     {
       "aliases": [],
@@ -2581,19 +2520,16 @@ function title(id) {
     case "system": return qsTranslate("SettingsNavigation", "System");
     case "about": return qsTranslate("SettingsNavigation", "About this computer");
     case "security": return qsTranslate("SettingsNavigation", "Security");
-    case "accounts": return qsTranslate("SettingsNavigation", "Accounts and backup");
+    case "accounts": return qsTranslate("SettingsNavigation", "Accounts");
     case "eye-comfort": return qsTranslate("SettingsNavigation", "Eye comfort");
     case "desktop-layout": return qsTranslate("SettingsNavigation", "Desktop card layout");
     case "templates": return qsTranslate("SettingsNavigation", "Theme template generation");
-    case "cloud": return qsTranslate("SettingsNavigation", "Cloud storage");
-    case "backup": return qsTranslate("SettingsCategoryPage", "Computer backup");
     case "wired": return qsTranslate("SettingsNavigation", "Wired network");
     case "advanced.logging": return qsTranslate("AdvancedPage", "Clavis Shell logs");
     case "advanced.section.map-and-weather-services": return qsTranslate("AdvancedPage", "Map and weather services");
     case "general.autostart.section.add-application-to-autostart": return qsTranslate("AutostartPage", "Add application to autostart");
     case "general.autostart.section.user-autostart-applications": return qsTranslate("AutostartPage", "User autostart applications");
     case "general.bluetooth-pairing.section.nearby-devices": return qsTranslate("BluetoothPairingPage", "Nearby devices");
-    case "advanced.section.cloud-storage": return qsTranslate("AdvancedPage", "Cloud storage");
     case "general.connected-devices.section.advanced-settings": return qsTranslate("ConnectedDevicesPage", "Advanced settings");
     case "general.connected-devices.section.saved-devices": return qsTranslate("ConnectedDevicesPage", "Saved devices");
     case "general.connected-devices.section.bluetooth-adapter": return qsTranslate("ConnectedDevicesPage", "Bluetooth adapter");

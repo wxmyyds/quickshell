@@ -179,15 +179,9 @@ QString geometry(const QString &value)
 
 QStringList screenArguments(const Options &options, QJsonObject &state)
 {
-    QString region = geometry(options.geometry);
-    if (options.target == "region" && region.isEmpty()) {
-        const auto slurp = QStandardPaths::findExecutable("slurp");
-        if (!slurp.isEmpty())
-            region = geometry(QString::fromUtf8(run(slurp, {"-f", "%wx%h+%x+%y"}, -1).data));
-        if (region.isEmpty())
-            throw Problem(Usage, "selection_cancelled", "Screen region selection was cancelled",
-                          {{"cancelled", true}});
-    }
+    const auto region = geometry(options.geometry);
+    if (options.target == "region" && region.isEmpty())
+        throw Problem(Usage, "usage_error", "A valid screen region is required");
     state["type"] = options.type;
     state["target"] =
         QJsonObject{{"type", options.target},

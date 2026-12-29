@@ -241,9 +241,10 @@ int doctor(bool json)
     check("sysmon", {"clavis-sysmon"});
     check("niri-config", {"clavis-niri-config", "niri"});
     check("file-search", {"fd"});
-    check("record", {"clavis-recording", "gpu-screen-recorder"});
-    check("record-region", {"clavis-recording", "gpu-screen-recorder", "slurp"});
-    check("record-gif", {"clavis-recording", "gpu-screen-recorder", "ffmpeg"});
+    const QStringList screenTools{"clavis-recording", "gpu-screen-recorder"};
+    check("record", screenTools);
+    check("record-region", screenTools);
+    check("record-gif", screenTools + QStringList{"ffmpeg"});
     check("audio", {"clavis-recording", "ffmpeg", "ffprobe", "pactl"});
     check("clipboard-list", {"clavis-clipboard", "cliphist"});
     check("clipboard-restore", {"clavis-clipboard", "cliphist", "wl-copy"});
@@ -307,7 +308,7 @@ int main(int argc, char **argv)
     const auto command = args.isEmpty() ? QString("--help") : args.takeFirst();
     if (command == "--help" || command == "-h") {
         QTextStream(stdout)
-            << "clavis-ctl shell|ipc|sysmon|keyboard|record|audio|clipboard|file|doctor|version "
+            << "clavis-ctl shell|ipc|sysmon|keyboard|audio|clipboard|file|doctor|version "
                "[arguments...]\n";
         return 0;
     }
@@ -315,7 +316,7 @@ int main(int argc, char **argv)
         return quickshell(command, args);
     if (command == "file")
         return fileCommand(args);
-    if (command == "record" || command == "audio")
+    if (command == "audio")
         return execute(command, sibling("clavis-recording"), QStringList{command} + args);
     if (command == "sysmon" || command == "clipboard" || command == "keyboard")
         return execute(command, sibling("clavis-" + command), args);

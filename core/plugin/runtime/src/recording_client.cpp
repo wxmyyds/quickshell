@@ -1,5 +1,7 @@
 #include "recording_client.h"
 #include <QCoreApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
 
 RecordingClient::RecordingClient(const QString &kind, QObject *parent)
     : QObject(parent), m_kind(kind), m_program(QStringLiteral("clavis-recording"))
@@ -52,6 +54,24 @@ bool RecordingClient::stop()
     return true;
 }
 
+void RecordingClient::request(QProcess &process, const QString &action, const QStringList &arguments)
+{
+    if (m_kind == "audio") {
+        QStringList args{m_kind, action};
+        args.append(arguments);
+        if (action != "watch")
+            args.append("--json");
+        process.start(m_program, args, QIODevice::ReadOnly);
+        return;
+    }
+    const QJsonObject message{{"schemaVersion", 1},
+                              {"action", action},
+                              {"arguments", QJsonArray::fromStringList(arguments)}};
+    process.start(m_program);
+    process.write(QJsonDocument(message).toJson(QJsonDocument::Compact));
+    process.closeWriteChannel();
+}
+
 void RecordingClient::submit(const QString &action, const QStringList &arguments)
 {
     if (action != "status") {
@@ -72,8 +92,7 @@ void RecordingClient::submit(const QString &action, const QStringList &arguments
         process->setProperty("recordingAction", action);
     }
     attach(process, action);
-    process->start(m_program, QStringList{m_kind, action} + arguments + QStringList{"--json"},
-                   QIODevice::ReadOnly);
+    request(*process, action, arguments);
 }
 
 void RecordingClient::attach(QProcess *process, const QString &action)
@@ -126,9 +145,7 @@ void RecordingClient::handle(const QString &action, const QByteArray &line, int 
     }
     if (action != "watch")
         emit completed(command, update.ok, exitCode);
-    if (update.cancelled)
-        emit cancelled();
-    else if (!update.ok && !stale && !busy && !update.error.isEmpty())
+    if (!update.ok && !stale && !busy && !update.error.isEmpty())
         emit failed(update.error.toVariantMap());
     if (update.saved)
         emit saved(m_state.current().value("outputPath").toString());
@@ -144,7 +161,7 @@ void RecordingClient::handle(const QString &action, const QByteArray &line, int 
 void RecordingClient::subscribe()
 {
     if (m_watch.state() == QProcess::NotRunning)
-        m_watch.start(m_program, {m_kind, "watch", "--format", "jsonl"}, QIODevice::ReadOnly);
+        request(m_watch, "watch");
 }
 
 void RecordingClient::readEvents()

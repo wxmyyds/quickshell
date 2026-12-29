@@ -38,11 +38,10 @@ The presence of a package does not guarantee a running service, suitable hardwar
   The installer does not switch audio servers, replace GPU drivers or start system daemons.
 - **Color picker:** Niri provides screen color selection. Clavis copies the selected color as
   `#RRGGBB` with `wl-copy`. Cancellation leaves the clipboard unchanged. No history watcher is needed.
-- **Screenshots and recording:** Niri provides screenshot actions. Clavis has its own recording
-  region selector. The recording CLI uses `slurp` only when a region needs to be selected
-  interactively. Recording and audio processing require separate optional tools.
-- **Cloud storage:** `rclone` manages cloud connections, queries storage usage and backs up folders.
-  Credentials for cloud storage and map providers belong to the user. Installation does not
+- **Screenshots and recording:** Niri provides screenshot actions. Start screen and GIF recordings
+  from the Shell and select the region there. Audio recording is also available from the command
+  line. Recording and audio processing require separate optional tools.
+- **Weather maps:** Users provide their own map service credentials. Installation does not
   configure a credential store.
 - **Device access:** Keyboard and protected CPU power access require separate, explicit
   [authorization](installation.md#explicit-choices). Missing access must not disable unrelated metrics.

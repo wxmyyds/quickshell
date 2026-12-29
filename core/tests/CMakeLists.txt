@@ -234,6 +234,14 @@ qt_add_executable(niri_icon_lookup_tests niri_icon_lookup_test.cpp)
 target_link_libraries(niri_icon_lookup_tests PRIVATE ClavisNiriCore Qt6::Core Qt6::Test)
 add_test(NAME niri_icon_lookup_tests COMMAND niri_icon_lookup_tests)
 
+qt_add_executable(recording_client_tests recording_client_test.cpp)
+target_include_directories(recording_client_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
+target_link_libraries(recording_client_tests PRIVATE ClavisRuntime ClavisRuntimeCore Qt6::Core Qt6::Qml Qt6::Test)
+add_dependencies(recording_client_tests clavis-recording clavis_recording_contract_test)
+add_test(NAME recording_client_tests COMMAND recording_client_tests)
+set_tests_properties(recording_client_tests PROPERTIES LABELS slow TIMEOUT 30
+    ENVIRONMENT "CLAVIS_TEST_RECORDER=$<TARGET_FILE:clavis-recording>;CLAVIS_TEST_MEDIA=$<TARGET_FILE:clavis_recording_contract_test>")
+
 qt_add_executable(process_quit_tests process_quit_test.cpp)
 target_include_directories(process_quit_tests PRIVATE ${CLAVIS_SOURCE_ROOT}/core/plugin/runtime/src)
 target_link_libraries(process_quit_tests PRIVATE ClavisRuntime Qt6::Core Qt6::Test)

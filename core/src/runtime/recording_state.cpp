@@ -49,7 +49,6 @@ RecordingUpdate RecordingState::consume(const QString &command, const QByteArray
         if (error["code"].toString().isEmpty() || error["message"].toString().isEmpty())
             return invalid("invalid_key_response");
         result.error = error;
-        result.cancelled = value["cancelled"].toBool();
         if (!value.contains("state"))
             return result;
     }

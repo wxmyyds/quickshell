@@ -57,12 +57,6 @@ Singleton {
     property string systemThemeLastError: ""
     property var drawerGridLayout: ({})
     property var systemCards: ({})
-    property bool cloudBackupFoldersInitialized: false
-    property int cloudBackupFoldersVersion: 0
-    property var cloudBackupFolders: []
-    property string cloudDefaultRemoteName: ""
-    property string cloudBackupRoot: "Backups"
-    property string cloudUploadRoot: "Uploads"
     readonly property string defaultRecordingVideoDirectory: root.standardDirectory(
                                                                  StandardPaths.MoviesLocation, "Videos")
                                                              + "/Recordings"
@@ -478,132 +472,55 @@ Singleton {
         return true;
     }
 
-    function setCloudBackupFolders(folders) {
-        const normalized = [];
-        const seen = {};
-        for (const folder of folders || []) {
-            const path = root.normalizedLocalPath(folder && folder.path);
-            if (path === "" || seen[path])
-                continue;
-
-            seen[path] = true;
-            normalized.push({
-                                "path": path,
-                                "enabled": folder.enabled === undefined ? true : !!folder.enabled,
-                                "kind": String(folder && folder.kind || "custom")
-                            });
-        }
-        root.cloudBackupFolders = normalized;
-        root.cloudBackupFoldersInitialized = true;
-        root.cloudBackupFoldersVersion = 3;
-        root.save();
-    }
-
-    function normalizedCloudRemoteName(value) {
-        return String(value || "").trim().replace(/:+$/, "");
-    }
-
-    function setCloudDefaultRemoteName(value) {
-        const normalized = root.normalizedCloudRemoteName(value);
-        if (root.cloudDefaultRemoteName === normalized)
-            return;
-
-        root.cloudDefaultRemoteName = normalized;
-        root.save();
-    }
-
-    function normalizedCloudBackupRoot(value) {
-        let normalized = String(value || "").trim().replace(/^\/+|\/+$/g, "");
-        normalized = normalized.replace(/\/{2,}/g, "/");
-        if (normalized === "" || normalized.indexOf(":") >= 0)
-            return "Backups";
-
-        return normalized;
-    }
-
-    function setCloudBackupRoot(value) {
-        const normalized = root.normalizedCloudBackupRoot(value);
-        if (root.cloudBackupRoot === normalized)
-            return;
-
-        root.cloudBackupRoot = normalized;
-        root.save();
-    }
-
-    function normalizedCloudUploadRoot(value) {
-        let normalized = String(value || "").trim().replace(/^\/+|\/+$/g, "");
-        normalized = normalized.replace(/\/{2,}/g, "/");
-        if (normalized === "" || normalized.indexOf(":") >= 0)
-            return "Uploads";
-
-        return normalized;
-    }
-
-    function setCloudUploadRoot(value) {
-        const normalized = root.normalizedCloudUploadRoot(value);
-        if (root.cloudUploadRoot === normalized)
-            return;
-
-        root.cloudUploadRoot = normalized;
-        root.save();
-    }
-
     function save() {
         if (!root.storeReady) {
             root.savePending = true;
             return;
         }
         root.savePending = false;
-        prefsFile.setText(JSON.stringify({
-                                             "dndEnabled": root.dndEnabled,
-                                             "loggingEnabled": root.loggingEnabled,
-                                             "notificationTimeoutMs": root.notificationTimeoutMs,
-                                             "language": root.language,
-                                             "weatherTemperatureUnit": root.weatherTemperatureUnit,
-                                             "systemTemperatureUnit": root.systemTemperatureUnit,
-                                             "spotlightSearchEngine": root.spotlightSearchEngine,
-                                             "spotlightAppStyle": root.spotlightAppStyle,
-                                             "spotlightAppOrder": root.spotlightAppOrder,
-                                             "spotlightClipboardStyle": root.spotlightClipboardStyle,
-                                             "weatherMapBaseProvider": root.weatherMapBaseProvider,
-                                             "weatherMapOverlayProvider": root.weatherMapOverlayProvider,
-                                             "systemMonitorGpuId": root.systemMonitorGpuId,
-                                             "systemMonitorDiskDevice": root.systemMonitorDiskDevice,
-                                             "systemMonitorNetworkInterface":
-                                             root.systemMonitorNetworkInterface,
-                                             "storageCapacityDiskDevice": root.storageCapacityDiskDevice,
-                                             "systemMonitorIntervalMs": root.systemMonitorIntervalMs,
-                                             "useTwelveHourClock": root.useTwelveHourClock,
-                                             "sidebarClockStyle": root.sidebarClockStyle,
-                                             "sidebarCookieSides": root.sidebarCookieSides,
-                                             "sidebarCookieConstantlyRotate":
-                                             root.sidebarCookieConstantlyRotate,
-                                             "sidebarCookieHourMarks": root.sidebarCookieHourMarks,
-                                             "sidebarCookieTimeIndicators": root.sidebarCookieTimeIndicators,
-                                             "sidebarCookieDialStyle": root.sidebarCookieDialStyle,
-                                             "sidebarCookieHourHandStyle": root.sidebarCookieHourHandStyle,
-                                             "sidebarCookieMinuteHandStyle": root.sidebarCookieMinuteHandStyle,
-                                             "sidebarCookieSecondHandStyle": root.sidebarCookieSecondHandStyle,
-                                             "sidebarCookieDateStyle": root.sidebarCookieDateStyle,
-                                             "drawerGridLayout": root.drawerGridLayout,
-                                             "systemCards": root.systemCards,
-                                             "cloudBackupFoldersInitialized":
-                                             root.cloudBackupFoldersInitialized,
-                                             "cloudBackupFoldersVersion": root.cloudBackupFoldersVersion,
-                                             "cloudBackupFolders": root.cloudBackupFolders,
-                                             "cloudDefaultRemoteName": root.cloudDefaultRemoteName,
-                                             "cloudBackupRoot": root.cloudBackupRoot,
-                                             "cloudUploadRoot": root.cloudUploadRoot,
-                                             "recordingVideoDirectory": root.recordingVideoDirectory,
-                                             "recordingGifDirectory": root.recordingGifDirectory,
-                                             "recordingMicrophoneDirectory": root.recordingMicrophoneDirectory,
-                                             "recordingSystemAudioDirectory":
-                                             root.recordingSystemAudioDirectory
-                                         }, null, 2));
+        const current = {
+            "dndEnabled": root.dndEnabled,
+            "loggingEnabled": root.loggingEnabled,
+            "notificationTimeoutMs": root.notificationTimeoutMs,
+            "language": root.language,
+            "weatherTemperatureUnit": root.weatherTemperatureUnit,
+            "systemTemperatureUnit": root.systemTemperatureUnit,
+            "spotlightSearchEngine": root.spotlightSearchEngine,
+            "spotlightAppStyle": root.spotlightAppStyle,
+            "spotlightAppOrder": root.spotlightAppOrder,
+            "spotlightClipboardStyle": root.spotlightClipboardStyle,
+            "weatherMapBaseProvider": root.weatherMapBaseProvider,
+            "weatherMapOverlayProvider": root.weatherMapOverlayProvider,
+            "systemMonitorGpuId": root.systemMonitorGpuId,
+            "systemMonitorDiskDevice": root.systemMonitorDiskDevice,
+            "systemMonitorNetworkInterface": root.systemMonitorNetworkInterface,
+            "storageCapacityDiskDevice": root.storageCapacityDiskDevice,
+            "systemMonitorIntervalMs": root.systemMonitorIntervalMs,
+            "useTwelveHourClock": root.useTwelveHourClock,
+            "sidebarClockStyle": root.sidebarClockStyle,
+            "sidebarCookieSides": root.sidebarCookieSides,
+            "sidebarCookieConstantlyRotate": root.sidebarCookieConstantlyRotate,
+            "sidebarCookieHourMarks": root.sidebarCookieHourMarks,
+            "sidebarCookieTimeIndicators": root.sidebarCookieTimeIndicators,
+            "sidebarCookieDialStyle": root.sidebarCookieDialStyle,
+            "sidebarCookieHourHandStyle": root.sidebarCookieHourHandStyle,
+            "sidebarCookieMinuteHandStyle": root.sidebarCookieMinuteHandStyle,
+            "sidebarCookieSecondHandStyle": root.sidebarCookieSecondHandStyle,
+            "sidebarCookieDateStyle": root.sidebarCookieDateStyle,
+            "drawerGridLayout": root.drawerGridLayout,
+            "systemCards": root.systemCards,
+            "recordingVideoDirectory": root.recordingVideoDirectory,
+            "recordingGifDirectory": root.recordingGifDirectory,
+            "recordingMicrophoneDirectory": root.recordingMicrophoneDirectory,
+            "recordingSystemAudioDirectory": root.recordingSystemAudioDirectory
+        };
+        // Preserve settings owned by other versions when updating an unrelated preference.
+        prefsFile.setText(JSON.stringify(Object.assign({}, prefsFile.document, current), null, 2));
     }
 
     JsonStore {
         id: prefsFile
+        property var document: ({})
         filePath: root.filePath
         watchChanges: true
         onFileChanged: preferencesReloadDebounce.restart()
@@ -682,16 +599,6 @@ Singleton {
                             parsed.systemCards))
                     root.systemCards = parsed.systemCards;
 
-                root.cloudBackupFoldersInitialized = parsed.cloudBackupFoldersInitialized === true;
-                root.cloudBackupFoldersVersion = Math.max(0, Math.round(Number(
-                                                                            parsed.cloudBackupFoldersVersion)
-                                                                        || 0));
-                if (Array.isArray(parsed.cloudBackupFolders))
-                    root.cloudBackupFolders = parsed.cloudBackupFolders;
-
-                root.cloudDefaultRemoteName = root.normalizedCloudRemoteName(parsed.cloudDefaultRemoteName);
-                root.cloudBackupRoot = root.normalizedCloudBackupRoot(parsed.cloudBackupRoot);
-                root.cloudUploadRoot = root.normalizedCloudUploadRoot(parsed.cloudUploadRoot);
                 root.recordingVideoDirectory = root.normalizedRecordingDirectory(
                             parsed.recordingVideoDirectory, root.defaultRecordingVideoDirectory);
                 root.recordingGifDirectory = root.normalizedRecordingDirectory(parsed.recordingGifDirectory,
@@ -704,6 +611,7 @@ Singleton {
                 prefsFile.reject(error);
                 return;
             }
+            prefsFile.document = parsed;
             root.preferencesReady = true;
             if (missing || root.savePending)
                 root.save();

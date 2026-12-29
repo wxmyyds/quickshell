@@ -26,9 +26,9 @@ class RecordingClient : public QObject {
     void completed(const QString &command, bool ok, int exitCode);
     void failed(const QVariantMap &error);
     void saved(const QString &path);
-    void cancelled();
 
   private:
+    void request(QProcess &process, const QString &action, const QStringList &arguments = {});
     void submit(const QString &action, const QStringList &arguments = {});
     void attach(QProcess *process, const QString &action);
     void handle(const QString &action, const QByteArray &line, int exitCode);

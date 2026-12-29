@@ -44,11 +44,11 @@ class RecordingStateTest : public QObject {
                                         4);
         QVERIFY(!busy.ok);
         QCOMPARE(busy.error.value("code").toString(), "recording_busy");
-        const auto cancelled = state.consume("record.start", R"({"schemaVersion":1,"command":"record.start",
-            "ok":false,"cancelled":true,"error":{"code":"selection_cancelled","message":"Cancelled"}})",
-                                             1);
-        QVERIFY(cancelled.cancelled);
-        QVERIFY(!cancelled.ok);
+        const auto invalid = state.consume("record.start", R"({"schemaVersion":1,"command":"record.start",
+            "ok":false,"error":{"code":"usage_error","message":"Invalid region"}})",
+                                           2);
+        QVERIFY(!invalid.ok);
+        QCOMPARE(invalid.error.value("code").toString(), "usage_error");
         QVERIFY(state.current().isEmpty());
     }
 
