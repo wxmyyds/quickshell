@@ -49,10 +49,13 @@ def clean_parents(link):
         try:
             directory.rmdir()
         except OSError as error:
-            # A sibling added since creation now owns this directory. Still
-            # retire our markers on the remaining parents, never their contents.
-            if error.errno != errno.ENOTEMPTY:
-                raise
+            # New siblings own a nonempty directory. For other failures retain
+            # proof of ownership so a later remove can retry this directory.
+            if error.errno == errno.ENOTEMPTY:
+                continue
+            with marker.open("xb") as stream:
+                stream.write(marker_value(directory))
+            raise
 
 
 def points_here(link):
