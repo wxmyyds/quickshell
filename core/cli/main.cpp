@@ -307,9 +307,8 @@ int main(int argc, char **argv)
     auto args = app.arguments().mid(1);
     const auto command = args.isEmpty() ? QString("--help") : args.takeFirst();
     if (command == "--help" || command == "-h") {
-        QTextStream(stdout)
-            << "clavis-ctl shell|ipc|sysmon|keyboard|audio|clipboard|file|doctor|version "
-               "[arguments...]\n";
+        QTextStream(stdout) << "clavis-ctl shell|ipc|sysmon|keyboard|audio|clipboard|file|doctor|version "
+                               "[arguments...]\n";
         return 0;
     }
     if (command == "ipc" || command == "shell")

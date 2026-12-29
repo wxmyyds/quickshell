@@ -64,9 +64,11 @@ void RecordingClient::request(QProcess &process, const QString &action, const QS
         process.start(m_program, args, QIODevice::ReadOnly);
         return;
     }
-    const QJsonObject message{{"schemaVersion", 1},
-                              {"action", action},
-                              {"arguments", QJsonArray::fromStringList(arguments)}};
+    const QJsonObject message{
+        {"schemaVersion", 1},
+        {"action", action},
+        {"arguments", QJsonArray::fromStringList(arguments)},
+    };
     process.start(m_program);
     process.write(QJsonDocument(message).toJson(QJsonDocument::Compact));
     process.closeWriteChannel();
