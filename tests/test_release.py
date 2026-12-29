@@ -49,10 +49,13 @@ class ReleaseContracts(unittest.TestCase):
                 self.assertFalse({"cava", "libcava"}.intersection(packages))
                 self.assertEqual(packages["fftw"], "-")
 
-    def test_ci_requests_material_symbols_from_the_official_repositories(self):
-        self.assertIn("-\tttf-material-symbols-variable", self.cli("dependencies", "--ci").splitlines())
+    def test_ci_dependency_requests(self):
+        rows = self.cli("dependencies", "--ci").splitlines()
+        self.assertIn("-\tttf-material-symbols-variable", rows)
+        packages = {re.split(r"[<>=]", row.split("\t")[1], maxsplit=1)[0] for row in rows}
+        self.assertFalse({"which", "imagemagick", "grim"}.intersection(packages))
 
-    def test_material_symbols_are_required_and_paru_is_not_a_package_dependency(self):
+    def test_arch_package_dependency_roles(self):
         shutil.copytree(ROOT / "packaging/arch", self.root / "packaging/arch")
         prefix = "clavis-shell-" + (ROOT / "VERSION").read_text().strip()
         source = self.root / f"{prefix}.tar.gz"
@@ -67,8 +70,9 @@ class ReleaseContracts(unittest.TestCase):
                 dependencies.setdefault(package, set()).add(key)
         with self.subTest(package="ttf-material-symbols-variable"):
             self.assertEqual(dependencies.get("ttf-material-symbols-variable"), {"depends"})
-        with self.subTest(package="paru"):
-            self.assertNotIn("paru", dependencies)
+        for package in ("paru", "which", "imagemagick", "grim"):
+            with self.subTest(package=package):
+                self.assertNotIn(package, dependencies)
 
     def test_date_versions_and_same_day_retries(self):
         def git(*args):

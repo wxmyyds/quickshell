@@ -39,6 +39,8 @@ check_files() {
             usr/bin/cava|*/libcava.so*|*/libcavacore.so*|*/libcavacore.a)
                 die "Standalone CAVA component in shell package: $file" ;;
             "${prefix}scripts/"*.py) die "Python helper in installed shell: $file" ;;
+            "${prefix}scripts/system/overview.sh"|"${prefix}scripts/capture/screenshot_to_clipboard.sh")
+                die "Obsolete wallpaper or screenshot helper in installed shell: $file" ;;
             etc/udev/*|etc/clavis-cpu-power.enabled|usr/lib/udev/rules.d/*|usr/share/libalpm/hooks/*|usr/lib/clavis/cpu-power-access)
                 die "Unexpected authorization policy in base package: $file" ;;
             "${prefix}scripts/dev/"*|"${prefix}scripts/ci/"*|"${prefix}scripts/install/"*)
