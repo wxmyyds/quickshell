@@ -263,11 +263,6 @@
       "defaultInstall": true
     },
     {
-      "package": "which",
-      "purpose": "External program discovery",
-      "defaultInstall": true
-    },
-    {
       "package": "jq",
       "purpose": "Theme registry JSON",
       "defaultInstall": true
@@ -422,11 +417,6 @@
           "defaultInstall": true
         },
         {
-          "package": "which",
-          "purpose": "External program discovery",
-          "defaultInstall": true
-        },
-        {
           "package": "jq",
           "purpose": "Theme registry JSON",
           "defaultInstall": true
@@ -534,11 +524,6 @@
           "defaultInstall": true
         },
         {
-          "package": "grim",
-          "purpose": "Screenshot capture",
-          "defaultInstall": true
-        },
-        {
           "package": "rclone",
           "purpose": "Cloud upload and backup",
           "defaultInstall": true
@@ -546,11 +531,6 @@
         {
           "package": "ddcutil",
           "purpose": "External display brightness",
-          "defaultInstall": true
-        },
-        {
-          "package": "imagemagick",
-          "purpose": "Overview wallpaper cache tool",
           "defaultInstall": true
         },
         {
