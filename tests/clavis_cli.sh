@@ -33,6 +33,14 @@ for program in "$ctl" "${ctl%/*}/clavis-recording"; do
     jq -e '.ok == false and .error.code == "usage_error"' "$tmp/result"
     "$program" audio status --json | jq -e '.ok and .command == "audio.status" and .state == "idle"'
 done
+# The public audio program must not interpret redirected input as Shell capture requests.
+code=0
+"${ctl%/*}/clavis-recording" > "$tmp/result" <<<'{"schemaVersion":1,"action":"status","arguments":[]}' || code=$?
+if [[ $code != 2 || -e $tmp/key/record.lock ]]; then
+    printf 'Public recorder accepted a screen request from stdin: ' >&2
+    head -n 1 "$tmp/result" >&2
+    exit 1
+fi
 code=0
 "$ctl" doctor --json > "$tmp/result" || code=$?
 [[ $code == 0 || $code == 3 ]]
