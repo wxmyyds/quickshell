@@ -46,20 +46,10 @@ In a GitHub Actions build environment, after CMake configuration, extract source
 cmake --build build --target update_translations
 ```
 
-The extraction scope includes the shell sources and its i18n module, excluding
-test messages and third-party headers. See [Qt’s translation target documentation](https://doc.qt.io/qt-6/qtlinguist-cmake-qt-add-translations.html)
-for the extraction behavior introduced in Qt 6.7.
+The translation target includes the Shell and its i18n module, not tests or third-party headers.
+It also refreshes the [search catalog](architecture/spotlight-search.md#declarative-catalogs).
+Review the resulting TS files, including all changed messages, contexts, placeholders and plurals.
+Local checks may parse XML; compilation and automated tests run only in Actions.
 
-Review all three TS files and finish new or changed translations. A normal
-build compiles and embeds the QM catalogs. Locally, parse the TS files as XML and
-check contexts, placeholders and numerus forms. Compilation and contract tests run in CI.
-
-Review placeholder preservation, singular/plural forms, language switching,
-long English labels, and Chinese rendering. The native i18n tests exercise
-language preference resolution, compiled catalog lookup, English fallback,
-plural selection, and preservation of regional settings. They do not inspect
-QML source structure.
-
-The former Han-detection wrapping script has been retired. Detecting Chinese
-characters cannot determine whether English UI text is correctly translated;
-review new visible text and Qt's extracted catalogs instead.
+Verify language changes, English fallback, regional settings, long labels and Chinese rendering.
+Character scanning does not establish that visible messages are correctly translated.

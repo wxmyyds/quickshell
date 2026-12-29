@@ -1,38 +1,38 @@
 # 运行时边界
 
-Shell 的原生 module 与 QML 源码由同一次 CMake 构建产生，所有自制 QML import 使用
-无版本 URI。产品版本和 JSON `schemaVersion` 独立于 QML import 版本。
+Shell、原生 QML 模块和第一方工具随同一版本发布。产品版本、无版本的 QML 导入和机器接口的
+`schemaVersion` 互相独立。界面展示状态，不重复采样、解析外部协议或管理设备授权。
 
-系统监测协议由 `clavis-sysmon stream --format jsonl` 提供，Shell 校验
-`schemaVersion`、时间戳、序列号和模块字段；失联时显示明确的 stale/error 状态。
-同一次构建还提供 `clavis-recording`、`clavis-keyboard` 和 `clavis-clipboard`。
-服务直接启动各自的后端，不调用命令分发器。`clavis-ctl` 为终端入口，安装的 `key`
-仅是兼容既有快捷键的相对符号链接，转交命令时使用原始参数而非 shell 字符串。
-录制客户端 `Clavis.Runtime.RecordingClients` 校验命令
-和事件，界面不持有录制 PID，也不处理临时文件或执行编码。订阅仅在会话活动或状态查询
-遇忙时开启，重连快照不重复通知历史保存结果。设备授权不交给 Shell 进程管理。
+## 命令和会话
 
-文件搜索和打开由 `Clavis.Files.DesktopFiles` 提供，分别使用 fd 和 GIO；定位文件先请求
-FileManager1 选中原路径。源码热重载不能替换已加载的原生插件。
+- `clavis-ctl` 是终端入口，`key` 是既有绑定的兼容链接。参数按原始参数数组传递，不作为 shell
+  字符串重解释。新快捷键直接用 [Quickshell IPC](../ipc.md)。
+- 服务直接使用对应后端，验证协议版本、命令、结果和错误。录制后端负责会话、进程、编码和临时文件，
+  不依赖 QML 引擎寿命。重新连接不重复报告历史保存结果。
+- [剪贴板监听](clipboard.md)与 Shell 可独立运行。[文件搜索](spotlight-search.md#files-and-privacy)
+  只在显式进入文件模式后进行。天气、音频可视化、歌词和 Niri 状态不经额外的命令行或 Python 中转。
 
-天气、Cava、歌词和 Niri 状态在 Shell 进程内提供响应式模型，避免高频数据经过 CLI
-或 Python 中转。
+## 设备与指标
 
-`Clavis.Lyrics` 由 MPRIS 选择当前播放器。Cirrus 只通过 Linux observation v1 Unix
-socket 提供歌词；只读取 `$XDG_RUNTIME_DIR/com.guang233.Cirrus/i-*/observation-v1.json`
-发现端点，检查所有者、私有权限及符号链接，并用 `SO_PEERCRED` 的 UID/PID 对照当前
-MPRIS unique owner 的异步 D-Bus PID 查询。manifest 的 PID 只是提示，不能认证端点。
-共享默认关闭、连接断开或播放器退出时立即清空；目录监视及有上限间隔的重试负责发现
-重新开启的导出。其他播放器仅展示 `xesam:asText`，不获取网络歌词或读取歌词文件、缓存。
+- [系统监测](../sysmon-schema-v1.md)验证时间戳、序列和模块数据。过期、失联与错误必须可辨识，
+  不可用的读数不伪装成零值。[受限 CPU 功耗](cpu-power-security.md)不可用时仍显示其他指标。
+- 内置背光的读写须对应同一设备；外接显示器控制不可用时不应阻断内置背光。
+  电池数据来自 UPower，与电源模式切换分开。所需服务见[依赖说明](../dependencies.md)。
+- 键盘锁状态可用 `clavis-keyboard status --format json` 查询，`clavis-keyboard watch --format jsonl` 订阅。
+  启动、重连或重新同步的快照不触发切换提示。权限不足时报告不可用，不主动提权。
+  [键盘授权](../installation.md#explicit-choices)涉及整个匹配的输入设备，并非只读指示灯。
 
-一次订阅接收 snapshot/lyrics/cursor，正文按 trackId、viewEpoch、lyricsRevision
-分页读取，每页最多 128 行；最多 4 个未完成请求，发送使用每秒 16 帧、突发 16 帧的
-令牌桶。六条原始轨道及真实逐字时间全部保留在 native document 中。展示内容优先选
-`original.enhanced`（availability 为 present），否则选 `original.standard`；这是内容
-偏好，不在错误时替换轨道。翻译、罗马音采用相同内容偏好，按含各自 provider offset
-的时间戳合并，独立行号不直接对应。
+## 歌词
 
-本地时间轴以快照 songPositionMs 为准，已经包含试听起点；比较歌词时各减一次
-providerOffsetMs 和 userOffsetMs。只有 playing 状态向前推算，收到快照后最多推算
-1 秒，使用单次边界定时器更新行和逐字游标，不重建正文。纯文本显示第一条非空行，
-首个时间戳之前留白，间隙保留最后开始的一行。QML 仅展示，不提供滚动、拖动、点击或 seek。
+只展示当前 MPRIS 播放器提供的歌词。Cirrus 使用 observation v1 Unix socket，其他播放器只读取
+`xesam:asText`。共享关闭、连接断开、播放器切换或退出时不得继续显示旧歌词。歌词区仅显示纯文本，
+不接收点击、拖动、滚轮或跳转操作，不读取歌词文件、不持久缓存、不联网搜索。
+
+Cirrus 的 `$XDG_RUNTIME_DIR/com.guang233.Cirrus/i-*/observation-v1.json` 仅用于发现端点，不包含歌词正文。
+须核对所有者、私有权限和符号链接，使用 `SO_PEERCRED` 核对用户身份，并将对端进程与当前 MPRIS
+总线所有者匹配。不能把清单中的 PID 当成认证依据。
+
+订阅的快照、歌词页和游标必须属于同一曲目和视图版本；过期响应不得替换当前内容。正文、翻译、
+罗马音分别优先使用可用的增强轨道，否则选择标准轨道。按带各自偏移的时间戳对齐，不按行号对齐。
+播放位置已含试听起点，提供方偏移和用户偏移各计算一次。只在播放时推进时间轴。首个时间戳之前
+留白，间隙保持最后开始的行；无时间戳的纯文本显示首条非空行。

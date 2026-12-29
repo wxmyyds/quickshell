@@ -1,203 +1,57 @@
 # Dependencies
 
-The source of truth is [`packaging/dependencies.json`](../packaging/dependencies.json).
-Release tooling generates PKGBUILD dependency fields from this inventory. `defaultInstall`
-selects the full installation profile; optional authorization and vendor GPU drivers are never implicit.
+[packaging/dependencies.json](../packaging/dependencies.json) is the authoritative package list.
+It supplies the Arch package metadata and installer profile. Change requirements there, not in
+generated `PKGBUILD` or `.SRCINFO` files.
 
-Runtime-only dependencies are assigned in package functions, so this repository builds and
-tests independently of other Clavis repositories. CI installs only build, check and CI entries.
+| Manifest section | Purpose |
+| --- | --- |
+| `build` and `check` | Build and test dependencies for the source package |
+| `ci` | Additional tools for repository checks, not installer requests |
+| `packages["clavis-shell"].runtime` | Required by the installed package |
+| `packages["clavis-shell"].optional` | Feature-specific packages; the full installer selects only entries with `defaultInstall: true` |
+| `resources` | External assets pinned by URL and checksum for the release source |
 
-## Build
+To see the exact runtime and optional lists for this checkout:
 
-| Arch package | Purpose | Full install |
-| --- | --- | --- |
-| `cmake` | Native configuration | Yes |
-| `ninja` | Native build | Yes |
-| `python` | Search catalog generation and script contract tests | Yes |
-| `pacman` | libalpm for the local installed package catalog | Yes |
-| `glib2` | GIO Unix headers and pkg-config metadata for Clavis.Files | Yes |
-| `pkgconf` | Native dependency discovery | Yes |
-| `qt6-base>=6.8` | Native Qt Core, GUI and DBus | Yes |
-| `qt6-declarative` | Native QML modules | Yes |
-| `qt6-wayland` | Gamma protocol client | Yes |
-| `qt6-shadertools` | Shader compiler | Yes |
-| `qt6-tools` | LinguistTools | Yes |
-| `qtkeychain-qt6` | Keychain headers | Yes |
-| `libpipewire` | PipeWire headers | Yes |
-| `libcava` (AUR) | Cava headers and shared library | Yes |
-| `systemd-libs` | libudev headers | Yes |
-| `libxkbcommon` | Keyboard headers | Yes |
-| `wayland` | Single-window capture client and protocol scanner | Yes |
-| `wayland-protocols>=1.41` | Single-window capture protocol definitions | Yes |
+```bash
+jq -r '.packages["clavis-shell"] | to_entries[] | .key as $kind |
+  .value[] | [$kind, .package, .purpose] | @tsv' packaging/dependencies.json
+```
 
-## Tests
+The [installer dry run](installation.md#one-command) shows what the selected release requests.
+Some third-party dependencies come from the AUR. The full installer respects supported providers
+already present; the package alone does not install its optional dependencies.
 
-| Arch package | Purpose | Full install |
-| --- | --- | --- |
-| `dbus` | Private buses for lyrics and hotspot contract tests | Yes |
-| `niri` | Configuration validation and display preview contract tests | Yes |
-| `jq` | Theme registry tests and release metadata validation | Yes |
-| `git` | Isolated source archive contract fixtures | Yes |
+## Runtime capabilities
 
-## CI quality tools
+Clavis needs Niri and Quickshell with networking, Bluetooth, PAM, PipeWire and UPower support.
+The presence of a package does not guarantee a running service, suitable hardware or access rights.
 
-This phase is used only in CI; these tools are not installer runtime requests.
-
-| Arch package | Purpose | Full install |
-| --- | --- | --- |
-| `actionlint` | GitHub Actions workflow validation | CI only |
-| `clang` | C++ formatting | Yes |
-| `shellcheck` | Shell quality checks | Yes |
-| `git` | Source version and diff checks | Yes |
-| `quickshell` | QML shell runtime; validated baseline 0.3.1 | Yes |
-| `qt6-base>=6.8` | Core, GUI, network and DBus | Yes |
-| `qt6-declarative` | Qt Quick and QML | Yes |
-| `qt6-svg` | SVG icons | Yes |
-| `qt6-wayland` | Wayland client and gamma control | Yes |
-| `qt6-5compat` | GraphicalEffects | Yes |
-| `qt6-lottie` | Qt.labs.lottieqt weather animation | Yes |
-| `qt6-location` | QtLocation maps | Yes |
-| `qt6-positioning` | Geographic coordinates | Yes |
-| `maplibre-native-qt` | MapLibre 3.0 and maplibre location plugin | Yes |
-| `qtkeychain-qt6` | Weather map credential storage | Yes |
-| `libpipewire` | Live audio capture | Yes |
-| `libcava` (AUR) | Cava shared library, not the cava executable | Yes |
-| `systemd-libs` | libudev device notifications | Yes |
-| `libxkbcommon` | Shortcut key names | Yes |
-| `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
-| `bash` | Runtime shell scripts | Yes |
-| `coreutils` | File operations and timeout | Yes |
-| `findutils` | Wallpaper discovery | Yes |
-| `util-linux` | flock for the theme template registry | Yes |
-| `which` | External program discovery | Yes |
-| `jq` | Theme template registry JSON | Yes |
-| `xdg-utils` | Application defaults and opening URLs | Yes |
-| `pacman` | libalpm for the local installed package catalog | Yes |
-| `glib2` | GSettings and gio | Yes |
-| `gvfs` | System trash backend for the Dock | Yes |
-| `libnotify` | Desktop notifications | Yes |
-
-## clavis-shell runtime
-
-| Arch package | Purpose | Full install |
-| --- | --- | --- |
-| `quickshell` | QML shell runtime; validated baseline 0.3.1 | Yes |
-| `niri` | Wayland compositor and session lifecycle | Yes |
-| `libcap` | Manage opt-in CPU power access on the private helper | Yes |
-| `cliphist` | Clipboard history storage and lookup | Yes |
-| `qt6-base>=6.8` | Core, GUI, network and DBus | Yes |
-| `qt6-declarative` | Qt Quick and QML | Yes |
-| `qt6-svg` | SVG icons | Yes |
-| `qt6-wayland` | Wayland client and gamma control | Yes |
-| `qt6-5compat` | GraphicalEffects | Yes |
-| `qt6-lottie` | Qt.labs.lottieqt weather animation | Yes |
-| `qt6-location` | QtLocation maps | Yes |
-| `qt6-positioning` | Geographic coordinates | Yes |
-| `maplibre-native-qt` | MapLibre 3.0 and maplibre location plugin | Yes |
-| `qtkeychain-qt6` | Weather map credential storage | Yes |
-| `libpipewire` | Live audio capture | Yes |
-| `libcava` (AUR) | Cava shared library, not the cava executable | Yes |
-| `systemd-libs` | libudev device notifications | Yes |
-| `libxkbcommon` | Shortcut key names | Yes |
-| `ttf-material-symbols-variable` | Material Symbols Rounded and Outlined | Yes |
-| `bash` | Runtime shell scripts | Yes |
-| `coreutils` | File operations and timeout | Yes |
-| `findutils` | Wallpaper discovery | Yes |
-| `util-linux` | flock for the theme template registry | Yes |
-| `which` | External program discovery | Yes |
-| `jq` | Theme template registry JSON | Yes |
-| `xdg-utils` | Application defaults and opening URLs | Yes |
-| `pacman` | libalpm for the local installed package catalog | Yes |
-| `glib2` | GSettings and gio | Yes |
-| `gvfs` | System trash backend for the Dock | Yes |
-| `libnotify` | Desktop notifications | Yes |
-| `systemd` | User service and application scopes | Yes |
-| `pam` | Lock screen authentication | Yes |
-| `shadow` | Change the login and lock screen password via `passwd` | Yes |
-| `sed` | Theme name normalization | Yes |
-| `grep` | Theme filtering | Yes |
-| `wl-clipboard` | Copy editor curves and clipboard integration | Yes |
-| `fd` | Spotlight literal file search | Yes |
-| `wayland` | Single-window capture client | Yes |
-
-## clavis-shell optional
-
-| Arch package | Purpose | Full install |
-| --- | --- | --- |
-| `gpu-screen-recorder` | Screen recording with clavis-recording | Yes |
-| `ffmpeg` | Audio recording, ffprobe and GIF conversion | Yes |
-| `libpulse` | pactl audio source discovery | Yes |
-| `slurp` | Recording region selection | Yes |
-| `grim` | Screenshot capture | Yes |
-| `hyprpicker` | Color picker | Yes |
-| `rclone` | Cloud upload and backup | Yes |
-| `brightnessctl` | Backlight control | Yes |
-| `ddcutil` | External display brightness | Yes |
-| `imagemagick` | Overview wallpaper cache tool | Yes |
-| `xdg-terminal-exec` | Terminal file managers and password changes | Yes |
-| `ttf-lxgw-wenkai-screen` (AUR) | Default UI font | Yes |
-| `ttf-jetbrains-mono-nerd` | Default monospace and numeric font | Yes |
-| `networkmanager` | Network controls, nmcli and Wi-Fi hotspots | Yes |
-| `dnsmasq` | Address and DNS service for NetworkManager hotspots | Yes |
-| `bluez` | Bluetooth service | Yes |
-| `upower` | Power and battery service | Yes |
-| `pipewire` | Audio server | Yes |
-| `wireplumber` | Audio session manager when none is installed | Yes |
-| `gsettings-desktop-schemas` | Desktop color scheme schema | Yes |
-| `paru` (AUR) | Unused PackageService package counters; not needed by the installer | No |
+- **Battery and media:** `upower` supplies battery data. `brightnessctl` controls the backlight and
+  `playerctl` handles media shortcuts. All three are required. External display control via `ddcutil`
+  is optional and requires DDC access. Power mode switching via `power-profiles-daemon` is optional
+  and not selected by default, so existing power management is not replaced.
+- **Connectivity and sound:** NetworkManager, BlueZ and PipeWire provide their respective features.
+  The installer does not switch audio servers, replace GPU drivers or start system daemons.
+- **Recording and files:** Screen recording, audio processing, screenshots, region selection,
+  color picking and cloud transfers have separate optional tools. Credentials for cloud storage
+  and map providers belong to the user. Installation does not configure a credential store.
+- **Device access:** Keyboard and protected CPU power access require separate, explicit
+  [authorization](installation.md#explicit-choices). Missing access must not disable unrelated metrics.
 
 ## Bundled resources
 
-Google Sans Flex and its license are tracked in `assets/fonts/google-sans-flex`. Material
-Symbols Rounded/Outlined are supplied by `ttf-material-symbols-variable`; an already installed
-compatible provider is retained. Shell font settings keep their existing fallback behavior.
+Clavis ships its own `Clavis.M3Shapes` module, Material Color Utilities, Google Sans Flex and the
+Simple Icons font. Material Symbols comes from the system. Release sources include the verified
+Meteocons assets; a Git checkout needs [separate resource preparation](development.md).
+See [third-party notices](../licenses/README.md) for provenance and licensing.
 
-Simple Icons 16.40.0 and its CC0-1.0 license are tracked in `assets/fonts/simple-icons`. The
-font renders the brand marks (distribution logos, Apple, Chrome, Steam) in shortcut keycaps;
-the code points live in `Common/BrandSymbols.js`. It is a bundled build input, not a runtime
-package dependency.
+## Weather place names
 
-Meteocons SVG 0.1.0 and Lottie 0.1.0 are fetched from fixed npm registry URLs with SHA-256
-verification during release-source preparation. No npm runtime or first-launch download is needed.
-The source archive contains SVG fill/flat/line/monochrome, Lottie fill, and the upstream MIT notice.
-M3Shapes is bundled at upstream commit `8a6fe8961749887d677700b6508e0c9249968b7e`
-in `third-party/m3shapes/` under Apache-2.0. CMake builds and installs it as
-`Clavis.M3Shapes`; no external M3Shapes package or build-time download is needed.
-Its private URI and install directory can coexist with a system `M3Shapes` module.
-
-Material color generation is bundled in `third-party/material-color-utilities/`:
-the upstream C++ library plus the TypeScript-to-C++ 2021/2025 dynamic-color specs
-(Apache-2.0, upstream commit `5b3618b16fdc3825e21d5679bafd144662088ea1`). CMake
-builds it into the `clavis-mcu` engine, so theme generation needs no `matugen`, no
-Python, and no network access at runtime.
-
-The Arch baseline is Quickshell 0.3.1 with networking, Bluetooth, PAM, PipeWire and UPower
-enabled. Clavis native gamma control requires Qt 6.8 or newer. `libcava` must supply the
-shared library and pkg-config interface; installing the `cava` command alone is insufficient.
-
-NetworkManager, BlueZ, UPower and PipeWire must be usable in the session. Installation does
-not switch audio servers, replace GPU drivers, enable system daemons, add device groups or
-configure a credential store. DDC/backlight access uses distribution udev/logind policy.
-Map-provider credentials and Rclone authentication are supplied by the user in the existing UI.
-
-### Weather place names
-
-Saved weather coordinates are reverse-geocoded through Nominatim. Forecasts always
-use the original coordinates; the returned city/town/region is only a display name.
-Successful names are cached in Clavis Weather settings; failed lookups back off for
-24 hours and retain the coordinate label. Names use the service's local-language
-response. Requests are serialized with at least 1.1 seconds between network lookups,
-with an identifying User-Agent and a compact map-corner attribution for OpenFreeMap, OpenMapTiles, and OpenStreetMap
-in both location picker views.
-Map dragging does not perform lookups.
-
-The [public Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
-limits aggregate application traffic to 1 request/second and requires caching and
-attribution. Larger deployments must use a suitable provider or their own instance.
-Set `CLAVIS_GEOCODING_URL` to a compatible reverse endpoint to change providers
-without updating Clavis. The endpoint receives the saved coordinates; cached results
-are scoped to the endpoint. IP-based automatic location continues to use ipwho.is.
-
-The installer maps the single `clavis-shell` package through
-`releaseSources` in the manifest. Generated installers pin Clavis to their release version;
-all first-party binaries and the optional access policies are built from the same verified release.
+Saved coordinates remain authoritative. Reverse geocoding supplies only a display name and must
+not change the location, forecast or map position. Clavis follows the public
+[Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/): requests are
+identified, rate-limited and cached, with OpenStreetMap attribution. Dragging the map does not
+send geocoding requests. Set `CLAVIS_GEOCODING_URL` before launch to use a compatible endpoint;
+changing the endpoint invalidates its cache. Automatic location is a separate service.

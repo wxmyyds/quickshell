@@ -1,9 +1,8 @@
 # Arch installation
 
-Clavis targets Arch-compatible x86_64 systems. One [GitHub Release](releasing.md) provides
-one `clavis-shell` package with all native backends and opt-in access tools. `clavis` is an unrelated AUR package.
-First-party packages do not require AUR registration. Third-party dependencies
-such as `libcava` still require access to AUR. M3Shapes is bundled and built with Clavis.
+Clavis targets Arch-compatible x86_64 systems. Each [GitHub Release](https://github.com/wxmyyds/quickshell/releases)
+provides one `clavis-shell` package with the native backends and opt-in access tools. `clavis` is
+an unrelated AUR package. Some [third-party dependencies](dependencies.md) still require AUR access.
 
 ## One command
 
@@ -12,22 +11,15 @@ curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh 
 ```
 
 Run as the desktop user, not root. Bash, curl, coreutils and sudo are prerequisites.
-The raw entry point selects the latest completed date release, downloads its installer,
-and verifies its SHA-256 against that release's checksum list. HTTPS and the repository
-are the trust boundary; the checksum detects corruption, not compromise of that repository.
-The complete verified installer runs only after the download succeeds. It bootstraps Python
-if absent, then installs official dependencies and builds source packages as your user.
-Clavis and all its native backends use the exact release that generated the installer.
-An unavailable, incomplete or incompatible release stops installation without falling back to AUR.
-The installer verifies `PKGBUILD`, `.SRCINFO`, the source archive and `clavis-shell.install` against that release's `SHA256SUMS` before resolving build dependencies or running makepkg.
-GitHub serves the hidden `.SRCINFO` asset as `default.SRCINFO`; the installer verifies it
-against the `.SRCINFO` checksum and stores it under its Arch filename.
-The installer builds one first-party package regardless of access choices.
-No AUR helper is required. The installer directs makepkg outputs to its temporary work
-folder even when a shared `PKGDEST` is configured. A predicted debug package may be
-absent when there are no debug symbols; missing regular outputs still stop installation.
-Pacman owns installed files and handles removal and upgrades.
-The initial `pacman -Syu` keeps Arch synchronized; review its normal transaction prompt.
+The entry point reads GitHub's latest release and checks its date tag. It downloads the installer
+and verifies it against the release's SHA-256 list. HTTPS and the repository are the trust boundary;
+checksums detect corruption, not compromise of the repository. An invalid or incomplete release
+stops installation; Clavis does not silently switch to an older release or an AUR package.
+
+The installer bootstraps Python if needed. Review the Arch system upgrade (`pacman -Syu`) and
+package transactions. AUR build scripts run as your user; no AUR helper is required. To build
+or update Clavis, the installer verifies the selected release's source and Arch packaging files
+before building that package. An installed Clavis version at least as new is retained.
 
 To inspect the requested packages without installing:
 
@@ -35,11 +27,10 @@ To inspect the requested packages without installing:
 curl -fsSL https://raw.githubusercontent.com/wxmyyds/quickshell/main/install.sh | bash -s -- --dry-run
 ```
 
-Without Python, dry-run prints the bootstrap requirement and package requests without installing it.
-The installer includes the full optional-feature profile from [dependencies](dependencies.md).
-Existing dependency providers are retained. It does not replace drivers or audio services,
-write Niri configuration, set PATH, remove source installations, or restart running processes.
-AUR `PKGBUILD` files execute code as your user; their checksums protect upstream source integrity.
+Dry-run makes no package, service, policy or installer-state changes. Without Python it shows only
+the bootstrap requirement and default dependency preview. The full installer requests the required
+packages and the [default optional features](dependencies.md), respecting supported providers already
+installed. It does not rewrite Niri configuration, change PATH or restart running processes.
 
 ## Explicit choices
 
@@ -71,7 +62,7 @@ and immediate start set to `no`, the installer skips user-manager reload and act
 Repeated interactive installations preserve existing system policies and service enablement.
 Saved user choices never grant or restore device access. Choices are saved under
 `$XDG_STATE_HOME/clavis/installer/choices.json`
-(default `~/.local/state`). Invalid state files are preserved for manual review.
+(default `~/.local/state/clavis/installer/choices.json`). Invalid state files are preserved for manual review.
 
 The package ships an inactive rule template and an administrator tool. After installation,
 use only the commands for the access you want to grant or revoke:
@@ -91,34 +82,25 @@ descriptors may continue to grant access.
 
 ## Existing installations and sessions
 
-System files are installed under `/etc/xdg/quickshell/clavis`, `/usr/lib/qt6/qml/Clavis`,
-and `/usr/lib/systemd/user`. User configuration remains in the existing XDG locations.
-User QML, executables earlier on PATH, QML import overrides and user service drop-ins can
-select an older installation. The installer reports overrides and skips activation. Review
-these paths and existing service ExecStart settings before switching installations.
+See the [Arch package layout](architecture/install-layout.md). User configuration remains in XDG
+locations. Before replacing `key-cli`, `clavis-keyboard-access` or `clavis-cpu-power-access`, review
+reverse dependencies and grants. These packages conflict with `clavis-shell`. The installer stops
+rather than removing them; Python bootstrap may already have run. Migrate interactively without
+forcing overwrites or bypassing dependency checks. The `key` command remains a compatibility link.
 
-The previous `key-cli` package owns the clipboard unit and the `key` command. The new base
-package conflicts with it; the installer stops before making package changes if it is present.
-The former `clavis-keyboard-access` and `clavis-cpu-power-access` packages also conflict.
-Review reverse dependencies and old grants first. Use an interactive pacman
-transaction for the verified replacement packages; never force an overwrite or bypass dependency
-checks. Re-select only the policies you need. The new `key` is a compatibility link to
-`clavis-ctl` for existing bindings. No user configuration is rewritten.
+User QML, older commands on PATH, import overrides and user-service drop-ins can take precedence
+over the package. The installer reports conflicts and skips unsafe activation. A nonzero result
+can therefore mean that the package is installed but the services were not activated. Review the
+reported stage and resolve the conflict before retrying. Installed packages remain pacman-owned.
 
-If no Niri user session is active, enabled units take effect in the next such session.
-The installer never starts Niri, NetworkManager, Bluetooth or an audio server. It reports
-session prerequisites and `clavis-ctl doctor --json`; missing hardware/authorization may leave
-specific features unavailable while ordinary metrics continue working.
+Enabled units take effect at the next Niri user session if none is active. The installer does
+not start Niri, NetworkManager, Bluetooth or an audio server. Use `clavis-ctl doctor --json` to
+check the environment; unavailable hardware or access may affect only some features.
 
-A failed step returns nonzero and identifies the stage. Successfully installed packages
-remain pacman-owned; fix the reported cause and rerun. There is no application rollback
-manager. For manual installation, build third-party dependencies as needed, then download and
-verify the GitHub Release assets for `clavis-shell`.
-Clavis releases include a precompiled x86_64 `.pkg.tar.zst` covered by `SHA256SUMS`;
-install it with pacman once its runtime dependencies are available. Source archives
-and Arch metadata remain available for building with makepkg as an ordinary user.
-The one-command installer continues to use that source-build path.
-Installing the package alone never grants the two optional access policies or enables
-user services. Rerun the one-command installer to discover new first-party releases; installed
-versions at least as new as the selected release are retained. Pacman handles removal, and
-pacman/AUR tooling handles third-party updates. No application updater or background polling is added.
+## Manual installation and upgrades
+
+The one-command installer builds from source. Alternatively, verify the precompiled x86_64
+`.pkg.tar.zst` against the release's `SHA256SUMS` and install it with pacman once its runtime
+dependencies are available. Installing the package alone does not enable services or grant device
+access. Rerun the installer to pick up new Clavis releases; use pacman for removal and the
+appropriate package tools to update third-party dependencies.

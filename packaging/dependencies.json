@@ -27,6 +27,7 @@
     "LICENSE",
     "README.md",
     "AGENTS.md",
+    "DOC_WRITING_RULES.md",
     ".clang-format",
     ".qmlformat.ini",
     "install.sh"

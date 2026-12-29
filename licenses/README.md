@@ -1,7 +1,10 @@
 # Third-party sources
 
-Existing license files in this directory continue to cover their respective
-components.
+## Documentation rules
+
+`DOC_WRITING_RULES.md` is reproduced from
+[wxmyyds/DiscordAutoTranslate](https://github.com/wxmyyds/DiscordAutoTranslate/blob/1d13509c53ef399858575e37fdb75e0f331fe11b/DOC_WRITING_RULES.md)
+under the [MIT license](DiscordAutoTranslate-MIT.txt).
 
 ## Animated Weather Cards
 

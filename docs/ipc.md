@@ -1,6 +1,6 @@
-# IPC
+# 快捷键与 IPC
 
-Shell 用户服务和新增快捷键直接使用 Quickshell：
+启动 Shell、查询可用方法和发起调用分别使用：
 
 ```bash
 qs -c clavis -n
@@ -8,7 +8,14 @@ qs -c clavis ipc show
 qs -c clavis ipc call TARGET METHOD [ARGUMENTS...]
 ```
 
-使用旧版 `key` 命令的外部脚本可按下表迁移：
+下文的 `spotlight open` 等简写均为 `ipc call` 后的参数。新增 Niri 快捷键显式选择配置名，
+逐项传参，不拼接 shell 命令或写入源码路径：
+
+```kdl
+spawn "qs" "-c" "clavis" "ipc" "call" "keystone" "hub"
+```
+
+已有标准 `key ipc call` 绑定可被识别，保留原文本。旧脚本可按下表迁移：
 
 ```text
 key shell                 → qs -c clavis -n
@@ -19,26 +26,19 @@ key ipc show              → qs -c clavis ipc show
 key ipc call A B ...      → qs -c clavis ipc call A B ...
 ```
 
-Niri 快捷键和脚本不写裸 `quickshell ipc`，也不写用户源码路径。Shell 内部直接使用
-Quickshell API 的地方不需要机械地经过 CLI。
+## 默认键位
 
-托管快捷键写为独立 argv，不经过 shell 字符串或每次按键的配置 helper：
+在设置中心显式接入快捷键时，只有缺少 `clavis/binds.kdl` 才生成下表中的绑定。已有文件即使为空
+也不会填充，升级不补回已删除的绑定。默认禁用按键重复，`Mod` 跟随 Niri 主修饰键。
 
-```kdl
-spawn "qs" "-c" "clavis" "ipc" "call" "keystone" "hub"
-```
+**键位冲突不会阻止创建片段。** Clavis 保留外部绑定并标记冲突。接入成功不代表配置已获 Niri
+接受；请在快捷键页检查诊断，修改或删除冲突的托管项。详见[配置所有权](architecture/config-isolation.md#快捷键)。
 
-`key ipc call` 的标准既有绑定可以识别为同一 Clavis 动作，但保留原文本。
-录屏、录音、剪贴板继续使用各自的 `key` 接口。
-动作目录根据实际 IpcHandler 注册维护；需参数的方法保留显式参数模板。
-首次在快捷键页面点击“设置”创建缺失的 binds.kdl 时，写入以下默认键位。
-全部使用 `spawn "qs" "-c" "clavis" "ipc" "call" ...`，并设置 `repeat=false`。
-`Mod` 跟随 Niri 的主修饰键（通常为 Super）。
-
-| 快捷键 | 功能 | IPC target / method / arguments |
+| 快捷键 | 功能 | IPC 目标、方法和参数 |
 | --- | --- | --- |
 | Mod+Space | Spotlight 搜索 | spotlight toggle |
 | Mod+Slash | 快捷键配置图 | shortcut-map toggle |
+| Mod+BackSpace | 电源菜单 | power-menu toggle |
 | Mod+Shift+Space | 网页搜索 | spotlight web |
 | Mod+Alt+V | 剪贴板历史 | spotlight openMode clipboard |
 | Mod+Alt+W | 壁纸选择 | spotlight openMode wallpapers |
@@ -49,148 +49,56 @@ spawn "qs" "-c" "clavis" "ipc" "call" "keystone" "hub"
 | Mod+Shift+T | 工具面板 | keystone tools |
 | Alt+Shift+L | 锁屏 | lock open |
 
-这些键避开 Niri 常用窗口、工作区、截图和媒体控制。首次接入前按有效 include 链
-检查物理键位占用（含 Mod/Super 别名），发现冲突则拒绝写入并列出键名；用户可释放
-这些键，或自行创建自定义 binds.kdl 后接入。任意第三方配置都可能占用默认键，不能
-保证对所有配置天然无冲突。已有文件即使为空也不补写，升级不恢复用户删改的绑定。
-安装只部署程序；不会自动改写用户 Niri 配置。
+## 侧栏、快捷键图和歌词
 
-目录维护依据：[niri 键绑定](https://niri-wm.github.io/niri/Configuration:-Key-Bindings.html)、
-[默认配置](https://github.com/niri-wm/niri/blob/main/resources/default-config.kdl)、
-[可绑定动作定义](https://github.com/niri-wm/niri/blob/main/niri-config/src/binds.rs) 与
-[Quickshell IpcHandler](https://quickshell.org/docs/v0.3.0/types/Quickshell.Io/IpcHandler/)。
-托管片段按 [niri include 顺序](https://niri-wm.github.io/niri/Configuration:-Include.html)
-处理覆盖。目录随程序部署，运行时只在本机验证动作支持，不联网下载。
+- `sidebar` 的 `open`、`close`、`toggle` 接受 `dashboard` 和 `quicksettings`，按内容而非边缘选择侧栏。
+  旧参数 `left` 和 `right` 分别对应这两种内容，不随配置位置改变。返回值由大写目标名和 `_OPEN` 或
+  `_CLOSED` 组成，例如 `DASHBOARD_OPEN`、`LEFT_CLOSED`。未知目标返回 `INVALID_SIDE`。
+- 不同侧可以同时打开；同侧只保留最近请求的侧栏。再次切换待展开项可取消，Esc 可关闭全部。
+  `sidebar open weather` 和 `sidebar open drawer` 进入信息侧栏的指定页；`toggle` 只在该页已打开
+  时关闭，否则切换到该页。两项均返回信息侧栏状态，不分配默认键位。
+- `shortcut-map` 提供无参数的 `open`、`close`、`toggle`，无需先打开设置中心。
+- `keystone lyrics` 在当前输出切换歌词，找不到匹配输出时使用首个屏幕。展开会收起其他面板，
+  返回 `LYRICS_OPENED` 或 `LYRICS_CLOSED`。Keystone 或目标屏幕不可用时返回 `KEYSTONE_UNAVAILABLE`。
+  该动作没有默认键位。
 
-快捷键配置图独立于设置中心加载，使用 `qs -c clavis ipc call shortcut-map toggle`
-打开或关闭；也提供无参数的 `open` 和 `close`。账户页按钮与 IPC 共用同一个弹层。
+## Spotlight
 
-侧栏 IPC 的参数按内容区分：`dashboard` 表示信息、抽屉和天气侧栏，`quicksettings`
-表示快捷设置侧栏。通用设置 → 侧边栏中可独立选择各自的屏幕位置，默认仍为信息侧栏在左、快捷设置在右。
-不同侧可同时打开；同侧时，点击另一组按钮会自动收起当前侧栏，待其退出后展开新的侧栏，
-无需手动关闭。连续切换以最后一次请求为准，再次点击待展开侧栏可取消展开，Esc 可关闭全部。
-将已打开的两组调整到同侧时，保留最近打开的一组。
-`open`、`close`、`toggle` 均接受上述参数，返回 `DASHBOARD_OPEN/CLOSED` 或
-`QUICKSETTINGS_OPEN/CLOSED`。旧参数 `left`、`right` 继续分别指向信息和快捷设置内容，
-返回值保持 `LEFT_OPEN/CLOSED`、`RIGHT_OPEN/CLOSED`；它们不随实际位置重新解释。
-已有用户绑定无需改写，快捷键页面会将旧参数识别为对应的内容动作。
+`spotlight open`、`spotlight search`、`spotlight openMode search` 和 `spotlight toggle` 的打开方向
+进入默认搜索。重复打开会聚焦，不会关闭。用 `spotlight openMode MODE` 直接进入 `apps`、
+`wallpapers`、`clipboard`、`files` 或 `commands`；也可用 `spotlight files` 和 `spotlight commands`。
+`openMode` 不识别模式时返回 `INVALID_MODE`。显式切换模式会清除临时工具和展示偏好，不改写用户配置。
 
-灵动岛歌词界面通过 `qs -c clavis ipc call keystone lyrics` 切换展开与收起，返回
-`LYRICS_OPENED` / `LYRICS_CLOSED`。两种样式均作用于当前输出（无匹配时使用首个屏幕），
-展开时收起其他灵动岛面板。快捷键设置提供歌词动作占位，不绑定默认快捷键。
-
-### Spotlight Files
-
-`qs -c clavis ipc call spotlight openMode files` and
-`qs -c clavis ipc call spotlight files` open Files and focus its input. Repeated
-calls keep it open. Existing Apps/Wallpapers/Clipboard and web methods remain.
-
-Ctrl+1/2/3/4 selects Apps/Wallpapers/Clipboard/Files. Tab expands the four-mode rail; subsequent Tab/Shift+Tab cycle it, and Enter selects a mode. In Files, Enter opens the selected file or enters
-the folder; Ctrl+Enter requests selection in a file manager. Holding Ctrl immediately shows
-the selected result's containing path; the right-click menu also exposes Open
-and Show in file manager. Clipboard retains Shift+Enter.
-
-Search runs through `Clavis.Files.DesktopFiles` with `fd` or `fdfind`.
-HOME is the search root, with fd’s normal ignore/hidden
-rules and no directory-symlink traversal. Queries are literal and case-insensitive;
-slash-containing queries match paths. A 180 ms debounce feeds at most 50 results
-from 400 candidates with a 3-second search budget. Limited searches are identified
-in the UI. Empty input does not enumerate HOME.
-
-Open uses the system default association and blocks launching executable content.
-Reveal first requests FileManager1 selection, then falls back to opening the
-parent directory without promising selection. Failures keep Spotlight open.
-
-Settings → keyboard shortcuts includes **Spotlight: Find files** as an unbound
-action. Bind/save it using the existing editor if desired; no default global
-shortcut is added and existing user bindings are preserved.
-
-### Spotlight Search (default)
-
-`spotlight open`, the opening branch of `spotlight toggle`, `spotlight search`,
-and `spotlight openMode search` enter Search. `open` and `search` are idempotent:
-when Search is visible they focus it. A new session starts with an empty input
-and no results panel. To open the application Grid/List directly, use
-`qs -c clavis ipc call spotlight openMode apps`.
-
-Ctrl+0 or the search icon returns to Search and preserves ordinary search text. Tool parameters and command drafts are cleared.
-Ctrl+1/2/3/4 still opens Apps/Wallpapers/Clipboard/Files; Tab expands and cycles
-the same four satellite buttons. Ctrl+K enters Web, and Esc from Web restores the previous
-mode, including Search. The existing modal/rail/clear-input/close Esc priority and
-IME composition handling remain. No new global key is installed.
-
-Nonempty input searches the already loaded Apps directory, static Settings and
-Actions catalogs, and `WallpaperService.wallpapers`, in that order. Groups display
-with one responsive row of app icons/names and wallpaper thumbnails/names, and
-up to two Settings/Actions entries each, with no category expansion. Up/Down moves between rows; Left/Right moves within
-a tile row. There is no separate input/result navigation state; Esc follows the
-shared modal/rail/clear-input/close behavior.
-The last two rows
-are explicit **Search files for…** and **Search the web for…** actions. Files is
-queried only after entering its dedicated mode; Web opens only after activation.
-Clipboard content, live web results and file results are not aggregated.
-
-Search does not refresh or scan wallpaper folders. Files added externally become
-visible after the existing startup, directory-change or dedicated wallpaper-page
-refresh. There is no file index service or “enable indexing” setting.
-
-Settings results release Spotlight before opening/focusing the existing Settings
-window. Stable page/subpage IDs and section anchors support scroll and brief
-highlight after loading and layout. Later requests replace earlier ones; leaving
-the page or closing the window cancels pending navigation. A missing or hidden
-section reports that it is unavailable.
-
-Actions reuse fixed Clavis shortcuts and business functions. Power opens the
-existing confirmation menu. Parameter templates, raw compositor commands,
-queries, duplicate navigation aliases and the reserved no-op `cancelRecord` are
-not exposed as executable Search results. No shell expression is evaluated.
-See [search catalog maintenance](architecture/spotlight-search.md).
-
-### Spotlight commands and temporary tools
-
-`spotlight commands` and `spotlight openMode commands` are idempotent public
-entries. Explicit IPC mode navigation clears temporary tools/overrides through
-the same session controller as local navigation; it does not change user keys.
-
-All 13 command-palette actions are also callable as
-`qs -c clavis ipc call spotlight command NAME`, using the slash name without `/`
-(e.g. `light`, `dark`, `find-settings`, `actions`, `map`).
-This returns `OK` or `INVALID_COMMAND`; scoped layout/order overrides are rejected.
-Tools open a fresh session; theme, Settings and map actions also work while
-Spotlight is closed. Existing dedicated IPC entry points remain compatible.
-Every palette action has a permanent row in Settings → Shortcuts, reusing existing
-rows where available. The new rows start unassigned and add no default bindings.
-
-Type `>` to enter the command palette immediately (`>web` filters Web search).
-Slash drafts stay in their base mode. Enter executes an exact command; slash input has no suggestion list. Unknown commands
-never fall through to content activation. `\/etc` and `\>hello` are literal
-searches. Tool parameters are not reparsed as top-level commands.
-
-| Command | Behavior |
+| 操作 | 结果 |
 | --- | --- |
-| `/default`, `/apps`, `/wallpaper` (`/wallpapers`), `/clipboard`, `/files`, `/commands` | Base mode navigation |
-| `/search` (`/web`) | Web tool, not default Search |
-| `/find-settings`, `/actions` | Settings-only / IPC action-only search |
-| `/light`, `/dark`, `/settings`, `/map` | Apply theme, open Settings, open standalone location map |
-| `/list`, `/grid`, `/smart`, `/most-used`, `/recent` (`/recently-used`), `/name` | Apps-only temporary presentation |
-| `/compact`, `/detail` (`/details`) | Clipboard-only temporary presentation |
+| Ctrl+0 | 返回默认搜索，保留普通查询，清除工具参数和命令草稿 |
+| Ctrl+1 / 2 / 3 / 4 | 依次进入应用、壁纸、剪贴板和文件 |
+| Tab / Shift+Tab、Enter | 展开并循环选择模式，确认进入；不补全输入 |
+| Ctrl+K | 进入网页搜索，Esc 返回先前模式 |
+| 文件模式中按住 Ctrl | 显示所选项的父路径 |
+| 文件模式中 Enter / Ctrl+Enter | 打开文件或进入目录 / 请求文件管理器定位 |
 
-Search commands accept trailing input, e.g. `/web Qt Quick` or `/find-settings font`.
-The first Enter opens the search; a second Enter submits or activates a result.
+搜索范围、导航与安全限制见 [Spotlight](architecture/spotlight-search.md)；剪贴板的还原与选择见
+[剪贴板历史](architecture/clipboard.md)。
 
-Empty-input Backspace removes the current tool, then the most recent presentation
-override. It requires a fresh press in the search input, no selection/preedit or
-modal dialog. Holding Backspace cannot unwind the stack. Theme changes
-and other completed actions are never undone. Closing clears temporary state.
+### 命令和临时工具
 
-Tab and Shift+Tab always navigate the mode rail; they never complete input.
-Ctrl editing shortcuts and Files Ctrl+Enter retain their previous behavior.
+`spotlight command NAME` 使用不带斜杠的命令名，例如 `light`、`find-settings`、`actions`、`map`。
+只接受命令面板允许的动作，不接受仅限当前会话的展示选项。成功返回 `OK`，无效命令返回
+`INVALID_COMMAND`，Dock 正在处理外部拖放时返回 `BUSY`。Spotlight 关闭时也可切换主题、打开设置或地图。
 
-### Sidebar weather and drawer
+输入 `>` 立即进入命令面板；输入 `/` 后按 Enter 执行完整命令。未知命令不会激活搜索结果。
+用 `\/etc`、`\>hello` 搜索字面量。工具参数不作为新命令解析。
 
-`qs -c clavis ipc call sidebar open weather` and `sidebar open drawer` select the
-respective dashboard tab and open its sidebar, following the configured edge.
-Open/close remain explicit IPC operations. Spotlight Actions and permanent
-unassigned shortcut rows instead use `sidebar toggle weather` / `sidebar toggle drawer`.
-Toggling the already open target tab closes it; a closed sidebar or a different
-active tab opens the requested tab. No default key is installed.
+| 输入 | 作用 |
+| --- | --- |
+| `/default`, `/apps`, `/wallpaper` (`/wallpapers`), `/clipboard`, `/files`, `/commands` | 进入对应基础模式 |
+| `/search` (`/web`) | 网页搜索，不是默认搜索 |
+| `/find-settings`, `/actions` | 仅搜索设置或 IPC 动作 |
+| `/light`, `/dark`, `/settings`, `/map` | 切换主题、打开设置或独立地图 |
+| `/list`, `/grid`, `/smart`, `/most-used`, `/recent` (`/recently-used`), `/name` | 临时调整应用布局和排序 |
+| `/compact`, `/detail` (`/details`) | 临时调整剪贴板视图 |
+
+搜索类命令可附查询，例如 `/web Qt Quick`。首次 Enter 打开工具，再按 Enter 提交或激活结果。
+在无选区、输入法预编辑或模态窗口时，空输入框中的新一次 Backspace 会先退出工具，再逐个移除
+临时选项；长按不会连续退出。关闭清除临时状态，不撤销已执行的动作。

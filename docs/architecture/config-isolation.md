@@ -1,79 +1,60 @@
 # 配置与启动所有权
 
-Clavis 设置数据库位于 `$XDG_CONFIG_HOME/clavis/config.json`，保存 Shell 设置。
-Niri 主配置、输出、布局和用户自己的片段仍由用户管理；设置中心只读有效 include
-链，日常仅写以下 Clavis 托管片段，不迁移用户原有绑定。
+Clavis 配置目录默认为 `$XDG_CONFIG_HOME/clavis`，可用 `CLAVIS_CONFIG_HOME` 指定绝对路径。
+`config.json` 保存个性化设置，可用 `CLAVIS_PERSONALIZATION_CONFIG` 单独指定这个文件。界面偏好与
+Dock 设置分别保存在 `ui-preferences.json` 和 `dock.json`。剪贴板历史上限使用 `$XDG_CONFIG_HOME/key/clipboard.json`。
+
+Niri 主配置、布局和用户片段由用户管理。安装、启动、打开页面和文件监听都不等于授权写入 Niri 配置。
+Shell 和剪贴板监听服务可独立启用，跟随 Niri 用户会话；不接管输入法、托盘程序或认证代理的启动。
+参见[安装与授权](../installation.md)。
+
+## Niri 托管片段
+
+片段路径相对于实际主配置。只有显式接入对应功能才创建缺失的片段，并在主配置末尾追加缺失的
+顶层 include。保留已有文件（即使为空）；显式接入热角时会修复片段中的原生热角禁用项。
+识别普通、可选、间接及等价路径的 include。删除文件或 include 后停止生成并重新提示。
 
 | 片段 | 职责 | 显式入口 |
 | --- | --- | --- |
-| `clavis/effects.kdl` | Clavis 表面的 X-Ray 规则；默认可只有注释，不接管全局 blur | General → 透明与模糊 |
-| `clavis/cursor.kdl` | 光标主题、尺寸和隐藏选项 | 主题的光标区域 |
-| `clavis/layer-rules.kdl` | Overview backdrop 规则及全局透明 workspace 背景 | 壁纸的 Overview 区域 |
-| `clavis/binds.kdl` | 用户在快捷键页新增的绑定及完整覆盖 | General → 系统 → 快捷键 |
+| `clavis/effects.kdl` | Clavis 表面的 X-Ray 规则，不接管全局模糊 | 显示 → 效果 |
+| `clavis/cursor.kdl` | 光标主题、尺寸和隐藏选项 | 显示 → 个性化 → 主题 |
+| `clavis/layer-rules.kdl` | 概览图层规则和全局透明工作区背景 | 显示 → 个性化 → 壁纸 |
+| `clavis/binds.kdl` | 用户在快捷键页新增的绑定及完整覆盖 | 系统 → 常规 → 快捷键 |
 | `clavis/outputs.kdl` | 用户确认后保存的显示器设置，不覆盖其他文件中的同名输出 | 显示器设置 |
-| `clavis/minimize-animation.kdl` | 最小化动画样式，保留其他动画选项 | 窗口动画设置 |
+| `clavis/minimize-animation.kdl` | 最小化动画样式，保留其他动画选项 | 系统 → 界面 → Dock |
 | `clavis/hot-corners.kdl` | 禁用 Niri 原生热角，保留其他手势 | 热角设置 |
 
-没有内置 colors.kdl 片段注册或模板。
-正常原生配色引擎、按模式的 colors-light/colors-dark.json、输出查询、多屏定位和按屏幕壁纸
-保持各自职责。用户仍可注册自己的任意配色模板。历史用户文件及 include 不会自动清扫。
+参见[背景效果](../shell-background-effects.md)和[壁纸与概览](../wallpaper-backends.md)。
 
-安装只部署程序与只读资源。启动、页面加载、文件监听均不初始化片段。
-点击对应“设置”才创建缺失文件并在主配置末尾追加缺失的顶层 include；已有文件
-即使为空也不填充，唯一例外是显式接入热角时会修复片段中的原生热角禁用项。
-普通、可选、间接和等价路径 include 均由 KDL 解析器识别。
-删除文件或 include 后停止生成并重新提示，不能用永久 firstSetupDone 标记代替状态。
+- 尊重 `NIRI_CONFIG` 和可确认的自定义启动路径，否则使用 XDG 路径。目标有歧义、主配置缺失、
+  文件不可写、为链接或特殊文件时拒绝写入，不提权、不另建主配置。解析配置不执行其中的动作。
+- 提交前校验候选配置并检查外部改动。主配置修改前保留独立备份。快捷键允许保存可解析但被
+  `niri validate` 拒绝的配置，须显示原因；校验程序无法启动、崩溃或超时仍中止写入。
+- 多文件更新不保证整体原子性。失败时只撤销仍与本次写入一致的内容，保留外部编辑，报告未恢复项。
+  普通编辑不主动重启或重载 Niri。编辑期间保留草稿，遇到外部版本变化时要求取消并重载。
 
-默认主配置采用 XDG 路径；优先尊重 NIRI_CONFIG 和可确认的 niri 自定义启动路径。
-不能确定多个会话配置时拒绝写入。主配置不存在时不另建；符号链接、硬链接、特殊
-文件和不可写目标只读，不提权。片段路径相对于实际主配置的目录。
+### 显示器预览
 
-配置编辑与显示器预览共用原生工具 `clavis-niri-config` 和内置 KDL 解析器，
-不执行配置文件中的快捷键动作。候选 include 图在临时目录中保留合并边界，用真实 `niri validate`
-验证后发布。快捷键允许保存可解析但被 niri 拒绝的配置，拒绝原因在诊断中显示；
-校验程序无法启动、崩溃或超时仍中止写入。所有功能共用 flock，提交前比较读取版本；主配置修改前保存唯一命名
-的备份。先发布片段，再追加 include；失败时在内容仍为本次版本的情况下回滚片段。
-多文件操作不是原子事务；不遵守锁的外部编辑器仍存在最后检查后的竞争窗口。
-普通配置编辑不主动重载或重启 Niri。
+预览只临时改变输出，确认后才保存、请求重载并核对实际结果。取消、超时、Shell 退出或连接变化时，
+尝试恢复仍连接且身份匹配的输出。保存后验证失败同样遵守外部改动保护规则。
 
-显示器预览由独立进程通过 Niri IPC 临时应用，不提前写入配置。确认后才保存、请求
-重载并核对实际输出。取消、确认超时、Shell 退出或连接变化时，守护进程尝试恢复
-仍然连接且身份匹配的显示器。保存后校验失败时，仅在文件仍为本次发布内容时回滚；
-保留外部编辑并报告无法恢复的项目。
+### 快捷键
 
-快捷键按照完整的有类型动作表达式归组；目录占位不保存到配置数据库。
-内置动作始终保留，参数模板需要用户填写。首次显式接入时，缺失的 binds.kdl 使用
-[默认 IPC 键位](../ipc.md)；与已有外部绑定冲突时保留用户文件并列出冲突键。已有文件不填充，升级和重新启动不补回已删除绑定。
-
-外部绑定的标题或选项编辑会在 binds.kdl 中建立同键的完整覆盖，不修改源文件。
-每颗 chip 的标题和选项独立；未设置标题、空串和 null 分别保留。
-同一托管项就地更新；改键组成一次候选修改。撞上另一托管键时显示冲突，不自动让位。
-外部原绑定不能删除或直接改键；使用“+”添加另一个键。托管项可删除，覆盖项可
-移除覆盖，之后重新展示外部回落。后续 include 可以再次覆盖 Clavis 项，UI 展示来源
-及覆盖状态；不调整 include 顺序。Mod 与实际修饰键的不同拼写按 niri 的符号合并与
-物理触发顺序分别判断，物理冲突不伪报成后写覆盖。滚轮、switch-events 等范围外内容原样保留。
-
-监听只覆盖主配置、有效 include 链及这些文件的父目录，支持原子替换和缺失文件
-恢复，不扫描备份或轮询整个目录。编辑期间保留草稿，版本变化要求取消并重载。
-按键录制仅在实际设置窗口获准 ShortcutInhibitor 后捕获，失焦/关闭立即释放；
-无法匹配实时键盘布局时提示手工输入 XKB 键名。
-
-会话由 niri-session 启动，Shell 与剪贴板 watcher 的 unit 跟随 niri.service。
-Fcitx5、nm-applet、blueman-applet 由 XDG Autostart 管理，Polkit 代理仍由用户配置启动。
+- 首次接入时的行为见[默认键位与冲突](../ipc.md#默认键位)。按完整的动作表达式（含参数类型）归组；
+  目录占位不写入配置，参数模板必须由用户填写。每个绑定的标题和选项独立，区分缺失、空串与 null。
+- 修改外部绑定的标题或选项时建立同键的完整覆盖，不修改源文件。不可直接删除外部绑定或改键，
+  可另加新键。托管项可以更新、改键或删除；移除覆盖后重新显示外部绑定。托管键冲突须显式解决。
+- 后续 include 仍可覆盖托管项。保留顺序，显示来源及覆盖状态。区分符号覆盖与实际按键冲突，
+  例如 Mod 与实际修饰键的别名。滚轮、switch-events 等非托管内容不变。
+- 仅在设置窗口获准抑制快捷键期间录制，失焦或关闭立即释放。无法匹配当前布局时可手填 XKB 键名。
 
 ## 主题模板注册与启用状态
 
-`<shell root>/themes/config.toml` 和 `templates/` 是只读的内置资源，由包管理器
-安装；`$CLAVIS_CONFIG_HOME/themes/config.toml`（默认
-`$XDG_CONFIG_HOME/clavis/themes/config.toml`）只注册用户模板。不会在首次启动时复制
-内置资源，用户目录可以不存在。模板目录里的孤立文件不构成注册。
+内置模板只读，不复制到用户目录。`$CLAVIS_CONFIG_HOME/themes/config.toml`（默认
+`$XDG_CONFIG_HOME/clavis/themes/config.toml`）只注册用户模板；没有注册的文件不自动生效。
+同层 ID 必须唯一，用户 ID 不覆盖内置 ID；`quickshell` 保留给核心调色板。
 
-`scripts/lib/theme-registry.sh` 与 `scripts/theme/theme_registry.jq` 共同读取两层
-registry，解析结果供 `manage_theme_templates.sh list` 和生成脚本共享。
-`ThemeTemplateService` 提供动态模型、来源、解析后的绝对输入/输出路径、hook 和错误。
-用户 ID 不得覆盖内置 ID，同层重复 ID 无效；`quickshell` 为核心调色板保留 ID，不是模板。
-
-支持明确的 canonical TOML 子集：
+支持以下 TOML 子集：
 
 ```toml
 [templates.ghostty]
@@ -93,62 +74,34 @@ ID 区分大小写，由字母、数字、下划线、连字符组成，可用�
 `$HOME/...`。路径不执行变量/命令替换，不使用 `eval`，剩余 `$`、反引号和控制字符
 会被拒绝。
 
-`config.json` 的 `theme.themeTemplates` 是 ID → bool map，保留未知但合法 ID 的
-已有状态。首次发现内置模板记录 `true`，用户模板记录 `false`；显式状态始终优先。
-无效模板不能启用，也不会被设置中心送入生成。`ConfigFileWatch` 监听注册表、模板输入及父目录，
-合并连续变动，发现首次创建的 registry、手工编辑以及输入文件的删除/恢复。
+`theme.themeTemplates` 按 ID 保存开关，保留未知但合法的 ID。首次发现时内置模板默认开启，用户模板
+默认关闭，显式状态优先。无效模板不可启用。添加时校验字段、路径和 ID，复制普通 UTF-8 模板并注册；
+模板表达式在生成时才渲染。失败不得发布不完整的注册表，外部编辑和符号链接配置不得被覆盖。
 
-添加窗口复用 FilePicker，接收任意普通 UTF-8 模板文件。点击添加后由管理器静态校验模板
-字段、输出路径与 ID，成功才写入注册。独立 `validate` CLI 保留，
-UI 不要求用户先点击验证。添加期间使用固定占位的 BrailleSpinner，失败保持窗口并显示错误。
-模板表达式的渲染在真正生成时才发生，因此语法/渲染问题仍可能在实际生成时报告。
-管理器复制源文件至用户 `templates/<ID>.<原扩展名>`，临时写入同目录 config 后
-rename 替换；Clavis 写入者通过 flock 串行化，提交前检查配置是否被外部编辑。
-失败不会发布半套 registry；不支持的配置语法需要用户先修复，symlink config 请手工管理。
-外部编辑器仍应使用原子写入；提交前比较不能消除不遵守锁的编辑器的全部竞争窗口。
+**启用模板即信任其内容。** `post_hook` 是以用户权限执行的任意命令，不受沙箱隔离，没有独立开关
+或额外确认。添加和验证不运行命令。启用前应能查看命令，修改已启用的模板时需谨慎。
 
-删除操作只移除用户 section，随后清理 `config.json` 状态；仅清理没有被其他注册
-引用、且位于托管目录直属位置的普通源文件。手工注册的外部源文件、symlink 源和共享
-源保留。**任何 output_path 都不会因关闭开关或删除注册而被删除。**
+移除用户模板时只清理其注册、开关和托管目录内未被其他模板引用的直属普通源文件。外部、共享及
+符号链接源文件保留。**关闭或移除模板均不得删除 `output_path` 指向的文件。** “打开位置”请求文件管理器
+选中模板源文件；无法选中时尝试打开所在目录，不改变默认文件管理器。
 
-“打开模板位置”通过 argv 调用 `xdg-open` 打开源文件父目录，不打开生成目标。
-默认目录处理器声明 `Terminal=true` 时，使用 `xdg-terminal-exec` 提供终端，避免
-`xdg-open` 通用后端直接启动终端文件管理器却没有 TTY。不修改 MIME 默认配置。
+### 生成接口
 
-模板中的 `post_hook` 是以用户权限执行的任意命令，不是沙箱。新发现用户模板默认
-关闭；设置中心显示无点击/键盘动作的 terminal 信息标记，通过 tooltip 展示命令。
-开关直接控制整个模板，不存在独立 hook 权限或启用确认。
-验证和添加不执行 hook。用户启用模板即信任其内容，之后应谨慎修改模板和 hook。
+核心浅色与深色配色使用同一种子，分别写入 `$CLAVIS_GENERATED_HOME/clavis/colors-{light,dark}.json`。
+生成不修改注册表。`--mode` 优先于 `CLAVIS_THEME_MODE`，只影响外部模板。省略 `--templates` 默认
+选择内置模板；`--templates ''` 仅生成核心配色。
 
-生成不修改注册表。原生引擎一次提取种子色，分别原子写入
-`$CLAVIS_GENERATED_HOME/clavis/colors-{light,dark}.json`，输出 JSONL `core-ready` 通知
-`Appearance.reloadColors()`。外部模板复用此次生成的种子色，不重复解码壁纸。
-`--mode` 指定外部模板模式，优先于 `CLAVIS_THEME_MODE`；不影响两份核心配色。
-新增模板无需修改 service、UI 或生成脚本中的应用列表。无 `--templates` 参数的脚本
-调用只默认启用内置模板；`--templates ''` 仅生成内部配色。
-
-生成脚本 stdout 是 schemaVersion 1 的状态 JSONL（`core-ready`、`core-error`、
-`external-error`、`finished`）；主题引擎诊断通过 stderr/error 字段报告。退出 0 表示
-成功，3 表示核心成功但外部失败，其他非零表示核心或调用失败。外部失败仍继续后续
-模板，设置中心显示错误并通过 tooltip 提供详细信息。挂起的 hook 会延迟后续外部
-模板，但不会延迟已经完成的核心配色重载；这里不提供命令沙箱或 hook 超时策略。
+生成脚本的标准输出为 schemaVersion 1 的 JSONL，事件为 `core-ready`、`core-error`、`external-error`、
+`finished`。退出码 0 表示成功，3 表示核心成功但外部失败，其他非零表示核心或调用失败。外部模板
+失败不撤销已完成的核心配色，也不阻止其他模板继续生成。命令阻塞可能延迟后续模板。
 
 ## Spotlight 应用排序与使用记录
 
-设置中心 Spotlight → Applications → Application order 提供 Smart、Most used、
-Recently used、Name；`ui-preferences.json` 的 `spotlightAppOrder` 分别保存
-`smart`、`most-used`、`recently-used`、`name`，缺失或非法值默认 Name。
-列表和网格共用排序；搜索时关键词相关度始终优先，使用排序只比较相同相关度，
-最后按名称、desktop ID 确定稳定顺序。
+`ui-preferences.json` 的 `spotlightAppOrder` 支持 `smart`、`most-used`、`recently-used`、`name`，
+缺失或非法时按名称排序。智能排序兼顾频率与最近使用时间。列表和网格共用排序；搜索相关度优先，
+同等相关度才按用户偏好比较，最后按名称和 desktop ID 确定稳定顺序。
 
-使用记录单独保存在 `Paths.stateHome/spotlight-app-usage.json`（默认
-`$XDG_STATE_HOME/clavis`，未设置时为 `~/.local/state/clavis`），按 desktop ID
-记录 `launchCount` 和 Unix 毫秒 `lastLaunchedAt`。只记录 Spotlight 经现有启动
-链路发出的有效请求，不统计终端或其他入口，也不声称确认应用窗口已成功出现。
-历史文件缺失时从空记录开始，首次启动应用后原子保存；读取期间的启动先累积再
-合并。无法读取、格式损坏或未知 schema 的文件保留原样，本次会话继续内存计数。
-
-Most used 比较累计次数；Recently used 比较最后启动时间；Smart 使用
-`log2(launchCount + 1)` 加最近使用分数：距上次启动不足 1 小时、1 天、7 天、
-30 天分别加 8、6、4、2 分，更早或未知时间不加分。每次打开 Apps 或重新搜索时
-按当前时间计算，不增加定时轮询；启动后不重排正在关闭的网格。
+Spotlight 和 Dock 共享应用使用记录。启动请求被接受后，按 desktop ID 更新 `launchCount` 和 Unix 毫秒
+`lastLaunchedAt`，不推断应用窗口已经出现。记录文件 `spotlight-app-usage.json` 位于 `CLAVIS_STATE_HOME`
+指定的目录，默认为 `$XDG_STATE_HOME/clavis`。文件缺失时从空记录开始；不可读、格式损坏或版本未知时
+保留原件，仅在本次会话内继续计数。

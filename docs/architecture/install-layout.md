@@ -1,6 +1,9 @@
-# CMake 安装布局
+# 安装布局
 
-Clavis Shell 使用标准 CMake 安装，不维护应用内版本管理器：
+## Arch 软件包
+
+以下是 `clavis-shell` 包的安装结果，不是所有 CMake 安装的默认值。设备授权工具和未启用的规则
+模板由 [Arch 打包模板](../../packaging/arch/PKGBUILD.in) 提供。安装文件不等于授予权限。
 
 ```text
 /etc/xdg/quickshell/clavis/       QML 源码、assets、scripts、themes
@@ -18,27 +21,19 @@ Clavis Shell 使用标准 CMake 安装，不维护应用内版本管理器：
 /usr/bin/clavis-niri-config       Niri 配置编辑、显示器预览与恢复
 ```
 
-内置 M3Shapes 由 `third-party/m3shapes/` 固定源码构建为 `Clavis.M3Shapes`，
-库、plugin、qmldir 和 qmltypes 随 Clavis 安装至 `Clavis/M3Shapes/` 并纳入
-DESTDIR staging；它不覆盖外部包的 `M3Shapes/` 目录。
+## 系统资源和用户配置
 
-路径通过 `CMAKE_INSTALL_PREFIX`、`CMAKE_INSTALL_BINDIR`、`CMAKE_INSTALL_LIBDIR`、
-`CLAVIS_QML_BUILD_DIR`、`CLAVIS_QML_INSTALL_DIR`、
-`CLAVIS_CONFIG_INSTALL_DIR` 和 `CLAVIS_SYSTEMD_USER_INSTALL_DIR` 覆盖；安装支持
-`DESTDIR`，CMake 不调用 sudo、启用服务或授予权限。
+Quickshell 优先选择用户 XDG 配置中的 `quickshell/clavis`，其次为系统安装副本。
+[开发软链](../development.md#开发配置软链)不替换已安装文件。开发 QML 模块不复制到系统导入目录。
+Clavis 自带的 `Clavis.M3Shapes` 与系统的 `M3Shapes` 可以共存。
 
-用户 XDG 配置目录由 Quickshell 自己选择：`~/.config/quickshell/clavis` 存在时优先，
-否则回退到 `/etc/xdg/quickshell/clavis`。开发 import tree 位于 `build/qml`，不复制
-到系统 Qt import 根。
+内置主题和模板只读，安装不写用户主目录，也不复制模板到用户目录。注册方式见
+[主题模板](config-isolation.md#主题模板注册与启用状态)。运行资源不依赖本地构建缓存；
+`scripts/dev`、`scripts/ci` 和 `scripts/install` 不随 Shell 运行脚本部署。
 
-Themes 内置 registry 与模板继续由 `core/CMakeLists.txt` 安装至
-`${CLAVIS_CONFIG_INSTALL_DIR}/themes/`。QML 通过 `Paths.builtinThemeDir`
-（`Quickshell.shellDir + "/themes"`），脚本通过自身 `scripts/lib/` 相对于 shell root
-的位置定位资源，因此 source-tree 与系统安装使用相同相对布局，不依赖旧 `defaults/`
-路径。用户 registry 是独立的 `$CLAVIS_CONFIG_HOME/themes/`；安装不会创建或写入
-任何用户 HOME，也不会复制内置模板作为用户 defaults。新增脚本与 jq 解析文件由现有
-scripts 目录安装规则自动包含，无需新的原生 plugin 或 Python 运行时。
+## CMake 安装边界
 
-Arch 打包显式使用 `/usr` prefix 和 `/etc/xdg/quickshell/clavis` 配置目的地。
-天气 SVG/Lottie 来自固定校验值的完整 release source；不依赖开发机的 ignored assets。
-发布、CI、开发检查和安装器工具不安装到 shell 的运行 scripts 目录。
+安装支持 `DESTDIR` 暂存。相对目标使用 `CMAKE_INSTALL_PREFIX`，绝对目标不随此前缀重新定位。
+命令、库和 QML 模块目录可通过 `CMAKE_INSTALL_BINDIR`、`CMAKE_INSTALL_LIBDIR` 和
+`CLAVIS_QML_INSTALL_DIR` 指定。Shell 配置和用户服务分别使用 `CLAVIS_CONFIG_INSTALL_DIR`
+与 `CLAVIS_SYSTEMD_USER_INSTALL_DIR`。CMake 不调用 sudo、不启用服务、不授予设备权限。
