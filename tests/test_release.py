@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tarfile
@@ -47,6 +48,24 @@ class ReleaseContracts(unittest.TestCase):
                 packages = {name: source for source, name in (row.split("\t") for row in rows)}
                 self.assertFalse({"cava", "libcava"}.intersection(packages))
                 self.assertEqual(packages["fftw"], "-")
+
+    def test_material_symbols_are_optional_and_paru_is_not_a_package_dependency(self):
+        shutil.copytree(ROOT / "packaging/arch", self.root / "packaging/arch")
+        prefix = "clavis-shell-" + (ROOT / "VERSION").read_text().strip()
+        source = self.root / f"{prefix}.tar.gz"
+        with tarfile.open(source, "w:gz") as archive:
+            archive.add(ROOT / "VERSION", arcname=f"{prefix}/VERSION")
+        self.cli("render", "--output", self.root, "--archive", source)
+        dependencies = {}
+        for line in (self.root / ".SRCINFO").read_text().splitlines():
+            key, _, value = line.strip().partition(" = ")
+            if key in {"makedepends", "checkdepends", "depends", "optdepends"}:
+                package = re.split(r"[<>=:]", value, maxsplit=1)[0]
+                dependencies.setdefault(package, set()).add(key)
+        with self.subTest(package="ttf-material-symbols-variable"):
+            self.assertEqual(dependencies.get("ttf-material-symbols-variable"), {"optdepends"})
+        with self.subTest(package="paru"):
+            self.assertNotIn("paru", dependencies)
 
     def test_date_versions_and_same_day_retries(self):
         def git(*args):
