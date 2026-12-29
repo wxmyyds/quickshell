@@ -15,7 +15,7 @@ check_files() {
     local -a required=(
         "${prefix}shell.qml" "${prefix}AppShell.qml" "${prefix}Common/generated/SearchCatalog.js"
         "${prefix}licenses/Meteocons-MIT.txt" "${prefix}licenses/M3Shapes-Apache-2.0.txt"
-        "${prefix}licenses/MaterialColorUtilities-Apache-2.0.txt"
+        "${prefix}licenses/MaterialColorUtilities-Apache-2.0.txt" "${prefix}licenses/Cavacore-MIT.txt"
         "${prefix}assets/icons/weather/meteocons/lottie/fill/not-available.json"
         usr/bin/clavis-mcu usr/bin/clavis-niri-config usr/lib/systemd/user/clavis-shell.service
         .INSTALL usr/share/clavis/71-clavis-keyboard-leds.rules usr/bin/clavis-access
@@ -36,6 +36,8 @@ check_files() {
     while IFS= read -r file; do
         case $file in
             home/*|usr/local/*|usr/etc/*|/*|../*|*/../*) die "Outside distribution layout: $file" ;;
+            usr/bin/cava|*/libcava.so*|*/libcavacore.so*|*/libcavacore.a)
+                die "Standalone CAVA component in shell package: $file" ;;
             "${prefix}scripts/"*.py) die "Python helper in installed shell: $file" ;;
             etc/udev/*|etc/clavis-cpu-power.enabled|usr/lib/udev/rules.d/*|usr/share/libalpm/hooks/*|usr/lib/clavis/cpu-power-access)
                 die "Unexpected authorization policy in base package: $file" ;;
@@ -48,10 +50,14 @@ check_files() {
     # Resolve the installed dispatcher and its private Qt library from the extracted archive.
     if [[ ${CLAVIS_CI_CONTAINER:-} == 1 ]]; then
         (
-            local stage
+            local stage dynamic
             stage=$(mktemp -d)
             trap 'rm -rf -- "$stage"' EXIT
-            bsdtar -xf "$archive" -C "$stage" usr/bin usr/lib/qt6/qml/Clavis/Files
+            bsdtar -xf "$archive" -C "$stage" usr/bin usr/lib/qt6/qml/Clavis/{Files,Cava}
+            dynamic=$(LC_ALL=C readelf -dW "$stage/usr/lib/qt6/qml/Clavis/Cava/libClavisCava.so")
+            [[ $dynamic != *'[libcava.so'* && $dynamic != *'[libcavacore.so'* ]] ||
+                die 'Spectrum plugin requires an external CAVA library'
+            [[ $dynamic == *'[libfftw3.so'* ]] || die 'Spectrum plugin does not link system FFTW'
             [[ $(readlink "$stage/usr/bin/key") == clavis-ctl ]] || die 'Wrong compatibility link'
             "$stage/usr/bin/key" version --json |
                 jq -e --arg version "$version" '.ok and .version == $version and .schemaVersion == 1' >/dev/null

@@ -96,7 +96,7 @@ class ArchCommands:
             remote, destination = args[-2:]
             self.clones.append(remote)
             Path(destination).mkdir()
-            (Path(destination) / ".SRCINFO").write_text("pkgbase = libcava\n")
+            (Path(destination) / ".SRCINFO").write_text(f"pkgbase = {Path(destination).name}\n")
         elif program == "systemctl":
             user = "--user" in args
             action, *rest = [arg for arg in args if not arg.startswith("-")]
@@ -181,6 +181,12 @@ class InstallerContracts(unittest.TestCase):
         ):
             for _ in range(repeats):
                 operation.resolve(requirement)
+
+    def test_default_install_uses_system_fftw_without_external_cava(self):
+        with patch("subprocess.run", new=self.host):
+            requests = installer.Installer(args(), DATA).requests()
+        self.assertFalse({"cava", "libcava"}.intersection(requests))
+        self.assertIn("fftw", requests)
 
     def test_access_does_not_change_package_selection(self):
         for keyboard in ("yes", "no"):
@@ -348,7 +354,11 @@ class InstallerContracts(unittest.TestCase):
         self.assertEqual(self.host.transactions, ["clavis-shell"])
 
     def test_clavis_release_is_pinned_and_third_party_still_uses_aur(self):
-        operation = installer.Installer(args(), {**DATA, "installerRelease": "v2026.9.12"})
+        data = {**DATA, "installerRelease": "v2026.9.12"}
+        data["packages"] = {"clavis-shell": {"runtime": [], "optional": [
+            {"package": "example-tool", "aur": "example-tools", "defaultInstall": False}
+        ]}}
+        operation = installer.Installer(args(), data)
         operation.work = self.root
         responses, _ = self.release_fixture("clavis-shell")
         repository = DATA["releaseSources"]["clavis-shell"]["repository"]
@@ -357,10 +367,10 @@ class InstallerContracts(unittest.TestCase):
             base, path = operation.checkout("clavis-shell")
         self.assertEqual(base, "clavis-shell")
         self.assertEqual((path / "clavis-shell-2026.9.12.tar.gz").read_bytes(), b"release source")
-        aur_path = self.root / "libcava"
+        aur_path = self.root / "example-tools"
         with patch("subprocess.run", new=self.host):
-            self.assertEqual(operation.checkout("libcava"), ("libcava", aur_path))
-        self.assertEqual(self.host.clones, ["https://aur.archlinux.org/libcava.git"])
+            self.assertEqual(operation.checkout("example-tool"), ("example-tools", aur_path))
+        self.assertEqual(self.host.clones, ["https://aur.archlinux.org/example-tools.git"])
 
     def test_generated_installer_embeds_its_release_version(self):
         target = self.root / "install-arch.sh"

@@ -40,6 +40,14 @@ class ReleaseContracts(unittest.TestCase):
     def verify(self, directory, commit, error=None):
         self.cli("verify-assets", directory, "--tag", "v2026.9.12", "--commit", commit, error=error)
 
+    def test_spectrum_build_uses_system_fftw_without_external_cava(self):
+        for options in ((), ("--ci",)):
+            with self.subTest(options=options):
+                rows = self.cli("dependencies", *options).splitlines()
+                packages = {name: source for source, name in (row.split("\t") for row in rows)}
+                self.assertFalse({"cava", "libcava"}.intersection(packages))
+                self.assertEqual(packages["fftw"], "-")
+
     def test_date_versions_and_same_day_retries(self):
         def git(*args):
             subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",

@@ -74,6 +74,12 @@ target_link_libraries(audio_visual_analyzer_tests PRIVATE
 
 add_test(NAME audio_visual_analyzer_tests COMMAND audio_visual_analyzer_tests)
 
+qt_add_executable(cava_spectrum_tests cava_spectrum_test.cpp)
+target_include_directories(cava_spectrum_tests PRIVATE ../src)
+target_link_libraries(cava_spectrum_tests PRIVATE ClavisCava Qt6::Core Qt6::Qml Qt6::Test)
+add_test(NAME cava_spectrum_tests COMMAND cava_spectrum_tests)
+set_tests_properties(cava_spectrum_tests PROPERTIES LABELS slow TIMEOUT 30)
+
 qt_add_executable(media_palette_tests media_palette_test.cpp)
 target_link_libraries(media_palette_tests PRIVATE ClavisMedia ClavisMediaCore Qt6::Gui Qt6::Qml Qt6::Test)
 add_test(NAME media_palette_tests COMMAND media_palette_tests)
