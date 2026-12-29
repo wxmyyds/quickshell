@@ -47,10 +47,9 @@ The presence of a package does not guarantee a running service, suitable hardwar
 ## Bundled resources
 
 Clavis ships its own `Clavis.M3Shapes` module, Material Color Utilities, Google Sans Flex and the
-Simple Icons font. The optional `ttf-material-symbols-variable` package provides Material Symbols
-Rounded and Outlined. It is not installed by default. Without these fonts, some icons may appear
-as text. Release sources include the verified Meteocons assets; a Git checkout needs
-[separate resource preparation](development.md).
+Simple Icons font. Clavis requires the system package `ttf-material-symbols-variable` for
+Material Symbols Rounded and Outlined. Release sources include the verified Meteocons assets;
+a Git checkout needs [separate resource preparation](development.md).
 See [third-party notices](../licenses/README.md) for provenance and licensing.
 
 ## Weather place names

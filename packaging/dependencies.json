@@ -238,6 +238,11 @@
       "defaultInstall": true
     },
     {
+      "package": "ttf-material-symbols-variable",
+      "purpose": "Material Symbols Rounded and Outlined",
+      "defaultInstall": true
+    },
+    {
       "package": "bash",
       "purpose": "Runtime shell scripts",
       "defaultInstall": true
@@ -389,6 +394,11 @@
         {
           "package": "libxkbcommon",
           "purpose": "Shortcut key names",
+          "defaultInstall": true
+        },
+        {
+          "package": "ttf-material-symbols-variable",
+          "purpose": "Material Symbols Rounded and Outlined",
           "defaultInstall": true
         },
         {
@@ -586,11 +596,6 @@
           "package": "gsettings-desktop-schemas",
           "purpose": "Desktop color scheme schema",
           "defaultInstall": true
-        },
-        {
-          "package": "ttf-material-symbols-variable",
-          "purpose": "Material Symbols Rounded and Outlined icons",
-          "defaultInstall": false
         }
       ]
     }
