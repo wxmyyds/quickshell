@@ -8,7 +8,7 @@ commit, branch or tag with `ref`. Publishing is separate from merging a pull req
 
 - Checks and builds have read-only repository access. Only the publishing job needs
   `contents: write` and the protections of the `release` environment. No AUR publishing
-  credentials are required. Third-party build dependencies may still require AUR access.
+  credentials are required. See [dependencies](dependencies.md) for the build profile.
 - Releases are serialized. Versions use the Asia/Shanghai date in `YYYY.M.D` form, with
   `.1`, `.2` and so on for subsequent releases that day. Invalid or regressing dates are rejected.
   The release tag identifies a tested release commit; version bumps do not go to the default branch.

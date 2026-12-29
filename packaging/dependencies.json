@@ -99,10 +99,9 @@
       "defaultInstall": true
     },
     {
-      "package": "libcava",
-      "purpose": "Cava headers and shared library",
-      "defaultInstall": true,
-      "aur": "libcava"
+      "package": "fftw",
+      "purpose": "FFTW headers and library for the bundled spectrum analyzer",
+      "defaultInstall": true
     },
     {
       "package": "systemd-libs",
@@ -224,10 +223,9 @@
       "defaultInstall": true
     },
     {
-      "package": "libcava",
-      "purpose": "Cava shared library, not the cava executable",
-      "defaultInstall": true,
-      "aur": "libcava"
+      "package": "fftw",
+      "purpose": "Fourier transforms for the bundled spectrum analyzer",
+      "defaultInstall": true
     },
     {
       "package": "systemd-libs",
@@ -379,10 +377,9 @@
           "defaultInstall": true
         },
         {
-          "package": "libcava",
-          "purpose": "Cava shared library, not the cava executable",
-          "defaultInstall": true,
-          "aur": "libcava"
+          "package": "fftw",
+          "purpose": "Fourier transforms for the bundled spectrum analyzer",
+          "defaultInstall": true
         },
         {
           "package": "systemd-libs",

@@ -20,8 +20,9 @@ jq -r '.packages["clavis-shell"] | to_entries[] | .key as $kind |
 ```
 
 The [installer dry run](installation.md#one-command) shows what the selected release requests.
-Some third-party dependencies come from the AUR. The full installer respects supported providers
-already present; the package alone does not install its optional dependencies.
+The build and default installation profiles use third-party packages from the official Arch
+repositories. The installer respects supported providers already present; installing the package
+alone does not pull in optional dependencies.
 
 ## Runtime capabilities
 
@@ -33,6 +34,7 @@ The presence of a package does not guarantee a running service, suitable hardwar
   is optional and requires DDC access. Power mode switching via `power-profiles-daemon` is optional
   and not selected by default, so existing power management is not replaced.
 - **Connectivity and sound:** NetworkManager, BlueZ and PipeWire provide their respective features.
+  The audio spectrum uses the bundled CAVA core and system FFTW, not a separate CAVA package.
   The installer does not switch audio servers, replace GPU drivers or start system daemons.
 - **Color picker:** Niri provides screen color selection. Clavis copies the selected color as
   `#RRGGBB` with `wl-copy`. Cancellation leaves the clipboard unchanged. No history watcher is needed.

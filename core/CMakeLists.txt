@@ -59,10 +59,6 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(Udev REQUIRED IMPORTED_TARGET libudev)
 pkg_check_modules(XkbCommon REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(Pipewire IMPORTED_TARGET libpipewire-0.3 REQUIRED)
-pkg_check_modules(Cava IMPORTED_TARGET libcava QUIET)
-if(NOT Cava_FOUND)
-    pkg_check_modules(Cava IMPORTED_TARGET cava REQUIRED)
-endif()
 qt_standard_project_setup(REQUIRES 6.5)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -78,6 +74,8 @@ add_subdirectory(keyboardleds)
 add_subdirectory(clipboard)
 add_subdirectory(recording)
 add_subdirectory(plugin/desktopcards)
+add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/cavacore"
+                 "${CMAKE_CURRENT_BINARY_DIR}/cavacore")
 add_subdirectory("${CLAVIS_SOURCE_ROOT}/third-party/m3shapes"
                  "${CMAKE_CURRENT_BINARY_DIR}/m3shapes")
 

@@ -78,6 +78,12 @@ The upstream GPL-3.0 license is preserved in
 [caelestia-shell-GPL-3.0.txt](caelestia-shell-GPL-3.0.txt). The shape is supplied
 by the bundled M3Shapes module described below.
 
+## CAVA spectrum core
+
+Clavis embeds the [CAVA core](https://github.com/karlstav/cava/tree/15f89867908fa66baaaec8d4b9a2d684a329a0fb)
+in its audio spectrum module and links against the system FFTW library. [Cavacore-MIT.txt](Cavacore-MIT.txt)
+preserves the copyright notices from the upstream license and core header.
+
 ## M3Shapes and Cookie Clock
 
 [M3Shapes](https://github.com/soramanew/m3shapes) is bundled in

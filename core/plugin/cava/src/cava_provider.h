@@ -4,7 +4,8 @@
 #include <QTimer>
 #include <QVector>
 #include <QtQml/qqmlregistration.h>
-#include <cava/cavacore.h>
+
+struct cava_plan;
 
 class CavaProvider : public QObject {
     Q_OBJECT

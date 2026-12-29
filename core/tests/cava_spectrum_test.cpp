@@ -11,6 +11,18 @@ class CavaSpectrumTest : public QObject {
     Q_OBJECT
 
   private slots:
+    void recoversFromUnsupportedBarCount()
+    {
+        CavaProvider spectrum;
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            spectrum.setBars(4096); // More frequency bands than the input rate supports.
+            QVERIFY(!spectrum.available());
+            spectrum.setBars(45);
+            QVERIFY(spectrum.available());
+            QCOMPARE(spectrum.values(), QVector<double>(45, 0.0));
+        }
+    }
+
     void separatesFrequenciesAcrossRestarts()
     {
         // Keep the collector off the user's audio graph. Supply periodic PCM at its public input.

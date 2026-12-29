@@ -21,5 +21,5 @@ target_link_libraries(ClavisCava PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Qml
-    PkgConfig::Cava
+    clavis_cavacore
 )

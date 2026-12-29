@@ -1,8 +1,10 @@
 #include "cava_provider.h"
 
 #include "audio_collector.h"
+#include "cavacore.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <QDebug>
 #include <mutex>
 
@@ -115,8 +117,10 @@ void CavaProvider::rebuildCava()
     }
 
     m_plan = cava_init(m_bars, AudioCollector::SampleRate, 1, 1, 0.85, 50, 10000);
-    if (!m_plan) {
-        qWarning() << "[ClavisCava] Failed to initialise libcava";
+    if (!m_plan || m_plan->status != 0) {
+        const char *reason = m_plan ? m_plan->error_message : "no plan allocated";
+        qWarning() << "[ClavisCava] Failed to initialise spectrum:" << reason;
+        destroyCava();
         setAvailable(false);
         return;
     }
@@ -129,7 +133,10 @@ void CavaProvider::destroyCava()
 {
     if (!m_plan)
         return;
-    cava_destroy(m_plan);
+    // Upstream leaves the plan itself to the caller. Rejected plans have no initialized buffers.
+    if (m_plan->status == 0)
+        cava_destroy(m_plan);
+    std::free(m_plan);
     m_plan = nullptr;
 }
 

@@ -2,7 +2,7 @@
 
 Clavis targets Arch-compatible x86_64 systems. Each [GitHub Release](https://github.com/wxmyyds/quickshell/releases)
 provides one `clavis-shell` package with the native backends and opt-in access tools. `clavis` is
-an unrelated AUR package. Some [third-party dependencies](dependencies.md) still require AUR access.
+an unrelated AUR package. See [dependencies](dependencies.md) for the default installation profile.
 
 ## One command
 
@@ -17,7 +17,8 @@ checksums detect corruption, not compromise of the repository. An invalid or inc
 stops installation; Clavis does not silently switch to an older release or an AUR package.
 
 The installer bootstraps Python if needed. Review the Arch system upgrade (`pacman -Syu`) and
-package transactions. AUR build scripts run as your user; no AUR helper is required. To build
+package transactions. If a dependency is unavailable from configured repositories, the installer
+may build it from the AUR as your user. No AUR helper is required. To build
 or update Clavis, the installer verifies the selected release's source and Arch packaging files
 before building that package. An installed Clavis version at least as new is retained.
 
