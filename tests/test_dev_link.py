@@ -102,6 +102,18 @@ class DevLinkTests(unittest.TestCase):
         self.invoke("remove")
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_cleanup_can_be_retried_after_parent_write_access_returns(self):
+        config = self.parent.parent
+        config.mkdir()
+        self.invoke("create")
+        config.chmod(0o500)
+        try:
+            self.invoke("remove", success=False)
+        finally:
+            config.chmod(0o700)
+        self.invoke("remove")
+        self.assertEqual(list(config.iterdir()), [])
+
     def test_permission_failure_is_reported_without_claiming_success(self):
         self.parent.mkdir(parents=True, mode=0o500)
         self.addCleanup(self.parent.chmod, 0o700)
