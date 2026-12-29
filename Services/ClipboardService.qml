@@ -320,6 +320,15 @@ Singleton {
         return true;
     }
 
+    function pickColor() {
+        return root.runAction("pick-color");
+    }
+
+    onActionFailed: (action, id, code, message) => {
+        if (action === "pick-color")
+            console.warn("[Color picker]", code, message);
+    }
+
     function restore(id) {
         return root.runAction("restore", id);
     }
@@ -341,10 +350,12 @@ Singleton {
         const response = root.parseResponse(root._actionOutput);
         if (root._actionExitCode !== 0 || !response || Array.isArray(response) || response.schemaVersion
                 !== 1 || response.command !== "clipboard." + root._actionName || response.ok !== true
-                || response.error !== null) {
+                || response.error !== null || (root._actionName === "pick-color" && typeof response.copied
+                                               !== "boolean")) {
             const failure = root.normalizedError(response ? response.error : null, response ? "clipboard_action_failed" : "invalid_clipboard_response",
                                                  qsTr("Clipboard operation failed"));
-            root.lastActionError = failure;
+            if (root._actionName !== "pick-color")
+                root.lastActionError = failure;
             root.actionFailed(root._actionName, root._actionId, failure.code, failure.message);
             return;
         }

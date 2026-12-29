@@ -240,11 +240,6 @@
       "defaultInstall": true
     },
     {
-      "package": "ttf-material-symbols-variable",
-      "purpose": "Material Symbols Rounded and Outlined",
-      "defaultInstall": true
-    },
-    {
       "package": "bash",
       "purpose": "Runtime shell scripts",
       "defaultInstall": true
@@ -315,7 +310,7 @@
         },
         {
           "package": "niri",
-          "purpose": "Wayland compositor and session lifecycle",
+          "purpose": "Wayland compositor, session lifecycle and screen color picker",
           "defaultInstall": true
         },
         {
@@ -397,11 +392,6 @@
         {
           "package": "libxkbcommon",
           "purpose": "Shortcut key names",
-          "defaultInstall": true
-        },
-        {
-          "package": "ttf-material-symbols-variable",
-          "purpose": "Material Symbols Rounded and Outlined",
           "defaultInstall": true
         },
         {
@@ -542,11 +532,6 @@
           "defaultInstall": true
         },
         {
-          "package": "hyprpicker",
-          "purpose": "Color picker",
-          "defaultInstall": true
-        },
-        {
           "package": "rclone",
           "purpose": "Cloud upload and backup",
           "defaultInstall": true
@@ -564,17 +549,6 @@
         {
           "package": "xdg-terminal-exec",
           "purpose": "Open a terminal for file managers and password changes",
-          "defaultInstall": true
-        },
-        {
-          "package": "ttf-lxgw-wenkai-screen",
-          "purpose": "Default UI font",
-          "defaultInstall": true,
-          "aur": "ttf-lxgw-wenkai-screen"
-        },
-        {
-          "package": "ttf-jetbrains-mono-nerd",
-          "purpose": "Default monospace and numeric font",
           "defaultInstall": true
         },
         {

@@ -34,17 +34,20 @@ The presence of a package does not guarantee a running service, suitable hardwar
   and not selected by default, so existing power management is not replaced.
 - **Connectivity and sound:** NetworkManager, BlueZ and PipeWire provide their respective features.
   The installer does not switch audio servers, replace GPU drivers or start system daemons.
-- **Recording and files:** Screen recording, audio processing, screenshots, region selection,
-  color picking and cloud transfers have separate optional tools. Credentials for cloud storage
-  and map providers belong to the user. Installation does not configure a credential store.
+- **Color picker:** Niri provides screen color selection. Clavis copies the selected color as
+  `#RRGGBB` with `wl-copy`. Cancellation leaves the clipboard unchanged. No history watcher is needed.
+- **Recording and files:** Screen recording, audio processing, screenshots, region selection and
+  cloud transfers have separate optional tools. Credentials for cloud storage and map providers
+  belong to the user. Installation does not configure a credential store.
 - **Device access:** Keyboard and protected CPU power access require separate, explicit
   [authorization](installation.md#explicit-choices). Missing access must not disable unrelated metrics.
 
 ## Bundled resources
 
 Clavis ships its own `Clavis.M3Shapes` module, Material Color Utilities, Google Sans Flex and the
-Simple Icons font. Material Symbols comes from the system. Release sources include the verified
-Meteocons assets; a Git checkout needs [separate resource preparation](development.md).
+Simple Icons font. The installer does not install system fonts. Without Material Symbols Rounded
+and Outlined, some icons may appear as text. Release sources include the verified Meteocons
+assets; a Git checkout needs [separate resource preparation](development.md).
 See [third-party notices](../licenses/README.md) for provenance and licensing.
 
 ## Weather place names

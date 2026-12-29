@@ -1,8 +1,10 @@
 #include "clipboard.h"
+#include "niri_ipc_client.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEventLoop>
 #include <QFile>
 #include <QJsonArray>
 #include <QStandardPaths>
@@ -134,17 +136,62 @@ Result action(const QString &name, const QString &id)
     return {Success, fields, "Clipboard entry restored"};
 }
 
+Result pickColor(const Tools &tools)
+{
+    if (tools.copy.isEmpty())
+        return fail(Dependency, "wl_copy_unavailable", "wl-copy is not installed");
+    if (qEnvironmentVariableIsEmpty("NIRI_SOCKET"))
+        return fail(Failure, "color_pick_failed", "NIRI_SOCKET is not set");
+
+    QEventLoop loop;
+    QJsonValue reply;
+    QString error;
+    NiriIpcClient client;
+    client.requestAsync(
+        QStringLiteral("PickColor"), &loop,
+        [&](const QJsonValue &value, const QString &reason) {
+            reply = value;
+            error = reason;
+            // A connection failure can arrive before exec() starts.
+            QMetaObject::invokeMethod(&loop, &QEventLoop::quit, Qt::QueuedConnection);
+        },
+        30000);
+    loop.exec();
+    if (!error.isEmpty())
+        return fail(Failure, "color_pick_failed", error);
+
+    const auto picked = reply.toObject().value("PickedColor");
+    if (picked.isNull())
+        return {Success, {{"copied", false}}, "Color picking cancelled"};
+    const auto rgb = picked.toObject().value("rgb").toArray();
+    const auto invalid = [] {
+        return fail(Failure, "invalid_picked_color", "Niri returned an invalid color");
+    };
+    if (rgb.size() != 3)
+        return invalid();
+    QByteArray bytes;
+    for (const auto &channel : rgb) {
+        const double value = channel.toDouble(-1);
+        if (!(value >= 0 && value <= 1))
+            return invalid();
+        bytes.append(static_cast<char>(qRound(value * 255)));
+    }
+    if (!publish(tools.copy, "text/plain;charset=utf-8", "#" + bytes.toHex().toUpper()))
+        return fail(Failure, "wl_copy_failed", "unable to copy picked color");
+    return {Success, {{"copied", true}}, "Color copied to clipboard"};
+}
+
 Result dispatch(const QStringList &argv, QString &command)
 {
     const QString name = argv.value(1);
     const bool hasId = name == "restore" || name == "inspect" || name == "delete";
     const bool known = hasId || name == "list" || name == "status" || name == "config" || name == "clear" ||
-                       name == "store" || name == "watch";
+                       name == "store" || name == "watch" || name == "pick-color";
     command = known ? "clipboard." + name : "clipboard";
     QCommandLineParser parser;
     parser.addHelpOption();
-    parser.addPositionalArgument("command",
-                                 "list, inspect, restore, delete, clear, status, watch, store or config");
+    parser.addPositionalArgument(
+        "command", "list, inspect, restore, delete, clear, status, watch, store, config or pick-color");
     if (hasId)
         parser.addPositionalArgument("id", "Positive decimal history ID");
     parser.addOption({"json", "Output JSON"});
@@ -167,6 +214,8 @@ Result dispatch(const QStringList &argv, QString &command)
         return store(Tools(), parser.isSet("stdin"));
     if (name == "watch")
         return watch(Tools());
+    if (name == "pick-color")
+        return pickColor(Tools());
     if (name == "status")
         return overview(Tools(), false, 0);
     if (name == "list") {
