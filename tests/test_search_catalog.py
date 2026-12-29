@@ -114,7 +114,7 @@ class CatalogTests(unittest.TestCase):
             'account', 'general', 'wallpaper', 'theme', 'keystone', 'advanced',
             'network-internet', 'devices', 'apps', 'notifications', 'sound', 'display',
             'system', 'about', 'security', 'accounts', 'eye-comfort', 'desktop-layout',
-            'templates', 'cloud', 'backup', 'wired',
+            'templates', 'wired',
         })
         self.assertNotIn(str(ROOT), json.dumps(catalog))
         self.assertEqual(len({entry['id'] for entry in catalog['settings']}), len(catalog['settings']))

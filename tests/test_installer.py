@@ -399,7 +399,9 @@ class InstallerContracts(unittest.TestCase):
         packages = next(line.split()[1:] for line in result.stdout.splitlines() if line.startswith("Packages: "))
         self.assertIn("clavis-shell", packages)
         self.assertEqual(packages.count("ttf-material-symbols-variable"), 1)
-        self.assertNotIn("paru", packages)
+        for retired in ("paru", "rclone", "slurp"):
+            with self.subTest(package=retired):
+                self.assertNotIn(retired, packages)
 
     def test_active_services_are_not_restarted(self):
         operation = installer.Installer(args(enable_shell="yes", start_now="yes"), DATA)

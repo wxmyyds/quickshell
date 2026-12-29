@@ -50,8 +50,10 @@ int fixture(const QString &name, const QStringList &args)
                 R"([{"name":"disconnected","active_port":"jack","ports":[{"name":"jack","availability":"not available"}]},{"name":"speakers.monitor"},{"name":"usb","properties":{"node.name":"mic.node"},"description":"USB mic"}])");
         return 0;
     }
-    if (name == "slurp")
+    if (name == "slurp") {
+        writeFile(home + "/selector-opened", "yes");
         return 1;
+    }
     if (name == "wl-copy") {
         QFile input;
         if (!input.open(stdin, QIODevice::ReadOnly))
@@ -150,7 +152,7 @@ class Contract : public QObject {
     }
     void cleanup() { dir.reset(); }
 
-    void idleAndCancellation()
+    void idleAndInvalidRequests()
     {
         for (const QString kind : {"record", "audio"}) {
             QProcess watcher;
@@ -166,9 +168,17 @@ class Contract : public QObject {
             QCOMPARE(watcher.exitCode(), 0);
             QVERIFY(!QFile::exists(path("key/" + kind + ".json")));
         }
-        const auto cancel = command({"record", "start"}, 2);
-        QCOMPARE(code(cancel), "selection_cancelled");
-        QVERIFY(cancel["cancelled"].toBool());
+        for (const QString &region : QStringList{"", "0x480+0+0", "640x480+0"}) {
+            QStringList args{"record", "start", "--target", "region"};
+            if (!region.isEmpty())
+                args << "--geometry" << region;
+            const auto invalid = command(args, 2);
+            QCOMPARE(code(invalid), "usage_error");
+            QVERIFY(!invalid["cancelled"].toBool());
+            QVERIFY(!QFile::exists(path("selector-opened")));
+            QVERIFY(!QFile::exists(path("key/record.json")));
+            QVERIFY(!QFile::exists(path("Videos")));
+        }
         QCOMPARE(code(command({"record", "start", "--fps", "241"}, 2)), "usage_error");
         QCOMPARE(code(command({"audio", "start"}, 2)), "usage_error");
         QVERIFY(QFile::remove(path("ffprobe")));

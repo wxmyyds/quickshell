@@ -70,7 +70,7 @@ class ReleaseContracts(unittest.TestCase):
                 dependencies.setdefault(package, set()).add(key)
         with self.subTest(package="ttf-material-symbols-variable"):
             self.assertEqual(dependencies.get("ttf-material-symbols-variable"), {"depends"})
-        for package in ("paru", "which", "imagemagick", "grim"):
+        for package in ("paru", "which", "imagemagick", "grim", "rclone", "slurp"):
             with self.subTest(package=package):
                 self.assertNotIn(package, dependencies)
 

@@ -38,6 +38,9 @@ check_files() {
             home/*|usr/local/*|usr/etc/*|/*|../*|*/../*) die "Outside distribution layout: $file" ;;
             usr/bin/cava|*/libcava.so*|*/libcavacore.so*|*/libcavacore.a)
                 die "Standalone CAVA component in shell package: $file" ;;
+            "${prefix}assets/icons/rclone/"*|"${prefix}Modules/Keystone/CloudUploadContent/"*|\
+            "${prefix}Services/RcloneService.qml"|"${prefix}Services/CloudUploadService.qml")
+                die "Retired cloud storage component in installed shell: $file" ;;
             "${prefix}scripts/"*.py) die "Python helper in installed shell: $file" ;;
             "${prefix}scripts/system/overview.sh"|"${prefix}scripts/capture/screenshot_to_clipboard.sh")
                 die "Obsolete wallpaper or screenshot helper in installed shell: $file" ;;

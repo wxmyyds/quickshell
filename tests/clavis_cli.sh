@@ -19,6 +19,26 @@ printf '%s\0' -c clavis ipc call sidebar open 'a b' '' "\$(false)" '--json' > "$
 forward ipc call sidebar open 'a b' '' "\$(false)" '--json'
 printf '%s\0' -c clavis -n -d --log-rules 'a=b; c=d' > "$tmp/expected"
 forward shell --daemon --log-rules 'a=b; c=d'
+
+# Screen recording belongs to the Shell. The same installation still offers audio recording.
+export XDG_RUNTIME_DIR=$tmp
+for program in "$ctl" "${ctl%/*}/clavis-recording"; do
+    code=0
+    "$program" record status --json > "$tmp/result" || code=$?
+    if [[ $code != 2 ]]; then
+        printf 'Expected %s to reject record, got: ' "$program" >&2
+        head -n 1 "$tmp/result" >&2
+        exit 1
+    fi
+    jq -e '.ok == false and .error.code == "usage_error"' "$tmp/result"
+    "$program" audio status --json | jq -e '.ok and .command == "audio.status" and .state == "idle"'
+done
+code=0
+"$ctl" doctor --json > "$tmp/result" || code=$?
+[[ $code == 0 || $code == 3 ]]
+jq -e '.command == "doctor" and (.commands | has("slurp") | not) and
+       (.features["record-region"] == .features.record)' "$tmp/result"
+
 "$ctl" file search --root "$tmp" --root "$tmp" --limit 2 '' | jq -e '.complete and (.entries == []) and (.roots | length == 2)'
 code=0
 "$ctl" file search --limit 51 abc > "$tmp/result" || code=$?
