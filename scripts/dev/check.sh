@@ -63,12 +63,14 @@ mapfile -d '' -t files < <(clavis_files "${scope}")
 cpp_files=() shell_files=() python_files=()
 qml=false
 catalog=false
+dev_link=false
 for file in "${files[@]}"; do
     # Include deletions when deciding whether native build/tests are affected.
     case ${file} in
         core/*|third-party/m3shapes/*|CMakeLists.txt|VERSION|*.cmake|tests/qml/*|scripts/ci/release.sh|scripts/install/*|install.sh|tests/clavis_cli.sh|tests/test_release.py|tests/test_installer.py|tests/test_niri_config.py|tests/test_display_preview.py|tests/fixtures/mock-niri|scripts/system/niri-actions.json|scripts/system/manage-niri-*.sh|scripts/theme/write_niri_cursor_config.sh|packaging/*) native=true ;;
     esac
     case ${file} in
+        scripts/dev/link.py|tests/test_dev_link.py) dev_link=true ;;
         Common/settings-routes.json|Common/generated/SearchCatalog.js|Modules/ControlCenter/*.qml|scripts/system/niri-actions.json|scripts/dev/generate-search-catalog.py|tests/test_search_catalog.py) catalog=true ;;
     esac
     [[ -f ${file} ]] || continue
@@ -98,6 +100,9 @@ fi
 if (( ${#python_files[@]} )); then
     require python3 python
     step python-syntax python3 -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' "${python_files[@]}"
+fi
+if ${dev_link}; then
+    step dev-link-contracts python3 tests/test_dev_link.py
 fi
 # Niri wrapper scenarios use the built helper via niri_config_contracts.
 if ! ${native}; then
