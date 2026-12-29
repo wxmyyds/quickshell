@@ -41,7 +41,6 @@ class CavaProvider : public QObject {
 
   private:
     bool m_active = false;
-    bool m_available = false;
     int m_bars = 45;
     QVector<double> m_values;
     QVector<double> m_input;
@@ -51,6 +50,5 @@ class CavaProvider : public QObject {
 
     void rebuildCava();
     void destroyCava();
-    void setAvailable(bool available);
     void resetValues();
 };

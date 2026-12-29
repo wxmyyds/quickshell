@@ -4,11 +4,28 @@
 #include "cavacore.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <QDebug>
 #include <mutex>
 
 namespace {
+const char *planError(const cava_plan *plan)
+{
+    if (!plan)
+        return "no plan allocated";
+    if (plan->status != 0)
+        return plan->error_message;
+    // Upstream reports only parameter errors, not failed transforms or empty bands.
+    if (!plan->p_bass_l || !plan->p_l)
+        return "FFTW could not create the mono transforms";
+    for (int i = 0; i < plan->number_of_bars; ++i) {
+        if (!std::isfinite(plan->eq[i]))
+            return "not enough frequency bins for the requested bands";
+    }
+    return nullptr;
+}
+
 // QML engines can overlap during reload, but the PipeWire collector is process-wide.
 void setCollectorActive(bool active)
 {
@@ -24,8 +41,7 @@ void setCollectorActive(bool active)
 }
 } // namespace
 
-CavaProvider::CavaProvider(QObject *parent)
-    : QObject(parent), m_values(m_bars, 0.0), m_input(AudioCollector::ChunkSize, 0.0), m_output(m_bars, 0.0)
+CavaProvider::CavaProvider(QObject *parent) : QObject(parent), m_input(AudioCollector::ChunkSize, 0.0)
 {
     m_timer.setInterval(static_cast<int>(AudioCollector::ChunkSize * 1000.0 / AudioCollector::SampleRate));
     m_timer.setTimerType(Qt::PreciseTimer);
@@ -59,7 +75,7 @@ void CavaProvider::setActive(bool active)
     emit activeChanged();
 }
 
-bool CavaProvider::available() const { return m_available; }
+bool CavaProvider::available() const { return m_plan != nullptr; }
 int CavaProvider::bars() const { return m_bars; }
 
 void CavaProvider::setBars(int bars)
@@ -69,11 +85,8 @@ void CavaProvider::setBars(int bars)
         return;
 
     m_bars = bars;
-    m_values = QVector<double>(m_bars, 0.0);
-    m_output = QVector<double>(m_bars, 0.0);
-    emit barsChanged();
-    emit valuesChanged();
     rebuildCava();
+    emit barsChanged();
 }
 
 QVector<double> CavaProvider::values() const { return m_values; }
@@ -110,47 +123,36 @@ void CavaProvider::process()
 
 void CavaProvider::rebuildCava()
 {
+    const bool wasAvailable = available();
     destroyCava();
-    if (m_bars <= 0) {
-        setAvailable(false);
-        return;
+    if (m_bars > 0) {
+        m_plan = cava_init(m_bars, AudioCollector::SampleRate, 1, 1, 0.85, 50, 10000);
+        if (const char *reason = planError(m_plan)) {
+            qWarning() << "[ClavisCava] Failed to initialise spectrum:" << reason;
+            destroyCava();
+        }
     }
 
-    m_plan = cava_init(m_bars, AudioCollector::SampleRate, 1, 1, 0.85, 50, 10000);
-    if (!m_plan || m_plan->status != 0) {
-        const char *reason = m_plan ? m_plan->error_message : "no plan allocated";
-        qWarning() << "[ClavisCava] Failed to initialise spectrum:" << reason;
-        destroyCava();
-        setAvailable(false);
-        return;
-    }
-
-    std::fill(m_output.begin(), m_output.end(), 0.0);
-    setAvailable(true);
+    m_output.fill(0.0, available() ? m_bars : 0);
+    resetValues();
+    if (wasAvailable != available())
+        emit availableChanged();
 }
 
 void CavaProvider::destroyCava()
 {
     if (!m_plan)
         return;
-    // Upstream leaves the plan itself to the caller. Rejected plans have no initialized buffers.
+    // Parameter errors precede buffer allocation. The caller always owns the plan itself.
     if (m_plan->status == 0)
         cava_destroy(m_plan);
     std::free(m_plan);
     m_plan = nullptr;
 }
 
-void CavaProvider::setAvailable(bool available)
-{
-    if (m_available == available)
-        return;
-    m_available = available;
-    emit availableChanged();
-}
-
 void CavaProvider::resetValues()
 {
-    QVector<double> zeroes(m_bars, 0.0);
+    QVector<double> zeroes(m_output.size(), 0.0);
     if (m_values == zeroes)
         return;
     m_values = zeroes;
