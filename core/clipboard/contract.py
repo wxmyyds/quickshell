@@ -2,9 +2,11 @@
 
 import json
 from pathlib import Path
+import socketserver
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from urllib.parse import unquote, urlsplit
 
@@ -112,6 +114,56 @@ class Clipboard(unittest.TestCase):
         else:
             self.assertIsNone(response["error"])
         return response
+
+    def pick_color(self, reply, **options):
+        class Niri(socketserver.StreamRequestHandler):
+            def handle(self):
+                self.connection.settimeout(2)
+                request = json.loads(self.rfile.readline())
+                result = reply if request == "PickColor" else {"Err": "unsupported request"}
+                self.wfile.write(json.dumps(result).encode() + b"\n")
+
+        path = str(self.root / "niri.sock")
+        with socketserver.UnixStreamServer(path, Niri) as server:
+            worker = threading.Thread(target=server.serve_forever, args=(0.02,))
+            worker.start()
+            try:
+                return self.request("pick-color", NIRI_SOCKET=path, **options)
+            finally:
+                server.shutdown()
+                worker.join()
+                Path(path).unlink()
+
+    def test_pick_color_copies_hex_without_history_or_a_watcher(self):
+        (self.root / "bin/cliphist").unlink()
+        for rgb, expected in [([0, 0.5, 1], b"#0080FF"), ([1, 0, 0.25], b"#FF0040")]:
+            response = self.pick_color({"Ok": {"PickedColor": {"rgb": rgb}}})
+            self.assertIs(response["copied"], True)
+            self.assertEqual((self.root / "copied").read_bytes(), expected)
+            self.assertEqual((self.root / "mime").read_text(), TEXT)
+
+    def test_cancel_and_invalid_colors_preserve_clipboard(self):
+        clipboard = self.root / "copied"
+        clipboard.write_bytes(b"keep")
+        response = self.pick_color({"Ok": {"PickedColor": None}})
+        self.assertIs(response["copied"], False)
+        self.assertEqual(clipboard.read_bytes(), b"keep")
+        for rgb in ([0, 0], [1, 0, 0, 0], [0, -0.1, 1], [1.01, 0, 1], ["0", 1, 0], [True, 0, 0]):
+            with self.subTest(rgb=rgb):
+                self.pick_color({"Ok": {"PickedColor": {"rgb": rgb}}}, code=1, error="invalid_picked_color")
+                self.assertEqual(clipboard.read_bytes(), b"keep")
+        self.pick_color({"Ok": {"PickedWindow": None}}, code=1, error="invalid_picked_color")
+        error = self.pick_color({"Err": "permission denied"}, code=1, error="color_pick_failed")
+        self.assertIn("permission denied", error["error"]["message"])
+        self.assertEqual(clipboard.read_bytes(), b"keep")
+
+    def test_pick_color_reports_unavailable_services(self):
+        self.request("pick-color", code=1, error="color_pick_failed")
+        self.assertFalse((self.root / "copied").exists())
+        self.pick_color({"Ok": {"PickedColor": {"rgb": [0, 0, 0]}}}, COPY_EXIT="7", code=1,
+                        error="wl_copy_failed")
+        (self.root / "bin/wl-copy").unlink()
+        self.request("pick-color", code=3, error="wl_copy_unavailable")
 
     def test_limit_roundtrip_and_corruption(self):
         self.assertEqual(self.request("config", PATH=str(self.root))["maxItems"], 500)
