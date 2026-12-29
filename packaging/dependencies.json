@@ -588,10 +588,9 @@
           "defaultInstall": true
         },
         {
-          "package": "paru",
-          "purpose": "Unused PackageService package counters; not needed by the installer",
-          "defaultInstall": false,
-          "aur": "paru"
+          "package": "ttf-material-symbols-variable",
+          "purpose": "Material Symbols Rounded and Outlined icons",
+          "defaultInstall": false
         }
       ]
     }

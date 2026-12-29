@@ -20,9 +20,9 @@ jq -r '.packages["clavis-shell"] | to_entries[] | .key as $kind |
 ```
 
 The [installer dry run](installation.md#one-command) shows what the selected release requests.
-The build and default installation profiles use third-party packages from the official Arch
-repositories. The installer respects supported providers already present; installing the package
-alone does not pull in optional dependencies.
+All declared third-party packages are available from the official Arch repositories.
+The installer respects supported providers already present; installing the package alone does
+not pull in optional dependencies.
 
 ## Runtime capabilities
 
@@ -47,9 +47,10 @@ The presence of a package does not guarantee a running service, suitable hardwar
 ## Bundled resources
 
 Clavis ships its own `Clavis.M3Shapes` module, Material Color Utilities, Google Sans Flex and the
-Simple Icons font. The installer does not install system fonts. Without Material Symbols Rounded
-and Outlined, some icons may appear as text. Release sources include the verified Meteocons
-assets; a Git checkout needs [separate resource preparation](development.md).
+Simple Icons font. The optional `ttf-material-symbols-variable` package provides Material Symbols
+Rounded and Outlined. It is not installed by default. Without these fonts, some icons may appear
+as text. Release sources include the verified Meteocons assets; a Git checkout needs
+[separate resource preparation](development.md).
 See [third-party notices](../licenses/README.md) for provenance and licensing.
 
 ## Weather place names
