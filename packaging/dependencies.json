@@ -497,6 +497,21 @@
           "package": "wayland",
           "purpose": "Single-window capture client",
           "defaultInstall": true
+        },
+        {
+          "package": "brightnessctl",
+          "purpose": "Backlight control",
+          "defaultInstall": true
+        },
+        {
+          "package": "playerctl",
+          "purpose": "Media playback shortcuts",
+          "defaultInstall": true
+        },
+        {
+          "package": "upower",
+          "purpose": "Power and battery service",
+          "defaultInstall": true
         }
       ],
       "optional": [
@@ -533,11 +548,6 @@
         {
           "package": "rclone",
           "purpose": "Cloud upload and backup",
-          "defaultInstall": true
-        },
-        {
-          "package": "brightnessctl",
-          "purpose": "Backlight control",
           "defaultInstall": true
         },
         {
@@ -582,9 +592,9 @@
           "defaultInstall": true
         },
         {
-          "package": "upower",
-          "purpose": "Power and battery service",
-          "defaultInstall": true
+          "package": "power-profiles-daemon",
+          "purpose": "Switch between power saver, balanced and performance modes",
+          "defaultInstall": false
         },
         {
           "package": "pipewire",
