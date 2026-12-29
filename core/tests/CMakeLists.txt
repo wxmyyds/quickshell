@@ -76,7 +76,8 @@ add_test(NAME audio_visual_analyzer_tests COMMAND audio_visual_analyzer_tests)
 
 qt_add_executable(cava_spectrum_tests cava_spectrum_test.cpp)
 target_include_directories(cava_spectrum_tests PRIVATE ../src)
-target_link_libraries(cava_spectrum_tests PRIVATE ClavisCava Qt6::Core Qt6::Qml Qt6::Test)
+target_link_libraries(cava_spectrum_tests PRIVATE ClavisCava clavis_cavacore Qt6::Core Qt6::Qml Qt6::Test)
+set_target_properties(cava_spectrum_tests PROPERTIES ENABLE_EXPORTS ON)
 add_test(NAME cava_spectrum_tests COMMAND cava_spectrum_tests)
 set_tests_properties(cava_spectrum_tests PROPERTIES LABELS slow TIMEOUT 30)
 

@@ -6,6 +6,14 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <fftw3.h>
+
+// Exercise FFTW's documented null-plan result. For normal requests use its rank-one planner.
+static bool rejectPlans = false;
+extern "C" fftw_plan fftw_plan_dft_r2c_1d(int n, double *in, fftw_complex *out, unsigned flags)
+{
+    return rejectPlans ? nullptr : fftw_plan_dft_r2c(1, &n, in, out, flags);
+}
 
 class CavaSpectrumTest : public QObject {
     Q_OBJECT
@@ -14,13 +22,29 @@ class CavaSpectrumTest : public QObject {
     void recoversFromUnsupportedBarCount()
     {
         CavaProvider spectrum;
-        for (int attempt = 0; attempt < 2; ++attempt) {
-            spectrum.setBars(4096); // More frequency bands than the input rate supports.
+        // Even the full FFT bin count cannot fit when the lowest frequencies are excluded.
+        for (const int bars : {4096, 2049}) {
+            spectrum.setBars(bars);
             QVERIFY(!spectrum.available());
+            QVERIFY(spectrum.values().isEmpty());
             spectrum.setBars(45);
             QVERIFY(spectrum.available());
             QCOMPARE(spectrum.values(), QVector<double>(45, 0.0));
         }
+    }
+
+    void recoversFromUnavailablePlanner()
+    {
+        CavaProvider spectrum;
+        QVERIFY(spectrum.available());
+        rejectPlans = true;
+        spectrum.setBars(30);
+        rejectPlans = false;
+        QVERIFY(!spectrum.available());
+        QVERIFY(spectrum.values().isEmpty());
+        spectrum.setBars(45);
+        QVERIFY(spectrum.available());
+        QCOMPARE(spectrum.values(), QVector<double>(45, 0.0));
     }
 
     void separatesFrequenciesAcrossRestarts()
