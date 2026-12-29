@@ -419,7 +419,7 @@ Singleton {
                                                                                         "value": "battery",
                                                                                         "label": qsTr(
                                                                                                      "Battery"),
-                                                                                        "icon": "battery_full"
+                                                                                        "icon": "battery_android_0"
                                                                                     }), ({
                                                                                              "value": "settings",
                                                                                              "label": qsTr(
@@ -561,7 +561,7 @@ Singleton {
         {
             value: "battery",
             label: qsTr("Battery"),
-            icon: "battery_full"
+            icon: "battery_android_0"
         }
     ]
 

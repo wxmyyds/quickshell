@@ -19,7 +19,7 @@ var cardDefinitions = [
         id: "battery",
         nameKey: "电池",
         name: qsTr("Battery"),
-        icon: "battery_full",
+        icon: "battery_android_0",
         columnSpan: 1,
         rowSpan: 2,
         monitorModules: [],

@@ -31,19 +31,19 @@ function watts(value) {
 }
 
 // Shared battery glyphs: six level buckets below 95% (ceil so any non-zero
-// charge shows at least one bar), `_full` at 95%+ and a single charging glyph
-// regardless of level. Keep every battery surface on this mapping.
+// charge shows at least one bar). With FILL=1, `_0` is the full glyph at 95%+.
+// Charging uses the bolt regardless of level.
 function batteryIcon(percentage, charging, available) {
     if (available === false)
         return "battery_android_question";
     if (!isNumber(percentage))
         return "battery_android_question";
     if (charging)
-        return "battery_android_frame_full";
+        return "battery_android_bolt";
 
     const clamped = Math.max(0, Math.min(100, percentage));
     if (clamped >= 95)
-        return "battery_android_full";
+        return "battery_android_0";
 
     return "battery_android_" + Math.max(1, Math.min(6, Math.ceil(clamped * 6 / 95)));
 }
