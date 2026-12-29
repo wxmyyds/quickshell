@@ -37,6 +37,7 @@ qt_add_qml_module(ClavisRuntime
 
 target_include_directories(ClavisRuntime PRIVATE
     src
+    ${CLAVIS_SOURCE_ROOT}/core/recording
     ${CMAKE_BINARY_DIR}/generated
 )
 

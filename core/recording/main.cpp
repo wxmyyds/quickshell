@@ -2,12 +2,12 @@
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
-#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <cerrno>
 #include <csignal>
 #include <cstdio>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -15,17 +15,27 @@ namespace Recording {
 namespace {
 [[noreturn]] void usage(const QString &message) { throw Problem(Usage, "usage_error", message); }
 
-// Screen sessions use a single request on the Shell's pipe, never command-line arguments.
+// Never treat a terminal, redirected file or ordinary pipeline as a Shell request.
+bool screenChannel()
+{
+    int type = 0;
+    socklen_t size = sizeof(type);
+    if (::getsockopt(STDIN_FILENO, SOL_SOCKET, SO_TYPE, &type, &size) < 0 || type != SOCK_SEQPACKET)
+        return false;
+    int domain = 0;
+    size = sizeof(domain);
+    return ::getsockopt(STDIN_FILENO, SOL_SOCKET, SO_DOMAIN, &domain, &size) == 0 && domain == AF_UNIX;
+}
+
 QStringList screenRequest()
 {
-    QFile input;
-    if (!input.open(stdin, QIODevice::ReadOnly))
-        usage(input.errorString());
-    constexpr int limit = 64 * 1024;
-    const auto data = input.read(limit + 1);
+    QByteArray data(64 * 1024, Qt::Uninitialized);
+    const auto size = ::recv(STDIN_FILENO, data.data(), data.size(), MSG_DONTWAIT | MSG_TRUNC);
+    if (size <= 0 || size > data.size())
+        usage("Missing or oversized screen recording request");
+    data.resize(size);
     const auto request = QJsonDocument::fromJson(data).object();
-    if (data.size() > limit || request.value("schemaVersion").toInt() != 1 ||
-        !request.value("arguments").isArray())
+    if (request.value("schemaVersion").toInt() != 1 || !request.value("arguments").isArray())
         usage("Invalid screen recording request");
     QStringList arguments{request.value("action").toString()};
     const auto values = request.value("arguments").toArray();
@@ -40,7 +50,7 @@ QStringList screenRequest()
 void parse(Options &options, const QStringList &args)
 {
     QStringList arguments;
-    if (args.size() == 1 && !isatty(STDIN_FILENO)) {
+    if (args.size() == 1 && screenChannel()) {
         options.kind = "record";
         options.json = true;
         arguments = screenRequest();

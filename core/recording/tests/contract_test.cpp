@@ -1,3 +1,4 @@
+#include "../screen_channel.h"
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
@@ -108,9 +109,7 @@ class Contract : public QObject {
         const QJsonObject request{{"schemaVersion", 1},
                                   {"action", args.at(1)},
                                   {"arguments", QJsonArray::fromStringList(args.mid(2))}};
-        process.start(program);
-        process.write(QJsonDocument(request).toJson(QJsonDocument::Compact));
-        process.closeWriteChannel();
+        Recording::startScreenWorker(process, program, QJsonDocument(request).toJson(QJsonDocument::Compact));
     }
     QJsonObject command(const QStringList &args, int expected = 0)
     {
@@ -197,17 +196,18 @@ class Contract : public QObject {
 
     void invalidScreenRequest()
     {
+        const QByteArray status = R"({"schemaVersion":1,"action":"status","arguments":[]})";
         const QList<QByteArray> requests{
+            "",
             "not JSON",
+            status.leftJustified(64 * 1024 + 1),
             R"({"schemaVersion":2,"action":"status","arguments":[]})",
             R"({"schemaVersion":1,"action":"start","arguments":[false]})",
         };
         for (const auto &data : requests) {
             QProcess process;
             process.setProcessEnvironment(env);
-            process.start(program);
-            process.write(data);
-            process.closeWriteChannel();
+            Recording::startScreenWorker(process, program, data);
             QVERIFY(process.waitForFinished(5000));
             QCOMPARE(process.exitCode(), 2);
             const auto reply = QJsonDocument::fromJson(process.readAllStandardOutput()).object();

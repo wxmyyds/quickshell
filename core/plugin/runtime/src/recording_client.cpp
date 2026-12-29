@@ -1,4 +1,5 @@
 #include "recording_client.h"
+#include "screen_channel.h"
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -69,9 +70,7 @@ void RecordingClient::request(QProcess &process, const QString &action, const QS
         {"action", action},
         {"arguments", QJsonArray::fromStringList(arguments)},
     };
-    process.start(m_program);
-    process.write(QJsonDocument(message).toJson(QJsonDocument::Compact));
-    process.closeWriteChannel();
+    Recording::startScreenWorker(process, m_program, QJsonDocument(message).toJson(QJsonDocument::Compact));
 }
 
 void RecordingClient::submit(const QString &action, const QStringList &arguments)
